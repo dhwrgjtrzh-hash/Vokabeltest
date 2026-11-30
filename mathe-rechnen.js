@@ -122,7 +122,7 @@ const ohnePunkt = x => +roh(x).replace(".","");
 
 /* ---------- Überschlag ---------- */
 /* Runden auf eine Stelle p (z. B. 1000, 10, 0.1) */
-const rundAuf = (x, p) => rund(Math.round(x/p)*p, 3);
+const rundAuf = (x, p) => rund(Math.round(rund(x/p, 6))*p, 3);   // rund(…, 6): 0.235 / 0.01 gibt sonst 23.4999… statt 23.5
 const stelleName = p => ({100000:"Hunderttausender", 10000:"Zehntausender", 1000:"Tausender", 100:"Hunderter", 10:"Zehner", 1:"Ganze", 0.1:"Zehntel", 0.01:"Hundertstel", 0.001:"Tausendstel"})[p] || zahl(p);
 /* grösste «Stelle» (Zehnerpotenz) höchstens x */
 const potenz = x => 10**Math.floor(Math.log10(Math.abs(x) + 1e-12));
