@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="de-CH" data-fach="mathe" data-trainer="mathe" data-rechnen>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flexibel rechnen</title>
+<link rel="icon" type="image/png" href="icons/icon-flexibel-rechnen-64.png">
+<link rel="apple-touch-icon" href="icons/icon-flexibel-rechnen-180.png">
+<link rel="stylesheet" href="mathe-trainer.css">
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="back lp-zurueck" href="./#mathe">‹ Lernportal</a>
+    <div class="logo lp-logo">⇄</div>
+    <h1 class="grow lp-titel"><small>Mathe</small>Flexibel rechnen</h1>
+    <button class="pill" id="pill" type="button" title="Andere Glückszahl eingeben" hidden></button>
+  </header>
+  <main id="app"></main>
+</div>
+<script src="tipp-schutz.js" data-knoepfe=".cmpbtns button"></script>
+<script src="mathe-trainer.js"></script>
+<script src="mathe-rechnen.js"></script>
+<script>
+/* Matheplan 15 «Flexibel rechnen» (LZK 6.5) – Themenbuch S. 60–63, Arbeitsheft S. 17–20.
+   Kompetent sein: 1. bei einer Addition mit mehreren Summanden durch geschicktes Kombinieren das Resultat bestimmen,
+   2. durch das Anwenden von Rechengesetzen das Resultat einer Multiplikation oder Division bestimmen.
+   Aufgaben aus der LZK 6.5 und dem Beweis kommen nie vor (SPERRE in mathe-rechnen.js). */
+const UEBUNG = "Flexibel rechnen";
+const START_NOTE = "Schau dir zuerst die Zahlen an: Gibt es einen geschickten Weg? Schreibe nur die Zahl ins Feld.";
+
+/* ===== Bausteine ===== */
+function rechne(zahlen, ops, erg, frageText, explain, extra){
+  const r = rz(zahlen, ops);
+  return Object.assign({type:"input", html:frage(frageText), lead:rechnung(r), answer:erg, k:[kk(zahlen, ops)], text:r, show:zahl(erg), explain}, extra||{});
+}
+const summe = l => exakt(l.reduce((a,b)=>a+b, 0));
+const produkt = l => exakt(l.reduce((a,b)=>a*b, 1));
+/* Partner, die zusammen eine runde Zahl geben */
+const PARTNER = [[2,5],[4,25],[4,2.5],[8,125],[8,12.5],[8,0.125],[4,0.25],[2,0.5],[5,0.2],[20,0.05],[50,0.02],[25,0.04],[40,0.25],[20,5],[0.5,40],[0.2,50]];
+/* Klammer-Rechnung als Text und Schlüssel: (a · x) + (b · x) */
+function klammer(terme, ops){
+  const t = terme.map(([p,o,q])=>`(${zahl(p)} ${OPS[o]} ${zahl(q)})`);
+  const text = t.map((x,i)=> i ? " "+OPS[ops[i-1]]+" "+x : x).join("");
+  const asc = terme.map(([p,o,q])=>`(${roh(p)}${o}${roh(q)})`).map((x,i)=> i ? ops[i-1]+x : x).join("");
+  return {text, key: kanon(asc)};
+}
+
+/* ===== Lernziele ===== */
+const GOALS = [
+/* ---------- Geschickt addieren ---------- */
+{id:"FA", code:"", title:"Geschickt addieren", ic:"➕", c:"#2f5bea", info:"Zahlen so kombinieren, dass runde Zahlen entstehen", tb:"TB S. 60, 62 · AH S. 17",
+ help:()=>`<p>Suche Zahlen, die zusammen eine <b>runde Zahl</b> geben – oder rechne mit einer runden Zahl und korrigiere.</p>
+   <p><b>3.75 + 6.8 + 1.25 + 0.2</b> → (3.75 + 1.25) + (6.8 + 0.2) = 5 + 7 = <b>12</b></p>
+   <p><b>2.95 + 2.95 + 2.95</b> → 3 + 3 + 3 = 9, aber jedes Mal 0.05 zu viel: 9 − 0.15 = <b>8.85</b></p>
+   <p><b>99.4 + 101.2 + 100.5</b> → 3 · 100 = 300, dazu −0.6 + 1.2 + 0.5 = 1.1 → <b>301.1</b></p>`,
+ /* Aufwärmen: drei Zahlen, zwei davon geben zusammen eine ganze Zahl */
+ warm(){
+   const a = exakt(rnd(1,4)+0.5), b = exakt(rnd(1,4)+0.5), c = exakt(rnd(1,6)+rnd(1,9)/10), z = shuffle([a,b,c]);
+   const erg = summe(z);
+   return Object.assign(rechne(z, ["+","+"], erg, "Rechne geschickt.", ol([`${zahl(a)} + ${zahl(b)} = ${zahl(exakt(a+b))}`, `${zahl(exakt(a+b))} + ${zahl(c)} = <b>${zahl(erg)}</b>`])), {text:"Aufwärmen: "+rz(z,["+","+"])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const art = pick(lv===1 ? ["paare","paare","gleich"] : lv===2 ? ["preise","gleich","nahe100","paare3"] : ["zehn","nahe10","mischen"]);
+     if(art==="paare" || art==="paare3"){
+       const anz = art==="paare" ? 2 : 3, zahlen = [], schritte = [];
+       for(let i=0;i<anz;i++){
+         const n = rnd(2, art==="paare" ? 9 : 20), d = pick([1,2,2]), x = exakt(rnd(0, n-1) + nichtNull(1, 10**d-1)/10**d);
+         if(x <= 0 || x >= n) continue;
+         zahlen.push(x, exakt(n-x)); schritte.push(`${zahl(x)} + ${zahl(exakt(n-x))} = ${n}`);
+       }
+       if(zahlen.length !== anz*2) continue;
+       const z = shuffle(zahlen.slice()), erg = summe(z);
+       return rechne(z, z.slice(1).map(()=>"+"), erg, "Rechne geschickt. Überlege zuerst, wie du vorgehen willst.",
+         ol(["Suche Paare, die eine ganze Zahl geben:"].concat(schritte, [`Zusammen: ${schritte.map(s=>s.split("= ")[1]).join(" + ")} = <b>${zahl(erg)}</b>`])));
+     }
+     if(art==="gleich"){
+       const x = pick([1.25,1.75,2.25,2.5,3.75,4.5,0.75,6.25,1.5,2.75]), n = rnd(3, lv===1 ? 4 : 6);
+       const z = Array(n).fill(x), erg = exakt(n*x);
+       return rechne(z, z.slice(1).map(()=>"+"), erg, "Rechne geschickt.", ol([`Die gleiche Zahl kommt ${n}-mal vor: ${n} · ${zahl(x)}`, `${n} · ${zahl(x)} = <b>${zahl(erg)}</b>`]), {k:[kk(z, z.slice(1).map(()=>"+")), kk([n,x],["*"])]});
+     }
+     if(art==="preise"){                    // wie auf dem Kassenzettel: 1.95, 2.95, 4.05 …
+       const n = rnd(5,6), preise = Array.from({length:n}, ()=>exakt(rnd(1,6) + pick([0.95,0.95,0.05,0])));
+       if(preise.filter(p=>Math.abs(p%1-0.95)<1e-9).length < 2) continue;
+       const erg = summe(preise), rundeP = preise.map(p=>Math.round(p)), korr = exakt(erg - summe(rundeP));
+       const html = frage("Bestimme die Summe der Preise geschickt.") + `<div class="zettel"><table>${preise.map((p,i)=>`<tr><td>Artikel ${i+1}</td><td class="p">${chfZahl(p)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="p">?</td></tr></table></div>`;
+       const fuenf = preise.filter(p=>Math.abs(p%1-0.95)<1e-9).length, null5 = preise.filter(p=>Math.abs(p%1-0.05)<1e-9).length;
+       return {type:"input", html, answer:erg, unit:"Fr.", k:[kk(preise, preise.slice(1).map(()=>"+"))],
+         text:`Preise ${preise.map(chfZahl).join(" + ")}`, show:chf(erg),
+         explain: ol([`Runde jeden Preis auf ganze Franken: ${rundeP.join(" + ")} = ${summe(rundeP)}`,
+           `Korrigieren: ${fuenf} Preise sind je 0.05 zu tief gerundet worden (x.95 → x+1)${null5 ? `, ${null5} Preis${null5>1?"e":""} je 0.05 zu hoch (x.05 → x)` : ""}: ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))}`,
+           `${summe(rundeP)} ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))} = <b>${chfZahl(erg)}</b>`])};
+     }
+     if(art==="nahe100" || art==="nahe10"){
+       const basis = art==="nahe100" ? 100 : 10, n = art==="nahe100" ? 5 : 6;
+       const abw = Array.from({length:n}, ()=>pick([-1,1]) * nichtNull(1, basis===100 ? 29 : 9)/10);
+       const z = abw.map(a=>exakt(basis+a)), erg = summe(z), sa = summe(abw);
+       return rechne(z, z.slice(1).map(()=>"+"), erg, "Rechne geschickt.", ol([`Alle Zahlen liegen nahe bei ${basis}: ${n} · ${basis} = ${n*basis}`,
+         `Die Abweichungen: ${abw.map((a,i)=>(i ? (a<0?" − ":" + ") : (a<0?"−":"")) + zahl(Math.abs(a))).join("")} = ${sa<0?"−":""}${zahl(Math.abs(sa))}`, `${n*basis} ${sa<0?"−":"+"} ${zahl(Math.abs(sa))} = <b>${zahl(erg)}</b>`]));
+     }
+     if(art==="zehn"){                       // 3.1 + 3.3 + … + 4.9: Paare von aussen
+       const start = exakt(rnd(1,6) + rnd(1,9)/10), dlt = pick([0.2,0.3,0.5]), n = 10;
+       const z = Array.from({length:n}, (_,i)=>exakt(start + i*dlt)), paar = exakt(z[0]+z[n-1]), erg = exakt(5*paar);
+       return rechne(z, z.slice(1).map(()=>"+"), erg, "Bestimme die Summe der zehn Zahlen geschickt.", ol([`Die erste und die letzte Zahl: ${zahl(z[0])} + ${zahl(z[n-1])} = ${zahl(paar)}`,
+         `Die zweite und die zweitletzte: ${zahl(z[1])} + ${zahl(z[n-2])} = ${zahl(paar)} – immer gleich!`, `5 Paare: 5 · ${zahl(paar)} = <b>${zahl(erg)}</b>`]));
+     }
+     /* mischen: 45.31 + 9.78 − 44.31 · 3.98 + 3.41 + 6.02 − 3.39 */
+     if(Math.random()<.5){
+       const a = dz(10,59,2), b = dz(1,19,2), c = exakt(a - rnd(1,9));
+       const z = [a, b, c], ops = ["+","-"], erg = exakt(a+b-c);
+       if(erg <= 0) continue;
+       return rechne(z, ops, erg, "Rechne geschickt. Beginne mit der einfachsten Rechnung.", ol([`${zahl(a)} − ${zahl(c)} = ${zahl(exakt(a-c))} (die Stellen nach dem Punkt sind gleich)`, `${zahl(exakt(a-c))} + ${zahl(b)} = <b>${zahl(erg)}</b>`]));
+     }
+     const a = dz(1,9,2), b = dz(1,9,2), c = exakt(rnd(Math.ceil(a)+1, 12) - a);   // a + c gibt eine ganze Zahl
+     if(c <= 0 || !hat3(c)) continue;
+     const dd = exakt(b - pick([0.02,0.01,0.03])); if(dd <= 0) continue;
+     const z = [a, b, c, dd], ops = ["+","+","-"], erg = exakt(a+b+c-dd);
+     return rechne(z, ops, erg, "Rechne geschickt. Beginne mit der einfachsten Rechnung.", ol([`${zahl(a)} + ${zahl(c)} = ${zahl(exakt(a+c))}`, `${zahl(b)} − ${zahl(dd)} = ${zahl(exakt(b-dd))}`, `${zahl(exakt(a+c))} + ${zahl(exakt(b-dd))} = <b>${zahl(erg)}</b>`]));
+   }
+ }},
+
+/* ---------- Geschickt multiplizieren ---------- */
+{id:"FM", code:"", title:"Geschickt multiplizieren", ic:"✖️", c:"#d6336c", info:"Die Reihenfolge ändern und Partner suchen, die 1, 10 oder 100 geben", tb:"TB S. 61 · AH S. 18",
+ help:()=>`<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p>
+   <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p>
+   <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p>
+   <p>Gute Partner: 2 · 5 = 10 · 4 · 25 = 100 · 8 · 125 = 1000 · 4 · 0.25 = 1 · 2 · 0.5 = 1 · 5 · 0.2 = 1</p>`,
+ /* Aufwärmen: 2 · 37 · 5 */
+ warm(){
+   const x = rnd(11,49), z = shuffle([2, x, 5]), erg = 10*x;
+   return Object.assign(rechne(z, ["*","*"], erg, "Rechne geschickt.", ol([`2 · 5 = 10`, `10 · ${x} = <b>${zahl(erg)}</b>`])), {text:"Aufwärmen: "+rz(z,["*","*"])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const p1 = pick(lv===1 ? PARTNER.slice(0,10) : PARTNER), P1 = exakt(p1[0]*p1[1]);
+     let rest, schritte;
+     if(lv===1){ rest = [pick([rnd(3,9), rnd(11,49), dz(1,9,1)])]; }
+     else if(lv===2){ rest = Math.random()<.5 ? [pick([rnd(11,99), dz(1,9,1), dz(1,9,2)])] : [rnd(3,9), pick([0.5,0.4,0.3,0.2,0.7,1.5])]; }
+     else { const p2 = pick(PARTNER.filter(p=>p!==p1)); rest = [p2[0], p2[1]].concat(Math.random()<.5 ? [pick([0.3,0.6,1.5,3,7])] : []); }
+     const alle = [p1[0], p1[1]].concat(rest);
+     if(new Set(alle.map(String)).size < alle.length && lv<3) continue;
+     const erg = produkt(alle); if(!hat3(erg) || erg <= 0 || erg > 1e6) continue;
+     const z = shuffle(alle.slice());
+     if(Math.abs(z.indexOf(p1[0]) - z.indexOf(p1[1])) === 1 && lv>1 && Math.random()<.7) continue;   // Partner nicht immer nebeneinander
+     const restP = produkt(rest);
+     if(lv===3){ const p2 = rest.slice(0,2), P2 = exakt(p2[0]*p2[1]), r3 = rest[2];
+       schritte = [`Partner: ${zahl(p1[0])} · ${zahl(p1[1])} = ${zahl(P1)}`, `Partner: ${zahl(p2[0])} · ${zahl(p2[1])} = ${zahl(P2)}`, r3!=null ? `${zahl(P1)} · ${zahl(P2)} · ${zahl(r3)} = <b>${zahl(erg)}</b>` : `${zahl(P1)} · ${zahl(P2)} = <b>${zahl(erg)}</b>`]; }
+     else schritte = [`Partner: ${zahl(p1[0])} · ${zahl(p1[1])} = ${zahl(P1)}`, rest.length>1 ? `${rest.map(zahl).join(" · ")} = ${zahl(restP)}` : null, `${zahl(P1)} · ${zahl(restP)} = <b>${zahl(erg)}</b>`].filter(Boolean);
+     return rechne(z, z.slice(1).map(()=>"*"), erg, "Wähle ein geeignetes Vorgehen und rechne aus.", ol(schritte));
+   }
+ }},
+
+/* ---------- Fast 10, 100 oder 1000 ---------- */
+{id:"FN", code:"", title:"Fast 10, 100 oder 1000", ic:"🎯", c:"#13a36b", info:"Mit der runden Zahl rechnen und dann korrigieren", tb:"TB S. 61–62 · AH S. 20",
+ help:()=>`<p>Ist eine Zahl <b>fast 10, 100 oder 1000</b>? Rechne mit der runden Zahl und korrigiere.</p>
+   <p><b>99 · 4.6</b> = 100 · 4.6 − 4.6 = 460 − 4.6 = <b>455.4</b></p>
+   <p><b>9 · 3.25</b> = 10 · 3.25 − 3.25 = 32.5 − 3.25 = <b>29.25</b></p>
+   <p><b>101 · 2.7</b> = 100 · 2.7 + 2.7 = 270 + 2.7 = <b>272.7</b></p>`,
+ /* Aufwärmen: 99 · 6 */
+ warm(){
+   const d = rnd(2,9), erg = 99*d;
+   return Object.assign(rechne([99,d],["*"], erg, "Rechne geschickt.", ol([`99 · ${d} = 100 · ${d} − ${d}`, `${100*d} − ${d} = <b>${erg}</b>`])), {text:"Aufwärmen: "+rz([99,d],["*"])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const f = pick(lv===1 ? [9, 99, 11, 101] : lv===2 ? [99, 999, 101, 9, 1001] : [49, 98, 990, 51, 19, 199]);
+     const x = lv===1 ? pick([dz(1,9,1), dz(1,9,2), rnd(3,9)]) : lv===2 ? dz(1,9,2) : dz(1,99,2);
+     if(f===11 && !(x < 10)) continue;
+     const erg = malE(f, x); if(!hat3(erg)) continue;
+     /* Zerlegen: f = rund ± k */
+     const R = f===19 ? 20 : f===49 || f===51 ? 50 : f===98 ? 100 : f===199 ? 200 : f===990 ? 1000 : [9,11].includes(f) ? 10 : [99,101].includes(f) ? 100 : 1000;
+     const k = f - R, Rx = malE(R, x), kx = malE(Math.abs(k), x);
+     const schritte = [`${zahl(f)} · ${zahl(x)} = ${zahl(R)} · ${zahl(x)} ${k<0?"−":"+"} ${Math.abs(k)===1 ? zahl(x) : `${zahl(Math.abs(k))} · ${zahl(x)}`}`,
+       `${zahl(R)} · ${zahl(x)} = ${zahl(Rx)}`].concat(Math.abs(k)>1 ? [`${zahl(Math.abs(k))} · ${zahl(x)} = ${zahl(kx)}`] : [], [`${zahl(Rx)} ${k<0?"−":"+"} ${zahl(kx)} = <b>${zahl(erg)}</b>`]);
+     const z = Math.random()<.5 ? [f, x] : [x, f];
+     return rechne(z, ["*"], erg, "Wähle ein geeignetes Vorgehen und rechne aus.", ol(schritte));
+   }
+ }},
+
+/* ---------- Mit 5, 25 und 50 ---------- */
+{id:"FH", code:"", title:"Mit 5, 25 und 50", ic:"✌️", c:"#e0732b", info:"Mal 5 = mal 10 und halbieren · halbieren und verdoppeln", tb:"TB S. 61, 63 · AH S. 18, 20",
+ help:()=>`<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p>
+   <p><b>Mal 50</b>: mal 100, dann durch 2 · <b>Mal 25</b>: mal 100, dann durch 4</p>
+   <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p>
+   <p><b>Halbieren und verdoppeln:</b> 8 · 4.25 = 4 · 8.5 = 2 · 17 = <b>34</b></p>`,
+ /* Aufwärmen: 5 · gerade Zahl */
+ warm(){
+   const x = rnd(6,49)*2, erg = 5*x;
+   return Object.assign(rechne([5,x],["*"], erg, "Rechne geschickt.", ol([`10 · ${x} = ${10*x}`, `${10*x} : 2 = <b>${zahl(erg)}</b>`])), {text:"Aufwärmen: "+rz([5,x],["*"])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const art = pick(lv===1 ? ["mal5","mal50","durch5"] : lv===2 ? ["mal500","mal50","durch50","mal25","halbieren"] : ["mal125","durch25","durch500","halbieren"]);
+     let a, b, op, schritte;
+     if(art==="mal5" || art==="mal50" || art==="mal500"){
+       const f = art==="mal5" ? 5 : art==="mal50" ? 50 : 500, x = art==="mal5" ? dz(1,9,2) : art==="mal50" ? pick([dz(1,99,1), dz(1,9,2)]) : dz(0,9,pick([2,3]));
+       const erg = malE(f, x); if(!hat3(erg) || erg <= 0) continue;
+       a = f; b = x; op = "*";
+       schritte = [`${zahl(f*2)} · ${zahl(x)} = ${zahl(malE(f*2, x))}`, `${zahl(malE(f*2, x))} : 2 = <b>${zahl(erg)}</b>`];
+       const z = Math.random()<.5 ? [a,b] : [b,a];
+       return rechne(z, [op], erg, "Rechne geschickt.", ol([`${zahl(f)} = ${zahl(f*2)} : 2`].concat(schritte)));
+     }
+     if(art==="mal25" || art==="mal125"){
+       const f = art==="mal25" ? 25 : 125, n = f===25 ? 4 : 8, x = dz(1,19,2), erg = malE(f, x);
+       if(!hat3(erg)) continue;
+       const H = f===25 ? 100 : 1000, Hx = malE(H, x);
+       const z = Math.random()<.5 ? [f,x] : [x,f];
+       return rechne(z, ["*"], erg, "Rechne geschickt.", ol([`${f} = ${zahl(H)} : ${n}`, `${zahl(H)} · ${zahl(x)} = ${zahl(Hx)}`, `${zahl(Hx)} : ${n} = <b>${zahl(erg)}</b>`]));
+     }
+     if(art==="durch5" || art==="durch50" || art==="durch25" || art==="durch500"){
+       const d = art==="durch5" ? 5 : art==="durch50" ? 50 : art==="durch25" ? 25 : 500;
+       const x = art==="durch5" ? dz(10,99,1) : art==="durch50" ? dz(100,999,1) : art==="durch25" ? dz(10,99,1) : dz(10,99,1);
+       const erg = durchE(x, d); if(!hat3(erg)) continue;
+       const H = d===5 ? 10 : d===50 ? 100 : d===25 ? 100 : 1000, n = H/d, h = durchE(x, H);
+       return rechne([x,d], [":"], erg, "Rechne geschickt.", ol([`: ${d} ist das Gleiche wie : ${zahl(H)} und dann · ${n}`, `${zahl(x)} : ${zahl(H)} = ${zahl(h)}`, `${zahl(h)} · ${n} = <b>${zahl(erg)}</b>`]));
+     }
+     /* halbieren und verdoppeln: 8 · 19.25 = 4 · 38.5 = 2 · 77 = 154 */
+     const f = pick([4,8,16]), y = pick([rnd(11,49), dz(1,19,1)]);
+     const x = exakt(y / f * pick([1,2]));   // so, dass am Schluss eine einfache Rechnung bleibt
+     if(!hat3(x) || x < 1 || stellen(x) < 1) continue;
+     const erg = malE(f, x); if(!hat3(erg)) continue;
+     const kette = []; let p = f, q = x;
+     while(p > 2 && hat3(q*2)){ p = p/2; q = exakt(q*2); kette.push(`${p} · ${zahl(q)}`); }
+     if(!kette.length) continue;
+     return rechne([f, x], ["*"], erg, "Halbiere den einen Faktor und verdopple den anderen, bis du das Resultat im Kopf ausrechnen kannst.", ol([`${f} · ${zahl(x)} = ${kette.join(" = ")}`, `${kette[kette.length-1]} = <b>${zahl(erg)}</b>`]));
+   }
+ }},
+
+/* ---------- Gleiche Faktoren zusammenfassen (erweitert) ---------- */
+{id:"FD", code:"", erw:true, title:"Gleiche Zahlen zusammenfassen", ic:"🧩", c:"#a05a00", info:"Rechnungen mit der gleichen Zahl geschickt zusammenfassen", tb:"TB S. 63",
+ help:()=>`<p>Kommt in mehreren Rechnungen die <b>gleiche Zahl</b> vor, kannst du zusammenfassen:</p>
+   <p><b>(17 · 0.46) + (33 · 0.46)</b> = 50 · 0.46 = <b>23</b></p>
+   <p><b>(64.8 : 4) − (4.8 : 4)</b> = 60 : 4 = <b>15</b></p>
+   <p>Achte auf + und −: <b>(108 · 2.5) − (8 · 2.5)</b> = 100 · 2.5 = <b>250</b></p>`,
+ gen(lv){
+   for(let t=0; t<400; t++){
+     let K, erg, schritte;
+     const art = pick(lv===1 ? ["malPlus","malMinus"] : lv===2 ? ["durchPlus","durchMinus","drei"] : ["dreiDoppel","vertauscht","drei"]);
+     if(art==="malPlus" || art==="malMinus" || art==="vertauscht"){
+       const S = pick([10,20,50,100]), x = dz(0,9,2);
+       let a, b;
+       if(art==="malMinus"){ b = rnd(2, 40); a = S + b; } else { a = rnd(3, S-3); b = S - a; }
+       if(a===b) continue;
+       const ops = [art==="malMinus" ? "-" : "+"];
+       K = klammer(art==="vertauscht" ? [[a,"*",x],[x,"*",b]] : [[a,"*",x],[b,"*",x]], ops);
+       erg = malE(S, x); if(!hat3(erg)) continue;
+       schritte = [`Beide Male kommt <b>${zahl(x)}</b> vor: ${a} ${OPS[ops[0]]} ${b} = ${S}`, `${S} · ${zahl(x)} = <b>${zahl(erg)}</b>`];
+     } else if(art==="durchPlus" || art==="durchMinus"){
+       const d = pick([2,4,5,8]), S = d * pick([5,10,15,20,25]) ;
+       const a = dz(1, S-1, pick([1,2])), b = exakt(art==="durchPlus" ? S - a : a - S);
+       if(b <= 0 || !hat3(b) || a===b) continue;
+       const ops = [art==="durchPlus" ? "+" : "-"];
+       K = klammer([[a,":",d],[b,":",d]], ops);
+       erg = exakt(S/d);
+       schritte = [`Beide Male wird durch <b>${d}</b> geteilt: ${zahl(a)} ${OPS[ops[0]]} ${zahl(b)} = ${S}`, `${S} : ${d} = <b>${zahl(erg)}</b>`];
+     } else if(art==="drei"){
+       const S = pick([10,20,100]), x = dz(0,9,pick([1,2])), c = rnd(5,60), a = rnd(5, S+c-5), b = S + c - a;
+       if(b <= 0 || a===b || b===c || a===c) continue;
+       K = klammer([[a,"*",x],[b,"*",x],[c,"*",x]], ["+","-"]);
+       erg = malE(S, x); if(!hat3(erg)) continue;
+       schritte = [`Jedes Mal kommt <b>${zahl(x)}</b> vor: ${a} + ${b} − ${c} = ${S}`, `${S} · ${zahl(x)} = <b>${zahl(erg)}</b>`];
+     } else {     /* dreiDoppel: (a · 2y) + (b · y) − (c · y) – die erste Zahl zuerst umformen */
+       const y = dz(0,0,2), S = pick([10,20,100]), a = rnd(5,30), c = rnd(5,40), b = S + c - 2*a;
+       if(b <= 0 || b===c) continue;
+       const y2 = exakt(2*y);
+       K = klammer([[a,"*",y2],[b,"*",y],[c,"*",y]], ["+","-"]);
+       erg = malE(S, y); if(!hat3(erg)) continue;
+       schritte = [`Forme um: ${a} · ${zahl(y2)} = ${2*a} · ${zahl(y)} (halbieren und verdoppeln)`, `Jetzt kommt überall <b>${zahl(y)}</b> vor: ${2*a} + ${b} − ${c} = ${S}`, `${S} · ${zahl(y)} = <b>${zahl(erg)}</b>`];
+     }
+     return {type:"input", html:frage("Fasse zuerst zusammen. Versuche dann, das Resultat im Kopf auszurechnen."), lead:rechnung(K.text), answer:erg, k:[K.key],
+       text:K.text, show:zahl(erg), explain:ol(schritte)};
+   }
+ }},
+];
+
+trainerStart();
+</script>
+</body>
+</html>

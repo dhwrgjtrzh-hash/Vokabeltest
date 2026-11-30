@@ -1,7 +1,8 @@
 /* =====================================================================
    Lernportal 6b – gemeinsame Grundlage der Mathe-Trainer
    (ab den Matheplänen «Proportionalität», «Umgekehrte Proportionalität»,
-   «Wertepaare und Wertetabellen»)
+   «Wertepaare und Wertetabellen»; seit 30.11.2026 auch «Addieren und Subtrahieren»,
+   «Multiplizieren und Dividieren», «Überschlagen», «Flexibel rechnen» – dazu mathe-rechnen.js)
 
    Gleicher Ablauf wie die bisherigen Mathe-Trainer:
    - Anmeldung nur mit der Glückszahl (1 bis 21), nie mit einem Namen
@@ -33,7 +34,7 @@
    Jeder Trainer legt vor dem Start fest:
      UEBUNG       Name des Matheplans (so heisst er auch im Lernportal und in der Station)
      START_NOTE   Hinweis auf der Startseite
-     GOALS        Lernziele mit gen(lv) → Aufgabe
+     GOALS        Lernziele mit gen(lv) → Aufgabe (type: input, time, tab, frac, choice, felder = Felder stehen schon im HTML)
      SPERRE       Kennzeichen von Aufgaben aus der Lernzielkontrolle (kommen nie vor)
    und ruft dann trainerStart() auf.
    ===================================================================== */
@@ -337,6 +338,8 @@ function draw(){
     body = t.html + tabHtml(t);
   }else if(t.type==="frac"){
     body = t.html + `<div class="fd">${t.lead?`<span class="big" style="margin:0">${t.lead}</span><span class="eq">=</span>`:""}${fracInput("a0","a1")}</div>`;
+  }else if(t.type==="felder"){
+    body = t.html;                       // Eingabefelder stehen schon in der Aufgabe (z. B. Dezimalpunkte setzen); geprüft wird wie bei «tab»
   }else if(t.type==="choice"){
     needsCheck = false;
     body = t.html + `<div class="cmpbtns ${t.words?"words":""} ${t.lang?"lang":""}">${t.options.map((o,j)=>`<button data-c="${j}">${o.label}</button>`).join("")}</div>`;
@@ -469,7 +472,7 @@ function check(choice, btn){
     ok = res.every(Boolean);
     given = t.type==="frac" ? `${inputs[0].value.trim()}/${inputs[1].value.trim()}`
       : inputs.map(el=>el.value.trim()).join(" | ");
-    if(t.type==="tab" && !ok){ const n = res.filter(Boolean).length; if(n) extra = `${n} von ${res.length} Feldern stimmen. Die roten Felder sind falsch.`; }
+    if((t.type==="tab" || t.type==="felder") && !ok){ const n = res.filter(Boolean).length; if(n) extra = `${n} von ${res.length} Feldern stimmen. Die roten Felder sind falsch.`; }
   }
   finish(ok, given, extra);
 }

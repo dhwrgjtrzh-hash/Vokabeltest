@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="de-CH" data-fach="mathe" data-trainer="mathe" data-rechnen>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Addieren und Subtrahieren</title>
+<link rel="icon" type="image/png" href="icons/icon-addieren-subtrahieren-64.png">
+<link rel="apple-touch-icon" href="icons/icon-addieren-subtrahieren-180.png">
+<link rel="stylesheet" href="mathe-trainer.css">
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="back lp-zurueck" href="./#mathe">‹ Lernportal</a>
+    <div class="logo lp-logo">+ −</div>
+    <h1 class="grow lp-titel"><small>Mathe</small>Addieren und Subtrahieren</h1>
+    <button class="pill" id="pill" type="button" title="Andere Glückszahl eingeben" hidden></button>
+  </header>
+  <main id="app"></main>
+</div>
+<script src="tipp-schutz.js" data-knoepfe=".cmpbtns button"></script>
+<script src="mathe-trainer.js"></script>
+<script src="mathe-rechnen.js"></script>
+<script>
+/* Matheplan 12 «Addieren und Subtrahieren» (LZK 6.5) – Themenbuch S. 48–51, Arbeitsheft S. 3–7.
+   Kompetent sein: 1. bei einer Rechnung mit Dezimalzahlen ein geeignetes Vorgehen wählen,
+   2. fehlende Dezimalpunkte bei Additionen und Subtraktionen ergänzen.
+   Aufgaben aus der LZK 6.5, dem Beweis und dem Kompetenznachweis kommen nie vor (SPERRE in mathe-rechnen.js). */
+const UEBUNG = "Addieren und Subtrahieren";
+const START_NOTE = "Schreibe nur die Zahl ins Feld. Dezimalzahlen mit Punkt oder Komma, zum Beispiel 7.5 oder 7,5.";
+
+/* ===== Bausteine ===== */
+/* Aufgabe «Rechne aus» mit einem Feld */
+function rechne(zahlen, ops, erg, frageText, explain, extra){
+  const r = rz(zahlen, ops);
+  return Object.assign({type:"input", html:frage(frageText), lead:rechnung(r), answer:erg, k:[kk(zahlen, ops)], text:r, show:zahl(erg), explain}, extra||{});
+}
+/* Im Kopf: Weg Schritt für Schritt (Ganze, dann der Rest – oder in Hundertsteln/Tausendsteln) */
+function kopfWeg(a, op, b, erg){
+  const s = Math.max(stellen(a), stellen(b)), E = 10**s, einheit = ["", "Zehnteln", "Hundertsteln", "Tausendsteln"][s];
+  if(a < 1 && b < 1 && s >= 2){
+    const A = Math.round(a*E), B = Math.round(b*E), C = op==="+" ? A+B : A-B;
+    return ol([`Rechne in ${einheit}: ${zahl(a)} = ${A} ${einheit.replace(/n$/,"")}, ${zahl(b)} = ${B} ${einheit.replace(/n$/,"")}.`,
+      `${A} ${OPS[op]} ${B} = ${C}`, `${C} ${einheit.replace(/n$/,"")} = <b>${zahl(erg)}</b>`]);
+  }
+  const ga = Math.floor(a), gb = Math.floor(b), fa = exakt(a-ga), fb = exakt(b-gb);
+  if(op==="+"){
+    if(!fa || !fb) return ol([`${zahl(ga)} + ${zahl(gb)} = ${zahl(ga+gb)} (die Ganzen)`, `${zahl(ga+gb)} + ${zahl(exakt(fa+fb))} = <b>${zahl(erg)}</b>`]);
+    if(!gb) return ol([`Zuerst die Stellen nach dem Punkt: ${zahl(fa)} + ${zahl(fb)} = ${zahl(exakt(fa+fb))}`, `Dann die Ganzen dazu: ${zahl(ga)} + ${zahl(exakt(fa+fb))} = <b>${zahl(erg)}</b>`]);
+    return ol([`Ganze: ${zahl(ga)} + ${zahl(gb)} = ${zahl(ga+gb)}`, `Rest: ${zahl(fa)} + ${zahl(fb)} = ${zahl(exakt(fa+fb))}`, `Zusammen: ${zahl(ga+gb)} + ${zahl(exakt(fa+fb))} = <b>${zahl(erg)}</b>`]);
+  }
+  if(!fa && !gb){   // 2 − 0.48: bis zur nächsten ganzen Zahl ergänzen
+    const bis1 = exakt(1-b);
+    return ol([`Ergänze ${zahl(b)} bis 1: ${zahl(b)} + ${zahl(bis1)} = 1`, a > 1 ? `Bis ${zahl(a)} fehlen noch ${zahl(a-1)}: ${zahl(bis1)} + ${zahl(a-1)} = <b>${zahl(erg)}</b>` : `Also: 1 − ${zahl(b)} = <b>${zahl(erg)}</b>`]);
+  }
+  if(!gb) return ol([`${zahl(a)} − ${zahl(b)} = <b>${zahl(erg)}</b>`, `Kontrolle: ${zahl(erg)} + ${zahl(b)} = ${zahl(a)} ✓`]);
+  if(!fb) return ol([`${zahl(a)} − ${zahl(gb)} = <b>${zahl(erg)}</b>`]);
+  const z = exakt(a-gb);
+  return ol([`Zuerst die Ganzen abziehen: ${zahl(a)} − ${zahl(gb)} = ${zahl(z)}`, `Dann den Rest: ${zahl(z)} − ${zahl(fb)} = <b>${zahl(erg)}</b>`, `Kontrolle: ${zahl(erg)} + ${zahl(b)} = ${zahl(a)} ✓`]);
+}
+/* Überschlag mit ganzen Zahlen (oder Zehnteln bei kleinen Zahlen) */
+function ueberschlagText(zahlen, ops){
+  const p = Math.max(...zahlen) < 2 ? 0.1 : 1;
+  const g = zahlen.map(z=>rundAuf(z, p));
+  let w = g[0]; ops.forEach((o,i)=>{ w = o==="+" ? exakt(w+g[i+1]) : exakt(w-g[i+1]); });
+  return `Überschlag: ${rz(g, ops)} = ${zahl(w)}`;
+}
+/* Schriftlich untereinander mit Überschlag */
+function schriftlichWeg(zahlen, ops, erg){
+  const z = zahlen.map((x,i)=>({z:x, op: i ? ops[i-1] : ""}));
+  return `<p>${ueberschlagText(zahlen, ops)}</p><p>Schriftlich: <b>Dezimalpunkt unter Dezimalpunkt</b>, leere Stellen mit 0 auffüllen.</p>${untereinander(z, erg)}`;
+}
+/* Ziffern einer Zahl ohne Punkt (Dezimalpunkte setzen) */
+const ziffern = x => roh(x).replace(".","");
+/* Alle Möglichkeiten, in eine Ziffernfolge einen Punkt zu setzen (oder keinen): Werte in Millionsteln */
+function platzierungen(s){
+  const out = [];
+  if(s[0] !== "0" || s.length === 1) out.push(+s * 1e6);
+  for(let i=1; i<s.length; i++){
+    const g = s.slice(0,i), f = s.slice(i);
+    if((g.length > 1 && g[0] === "0") || f.endsWith("0") || f.length > 5) continue;
+    out.push(+g*1e6 + (+f)*10**(6-f.length));
+  }
+  return out;
+}
+/* Wie viele Möglichkeiten gibt es, die Punkte so zu setzen, dass die Rechnung stimmt? (nur eindeutige Aufgaben) */
+function loesungen(zahlen, ops, erg){
+  const P = zahlen.map(z=>platzierungen(ziffern(z))), ziel = Math.round(erg*1e6);
+  let n = 0;
+  const geh = (i, w) => { if(i === P.length){ if(w === ziel) n++; return; } P[i].forEach(v=>geh(i+1, i===0 ? v : ops[i-1]==="+" ? w+v : w-v)); };
+  geh(0, 0);
+  return n;
+}
+/* Ziffern eines Resultats mit verschobenem Punkt als Text (ohne Tausender-Zeichen) */
+function mitPunkt(s, nachkomma){
+  if(nachkomma <= 0) return s + "0".repeat(-nachkomma);
+  const g = s.slice(0, s.length - nachkomma) || "0";
+  return (g.length < 1 ? "0" : g.replace(/^0+(?=\d)/,"")) + "." + s.slice(s.length - nachkomma).padStart(nachkomma, "0");
+}
+/* zwei Zahlen mit + oder − zufällig, Resultat positiv */
+function paar(fa, fb, minus){ for(let i=0;i<200;i++){ const a = fa(), b = fb(); if(minus && a <= b) continue; return [a, b]; } return null; }
+
+/* ===== Lernziele ===== */
+const GOALS = [
+/* ---------- Im Kopf rechnen ---------- */
+{id:"AK", code:"", title:"Im Kopf rechnen", ic:"🧠", c:"#2f5bea", info:"Dezimalzahlen im Kopf addieren und subtrahieren", tb:"TB S. 51 · AH S. 3–4",
+ help:()=>`<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p>
+   <p><b>4.6 + 2.7</b>: 4 + 2 = 6 · 0.6 + 0.7 = 1.3 · 6 + 1.3 = <b>7.3</b></p>
+   <p><b>9.2 − 3.4</b>: zuerst die Ganzen: 9.2 − 3 = 6.2 · dann den Rest: 6.2 − 0.4 = <b>5.8</b></p>
+   <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>`,
+ /* Aufwärmen: Zehntel ohne Übergang */
+ warm(){
+   const minus = Math.random()<.5;
+   const a = rnd(2,7), p = rnd(minus?2:1, minus?9:7);
+   const b = minus ? rnd(1, a-1) : rnd(1, 9-a), q = minus ? rnd(1, p) : rnd(1, 9-p);
+   const x = exakt(a+p/10), y = exakt(b+q/10), erg = minus ? exakt(x-y) : exakt(x+y);
+   if(minus && p===q) return this.warm();
+   const r = rz([x,y],[minus?"-":"+"]);
+   return {type:"input", html:frage("Rechne im Kopf."), lead:rechnung(r), answer:erg, k:[kk([x,y],[minus?"-":"+"])],
+     text:"Aufwärmen: "+r, show:zahl(erg),
+     explain: ol([`Ganze: ${a} ${OPS[minus?"-":"+"]} ${b} = ${minus?a-b:a+b}`, `Zehntel: ${zahl(p/10)} ${OPS[minus?"-":"+"]} ${zahl(q/10)} = ${zahl(minus?(p-q)/10:(p+q)/10)}`, `Zusammen: <b>${zahl(erg)}</b>`])};
+ },
+ gen(lv){
+   for(let t=0; t<300; t++){
+     const art = pick(lv===1 ? ["zehntel","zehntel","hundertstel","ganzeMinus"]
+                    : lv===2 ? ["zehntel","hundertstel","ganzeMinus","tausendstel","gemischt"]
+                    : ["einsMinus","doppelt","tausendstel2","ganzeMinus2","gemischt"]);
+     let a, b, op;
+     if(art==="zehntel"){                       // 3.7 + 2.6 · 8.2 − 3.5 (mit Übergang)
+       op = pick(["+","-"]);
+       const p = rnd(1,9), q = op==="+" ? rnd(10-p, 9) : rnd(p+1 > 9 ? 9 : p+1, 9);
+       if(op==="-" && q<=p) continue;
+       const ga = lv===1 ? rnd(2,9) : rnd(4,19), gb = lv===1 ? rnd(1, op==="-" ? ga-1 : 9) : rnd(1, op==="-" ? Math.min(9, ga-1) : 9);
+       a = exakt(ga+p/10); b = exakt(gb+q/10);
+     } else if(art==="hundertstel"){            // 0.36 + 0.47 · 0.82 − 0.35
+       op = pick(["+","+","-"]);
+       const A = nichtNull(11, 89), B = nichtNull(11, 89);
+       if(op==="+" && (A%10)+(B%10) < 10) continue;     // mit Übergang bei den Hundertsteln
+       if(op==="+" && lv===1 && A+B >= 100) continue;
+       if(op==="-" && (A <= B || A%10 >= B%10)) continue;  // mit Übergang
+       a = A/100; b = B/100;
+     } else if(art==="ganzeMinus"){             // 9 − 4.6 · 12 − 6.3
+       op = "-"; const n = lv===1 ? rnd(3,10) : rnd(8,20); a = n; b = exakt(rnd(1, n-1) + rnd(1,9)/10);
+     } else if(art==="tausendstel"){            // 0.218 − 0.043 · 0.307 + 0.058
+       op = pick(["-","-","+"]);
+       const A = rnd(102, 489), B = rnd(11, 89);
+       if(A%10===0 || B%10===0) continue;
+       if(op==="-" && (A%10 >= B%10)) continue;         // Übergang bei den Tausendsteln
+       if(op==="+" && (A%10)+(B%10) < 10) continue;
+       a = A/1000; b = B/1000;
+     } else if(art==="gemischt"){               // 6.35 − 0.08 · 3.7 + 0.45
+       op = pick(["+","-"]);
+       a = op==="-" ? dz(2, 12, 2) : dz(2, 12, 1); b = op==="-" ? nichtNull(1, 9)/100 : nichtNull(11, 89)/100;
+       if(op==="-" && Math.round(a*100)%10 >= Math.round(b*100)) continue;
+     } else if(art==="einsMinus"){              // 1 − 0.375 · 2 − 0.48
+       op = "-"; a = rnd(1,3); b = pick([nichtNull(101, 899)/1000, nichtNull(11, 89)/100]);
+     } else if(art==="doppelt"){                // 9.95 + 0.07 · 4.98 + 0.35
+       op = "+"; a = exakt(rnd(2,19) + pick([95,96,97,98,99])/100); b = nichtNull(11, 89)/100;
+       if(Math.round(b*100) < 100 - Math.round((a%1)*100)) continue;
+     } else if(art==="tausendstel2"){           // 0.6 − 0.045 · 0.4 − 0.125
+       op = "-"; a = rnd(2,9)/10; b = nichtNull(11, 199)/1000; if(b >= a) continue;
+     } else {                                   // ganzeMinus2: 10 − 3.25 · 15 − 7.68
+       op = "-"; a = rnd(5,20); b = dz(1, a-2, 2);
+     }
+     if(op==="-" && b >= a) continue;
+     const erg = op==="+" ? exakt(a+b) : exakt(a-b);
+     if(!hat3(erg) || erg <= 0) continue;
+     return rechne([a,b], [op], erg, "Rechne im Kopf.", kopfWeg(a, op, b, erg));
+   }
+ }},
+
+/* ---------- Geeignetes Vorgehen ---------- */
+{id:"AV", code:"", title:"Geeignetes Vorgehen", ic:"🧭", c:"#d6336c", info:"Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen", tb:"TB S. 48–50 · AH S. 6–7",
+ help:()=>`<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p>
+   <p><b>Mit Notizen:</b> 23.46 + 5.38 → 23 + 5 = 28 · 0.46 + 0.38 = 0.84 · 28 + 0.84 = <b>28.84</b></p>
+   <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p>
+   ${untereinander([{z:41.6,op:""},{z:7.258,op:"+"}], 48.858)}
+   <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>`,
+ /* Aufwärmen: zwei Zahlen mit einer Stelle nach dem Punkt, ohne Übergang */
+ warm(){
+   const minus = Math.random()<.5;
+   const T = rnd(2,6), U = minus ? rnd(5,9) : rnd(1,4), p = minus ? rnd(5,9) : rnd(1,4);
+   const u = minus ? rnd(1,U) : rnd(1, 9-U), q = minus ? rnd(1, p-1) : rnd(1, 9-p);      // ohne Übergang
+   const a = exakt(T*10 + U + p/10), b = exakt(u + q/10);
+   const ops = [minus?"-":"+"], erg = minus ? exakt(a-b) : exakt(a+b);
+   const r = rz([a,b], ops);
+   return {type:"input", html:frage("Rechne aus."), lead:rechnung(r), answer:erg, k:[kk([a,b],ops)], text:"Aufwärmen: "+r, show:zahl(erg),
+     explain: `<p>Schreibe die Zahlen untereinander – Punkt unter Punkt:</p>${untereinander([{z:a,op:""},{z:b,op:ops[0]}], erg)}`};
+ },
+ gen(lv){
+   for(let t=0; t<300; t++){
+     let a, b, c = null, ops;
+     const art = pick(lv===1 ? ["gleich","gleich","gleich2"] : lv===2 ? ["drei2","minus2","minusAuff","hundert1","auffuellen"] : ["rund","dreiZahlen","minusGross","auffuellen"]);
+     if(art==="gleich"){ ops = [pick(["+","-"])]; a = dz(12, 89, 1); b = dz(11, 79, 1); }
+     else if(art==="gleich2"){ ops = [pick(["+","-"])]; a = dz(12, 89, 2); b = dz(11, 79, 2); }
+     else if(art==="drei2"){ ops = ["+"]; a = dz(10, 79, 3); b = dz(10, 79, 2); }              // 14.365 + 53.57
+     else if(art==="minus2"){ ops = ["-"]; a = dz(100, 199, 2); b = dz(11, 89, 2); }           // 125.47 − 33.32
+     else if(art==="minusAuff"){ ops = ["-"]; a = dz(20, 69, 3); b = dz(5, 19, pick([1,2])); } // 25.015 − 17.08
+     else if(art==="hundert1"){ ops = ["+"]; a = dz(100, 899, 1); b = dz(1, 9, 3); }           // 102.4 + 6.97
+     else if(art==="auffuellen"){ ops = ["-"]; a = dz(20, 79, 1); b = dz(3, 15, 3); }          // 40.2 − 7.385
+     else if(art==="rund"){ ops = ["-"]; a = pick([10, 20, 50, 100]); b = dz(Math.max(1, a/10), a*0.7, pick([2,3])); }   // 100 − 21.809
+     else if(art==="dreiZahlen"){ ops = ["+","+"]; a = dz(1, 9, 2); b = dz(0, 0, 3); c = dz(10, 49, 2); }              // 7.38 + 0.931 + 26.09
+     else { ops = ["-"]; a = dz(200, 599, 2); b = dz(100, 199, 3); }                                                 // 306.58 − 128.705
+     if(lv===1 && ops[0]==="-" && a <= b) [a, b] = [b, a];
+     const zahlen = c===null ? [a, b] : [a, b, c];
+     let erg = zahlen[0]; ops.forEach((o,i)=>{ erg = o==="+" ? exakt(erg+zahlen[i+1]) : exakt(erg-zahlen[i+1]); });
+     if(erg <= 0 || !hat3(erg)) continue;
+     return rechne(zahlen, ops, erg, "Wähle ein geeignetes Vorgehen und rechne aus.", schriftlichWeg(zahlen, ops, erg));
+   }
+ }},
+
+/* ---------- Dezimalpunkte ergänzen ---------- */
+{id:"DP", code:"", title:"Dezimalpunkte ergänzen", ic:"🔹", c:"#13a36b", info:"Den fehlenden Dezimalpunkt mit einem Überschlag richtig setzen", tb:"TB S. 49 · AH S. 5",
+ help:()=>`<p>Mach zuerst einen <b>Überschlag</b>. Er sagt dir, wie gross das Resultat ungefähr ist.</p>
+   <p><b>27.3 + 8.416 = 35716</b> → Überschlag: 27 + 8 = 35 → der Punkt kommt nach 35: <b>35.716</b></p>
+   <p>Fehlen die Punkte links vom Gleichheitszeichen, schau dir das Resultat an:<br>
+   <b>4 1 6 + 2 3 5 = 6.51</b> → Das Resultat ist etwa 6.5, also müssen die beiden Zahlen klein sein. Das Resultat hat Hundertstel.<br>
+   → <b>4.16 + 2.35 = 6.51</b> ✓</p>`,
+ /* Aufwärmen: Wo gehört der Punkt hin? Kleine Zahlen, drei Möglichkeiten */
+ warm(){
+   const a = exakt(rnd(1,6)+rnd(1,4)/10), b = exakt(rnd(1,3)+rnd(1,4)/10), erg = exakt(a+b);
+   const werte = [exakt(erg/10), erg, exakt(erg*10)];
+   return {type:"choice", html:frage("Welches Resultat ist richtig?")+`<p class="rechnung">${rz([a,b],["+"])} = ?</p>`,
+     options:werte.map(w=>({label:roh(w)})), answer:1, k:[kk([a,b],["+"])],
+     text:`Aufwärmen: ${rz([a,b],["+"])} = ? (${werte.map(roh).join(" / ")})`, show:roh(erg),
+     explain:`<p>${ueberschlagText([a,b],["+"])} – das Resultat ist etwas mehr als ${zahl(Math.floor(a)+Math.floor(b))}.</p><p>${rz([a,b],["+"])} = <b>${roh(erg)}</b></p>`};
+ },
+ gen(lv){
+   for(let t=0; t<500; t++){
+     /* Stufe 1: Punkt im Resultat wählen · Stufe 2: Resultat mit Punkt schreiben oder zwei Zahlen links · Stufe 3: drei Zahlen links */
+     const art = lv===1 ? "wahl" : lv===2 ? pick(["schreiben","links2","links2"]) : pick(["links3","links3","schreiben"]);
+     if(art==="wahl" || art==="schreiben"){
+       const op = pick(["+","-"]);
+       let a = dz(10, 99, pick([1,2,3])), b = dz(1, 99, pick([1,2,3]));
+       if(stellen(a)===stellen(b)) continue;
+       if(op==="-" && a <= b) [a, b] = [b, a];
+       const erg = op==="+" ? exakt(a+b) : exakt(a-b);
+       if(erg < 1 || !hat3(erg) || ganz(erg)) continue;
+       const s = ziffern(erg), n = stellen(erg);
+       const r = rz([a,b],[op]);
+       const explain = `<p>${ueberschlagText([a,b],[op])} → das Resultat ist ungefähr ${zahl(rundAuf(erg,1))}.</p><p>${r} = <b>${roh(erg)}</b></p>`;
+       const html = frage(`Die Ziffern im Resultat stimmen. Es fehlt aber der Dezimalpunkt.`)+`<p class="rechnung">${r} = <span class="ung">${s}</span></p>`;
+       if(art==="schreiben") return {type:"input", html: html+frage("Schreibe das Resultat mit Dezimalpunkt."), answer:erg, k:[kk([a,b],[op])],
+         text:`${r} = ${s} (Dezimalpunkt im Resultat)`, show:roh(erg), explain};
+       /* drei Möglichkeiten: der richtige Punkt und daneben (höchstens 3 Stellen nach dem Punkt) */
+       const w0 = rnd(Math.max(0, n-2), Math.min(n, 1));
+       const opt = [w0, w0+1, w0+2].filter(x=>x <= s.length);
+       if(opt.length < 3) continue;
+       const labels = opt.map(x=>mitPunkt(s, x)).sort((p,q)=>+p - +q);
+       if(new Set(labels).size < 3 || labels.some(l=>/\.\d*0$/.test(l))) continue;
+       return {type:"choice", html: html+frage("Welches Resultat ist richtig?"), options:labels.map(l=>({label:l})), answer:labels.indexOf(roh(erg)), k:[kk([a,b],[op])],
+         text:`${r} = ${s} (${labels.join(" / ")})`, show:roh(erg), explain};
+     }
+     /* Punkte links vom Gleichheitszeichen setzen (wie in der LZK) */
+     const drei = art==="links3", ops = drei ? pick([["+","+"],["-","-"],["-","+"],["+","-"]]) : [pick(["+","+","-"])];
+     const zahlen = [];
+     for(let i=0; i<ops.length+1; i++) zahlen.push(dz(i===0 && ops[0]==="-" ? 20 : 1, i===0 && ops[0]==="-" ? 999 : 99, pick([0,1,1,2,2,3])));
+     if(zahlen.some(z=>ziffern(z).length < 2 || ziffern(z).length > 5 || ziffern(z).endsWith("0"))) continue;
+     if(zahlen.every(z=>stellen(z)===0)) continue;
+     let erg = zahlen[0]; ops.forEach((o,i)=>{ erg = o==="+" ? exakt(erg+zahlen[i+1]) : exakt(erg-zahlen[i+1]); });
+     if(erg <= 0 || !hat3(erg) || ganz(erg)) continue;
+     if(loesungen(zahlen, ops, erg) !== 1) continue;
+     const felder = zahlen.map((z,i)=>(i ? `<span class="opz">${OPS[ops[i-1]]}</span>` : "") + `<input class="ans" id="a${i}" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${ziffern(z)}" aria-label="${ziffern(z)} mit Dezimalpunkt">`).join("");
+     const ohne = zahlen.map(ziffern).map((x,i)=>(i ? OPS[ops[i-1]]+" " : "")+x).join(" ");
+     return {type:"felder", html: frage("Setze die Dezimalpunkte links vom Gleichheitszeichen so, dass die Rechnung stimmt.")
+         + `<div class="dpzeile">${felder}<span class="opz">=</span><span>${zahl(erg)}</span></div><p class="dphinweis">Schreibe jede Zahl mit Dezimalpunkt ins Feld. Braucht eine Zahl keinen Punkt, schreibst du sie ohne.</p>`,
+       answers:zahlen, k:[kk(zahlen, ops)],
+       text:`Dezimalpunkte setzen: ${ohne} = ${zahl(erg)}`, show:rz(zahlen, ops),
+       explain:`<p>Schau zuerst das Resultat an: <b>${zahl(erg)}</b> hat ${["keine Stelle","eine Stelle","zwei Stellen","drei Stellen"][stellen(erg)]} nach dem Punkt und ist ungefähr ${zahl(rundAuf(erg,1))}. Die Zahlen links müssen zusammen etwa so viel geben.</p>
+         <p>So stimmt es: <b>${rz(zahlen, ops)} = ${zahl(erg)}</b></p>${untereinander(zahlen.map((z,i)=>({z, op: i ? ops[i-1] : ""})), erg)}`};
+   }
+ }},
+
+/* ---------- Mehrere Zahlen schriftlich (erweitert) ---------- */
+{id:"MZ", code:"", erw:true, title:"Mehrere Zahlen", ic:"📐", c:"#a05a00", info:"Mehrere Dezimalzahlen addieren oder subtrahieren", tb:"TB S. 50 · AH S. 6",
+ help:()=>`<p>Schreibe alle Zahlen untereinander – <b>Dezimalpunkt unter Dezimalpunkt</b> – und fülle leere Stellen mit 0 auf.</p>
+   <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p>
+   <p><b>50 − 12.6 − 8.35</b>: 12.6 + 8.35 = 20.95 · 50 − 20.95 = <b>29.05</b></p>`,
+ gen(lv){
+   for(let t=0; t<400; t++){
+     let zahlen, ops;
+     if(lv===1){
+       if(Math.random()<.5){ zahlen = [dz(1,9,2), dz(0,1,3), dz(10,49,2)]; ops = ["+","+"]; }
+       else { zahlen = [dz(40,99,1), dz(5,19,2), dz(5,19,3)]; ops = ["-","-"]; }
+     } else if(lv===2){
+       if(Math.random()<.5){ zahlen = [dz(50,99,3), dz(100,499,2), dz(10,99,2), dz(100,599,2)]; ops = ["+","+","+"]; }
+       else { zahlen = [pick([50,100,200]), dz(5,40,3), dz(5,40,3)]; ops = ["-","-"]; }
+     } else {
+       zahlen = [dz(60,99,3), dz(1,9,2), dz(10,29,1), dz(10,39,3), rnd(5,19)]; ops = ["-","-","-","-"];   // wie 88.304 − 7.02 − …
+     }
+     if(zahlen.some(z=>z<=0)) continue;
+     let erg = zahlen[0]; ops.forEach((o,i)=>{ erg = o==="+" ? exakt(erg+zahlen[i+1]) : exakt(erg-zahlen[i+1]); });
+     if(erg <= 0.5 || !hat3(erg)) continue;
+     const r = rz(zahlen, ops);
+     let explain;
+     if(ops[0]==="+") explain = `<p>Alle Zahlen untereinander, Punkt unter Punkt:</p>${untereinander(zahlen.map((z,i)=>({z, op: i ? "+" : ""})), erg)}`;
+     else {
+       const ab = zahlen.slice(1), S = plus(...ab);
+       explain = `<p>1. Zuerst alles zusammenzählen, was du abziehst: ${rz(ab, ab.slice(1).map(()=>"+"))} = <b>${zahl(S)}</b></p>${untereinander(ab.map((z,i)=>({z, op: i ? "+" : ""})), S)}
+         <p>2. Dann abziehen: ${zahl(zahlen[0])} − ${zahl(S)} = <b>${zahl(erg)}</b></p>${untereinander([{z:zahlen[0],op:""},{z:S,op:"-"}], erg)}`;
+     }
+     return rechne(zahlen, ops, erg, lv===3 ? "Löse mit einer schriftlichen Rechnung." : "Rechne aus.", explain);
+   }
+ }},
+];
+
+trainerStart();
+</script>
+</body>
+</html>

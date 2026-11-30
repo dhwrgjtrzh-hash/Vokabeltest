@@ -336,6 +336,12 @@ const FAECHER = [
       { name:'Proportionalität', text:'Wertetabellen, Strecke und Zeit, Geschwindigkeit in km/h.', zeichen:'km/h', url:BASIS+'proportionalitaet.html', chips:[] },
       { name:'Umgekehrte Proportionalität', text:'Doppelt so viele – halb so lang: verteilen, Maschinen, Tempo.', zeichen:'·2 :2', url:BASIS+'umgekehrte-proportionalitaet.html', chips:[] },
       { name:'Wertepaare und Wertetabellen', text:'Proportional, umgekehrt proportional oder weder noch?', zeichen:'x | y', url:BASIS+'wertetabellen.html', chips:[] },
+      /* Mathepläne 12–15 (LZK 6.5), am 30.11.2026 vorbereitet. versteckt:true = fertig, aber für die Kinder noch nicht sichtbar
+         (auch nicht in «Das solltest du noch üben»). Zum Freischalten «versteckt:true» löschen. */
+      { name:'Addieren und Subtrahieren', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[], versteckt:true },
+      { name:'Multiplizieren und Dividieren', text:'Mal und durch mit Dezimalzahlen – wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[], versteckt:true },
+      { name:'Überschlagen', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[], versteckt:true },
+      { name:'Flexibel rechnen', text:'Geschickt addieren und multiplizieren: Partner, fast 100, mal 5.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[], versteckt:true },
       { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:'1×1', url:BASIS+'einmaleins.html', chips:[] },
       /* Gymi-Training (Beta, 19.11.2026): Aufgaben im Stil der Gymiprüfung – üben oder als Prüfung mit Zeit */
       { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:'Gymi', url:BASIS+'gymi.html', chips:[] }
@@ -382,6 +388,10 @@ const FAECHER = [
     ]}
 ];
 const gesperrt = t => t.ab && Date.now() < Date.parse(t.ab);
+/* Versteckte Trainer (vorbereitet, noch nicht freigeschaltet) zeigt das Portal nirgends an */
+const sichtbar = t => !t.versteckt;
+/* Mathepläne, deren Trainer die Kinder sehen – nur diese kommen in den Status und in «Das solltest du noch üben» */
+const PLAENE = () => (window.MATHE_PLAENE || []).filter(p => FAECHER.some(f => f.trainer.some(t => sichtbar(t) && t.url.endsWith('/' + p.url))));
 
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -395,7 +405,7 @@ function startseite(){
           <button class="fach" type="button" data-fach="${f.id}" id="fach-${f.id}">
             <span class="ico">${ICONS[f.id]}</span>
             <span class="name">${f.name}</span>
-            <span class="anz">${f.trainer.length} Trainer</span>
+            <span class="anz">${f.trainer.filter(sichtbar).length} Trainer</span>
           </button>`).join('')}
       </div>
     </section>`;
@@ -412,7 +422,7 @@ function fachseite(f){
       </div>
       <p class="tipp">${f.tipp}</p>
       <ul class="liste">
-        ${f.trainer.filter(t => !t.extra).map(t => `
+        ${f.trainer.filter(t => !t.extra && sichtbar(t)).map(t => `
           <li>
             <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer" href="${esc(t.url)}"`}>
               <span class="t-ico">${t.zeichen}</span>
@@ -430,7 +440,7 @@ function fachseite(f){
             </${gesperrt(t) ? 'div' : 'a'}>
           </li>`).join('')}
       </ul>
-      ${f.trainer.some(t => t.extra) ? `<div class="extras">${f.trainer.filter(t => t.extra).map(t => `
+      ${f.trainer.some(t => t.extra && sichtbar(t)) ? `<div class="extras">${f.trainer.filter(t => t.extra && sichtbar(t)).map(t => `
         <a class="extra-knopf${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}">
           <span class="x-ico">${t.zeichen}</span>
           <span>
@@ -485,7 +495,7 @@ function planLage(p, st){
   return { z, geschafft, begonnen, rot, nochmal, sicherer, dran, offen, last: st && st.last };
 }
 function matheUebenHtml(gz, staende){
-  const lagen = MATHE_PLAENE.map(p => ({ p, l: planLage(p, staende[p.plan]) }));
+  const lagen = PLAENE().map(p => ({ p, l: planLage(p, staende[p.plan]) }));
   /* kurze Statuszeile in jeder Trainer-Zeile */
   const status = {};
   lagen.forEach(({p, l}) => {
@@ -530,7 +540,7 @@ function matheUebenHtml(gz, staende){
   const allesGut = !nochmal.length && !sicherer.length && lagen.some(({l}) => l.begonnen.length);
   if (allesGut && (neu.length || offen.length)) teile.push(`<p class="u-intro">Super, was du bisher geübt hast, klappt gut! Hier wartet noch Neues auf dich:</p>`);
   if (neu.length) teile.push(`<p><b>Noch nicht begonnen:</b> ${neu.map(esc).join(', ')}</p>`);
-  if (offen.length) teile.push(`<p><b>Noch nicht geübt</b> <span class="anf grund">Grundanforderungen</span></p><ul class="u-offen">${MATHE_PLAENE.filter(p => offen.some(o => o.p === p)).map(p => `<li><span class="u-leise">${esc(p.plan)}:</span> ${offen.filter(o => o.p === p).map(({x}) => esc(x.titel)).join(', ')}</li>`).join('')}</ul>`);
+  if (offen.length) teile.push(`<p><b>Noch nicht geübt</b> <span class="anf grund">Grundanforderungen</span></p><ul class="u-offen">${PLAENE().filter(p => offen.some(o => o.p === p)).map(p => `<li><span class="u-leise">${esc(p.plan)}:</span> ${offen.filter(o => o.p === p).map(({x}) => esc(x.titel)).join(', ')}</li>`).join('')}</ul>`);
   if (teile.length) teile.push(`<p class="u-legende"><span><i class="u-l gelb"></i>Grundanforderung geschafft</span><span><i class="u-l gruen"></i>Erweiterte Anforderung geschafft</span><span><i class="u-l rot"></i>Noch nicht geschafft – zuerst ganz einfache Aufgaben</span><span><i class="u-l angef"></i>Angefangen</span></p>`);
   const anzahl = nochmal.length + sicherer.length;
   const detail = teile.length ? `<summary><span>🎯 Das solltest du noch üben</span>${anzahl ? `<span class="u-zahl">${anzahl}</span>` : ''}<span class="u-nr">Nr. ${esc(gz)}</span></summary>
@@ -562,13 +572,13 @@ function matheUebenZeigen(gz, staende){
 async function matheUeben(){
   const gz = meineZahl();
   if (!gz) return;   // ohne Glückszahl nichts anzeigen – die Kinder geben sie im Trainer ein
-  const lokal = {}; MATHE_PLAENE.forEach(p => { lokal[p.plan] = lokalerStand(p.plan, gz); });
+  const lokal = {}; PLAENE().forEach(p => { lokal[p.plan] = lokalerStand(p.plan, gz); });
   matheUebenZeigen(gz, lokal);
   /* Stand aus der Tabelle holen (falls auf einem anderen Gerät geübt wurde) – der neuere gilt */
-  const server = await Promise.all(MATHE_PLAENE.map(p => serverStand(p.plan, gz)));
+  const server = await Promise.all(PLAENE().map(p => serverStand(p.plan, gz)));
   if (!document.getElementById('ueben')) return;
   let neuer = false;
-  MATHE_PLAENE.forEach((p, i) => { const s = server[i], l = lokal[p.plan]; if (s && (!l || (s.t || 0) > (l.t || 0))) { lokal[p.plan] = s; neuer = true; } });
+  PLAENE().forEach((p, i) => { const s = server[i], l = lokal[p.plan]; if (s && (!l || (s.t || 0) > (l.t || 0))) { lokal[p.plan] = s; neuer = true; } });
   if (neuer) matheUebenZeigen(gz, lokal);
 }
 

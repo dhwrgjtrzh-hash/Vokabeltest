@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="de-CH" data-fach="mathe" data-trainer="mathe" data-rechnen>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Überschlagen</title>
+<link rel="icon" type="image/png" href="icons/icon-ueberschlagen-64.png">
+<link rel="apple-touch-icon" href="icons/icon-ueberschlagen-180.png">
+<link rel="stylesheet" href="mathe-trainer.css">
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="back lp-zurueck" href="./#mathe">‹ Lernportal</a>
+    <div class="logo lp-logo">≈</div>
+    <h1 class="grow lp-titel"><small>Mathe</small>Überschlagen</h1>
+    <button class="pill" id="pill" type="button" title="Andere Glückszahl eingeben" hidden></button>
+  </header>
+  <main id="app"></main>
+</div>
+<script src="tipp-schutz.js" data-knoepfe=".cmpbtns button"></script>
+<script src="mathe-trainer.js"></script>
+<script src="mathe-rechnen.js"></script>
+<script>
+/* Matheplan 14 «Überschlagen» (LZK 6.5) – Themenbuch S. 56–59, Arbeitsheft S. 12–16.
+   Kompetent sein: 1. das ungefähre Resultat einer Rechnung überschlagen,
+   2. bestimmen, ob ein vorgegebenes Resultat zu einer Rechnung passen kann oder nicht.
+   Die richtige Antwort ist immer klar: Das genaue Resultat liegt nahe bei der richtigen Zahl, und der Überschlag
+   in der Erklärung (auch ein etwas gröberer) führt zur gleichen Zahl.
+   Aufgaben aus der LZK 6.5 und dem Beweis kommen nie vor (SPERRE in mathe-rechnen.js). */
+const UEBUNG = "Überschlagen";
+const START_NOTE = "Du musst nicht genau rechnen! Runde die Zahlen und rechne mit den gerundeten Zahlen im Kopf.";
+
+/* ===== Bausteine ===== */
+const rechnen = (zahlen, ops) => { let w = zahlen[0]; ops.forEach((o,i)=>{ const z = zahlen[i+1]; w = o==="+" ? w+z : o==="-" ? w-z : o==="*" ? w*z : w/z; }); return rund(w, 9); };
+/* Antwortzahlen im Abstand s: die richtige C (nächste Zahl beim genauen Resultat) an zufälliger Stelle */
+function fenster(E, s, n){
+  const C = rund(Math.round(E/s)*s, 6);
+  if(Math.abs(E - C) > 0.2*s || s < 0.04*C) return null;   // nahe bei C, und die Zahlen liegen nicht zu dicht beieinander
+  const pos = rnd(0, n-1), start = rund(C - pos*s, 6);
+  if(start <= 0) return null;
+  return {C, werte: Array.from({length:n}, (_,i)=>rund(start + i*s, 6))};
+}
+/* Antwortzahlen in Zehnerstufen (100 · 1000 · 10 000) */
+function stufen(E, n){
+  const C = grob(E, 1); if(!C || Math.abs(E/C - 1) > 0.3) return null;
+  const pos = rnd(0, n-1), werte = Array.from({length:n}, (_,i)=>rund(C * 10**(i-pos), 6));
+  if(werte.some(w=>!hat3(w) || w > 1e7)) return null;
+  return {C, werte};
+}
+/* Überschlag mit allen Zahlen auf 2 wichtige Stellen gerundet – führt er auch zur richtigen Zahl? (sonst ist die Aufgabe zu knapp) */
+const zweiStellen = (zahlen, ops) => rechnen(zahlen.map(z=>(ganz(z) && z < 10) ? z : grob(z, 2)), ops);
+const naechste = (werte, U) => werte.reduce((b, w)=>Math.abs(w-U) < Math.abs(b-U) ? w : b, werte[0]);
+/* klar am nächsten: U liegt deutlich näher bei C als bei allen anderen Zahlen */
+const klar = (werte, C, U) => { const d = Math.abs(U-C); return werte.every(w=>w===C || Math.abs(U-w) > d + 0.3*Math.abs(C - w)); };
+/* Überschlag bei + und −: alle Zahlen auf die Stelle p runden */
+function rundePM(zahlen, ops, p){ const g = zahlen.map(z=>rundAuf(z, p)); return {g, U: exakt(rechnen(g, ops))}; }
+/* Überschlag bei · und : – Zahlen auf 1 oder 2 wichtige Stellen; einstellige ganze Zahlen bleiben.
+   Bei durch: «gute» Zahl, die aufgeht (2.22 : 3 ≈ 2.1 : 3) */
+function rundeMD(zahlen, ops, wichtig){
+  const g = zahlen.map((z,i)=> (ganz(z) && z < 10) || (i>0 && ops[i-1]===":" && ganz(z) && z < 100) ? z : grob(z, wichtig));
+  return {g, U: rechnen(g, ops)};
+}
+function passendDurch(a, b, wichtig){   // a ≈ a', b ≈ b' (zweistellig auf Zehner), sodass a' : b' aufgeht
+  const b2 = (ganz(b) && b < 10) ? b : grob(b, 1), q = grob(a/b2, wichtig), a2 = exakt(q*b2);
+  return {a2, b2, q};
+}
+const ausdr = (zahlen, ops) => rz(zahlen, ops);
+const KN = l => l.map(w=>zahl(w)).join(" / ");
+
+/* Aufgabe «Welche Zahl liegt am nächsten?» */
+function naechsteAufgabe(zahlen, ops, F, schritte, frageText){
+  const r = ausdr(zahlen, ops), E = rechnen(zahlen, ops), kn = zahlKnoepfe(F.werte, F.C);
+  return {type:"choice", html: frage(frageText || "Welche Zahl liegt am nächsten beim Resultat? Überschlage.") + `<p class="rechnung${r.length > 24 ? " lang" : ""}">${r} ≈ ?</p>`,
+    options: kn.options, answer: kn.answer, k:[kk(zahlen, ops)],
+    text:`${r} ≈ ? (${KN(F.werte)})`, show: zahl(F.C),
+    explain: ol(schritte.concat([`Am nächsten liegt <b>${zahl(F.C)}</b>.`]))
+      + `<p class="sub" style="margin:6px 0 0">Genau gerechnet: ${r} = ${zahl(rund(E, 3))}${ganz(E*1000) ? "" : " …"}</p>`};
+}
+
+/* ===== Lernziele ===== */
+const GOALS = [
+/* ---------- Plus und minus ---------- */
+{id:"UA", code:"", title:"Plus und minus überschlagen", ic:"➕", c:"#2f5bea", info:"Mit gerundeten Zahlen das ungefähre Resultat finden", tb:"TB S. 56, 58 · AH S. 13",
+ help:()=>`<p>Beim Überschlagen rechnest du mit <b>gerundeten Zahlen</b>. So weisst du schnell, wie gross das Resultat ungefähr ist.</p>
+   <p><b>4867 + 3120</b> ≈ 4900 + 3100 = <b>8000</b></p>
+   <p><b>7.84 − 2.91</b> ≈ 7.8 − 2.9 = <b>4.9</b> → am nächsten liegt 5</p>
+   <p>Runde so, dass du gut im Kopf rechnen kannst – aber nicht zu grob, sonst landest du bei der falschen Zahl.</p>`,
+ /* Aufwärmen: zwei Zahlen, zwei ganz verschiedene Antworten */
+ warm(){
+   const a = rnd(21,69), b = rnd(11,29), E = a+b, C = grob(E,1);
+   if(Math.abs(E/C-1) > 0.15) return this.warm();
+   const werte = Math.random()<.5 ? [C, C*10] : [C/10, C];
+   const kn = zahlKnoepfe(werte, C);
+   return {type:"choice", html:frage("Welche Zahl liegt am nächsten beim Resultat?")+`<p class="rechnung">${a} + ${b} ≈ ?</p>`, options:kn.options, answer:kn.answer, k:[kk([a,b],["+"])],
+     text:`Aufwärmen: ${a} + ${b} ≈ ? (${KN(werte)})`, show:zahl(C),
+     explain:ol([`Runde auf Zehner: ${a} ≈ ${rundAuf(a,10)}, ${b} ≈ ${rundAuf(b,10)}`, `${rundAuf(a,10)} + ${rundAuf(b,10)} = ${rundAuf(a,10)+rundAuf(b,10)}`, `Am nächsten liegt <b>${zahl(C)}</b>.`])};
+ },
+ gen(lv){
+   for(let t=0; t<600; t++){
+     let zahlen, ops, F, s;
+     if(lv===1){                                   // Zehnerstufen: 7199 + 4056 ≈ 10 000
+       ops = [pick(["+","+","-"])];
+       zahlen = [rnd(100, 99999), rnd(100, 99999)];
+       if(ops[0]==="-" && zahlen[0] < zahlen[1]) zahlen.reverse();
+       const E = rechnen(zahlen, ops); if(E < 50 || E < 0.3*Math.max(...zahlen)) continue;
+       F = stufen(E, 3); if(!F || naechste(F.werte, zweiStellen(zahlen, ops)) !== F.C) continue;
+       const p = potenz(F.C)/10, R = rundePM(zahlen, ops, p);
+       if(naechste(F.werte, R.U) !== F.C) continue;
+       return naechsteAufgabe(zahlen, ops, F, [`Runde auf ${stelleName(p)}: ${zahlen.map((z,i)=>`${zahl(z)} ≈ ${zahl(R.g[i])}`).join(", ")}`, `${ausdr(R.g, ops)} = ${zahl(R.U)}`]);
+     }
+     const art = pick(lv===2 ? ["gross3","grossMinus","dez2","dezMinus"] : ["dez4","dezMix","gross4"]);
+     if(art==="gross3"){ s = pick([1000,2000,5000]); zahlen = [rnd(3000,39999), rnd(1000,19999), rnd(3000,39999)]; ops = ["+","+"]; }
+     else if(art==="gross4"){ s = pick([1000,2000]); zahlen = [rnd(500,9999), rnd(100,999), rnd(1000,9999), rnd(100,999)]; ops = ["+","+","+"]; }
+     else if(art==="grossMinus"){ s = pick([1000,2000]); zahlen = [rnd(20000,99999), rnd(1000,19999)]; ops = ["-"]; }
+     else if(art==="dez2"){ s = 0.5; zahlen = [dz(1,9,3), dz(1,9,3)]; ops = ["+"]; }
+     else if(art==="dezMinus"){ s = pick([2,5,10]); zahlen = [dz(60,199,2), dz(10,59,3)]; ops = ["-"]; }
+     else if(art==="dez4"){ s = pick([0.5,1]); zahlen = [dz(0,0,3), dz(1,4,3), dz(0,0,3), dz(0,2,3)]; ops = ["+","+","+"]; }
+     else { s = 1; zahlen = [dz(20,39,2), dz(0,0,3), dz(0,0,3)]; ops = ["-","-"]; }
+     const E = rechnen(zahlen, ops); if(E <= 0) continue;
+     F = fenster(E, s, 3); if(!F || naechste(F.werte, zweiStellen(zahlen, ops)) !== F.C) continue;
+     const p = potenz(s/zahlen.length), R = rundePM(zahlen, ops, p);
+     if(!klar(F.werte, F.C, R.U)) continue;
+     if(p*10 <= s){ const R2 = rundePM(zahlen, ops, p*10); if(naechste(F.werte, R2.U) !== F.C) continue; }   // auch gröber gerundet klar
+     return naechsteAufgabe(zahlen, ops, F, [`Runde auf ${stelleName(p)}: ${zahlen.map((z,i)=>`${zahl(z)} ≈ ${zahl(R.g[i])}`).join(", ")}`, `${ausdr(R.g, ops)} = ${zahl(R.U)}`]);
+   }
+ }},
+
+/* ---------- Mal und durch ---------- */
+{id:"UM", code:"", title:"Mal und durch überschlagen", ic:"✖️", c:"#d6336c", info:"Multiplikationen und Divisionen ungefähr ausrechnen", tb:"TB S. 57–58 · AH S. 14",
+ help:()=>`<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p>
+   <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p>
+   <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p>
+   <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b> · <b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>`,
+ /* Aufwärmen: einstellige Zahl mal fast Hunderter, zwei Antworten */
+ warm(){
+   const d = rnd(2,5), h = rnd(1,4)*100, x = h - rnd(1,4), C = d*h;
+   const werte = Math.random()<.5 ? [C, C*10] : [C/10, C], kn = zahlKnoepfe(werte, C);
+   return {type:"choice", html:frage("Welche Zahl liegt am nächsten beim Resultat?")+`<p class="rechnung">${d} · ${x} ≈ ?</p>`, options:kn.options, answer:kn.answer, k:[kk([d,x],["*"])],
+     text:`Aufwärmen: ${d} · ${x} ≈ ? (${KN(werte)})`, show:zahl(C),
+     explain:ol([`${x} ist fast ${h}.`, `${d} · ${h} = ${zahl(C)}`, `Am nächsten liegt <b>${zahl(C)}</b>.`])};
+ },
+ gen(lv){
+   for(let t=0; t<800; t++){
+     let zahlen, ops, F, schritte;
+     const art = pick(lv===1 ? ["malStufe","malStufe2","durchStufe"] : lv===2 ? ["dMal","dezMal","durchStufe","durchDez"] : ["ddMal","dezMal2","durchDD","durchNah"]);
+     if(art==="malStufe"){ zahlen = [rnd(3,9), rnd(1000,99999)]; ops = ["*"]; }
+     else if(art==="malStufe2"){ zahlen = [rnd(12,99), rnd(12,999)]; ops = ["*"]; }
+     else if(art==="durchStufe"){ zahlen = [rnd(1000,99999), rnd(3,9)]; ops = [":"]; }
+     else if(art==="durchDez"){ zahlen = [dz(1,9,2), rnd(3,9)]; ops = [":"]; }               // 2.22 : 3 → 0.7
+     else if(art==="dMal"){ zahlen = [rnd(3,9), rnd(120,990)]; ops = ["*"]; }                 // 7 · 921 ≈ 6500
+     else if(art==="dezMal"){ zahlen = [pick([20,30,40,50,60,70,80]), dz(2,9,2)]; ops = ["*"]; }   // 40 · 7.82 ≈ 310
+     else if(art==="ddMal"){ zahlen = [rnd(12,89), rnd(110,990)]; ops = ["*"]; }
+     else if(art==="dezMal2"){ zahlen = [rnd(110,990), dz(0,0,3)]; ops = ["*"]; }             // 792 · 0.054 ≈ 40
+     else if(art==="durchDD"){ zahlen = [rnd(1000,9999), rnd(12,59)]; ops = [":"]; }          // 7618 : 52 ≈ 150
+     else { zahlen = [dz(100,999,1), rnd(12,29)]; ops = [":"]; }                               // 182.4 : 19 ≈ 10
+     const E = rechnen(zahlen, ops); if(E <= 0) continue;
+     const stufe = ["malStufe","malStufe2","durchStufe","durchDez"].includes(art);
+     const U2 = zweiStellen(zahlen, ops);
+     if(stufe){ F = stufen(E, 3); if(!F) continue; }
+     else { const s = pick([1,2,5].map(f=>f*potenz(E)/10).concat([potenz(E)])); F = fenster(E, s, 3); if(!F || F.werte.some(w=>!hat3(w))) continue; }
+     if(naechste(F.werte, U2) !== F.C) continue;
+     if(ops[0]==="*"){
+       const R = rundeMD(zahlen, ops, stufe ? 1 : 2);
+       if(stufe ? naechste(F.werte, R.U) !== F.C : !klar(F.werte, F.C, R.U)) continue;
+       const ger = zahlen.map((z,i)=>z===R.g[i] ? null : `${zahl(z)} ≈ ${zahl(R.g[i])}`).filter(Boolean);
+       schritte = [ger.length ? `Runde: ${ger.join(", ")}` : "Rechne im Kopf.", `${ausdr(R.g, ops)} = ${zahl(rund(R.U,3))}`];
+     } else {
+       const P = passendDurch(zahlen[0], zahlen[1], 2);
+       if(!P.q || (stufe ? naechste(F.werte, P.q) !== F.C : !klar(F.werte, F.C, P.q))) continue;
+       schritte = [P.b2 !== zahlen[1] ? `Runde: ${zahl(zahlen[1])} ≈ ${zahl(P.b2)} und ${zahl(zahlen[0])} ≈ ${zahl(P.a2)} (so geht die Division gut auf)` : `Suche eine Zahl in der Nähe, die sich gut durch ${zahl(zahlen[1])} teilen lässt: ${zahl(zahlen[0])} ≈ ${zahl(P.a2)}`, `${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`];
+     }
+     return naechsteAufgabe(zahlen, ops, F, schritte);
+   }
+ }},
+
+/* ---------- Kann das stimmen? ---------- */
+{id:"UK", code:"", title:"Kann das stimmen?", ic:"🤔", c:"#13a36b", info:"Mit einem Überschlag prüfen, ob ein Resultat passen kann", tb:"TB S. 57 · AH S. 12",
+ help:()=>`<p>Überschlage die Rechnung. Ist das Resultat weit weg vom Überschlag, <b>kann es nicht stimmen</b>.</p>
+   <p><b>19 · 312 = 5928</b> → Überschlag: 20 · 300 = 6000 → passt → <b>kann stimmen</b></p>
+   <p><b>48.5 + 27.3 + 19.8 = 195.6</b> → Überschlag: 50 + 30 + 20 = 100 → viel zu gross → <b>kann nicht stimmen</b></p>
+   <p>Achte auch auf den <b>Dezimalpunkt</b>: 4 · 2.15 = 86 kann nicht stimmen, denn 4 · 2 = 8.</p>`,
+ /* Aufwärmen: ganz klar richtig oder ganz klar falsch (zehnmal zu gross) */
+ warm(){
+   const a = rnd(2,5), b = rnd(2,9)*100 - 1, E = a*b, ok = Math.random()<.5, R = ok ? E : E*10;
+   const O = ["kann stimmen","kann nicht stimmen"];
+   return {type:"choice", words:true, html:frage("Kann das Resultat stimmen? Überschlage.")+`<p class="rechnung">${a} · ${zahl(b)} = ${zahl(R)}</p>`, options:O.map(l=>({label:l})), answer: ok?0:1, k:[kk([a,b],["*"])],
+     text:`Aufwärmen: ${a} · ${zahl(b)} = ${zahl(R)}?`, show:O[ok?0:1],
+     explain:`<p>Überschlag: ${a} · ${zahl(b+1)} = ${zahl(a*(b+1))}</p><p>${zahl(R)} ${ok ? "liegt nahe dabei" : "ist etwa zehnmal zu gross"} → <b>${O[ok?0:1]}</b>.</p>`};
+ },
+ gen(lv){
+   const O = ["kann stimmen","kann nicht stimmen"];
+   for(let t=0; t<600; t++){
+     const ok = Math.random() < .5;
+     let zahlen, ops, zettel = null;
+     const art = pick(lv===1 ? ["zettel","zettel","summe"] : lv===2 ? ["summe","malGross","zettel2","minus"] : ["dezMal","durch","summeDez","malGross"]);
+     if(art==="zettel"){ const n = rnd(4,5); zahlen = Array.from({length:n}, ()=>exakt(rnd(2,49) + rnd(1,19)*5/100)); ops = zahlen.slice(1).map(()=>"+"); zettel = true; }
+     else if(art==="zettel2"){ const n = rnd(4,6); zahlen = Array.from({length:n}, ()=>exakt(rnd(10,999) + rnd(1,19)*5/100)); ops = zahlen.slice(1).map(()=>"+"); zettel = true; }
+     else if(art==="summe"){ zahlen = [rnd(100,999), rnd(100,999), rnd(1000,9999), rnd(10,99)]; ops = ["+","+","+"]; }
+     else if(art==="minus"){ zahlen = [rnd(5000,99999), rnd(1000,49999)]; ops = ["-"]; if(zahlen[0] <= zahlen[1]) continue; }
+     else if(art==="malGross"){ zahlen = [rnd(12,59), rnd(110,9999)]; ops = ["*"]; }
+     else if(art==="dezMal"){ zahlen = [rnd(3,9), dz(10,99,2)]; ops = ["*"]; }
+     else if(art==="durch"){ const d = rnd(12,59), q = dz(10,199,1); zahlen = [malE(d,q), d]; ops = [":"]; if(!hat3(zahlen[0]) || stellen(zahlen[0]) > 1) continue; }
+     else { zahlen = [dz(1,9,3), dz(10,99,2), dz(0,0,3)]; ops = ["+","+"]; }
+     const E = exakt(rechnen(zahlen, ops));
+     if(!hat3(E) || E <= 0) continue;
+     /* falsches Resultat: Dezimalpunkt verschoben oder deutlich zu gross / zu klein */
+     let R = E;
+     if(!ok){
+       const art2 = pick(ganz(E) ? ["x10","faktor","faktor"] : ["x10","d10","faktor","faktor"]);
+       if(art2==="x10") R = exakt(E*10); else if(art2==="d10") R = exakt(E/10);
+       else { const f = pick([0.5,0.6,1.5,1.7,2]); R = zettel ? rund(Math.round(E*f*20)/20, 2) : rund(E*f, stellen(E)); if(!hat3(R)) continue; }
+       if(Math.abs(R/E - 1) < 0.4) continue;
+       if(zettel && stellen(R) > 2) continue;
+     }
+     /* Überschlag für die Erklärung – muss klar sein */
+     let U, uText;
+     if(ops[0]==="*"){ const g = zahlen.map(z=>(ganz(z) && z < 10) ? z : grob(z, 1)); U = g[0]*g[1]; uText = `${ausdr(g, ops)} = ${zahl(rund(U,3))}`; }
+     else if(ops[0]===":"){ const P = passendDurch(zahlen[0], zahlen[1], 1); U = P.q; uText = `${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`; }
+     else { const p = zettel ? 1 : potenz(Math.max(...zahlen))/10; const R2 = rundePM(zahlen, ops, p); U = R2.U; uText = `${ausdr(R2.g, ops)} = ${zahl(U)}`; }
+     const nahU = Math.abs(R/U - 1) < 0.25, weitU = Math.abs(R/U - 1) > 0.35;
+     if(ok ? !nahU : !weitU) continue;
+     const r = ausdr(zahlen, ops), RT = zettel ? chfZahl(R) : zahl(R);
+     const html = zettel
+       ? frage("Stimmt der Gesamtpreis? Überschlage.") + `<div class="zettel"><table>${zahlen.map((z,i)=>`<tr><td>Artikel ${i+1}</td><td class="p">${chfZahl(z)}</td></tr>`).join("")}<tr class="tot"><td>Total</td><td class="p">${RT}</td></tr></table></div>`
+       : frage("Kann das Resultat stimmen? Überschlage.") + `<p class="rechnung">${r} = ${RT}</p>`;
+     return {type:"choice", words:true, html, options:O.map(l=>({label:l})), answer: ok?0:1, k:[kk(zahlen, ops)],
+       text: zettel ? `Kassenzettel ${zahlen.map(chfZahl).join(" + ")}, Total ${RT}?` : `${r} = ${RT}?`, show:O[ok?0:1],
+       explain:`<p>Überschlag: ${uText}</p><p>${RT} ${ok ? "liegt nahe beim Überschlag" : R > U ? "ist viel zu gross" : "ist viel zu klein"} → <b>${O[ok?0:1]}</b>.</p>`
+         + `<p class="sub" style="margin:6px 0 0">Genau gerechnet: ${zettel ? chfZahl(E) : zahl(E)}</p>`};
+   }
+ }},
+
+/* ---------- Grösser oder kleiner? ---------- */
+{id:"UV", code:"", title:"Grösser oder kleiner?", ic:"⚖️", c:"#e0732b", info:"Zwei Rechnungen überschlagen und vergleichen", tb:"AH S. 16",
+ help:()=>`<p>Überschlage <b>beide Seiten</b> und vergleiche die Überschläge.</p>
+   <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400 · rechts ≈ 1500 + 2400 = 3900 → links ist kleiner: <b>&lt;</b></p>
+   <p>Merke: Die Spitze von &lt; und &gt; zeigt immer auf die <b>kleinere</b> Seite.</p>`,
+ /* Aufwärmen: ganz verschiedene Seiten */
+ warm(){
+   const a = rnd(2,5)*10, b = rnd(1,4)*10, c = rnd(5,9)*10, d = rnd(1,9);
+   const L = a+b, Rr = c+d; if(Math.abs(L/Rr - 1) < 0.3) return this.warm();
+   const ans = L < Rr ? 0 : 1, O = ["<",">"];
+   return {type:"choice", html:frage("Setze &lt; oder &gt; ein.")+`<div class="vgl"><span>${a} + ${b}</span><span class="lz">?</span><span>${c} + ${d}</span></div>`,
+     options:[{label:"&lt;"},{label:"&gt;"}], answer:ans, k:[kk([a,b],["+"]), kk([c,d],["+"])],
+     text:`Aufwärmen: ${a} + ${b} ? ${c} + ${d}`, show:O[ans],
+     explain:`<p>Links: ${a} + ${b} = ${L} · rechts: ${c} + ${d} = ${Rr}</p><p>${L} ${O[ans]} ${Rr} → <b>${O[ans]}</b></p>`};
+ },
+ gen(lv){
+   const O = ["<",">"];
+   for(let t=0; t<600; t++){
+     const art = pick(lv===1 ? ["plus"] : lv===2 ? ["plus","minus","mal"] : ["mal","durch","dez"]);
+     const seite = () => {
+       if(art==="plus") return [[rnd(100,9999), rnd(100,9999)], ["+"]];
+       if(art==="minus"){ const a = rnd(300,9999), b = rnd(50, a-100); return [[a,b], ["-"]]; }
+       if(art==="mal") return [[rnd(3,49), rnd(12,999)], ["*"]];
+       if(art==="durch") return [[rnd(500,9999), rnd(3,12)], [":"]];
+       return [[dz(1,9,2), dz(0,9,3)], ["+"]];
+     };
+     const [zl, ol_] = seite(), [zr, or_] = seite();
+     const L = rechnen(zl, ol_), Rr = rechnen(zr, or_);
+     const min = lv===1 ? 0.15 : lv===2 ? 0.1 : 0.08;
+     if(Math.abs(L/Rr - 1) < min) continue;
+     /* Überschlag beider Seiten muss die gleiche Antwort geben, mit Abstand */
+     const ue = (z, o) => {
+       if(o[0]==="+" || o[0]==="-"){ const p = potenz(Math.max(...z))/10; const R = rundePM(z, o, p); return {U:R.U, t:`${ausdr(R.g, o)} = ${zahl(R.U)}`}; }
+       if(o[0]==="*"){ const g = z.map(x=>(ganz(x) && x < 10) ? x : grob(x, 2)); const U = rechnen(g, o); return {U, t:`${ausdr(g, o)} = ${zahl(rund(U,3))}`}; }
+       const P = passendDurch(z[0], z[1], 2); return {U:P.q, t:`${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`};
+     };
+     const UL = ue(zl, ol_), UR = ue(zr, or_);
+     if((UL.U < UR.U) !== (L < Rr) || Math.abs(UL.U/UR.U - 1) < 0.05) continue;
+     const ans = L < Rr ? 0 : 1;
+     return {type:"choice", html:frage("Überschlage beide Seiten. Setze &lt; oder &gt; ein.")+`<div class="vgl"><span>${ausdr(zl, ol_)}</span><span class="lz">?</span><span>${ausdr(zr, or_)}</span></div>`,
+       options:[{label:"&lt;"},{label:"&gt;"}], answer:ans, k:[kk(zl, ol_), kk(zr, or_)],
+       text:`${ausdr(zl, ol_)} ? ${ausdr(zr, or_)}`, show:O[ans],
+       explain: ol([`Links: ${UL.t}`, `Rechts: ${UR.t}`, `${zahl(rund(UL.U,3))} ${O[ans]} ${zahl(rund(UR.U,3))} → <b>${O[ans]}</b>`])
+         + `<p class="sub" style="margin:6px 0 0">Genau gerechnet: ${zahl(rund(L,3))}${ganz(L*1000)?"":" …"} ${O[ans]} ${zahl(rund(Rr,3))}${ganz(Rr*1000)?"":" …"}</p>`};
+   }
+ }},
+
+/* ---------- Mehrere Rechnungen (erweitert) ---------- */
+{id:"UX", code:"", erw:true, title:"Mehrere Rechnungen", ic:"🧮", c:"#a05a00", info:"Rechnungen mit mehreren Schritten überschlagen – vier Antworten", tb:"TB S. 58 · AH S. 15",
+ help:()=>`<p>Runde <b>jede Zahl</b> und rechne Schritt für Schritt mit den gerundeten Zahlen.</p>
+   <p><b>24.17 − 8.92 + 31.05 − 15.88</b> ≈ 24 − 9 + 31 − 16 = <b>30</b></p>
+   <p><b>29 · 41 : 20</b> ≈ 30 · 40 : 20 = 1200 : 20 = <b>60</b></p>`,
+ gen(lv){
+   for(let t=0; t<800; t++){
+     let zahlen, ops, s;
+     const art = pick(lv===1 ? ["pmm","pm"] : lv===2 ? ["mpmp","malDurch"] : ["acht","malDurch","malMinus"]);
+     if(art==="pm"){ zahlen = [dz(20,79,2), dz(5,39,2), dz(5,39,1)]; ops = ["+","-"]; s = pick([2,5]); }
+     else if(art==="pmm"){ zahlen = [dz(40,99,2), dz(5,29,3), dz(5,29,2)]; ops = ["-","-"]; s = pick([2,5]); }
+     else if(art==="mpmp"){ zahlen = [dz(10,49,2), dz(2,19,3), dz(20,59,2), dz(10,39,3)]; ops = ["-","+","-"]; s = 2; }
+     else if(art==="malDurch"){ zahlen = [nichtNull(12,59), nichtNull(12,59), pick([20,30,40,50,60,80])]; ops = ["*",":"]; s = null; }
+     else if(art==="malMinus"){ zahlen = [rnd(3,9), dz(10,99,2), rnd(10,99)]; ops = ["*","-"]; s = null; }
+     else { zahlen = Array.from({length:8}, ()=>dz(0,9,pick([2,3]))); ops = zahlen.slice(1).map(()=>"+"); s = pick([2,5]); }
+     const E = rechnen(zahlen, ops); if(E <= 0) continue;
+     if(!s) s = pick([0.2,0.5,1].map(f=>rund(f*potenz(E), 6)));
+     const F = fenster(E, s, 4); if(!F || F.werte.some(w=>!hat3(w)) || naechste(F.werte, zweiStellen(zahlen, ops)) !== F.C) continue;
+     let g, U, schritte;
+     if(ops.includes("*") || ops.includes(":")){
+       if(art==="malDurch"){ g = [grob(zahlen[0],1), grob(zahlen[1],1), zahlen[2]]; const P = g[0]*g[1]; U = P/g[2];
+         schritte = [`Runde: ${zahlen.slice(0,2).map((z,i)=>`${z} ≈ ${g[i]}`).join(", ")}`, `${g[0]} · ${g[1]} = ${zahl(P)}`, `${zahl(P)} : ${g[2]} = ${zahl(rund(U,3))}`]; }
+       else { g = [zahlen[0], rundAuf(zahlen[1],1), rundAuf(zahlen[2],1)]; const P = g[0]*g[1]; U = P - g[2];
+         schritte = [`Runde: ${zahl(zahlen[1])} ≈ ${zahl(g[1])}`, `${g[0]} · ${zahl(g[1])} = ${zahl(P)}`, `${zahl(P)} − ${zahl(g[2])} = ${zahl(U)}`]; }
+     } else {
+       const p = art==="acht" ? 0.1 : 1, R = rundePM(zahlen, ops, p); g = R.g; U = R.U;
+       schritte = [`Runde auf ${stelleName(p)}: ${zahlen.map((z,i)=>`${zahl(z)} ≈ ${zahl(g[i])}`).join(", ")}`, `${ausdr(g, ops)} = ${zahl(U)}`];
+     }
+     if(!klar(F.werte, F.C, U)) continue;
+     return naechsteAufgabe(zahlen, ops, F, schritte, "Welche der vier Zahlen liegt am nächsten beim Resultat? Überschlage.");
+   }
+ }},
+];
+
+trainerStart();
+</script>
+</body>
+</html>

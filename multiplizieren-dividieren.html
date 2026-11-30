@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="de-CH" data-fach="mathe" data-trainer="mathe" data-rechnen>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiplizieren und Dividieren</title>
+<link rel="icon" type="image/png" href="icons/icon-multiplizieren-dividieren-64.png">
+<link rel="apple-touch-icon" href="icons/icon-multiplizieren-dividieren-180.png">
+<link rel="stylesheet" href="mathe-trainer.css">
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="back lp-zurueck" href="./#mathe">‹ Lernportal</a>
+    <div class="logo lp-logo">· :</div>
+    <h1 class="grow lp-titel"><small>Mathe</small>Multiplizieren und Dividieren</h1>
+    <button class="pill" id="pill" type="button" title="Andere Glückszahl eingeben" hidden></button>
+  </header>
+  <main id="app"></main>
+</div>
+<script src="tipp-schutz.js" data-knoepfe=".cmpbtns button"></script>
+<script src="mathe-trainer.js"></script>
+<script src="mathe-rechnen.js"></script>
+<script>
+/* Matheplan 13 «Multiplizieren und Dividieren» (LZK 6.5) – Themenbuch S. 52–55, Arbeitsheft S. 8–11.
+   Kompetent sein: 1. bei einer Rechnung mit Dezimalzahlen ein geeignetes Vorgehen wählen,
+   2. fehlende Dezimalpunkte bei Multiplikationen und Divisionen ergänzen.
+   Aufgaben aus der LZK 6.5, dem Beweis und dem Kompetenznachweis kommen nie vor (SPERRE in mathe-rechnen.js). */
+const UEBUNG = "Multiplizieren und Dividieren";
+const START_NOTE = "Schreibe nur die Zahl ins Feld. Dezimalzahlen mit Punkt oder Komma, zum Beispiel 7.5 oder 7,5.";
+
+/* ===== Bausteine ===== */
+function rechne(zahlen, ops, erg, frageText, explain){
+  const r = rz(zahlen, ops);
+  return {type:"input", html:frage(frageText), lead:rechnung(r), answer:erg, k:[kk(zahlen, ops)], text:r, show:zahl(erg), explain};
+}
+const stellenText = n => n===0 ? "keine Stelle" : n===1 ? "1 Stelle" : n+" Stellen";
+const EINHEIT = ["Ganze","Zehntel","Hundertstel","Tausendstel"];
+/* ganze Zahl P mit s Stellen nach dem Punkt als Text: 4180, 2 → «41.80» */
+function mitPunktText(P, s){ if(!s) return String(P); const t = String(P).padStart(s+1, "0"); return t.slice(0, -s) + "." + t.slice(-s); }
+const ziffernOhne = x => roh(x).replace(".","").replace(/^0+/,"");
+/* Überschlag bei mal: Faktoren auf eine wichtige Stelle runden (einstellige ganze Zahlen bleiben) */
+function ueberMal(a, b){
+  const g = x => (ganz(x) && x < 100) ? x : x < 10 ? grob(x, 1) : grob(x, 2);
+  const ga = g(a), gb = g(b);
+  return `Überschlag: ${zahl(ga)} · ${zahl(gb)} = ${zahl(exakt(ga*gb))}`;
+}
+/* Überschlag bei durch: Dividend auf zwei wichtige Stellen, Resultat ungefähr */
+function ueberDurch(D, d){
+  const Dg = grob(D, 2), q = exakt(Dg/d);
+  return `Überschlag: ${zahl(Dg)} : ${zahl(d)} ≈ ${zahl(grob(q, 1))}`;
+}
+/* Mal mit Dezimalzahl: ohne Punkt rechnen, Stellen zählen */
+function malWeg(a, b, erg, mitUeber=true){
+  const A = ohnePunkt(a), B = ohnePunkt(b), sa = stellen(a), sb = stellen(b), s = sa+sb, P = A*B, t = mitPunktText(P, s);
+  return (mitUeber ? `<p>${ueberMal(a, b)}</p>` : "")
+    + `<p>1. Rechne ohne Punkt:<br>${teilprodukte(A, B)}</p>`
+    + `<p>2. Stellen nach dem Punkt: ${zahl(a)} hat ${stellenText(sa)}, ${zahl(b)} hat ${stellenText(sb)} → zusammen ${stellenText(s)}: <b>${t}</b>${t!==roh(erg) ? ` = <b>${zahl(erg)}</b>` : ""}</p>`;
+}
+/* Durch eine Zahl: schriftlich (kurze Division); bei 20, 300 … zuerst durch die Ziffer, dann durch 10, 100 */
+function durchWeg(D, d, q, mitUeber=true){
+  let e = d, k = 0; while(e % 10 === 0){ e /= 10; k++; }
+  const z = durchE(D, e);
+  const liste = s => `<ol>${s.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+  let h = mitUeber ? `<p>${ueberDurch(D, d)}</p>` : "";
+  if(k){
+    h += `<p>${zahl(d)} = ${e} · ${zahl(10**k)}: Teile zuerst durch ${e}, dann durch ${zahl(10**k)}.</p>`;
+    h += e > 1 ? `<p>${zahl(D)} : ${e} = <b>${zahl(z)}</b></p>${liste(kurzeDivision(D, e))}` : "";
+    h += `<p>${zahl(z)} : ${zahl(10**k)} = <b>${zahl(q)}</b> (der Punkt rückt ${k===1?"eine Stelle":k+" Stellen"} nach links)</p>`;
+  } else h += `<p>Schriftlich: ${zahl(D)} : ${d} = <b>${zahl(q)}</b></p>${liste(kurzeDivision(D, d))}`;
+  return h;
+}
+/* Im Kopf mal: mit den Ziffern rechnen, dann die Einheit */
+function kopfMal(d, x, erg){
+  const s = stellen(x), X = ohnePunkt(x);
+  if(X >= 100 || (X >= 10 && d*X >= 100 && X % 10)){   // zerlegen: 8 · 2.15 = 8 · 2 + 8 · 0.15
+    const g = Math.floor(x), r = exakt(x-g);
+    if(g) return ol([`Zerlege: ${zahl(d)} · ${zahl(g)} = ${zahl(d*g)}`, `${zahl(d)} · ${zahl(r)} = ${zahl(exakt(d*r))}`, `Zusammen: ${zahl(d*g)} + ${zahl(exakt(d*r))} = <b>${zahl(erg)}</b>`]);
+  }
+  return ol([`Rechne mit den Ziffern: ${zahl(d)} · ${X} = ${zahl(d*X)}`, `${zahl(x)} hat ${stellenText(s)} nach dem Punkt → ${zahl(d*X)} ${EINHEIT[s]} = <b>${zahl(erg)}</b>`]);
+}
+/* Im Kopf durch: in der passenden Einheit rechnen (Zehntel, Hundertstel, Tausendstel) */
+function kopfDurch(D, d, q){
+  let e = d, k = 0; while(e % 10 === 0){ e /= 10; k++; }
+  if(k && e > 1){ const z = durchE(D, e); return ol([`Zuerst durch ${e}: ${zahl(D)} : ${e} = ${zahl(z)}`, `Dann durch ${zahl(10**k)}: ${zahl(z)} : ${zahl(10**k)} = <b>${zahl(q)}</b>`]); }
+  const s = Math.max(stellen(q), stellen(D)), N = Math.round(D*10**s), M = N/d;
+  if(!s) return ol([`${zahl(D)} : ${d} = <b>${zahl(q)}</b>`]);
+  return ol([`${zahl(D)} = ${zahl(N)} ${EINHEIT[s]}`, `${zahl(N)} : ${d} = ${zahl(M)}`, `${zahl(M)} ${EINHEIT[s]} = <b>${zahl(q)}</b>`]);
+}
+const LEICHT = [11,12,15,22,24,25,32,35,45,102,104,105,203,204,205,302,304,402,405,602,604,801,802];
+
+/* ===== Lernziele ===== */
+const GOALS = [
+/* ---------- Im Kopf ---------- */
+{id:"MK", code:"", title:"Im Kopf mal und durch", ic:"🧠", c:"#2f5bea", info:"Dezimalzahlen im Kopf multiplizieren und dividieren", tb:"TB S. 55 · AH S. 9",
+ help:()=>`<p>Rechne zuerst mit den <b>Ziffern</b>, ohne Dezimalpunkt. Setze dann den Punkt.</p>
+   <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p>
+   <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p>
+   <p><b>4.8 : 6</b>: 48 Zehntel : 6 = 8 Zehntel = <b>0.8</b></p>
+   <p><b>78 : 20</b>: zuerst durch 2: 39 · dann durch 10: <b>3.9</b></p>`,
+ /* Aufwärmen: Einmaleins mit Zehnteln */
+ warm(){
+   if(Math.random()<.5){ const d = rnd(2,4), p = rnd(1, Math.floor(9/d)); const x = p/10, erg = exakt(d*x);
+     return Object.assign(rechne([d,x],["*"], erg, "Rechne im Kopf.", ol([`${d} · ${p} = ${d*p}`, `Zehntel: ${d*p} Zehntel = <b>${zahl(erg)}</b>`])), {text:"Aufwärmen: "+rz([d,x],["*"])}); }
+   const d = rnd(2,4), m = rnd(1, Math.floor(9/d)), D = exakt(d*m/10), q = m/10;
+   return Object.assign(rechne([D,d],[":"], q, "Rechne im Kopf.", ol([`${zahl(D)} = ${d*m} Zehntel`, `${d*m} : ${d} = ${m}`, `${m} Zehntel = <b>${zahl(q)}</b>`])), {text:"Aufwärmen: "+rz([D,d],[":"])});
+ },
+ gen(lv){
+   for(let t=0; t<300; t++){
+     const art = pick(lv===1 ? ["malZ","malH","durchH","durchZ"] : lv===2 ? ["malZ","malT","durch20","durchT","zerlegen"] : ["durchKlein","zerlegen2","durchZehner","malT"]);
+     let a, b, op, erg, explain;
+     if(art==="malZ"){ const d = rnd(2,9), p = rnd(2,9); a = d; b = p/10; op = "*"; }                         // 7 · 0.6
+     else if(art==="malH"){ const d = rnd(2,9), p = rnd(2,9); a = d; b = p/100; op = "*"; }                   // 6 · 0.04
+     else if(art==="malT"){ const d = pick([2,3,4,5,6,8]), pq = pick([12,15,24,25,35,45,75,125]); a = d; b = pq/1000; op = "*"; }  // 6 · 0.025
+     else if(art==="durchZ"){ const d = rnd(2,9), m = rnd(2,9); a = exakt(d*m/10); b = d; op = ":"; }         // 4.8 : 6
+     else if(art==="durchH"){ const d = rnd(2,9), m = rnd(2,9); a = exakt(d*m/100); b = d; op = ":"; }        // 0.42 : 6
+     else if(art==="durchT"){ const d = rnd(3,9), m = rnd(2,9); a = exakt(d*m/1000); b = d; op = ":"; }       // 0.036 : 6
+     else if(art==="durch20"){ const t = pick([20,40,50]), n = rnd(21, 99); if(n % t === 0) continue; a = n; b = t; op = ":"; }   // 56 : 20
+     else if(art==="zerlegen"){ const d = rnd(2,9); a = d; b = exakt(rnd(1,4) + nichtNull(11,49)/100); op = "*"; }   // 8 · 2.15
+     else if(art==="zerlegen2"){ const d = rnd(3,9); a = d; b = exakt(rnd(3,9) + nichtNull(11,99)/100); op = "*"; }  // 7 · 5.19
+     else if(art==="durchKlein"){ const d = pick([2,4,5,6,8]), p = rnd(1,9); a = p/10; b = d; op = ":"; if(p % d === 0) continue; }   // 0.2 : 4
+     else { const e = rnd(2,9), m = rnd(1,9); b = e*10; a = exakt(e*m/10); op = ":"; }                         // 1.8 : 30
+     erg = op==="*" ? malE(a, b) : durchE(a, b);
+     if(!hat3(erg) || erg <= 0) continue;
+     explain = op==="*" ? kopfMal(a, b, erg) : kopfDurch(a, b, erg);
+     return rechne([a,b], [op], erg, "Rechne im Kopf.", explain);
+   }
+ }},
+
+/* ---------- Mit 10, 100, 1000 ---------- */
+{id:"ZH", code:"", title:"Mit Zehnern und Hundertern", ic:"🔟", c:"#d6336c", info:"Mal und durch 20, 300, 4000 … – zuerst mit der Ziffer rechnen", tb:"TB S. 55 · AH S. 8",
+ help:()=>`<p>Rechne zuerst mit der <b>Ziffer</b>, dann mal oder durch 10, 100, 1000.</p>
+   <p><b>40 · 0.32</b> = 4 · 0.32 · 10 → 4 · 0.32 = 1.28 → · 10 = <b>12.8</b></p>
+   <p><b>4.5 : 50</b> = 4.5 : 5 : 10 → 4.5 : 5 = 0.9 → : 10 = <b>0.09</b></p>
+   <p><b>180 : 300</b>: Teile beide Zahlen durch 100 → 1.8 : 3 = <b>0.6</b></p>
+   <p>Mal 10: Der Punkt rückt eine Stelle nach rechts. Durch 10: eine Stelle nach links.</p>`,
+ /* Aufwärmen: mal 10 / 100, durch 10 */
+ warm(){
+   const art = pick(["mal10","mal100","durch10"]);
+   let a, b, op;
+   if(art==="mal10"){ a = dz(1,9,pick([1,2])); b = 10; op = "*"; }
+   else if(art==="mal100"){ a = dz(0,9,1); b = 100; op = "*"; }
+   else { a = dz(1,99,1); b = 10; op = ":"; }
+   const erg = op==="*" ? malE(a,b) : durchE(a,b);
+   return Object.assign(rechne([a,b],[op], erg, "Rechne im Kopf.", `<p>${op==="*" ? `Mal ${zahl(b)}: Der Punkt rückt ${b===10?"eine Stelle":"zwei Stellen"} nach rechts.` : "Durch 10: Der Punkt rückt eine Stelle nach links."}</p><p>${rz([a,b],[op])} = <b>${zahl(erg)}</b></p>`), {text:"Aufwärmen: "+rz([a,b],[op])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const mal = Math.random() < .5;
+     let a, b, op, erg, explain;
+     if(mal){
+       const e = rnd(2,9), k = lv===3 ? rnd(2,3) : rnd(1,2), f = e*10**k;
+       let x;
+       if(lv===1){ const p = rnd(2,9), s = rnd(1, Math.min(2, k+1)); x = p/10**s; }
+       else { const m = pick(LEICHT.filter(v=>lv===2 ? v < 700 : true)), s = rnd(Math.max(1, String(m).length-2), 3); x = m/10**s; if(m % 10 === 0) continue; }
+       a = f; b = x; op = "*"; erg = malE(a, b);
+       if(!hat3(erg) || erg < 0.01 || erg > 99999) continue;
+       const z = malE(e, x);
+       explain = ol([`${zahl(f)} · ${zahl(x)} = ${e} · ${zahl(x)} · ${zahl(10**k)}`, `${e} · ${zahl(x)} = ${zahl(z)}`, `${zahl(z)} · ${zahl(10**k)} = <b>${zahl(erg)}</b> (der Punkt rückt ${k===1?"eine Stelle":k+" Stellen"} nach rechts)`]);
+     } else {
+       const e = rnd(2,9), k = lv===3 ? pick([2,3]) : rnd(1,2), dv = e*10**k;
+       let q;
+       if(lv===1){ q = rnd(2,9)/10**rnd(1,2); }
+       else { const m = pick([2,3,4,5,6,7,8,9,12,15,21,23,32,43,52,61,83]); q = m/10**rnd(1,3); }
+       const D = malE(q, dv);
+       if(!hat3(D) || !hat3(q) || D < 0.1 || ziffernOhne(D).length > 4) continue;
+       a = D; b = dv; op = ":"; erg = q;
+       const z = durchE(D, e);
+       explain = ol([`${zahl(D)} : ${zahl(dv)} = ${zahl(D)} : ${e} : ${zahl(10**k)}`, `${zahl(D)} : ${e} = ${zahl(z)}`, `${zahl(z)} : ${zahl(10**k)} = <b>${zahl(erg)}</b> (der Punkt rückt ${k===1?"eine Stelle":k+" Stellen"} nach links)`]);
+       if(D >= 10**k && hat3(D/10**k)) explain += `<p>Oder: Teile beide Zahlen durch ${zahl(10**k)}: ${zahl(exakt(D/10**k))} : ${e} = ${zahl(erg)}</p>`;
+     }
+     if(!hat3(erg) || erg <= 0) continue;
+     return rechne([a,b], [op], erg, "Rechne aus.", explain);
+   }
+ }},
+
+/* ---------- Dezimalpunkt im Resultat ---------- */
+{id:"DR", code:"", title:"Dezimalpunkt im Resultat", ic:"🔹", c:"#13a36b", info:"Mit einem Überschlag den fehlenden Dezimalpunkt setzen", tb:"TB S. 52–53 · AH S. 10",
+ help:()=>`<p>Die Ziffern stimmen – wo kommt der Punkt hin? Mach einen <b>Überschlag</b>.</p>
+   <p><b>6 · 18.45 = 1107</b> → Überschlag: 6 · 20 = 120 → <b>110.7</b></p>
+   <p><b>39.2 : 8 = 49</b> → Überschlag: 40 : 8 = 5 → <b>4.9</b></p>
+   <p>Bei mal hilft auch: Zähle die Stellen nach dem Punkt in beiden Zahlen. 6 · 18.45 → 2 Stellen → 6 · 1845 = 11070 → 110.70 = 110.7</p>`,
+ /* Aufwärmen: kleine Rechnung, drei Möglichkeiten */
+ warm(){
+   const d = rnd(2,4), x = exakt(rnd(1,2) + rnd(1,2)/10), erg = malE(d, x);
+   const werte = [exakt(erg/10), erg, exakt(erg*10)];
+   return {type:"choice", html:frage("Welches Resultat ist richtig?")+`<p class="rechnung">${rz([d,x],["*"])} = ?</p>`,
+     options:werte.map(w=>({label:roh(w)})), answer:1, k:[kk([d,x],["*"])], text:`Aufwärmen: ${rz([d,x],["*"])} = ? (${werte.map(roh).join(" / ")})`, show:roh(erg),
+     explain:`<p>Überschlag: ${d} · ${Math.round(x)} = ${d*Math.round(x)} → das Resultat ist ungefähr ${d*Math.round(x)}.</p><p>${rz([d,x],["*"])} = <b>${roh(erg)}</b></p>`};
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     let a, b, op;
+     const art = pick(lv===1 ? ["mal1","durch1"] : lv===2 ? ["mal2","mal3","durch2","durch3"] : ["mal4","mal5","durch4"]);
+     if(art==="mal1"){ a = rnd(3,9); b = dz(11,59,2); op = "*"; }                         // 8 · 37.45
+     else if(art==="durch1"){ const d = rnd(3,9), q = dz(1,9,2); a = malE(q,d); b = d; op = ":"; }   // 13.23 : 7
+     else if(art==="mal2"){ a = rnd(12,49); b = dz(1,9,3); op = "*"; }                      // 43 · 2.871
+     else if(art==="mal3"){ a = pick([20,30,40,50,60,70,80]); b = dz(10,49,3); op = "*"; }  // 50 · 21.704
+     else if(art==="durch2"){ const d = pick([20,30,40,50,60,80]), q = dz(10,99,1); a = malE(q,d); b = d; op = ":"; }   // 1558 : 20
+     else if(art==="durch3"){ const d = rnd(4,9), q = dz(10,99,2); a = malE(q,d); b = d; op = ":"; }  // 238.32 : 6
+     else if(art==="mal4"){ a = rnd(11,49)*100; b = nichtNull(11,99)/1000; op = "*"; }     // 3800 · 0.019
+     else if(art==="mal5"){ a = rnd(110,990); b = nichtNull(11,99)/1000; op = "*"; if(a%10===0 && a%100===0) continue; }   // 940 · 0.035
+     else { const d = rnd(2,9)*1000, q = dz(1,9,2); a = malE(q,d); b = d; op = ":"; }      // 54120 : 6000
+     const erg = op==="*" ? malE(a,b) : durchE(a,b);
+     if(!hat3(erg) || erg < 0.1 || ganz(erg)) continue;
+     if(op===":" && !hat3(a)) continue;
+     const s = ziffernOhne(erg), n = stellen(erg), r = rz([a,b],[op]);
+     const ueber = op==="*" ? ueberMal(a,b) : ueberDurch(a,b);
+     const explain = `<p>${ueber} → das Resultat ist ungefähr so gross.</p><p>${r} = <b>${roh(erg)}</b></p>`
+       + (op==="*" ? `<p>Kontrolle mit den Stellen: ${zahl(a)} hat ${stellenText(stellen(a))}, ${zahl(b)} hat ${stellenText(stellen(b))} nach dem Punkt → zusammen ${stellenText(stellen(a)+stellen(b))}: ${mitPunktText(ohnePunkt(a)*ohnePunkt(b), stellen(a)+stellen(b))}</p>` : "");
+     const html = frage("Die Ziffern im Resultat stimmen. Es fehlt aber der Dezimalpunkt.")+`<p class="rechnung">${r} = <span class="ung">${s}</span></p>`;
+     if(lv===1){
+       const w0 = rnd(Math.max(0, n-2), Math.min(n, 1)), opt = [w0, w0+1, w0+2].filter(x=>x <= s.length);
+       if(opt.length < 3) continue;
+       const labels = opt.map(x=>mitPunktText(+s, x)).sort((p,q)=>+p - +q);
+       if(new Set(labels).size < 3) continue;
+       return {type:"choice", html: html+frage("Welches Resultat ist richtig?"), options:labels.map(l=>({label:l})), answer:labels.indexOf(roh(erg)), k:[kk([a,b],[op])],
+         text:`${r} = ${s} (${labels.join(" / ")})`, show:roh(erg), explain};
+     }
+     return {type:"input", html: html+frage("Schreibe das Resultat mit Dezimalpunkt."), answer:erg, k:[kk([a,b],[op])],
+       text:`${r} = ${s} (Dezimalpunkt im Resultat)`, show:roh(erg), explain};
+   }
+ }},
+
+/* ---------- Geeignetes Vorgehen ---------- */
+{id:"GV", code:"", title:"Geeignetes Vorgehen", ic:"🧭", c:"#e0732b", info:"Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen", tb:"TB S. 52–54 · AH S. 11",
+ help:()=>`<p>Schau zuerst die Zahlen an: <b>im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p>
+   <p><b>Mit Notizen:</b> 6 · 0.37 → 6 · 0.3 = 1.8 · 6 · 0.07 = 0.42 · 1.8 + 0.42 = <b>2.22</b></p>
+   <p><b>Schriftlich mal:</b> 36 · 0.48 → ohne Punkt: 36 · 48 = 1728 → 0.48 hat 2 Stellen nach dem Punkt → <b>17.28</b></p>
+   <p><b>Schriftlich durch:</b> 18.36 : 4 → 18 : 4 = 4, Rest 2 → 23 : 4 = 5, Rest 3 → 36 : 4 = 9 → <b>4.59</b></p>
+   <p>Kontrolliere mit einem <b>Überschlag</b>: 36 · 0.5 = 18 ✓ · 20 : 4 = 5 ✓</p>`,
+ /* Aufwärmen: einfache Rechnung zum Zerlegen */
+ warm(){
+   if(Math.random()<.5){ const d = rnd(2,3), g = rnd(1,3), p = rnd(1, Math.floor(9/d)); const x = exakt(g+p/10), erg = malE(d,x);
+     return Object.assign(rechne([d,x],["*"], erg, "Rechne aus.", ol([`${d} · ${g} = ${d*g}`, `${d} · ${zahl(p/10)} = ${zahl(d*p/10)}`, `Zusammen: <b>${zahl(erg)}</b>`])), {text:"Aufwärmen: "+rz([d,x],["*"])}); }
+   const d = rnd(2,3), g = rnd(1,3), p = rnd(1,3); const q = exakt(g+p/10), D = malE(q,d);
+   return Object.assign(rechne([D,d],[":"], q, "Rechne aus.", ol([`${zahl(d*g)} : ${d} = ${g}`, `${zahl(d*p/10)} : ${d} = ${zahl(p/10)}`, `Zusammen: <b>${zahl(q)}</b>`])), {text:"Aufwärmen: "+rz([D,d],[":"])});
+ },
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const art = pick(lv===1 ? ["d_0xy","d_xyz","xy_d"] : lv===2 ? ["dd_0xy","d_xxyyy","div3","divZehner","dd_xy"] : ["dd_xyz","divKlein","div3b","d_0xyz"]);
+     let a, b, op;
+     if(art==="d_0xy"){ a = rnd(3,9); b = nichtNull(11,99)/100; op = "*"; }                     // 7 · 0.24
+     else if(art==="d_xyz"){ a = rnd(3,9); b = dz(1,9,2); op = "*"; }                            // 4 · 3.25
+     else if(art==="xy_d"){ const d = rnd(3,9), q = dz(2,19,1); a = malE(q,d); b = d; op = ":"; }  // 56.5 : 5
+     else if(art==="dd_0xy"){ a = rnd(12,89); b = nichtNull(11,99)/100; op = "*"; if(a%10===0) continue; }   // 55 · 0.76
+     else if(art==="d_xxyyy"){ a = rnd(3,9); b = dz(10,49,3); op = "*"; }                       // 5 · 14.025
+     else if(art==="div3"){ const d = rnd(3,9), q = dz(1,9,3); a = malE(q,d); b = d; op = ":"; }   // 12.267 : 9
+     else if(art==="divZehner"){ const d = pick([20,30,40,60,70,80]), q = dz(2,19,2); a = malE(q,d); b = d; op = ":"; if(stellen(a) > 2) continue; }   // 357.6 : 40
+     else if(art==="dd_xy"){ a = rnd(12,49); b = dz(1,9,1); op = "*"; if(a%10===0) continue; }     // 23 · 4.7
+     else if(art==="dd_xyz"){ a = rnd(12,39); b = dz(1,9,2); op = "*"; if(a%10===0) continue; }    // 36 · 4.75
+     else if(art==="divKlein"){ const d = pick([4,5,6,8,20,40]), q = nichtNull(11,99)/1000; a = malE(q,d); b = d; op = ":"; if(stellen(a) > 2) continue; }   // 0.9 : 6 → 0.15
+     else if(art==="div3b"){ const d = rnd(3,9), q = dz(10,99,2); a = malE(q,d); b = d; op = ":"; }  // 160.2 : 8
+     else { a = rnd(3,9); b = nichtNull(101,999)/1000; op = "*"; }                                // 6 · 0.333
+     const erg = op==="*" ? malE(a,b) : durchE(a,b);
+     if(!hat3(erg) || !hat3(a) || erg <= 0) continue;
+     const explain = op==="*" ? malWeg(a, b, erg) : durchWeg(a, b, erg);
+     return rechne([a,b], [op], erg, "Wähle ein geeignetes Vorgehen und rechne aus.", explain);
+   }
+ }},
+
+/* ---------- Grosse Rechnungen (erweitert) ---------- */
+{id:"GR", code:"", erw:true, title:"Grosse Rechnungen", ic:"🏔️", c:"#a05a00", info:"Mit zweistelligen Zahlen multiplizieren und dividieren", tb:"TB S. 55",
+ help:()=>`<p>Zerlege die zweistellige Zahl:</p>
+   <p><b>23 · 6.15</b> = 20 · 6.15 + 3 · 6.15 = 123 + 18.45 = <b>141.45</b></p>
+   <p>Bei durch hilft manchmal ein Umweg: <b>: 25</b> ist das Gleiche wie <b>: 100 · 4</b>.<br>
+   <b>31.5 : 25</b> → 31.5 : 100 = 0.315 → · 4 = <b>1.26</b></p>
+   <p>Kontrolliere mit einem Überschlag: 20 · 6 = 120 ✓</p>`,
+ gen(lv){
+   for(let t=0; t<400; t++){
+     const art = pick(lv===1 ? ["zerlegen"] : lv===2 ? ["zerlegen2","durch25","durch12","durchZ"] : ["gross","durch25","durch12"]);
+     let a, b, op, explain;
+     if(art==="zerlegen" || art==="zerlegen2" || art==="gross"){
+       a = rnd(12, art==="gross" ? 89 : 49); if(a % 10 === 0) continue;
+       b = art==="zerlegen" ? dz(2,9,2) : art==="zerlegen2" ? dz(10,99,2) : dz(100,999,2); op = "*";
+       const erg = malE(a,b); if(!hat3(erg)) continue;
+       const z = a - a%10, e = a%10;
+       explain = `<p>${ueberMal(a,b)}</p>` + ol([`Zerlege: ${a} · ${zahl(b)} = ${z} · ${zahl(b)} + ${e} · ${zahl(b)}`, `${z} · ${zahl(b)} = ${zahl(malE(z,b))}`, `${e} · ${zahl(b)} = ${zahl(malE(e,b))}`, `Zusammen: ${zahl(malE(z,b))} + ${zahl(malE(e,b))} = <b>${zahl(erg)}</b>`]);
+       return rechne([a,b], [op], erg, "Rechne aus.", explain);
+     }
+     if(art==="durch25"){ const q = dz(1,19,2); a = malE(q,25); b = 25; op = ":"; if(!hat3(a) || stellen(a) > 2) continue;
+       const erg = q, h = durchE(a,100);
+       explain = `<p>${ueberDurch(a,b)}</p>` + ol([`: 25 ist das Gleiche wie : 100 und dann · 4.`, `${zahl(a)} : 100 = ${zahl(h)}`, `${zahl(h)} · 4 = <b>${zahl(erg)}</b>`]);
+       return rechne([a,b], [op], erg, "Rechne aus.", explain);
+     }
+     if(art==="durch12"){ const d = pick([11,12,14,15,16]), q = dz(2,19,2); a = malE(q,d); b = d; op = ":"; if(!hat3(a) || stellen(a) > 2) continue;
+       return rechne([a,b], [op], q, "Rechne aus.", durchWeg(a, b, q)); }
+     /* durchZ: dreistellig durch 30, 40, 60 mit drei Stellen im Resultat */
+     const d = pick([30,40,60]), q = dz(1,9,3); a = malE(q,d); b = d; op = ":"; if(!hat3(a) || stellen(a) > 2) continue;
+     return rechne([a,b], [op], q, "Rechne aus.", durchWeg(a, b, q));
+   }
+ }},
+];
+
+trainerStart();
+</script>
+</body>
+</html>

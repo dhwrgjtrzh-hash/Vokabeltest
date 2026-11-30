@@ -338,3 +338,49 @@ details.help .buch{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--l
 .nwja{display:flex;gap:8px;flex-wrap:wrap}
 .sperrhinweis{flex-basis:100%;margin:0;font-size:.95rem;color:var(--mute)}
 .btn:disabled#nextBtn{opacity:.55;cursor:default}
+
+/* =====================================================================
+   Rechenoperationen (ab den Matheplänen «Addieren und Subtrahieren», «Multiplizieren und Dividieren»,
+   «Überschlagen», «Flexibel rechnen» – LZK 6.5, seit 30.11.2026). Seiten mit data-rechnen.
+   ===================================================================== */
+[data-rechnen] .fd{flex-wrap:wrap}
+[data-rechnen] .fd .big{font-size:2rem;margin:0;line-height:1.3}
+.rechnung.lang{white-space:normal;font-size:1.6rem;line-height:1.45}
+.rechnung{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0 16px;line-height:1.3}
+.rechnung .ung{color:var(--accent)}
+/* Schriftlich untereinander: Dezimalpunkt unter Dezimalpunkt, aufgefüllte Nullen grau */
+table.schr{border-collapse:collapse;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;font-size:1.1rem;margin:6px 0 8px;line-height:1.35}
+table.schr td{padding:0 .1em;text-align:center;min-width:.72em}
+table.schr td.op{color:#b86e00;padding-right:.45em;text-align:right}
+table.schr td.pkt{min-width:.35em;padding:0}
+table.schr td.nul{color:#a3adbf}
+table.schr tr.summe td{border-top:2px solid currentColor;padding-top:2px}
+table.schr tr.summe td.op{border-top:0}
+details.help table.schr{font-size:1rem}
+/* Dezimalpunkte setzen: die Ziffern stehen im Feld, das Kind schreibt die Zahl mit Punkt */
+.dpzeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.dpzeile input.ans{width:5.6em;font-size:1.4rem;padding:8px 10px;letter-spacing:.04em}
+.dpzeile input.ans::placeholder{color:#8f9ab0;opacity:1;letter-spacing:.18em}
+.dpzeile .opz{color:var(--mute)}
+.dphinweis{font-size:.92rem;color:var(--mute);margin:2px 0 0}
+/* Kassenzettel und Zahlenlisten zum geschickten Addieren */
+.zettel{display:inline-block;background:#fffdf6;border:1px solid #e7dfc6;border-radius:6px;padding:10px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1.05rem;box-shadow:0 2px 6px rgba(0,0,0,.06);margin:0 0 14px}
+.zettel table{border-collapse:collapse}
+.zettel td{padding:1px 0}
+.zettel td.p{text-align:right;padding-left:24px;font-variant-numeric:tabular-nums}
+.zettel tr.tot td{border-top:2px dashed #b8ad8c;padding-top:4px;font-weight:800}
+/* Vergleichen < oder > */
+.vgl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 18px}
+.vgl .lz{display:inline-grid;place-items:center;min-width:1.6em;height:1.6em;border:3px dashed var(--line);border-radius:10px;color:#a3adbf}
+@media (max-width:560px){
+  [data-rechnen] .fd .big, .rechnung{font-size:1.55rem}
+  .dpzeile{font-size:1.3rem}
+  .dpzeile input.ans{width:5em;font-size:1.2rem}
+  .vgl{font-size:1.3rem}
+  [data-rechnen] .cmpbtns:not(.words) button{font-size:1.45rem;min-width:72px;height:64px}
+}
+@media (prefers-color-scheme: dark){
+  .zettel{background:#2a2617;border-color:#4b4430;color:var(--ink)}
+  .zettel tr.tot td{border-top-color:#6e6447}
+  table.schr td.op{color:#f2b27a}
+}
