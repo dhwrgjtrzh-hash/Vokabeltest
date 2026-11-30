@@ -392,32 +392,9 @@ function baueEingabe(q){
 
 /* ===== Prüfen ===== */
 const norm = s => String(s||"").normalize("NFC").replace(/ß/g,"ss").replace(/[’‘`´]/g,"'").toLowerCase().replace(/[«»"„“”.,;:!?]/g,"").replace(/(^|\s)'|'(\s|$)/g,"$1$2").replace(/\s+/g," ").trim();
-const VORWORT = EN ? /^(in|on|at|to|from|by|for|the|a|an|about|around|it|its|it's|is|are|was|were|they|he|she|we|you|i)\s+/
-                   : /^(in|im|auf|am|an|aus|bei|beim|der|die|das|den|dem|ein|eine|einen|gleis|um|ca|etwa|ungefähr)\s+/;
-const ohneVorwort = s => { let x = s, alt; do { alt = x; x = x.replace(VORWORT, ""); } while(x !== alt); return x; };
-function abstand(a, b){ const m = a.length, n = b.length, d = Array.from({length:m+1}, (_,i) => [i].concat(Array(n).fill(0))); for(let j=1;j<=n;j++) d[0][j] = j;
-  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1] + (a[i-1]===b[j-1]?0:1)); return d[m][n]; }
-const passt = (a, b) => a === b || (b.length >= 5 && abstand(a, b) <= 1);
-/* Auch kurze ganze Sätze gelten: Die Lösung muss vorkommen, alle anderen Wörter stammen aus der Frage oder sind Füllwörter.
-   Aufzählungen zum Raten und Verneinungen zählen nicht. */
-const FUELL = new Set((EN
-  ? "the a an it is are was were they he she we i you its their his her my our in on at to of for by with from and about around there this that be has have had do does did can will it's they're he's she's there's every each one ones some lot lots very really"
-  : "der die das den dem des ein eine einen einem einer es er sie ihn ihm ihr ihre ihren sein seine seinen man ist sind war waren hat haben heisst heissen nennt nennen in im ins auf am an aus bei beim um ab bis zu zum zur mit von vom nach etwa ca ungefähr pro nummer nr dann jetzt da dort so").split(" "));
-const NEIN = new Set((EN ? "not no never don't doesn't didn't isn't aren't wasn't weren't can't cannot won't or nor" : "nicht kein keine keinen keiner nie oder").split(" "));
-function kurzRichtig(eingabe, loesungen, frage){
-  const a = ohneVorwort(norm(eingabe));
-  if(loesungen.some(l => passt(a, ohneVorwort(norm(l))))) return true;
-  const w = norm(eingabe).split(" ").filter(Boolean);
-  if(w.length < 2 || w.length > 12 || w.some(x => NEIN.has(x))) return false;
-  const erlaubt = new Set([...FUELL, ...norm(frage).split(" ")]);
-  return loesungen.some(l => { const b = ohneVorwort(norm(l)).split(" "), k = b.length;
-    if(b.some(x => NEIN.has(x))) return false;
-    for(let i = 0; i + k <= w.length; i++){
-      if(!passt(w.slice(i, i+k).join(" "), b.join(" "))) continue;
-      if(w.every((x, j) => (j >= i && j < i+k) || erlaubt.has(x))) return true;
-    }
-    return false; });
-}
+/* Kurzantworten prüft antwort-pruefen.js (gemeinsam mit lesen.html): ganze Sätze, Zahlen als Wort oder Ziffer,
+   Bereiche (4 or 5 = 4-5), Uhrzeiten, Einzahl/Mehrzahl, kleine Tippfehler – aber kein Raten und keine Verneinungen. */
+const kurzPruefen = (eingabe, q) => window.AntwortPruefen.kurz(eingabe, q.loesung, q.frage, {sprache: EN ? "en" : "de", text: saetze(S.t).join(" ")});
 const belegIdx = q => { if(!S.t.absaetze) return []; const S_ = saetze(S.t); return [].concat(q.beleg||[]).flatMap(b => S_.map((s,i) => s.includes(b) ? i : -1).filter(i => i >= 0)); };
 
 function pruefen(){
@@ -470,8 +447,9 @@ function pruefen(){
     if(!ok) zusatz = `Gesucht war «${q.loesung[0]}» – im Text grün markiert.`;
   }
   if(q.typ === "kurz"){
-    ok = kurzRichtig(A.text, q.loesung, q.frage); antwort = A.text.trim(); loesung = q.loesung[0];
+    const r = kurzPruefen(A.text, q); ok = r.ok; antwort = A.text.trim(); loesung = q.loesung[0];
     $("#kurz").readOnly = true; $("#kurz").style.borderColor = ok ? "var(--gut)" : "var(--falsch)";
+    if(ok && r.tippfehler) zusatz = `Kleiner Schreibfehler – so schreibt man es: «${r.loesung}».`;
     if(!ok) zusatz = `Richtig wäre: «${q.loesung[0]}».`;
   }
   if(q.typ === "ordnen"){
