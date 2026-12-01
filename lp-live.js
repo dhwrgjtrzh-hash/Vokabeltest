@@ -17,7 +17,7 @@
    ===================================================================== */
 (function(){
   "use strict";
-  const ENDPOINT = "LIVE_ENDPOINT_FEHLT";
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwBTpi7L1zrtRREM_a5bcRHOPVKGktTxfObvu09NrDnUDfJJWtf8r1phqbAJ6cmMEd/exec";
   if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) return;
   if (/[?&]vorschau/.test(location.search)) return;
 
