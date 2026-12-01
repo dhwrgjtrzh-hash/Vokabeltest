@@ -23,7 +23,7 @@
      sofort und das Tablet fragt nur noch einmal pro Minute nach (z. B. bei Hausaufgaben zu Hause)
    - gespeichert wird nichts dauerhaft (nur Zwischenspeicher, «Live beenden» löscht alles) – siehe google-skript/live.gs
 
-   Einbinden: <script src="lp-live.js" defer></script> in JEDER Seite des Portals (nicht in lernwoerter.html),
+   Einbinden: <script src="lp-live.js?v=2" defer></script> in JEDER Seite (bei Änderungen an dieser Datei die Zahl erhöhen, damit die Tablets sofort die neue Fassung laden) des Portals (nicht in lernwoerter.html),
    ausserhalb des Ordners mit voller Adresse (z. B. Wagenrennen). Neue Seite → Namen unten in SEITEN eintragen.
    ===================================================================== */
 (function(){
