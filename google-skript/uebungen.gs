@@ -306,8 +306,9 @@ function lernwoerterErlaubt_(d) {
  * der letzten 60 Tage (nur Antworten auf Lernwörter und Wörter aus der Fehlerkiste). Keine Namen – nur Glückszahlen.
  * Seit 01.12.2026 zusätzlich (für die Übersicht der Fachpersonen):
  *   woerter: die letzten 400 geschriebenen Wörter [Wort, Antwort, richtig 1/0, im Satz 1/0] – für die Rechtschreibbereiche
- *   wz:      {Wort: [Versuche, davon falsch, [falsche Schreibweisen, neueste zuerst]]} – nur Wörter aus Fehlerkiste und
- *            Lernwörter-Liste, seit Beginn, aus allen Übungsarten (auch Etappen und Sätzen)
+ *   wz:      {Wort: [Versuche, davon falsch, [falsche Schreibweisen, neueste zuerst], zuletzt richtig 1/0]} – Wörter aus
+ *            Fehlerkiste und Lernwörter-Liste sowie alle Wörter, die mindestens 3-mal falsch waren (für den Hinweis
+ *            «immer wieder falsch»); seit Beginn, aus allen Übungsarten (auch Etappen und Sätzen)
  *   tage:    {"JJJJ-MM-TT": [aktive Minuten, geschriebene Wörter]} – Übungsmenge im Rechtschreibtrainer, seit Beginn
  *            (aktive Zeit wie in der Station: Pausen über 2 Minuten zählen nicht, neue Sitzung nach 15 Minuten) */
 function lwUebersicht_() {
@@ -341,7 +342,8 @@ function lwUebersicht_() {
         const tx = Number(x.t) > 1e12 ? Number(x.t) : t, ok = x.ok ? 1 : 0;
         w.push([String(x.w || ""), String(x.a || ""), ok, (x.k === "S" || x.ims) ? 1 : 0, tx]);
         const ow = ohneDach(x.w);
-        if (ow && m[ow]) { const e = z[ow] || (z[ow] = [0, 0, []]); e[0]++; if (!ok) { e[1]++; if (x.a) e[2].push([String(x.a).slice(0, 40), tx]); } }
+        if (ow) { const e = z[ow] || (z[ow] = [0, 0, [], 1, 0]); e[0]++; if (!ok) { e[1]++; if (x.a) e[2].push([String(x.a).slice(0, 40), tx]); }
+          if (tx >= e[4]) { e[4] = tx; e[3] = ok; } }
       });
       /* Zeitpunkte wie in der Station: jedes Wort ein Punkt, ein Satz ein Punkt */
       const start = Number(r.start) > 1e12 ? Number(r.start) : 0;
@@ -364,9 +366,11 @@ function lwUebersicht_() {
     const K = k(g);
     K.woerter = W[g].sort(function (a, b) { return a[4] - b[4]; }).slice(-400).map(function (x) { return x.slice(0, 4); });
     K.wz = {};
+    const m = wichtig[g] || {};
     Object.keys(Z[g] || {}).forEach(function (w) { const e = Z[g][w], gesehen = {}, liste = [];
+      if (!m[w] && e[1] < 3) return;
       e[2].sort(function (a, b) { return b[1] - a[1]; }).forEach(function (f) { if (!gesehen[f[0]] && liste.length < 6) { gesehen[f[0]] = 1; liste.push(f[0]); } });
-      K.wz[w] = [e[0], e[1], liste]; });
+      K.wz[w] = [e[0], e[1], liste, e[3]]; });
     /* Sitzungen und aktive Zeit (wie sessions() in der Station), pro Tag des Sitzungsendes */
     const tage = {}, ps = (PKT[g] || []).sort(function (a, b) { return a.zeit - b.zeit; });
     const tag = function (ms) { return Utilities.formatDate(new Date(ms), tz, "yyyy-MM-dd"); };
@@ -383,5 +387,5 @@ function lwUebersicht_() {
     Object.keys(tage).forEach(function (d) { tage[d][0] = Math.round(tage[d][0] / 6e3) / 10; });
     K.tage = tage;
   });
-  return { ok: true, v: 2, kinder: kinder };
+  return { ok: true, v: 3, kinder: kinder };
 }
