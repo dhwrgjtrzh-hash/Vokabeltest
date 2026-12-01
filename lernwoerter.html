@@ -458,13 +458,30 @@ function istSchreibweise(w, a, saetze){
   const andere = new Set();
   (saetze || []).forEach(sx => normT(sx).split(" ").map(klein).forEach(t => { if (t && !zT.has(t)) andere.add(t); }));
   if (andere.has(x) || (x.includes(" ") && x.split(" ").every(t => andere.has(t) || zT.has(t)) && x.split(" ").some(t => andere.has(t)))) return false;
-  return ausrichten(z, x).dist / Math.max(z.length, x.length) <= 0.75;
+  if (zT.size > 1 && x.split(" ").every(t => zT.has(t))) return true;   // Teil einer Wortgruppe («ein» bei «ein bisschen»)
+  return ausrichten(z, x).dist / Math.max(z.length, x.length) <= 0.6;
 }
-function falschGeschrieben(A, w, saetze){ return [...new Set(A.filter(a => !a.ok && a.a && istSchreibweise(w, a.a, saetze)).map(a => String(a.a).slice(0, 40)))].slice(0, 4); }
+/* Anzeige: die Schreibweise oder "" (ausblenden). Ältere Einträge enthalten manchmal den ganzen Satz statt des Worts –
+   dann zählt nur das ähnlichste Wort daraus, und nur wenn es wirklich anders geschrieben ist. */
+function schreibweise(w, a, saetze){
+  const z = klein(w);
+  if (!z || !klein(a)) return "";
+  if (/\s/.test(String(a).trim()) && !z.includes(" ")){
+    const ganz = klein(a);   // kurz und ähnlich (z. B. «Wider sprechen»): so zeigen, wie es dasteht
+    if (ganz.split(" ").length <= 3 && ausrichten(z, ganz).dist / Math.max(z.length, ganz.length) < 0.5) return String(a).trim().slice(0, 40);
+    let best = "", bd = 9;
+    String(a).split(/\s+/).map(klein).filter(Boolean).forEach(t => { const d = ausrichten(z, t).dist / Math.max(z.length, t.length); if (d < bd){ bd = d; best = t; } });
+    const orig = String(a).split(/\s+/).find(t => klein(t) === best) || best;
+    return best && bd < 0.5 && best !== z ? klein(orig) === best ? orig.replace(/^[«»"„“”'(\[]+|[«»"„“”'.,;:!?)\]]+$/g, "") : best : "";
+  }
+  return istSchreibweise(w, a, saetze) ? String(a).slice(0, 40) : "";
+}
+const schreibweisen = (liste, w, saetze) => [...new Set(liste.map(a => schreibweise(w, a, saetze)).filter(Boolean))].slice(0, 4);
+function falschGeschrieben(A, w, saetze){ return schreibweisen(A.filter(a => !a.ok && a.a).map(a => a.a), w, saetze); }
 /* Versuche und Fehler eines Worts: aus «wz» (alle Übungsarten seit Beginn), sonst aus den Antworten in Fehlerkiste/Lernwörtern */
 function zaehlung(K, antw, w, saetze){
   const z = K.wz && K.wz[ohneDach(w)];
-  if (z) return {n: z[0], f: z[1], schreib: z[2].filter(a => istSchreibweise(w, a, saetze)).slice(0, 4)};
+  if (z) return {n: z[0], f: z[1], schreib: schreibweisen(z[2], w, saetze)};
   const A = antw[w] || [];
   return {n: A.length, f: A.filter(a => !a.ok).length, schreib: falschGeschrieben(A, w, saetze)};
 }
