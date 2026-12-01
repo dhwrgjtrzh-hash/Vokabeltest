@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="de-CH" data-fach="englisch" data-trainer="kurzueberpruefung">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurzüberprüfung Unit 2</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon-lernportal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="verstehen.css">
+<style>
+/* Kurzüberprüfung Englisch Unit 2 (01.12.2026)
+   10 zufällige Wörter aus Unit 2 (gleiche Liste wie tierwoerter.html), Deutsch → Englisch schreiben, höchstens 10 Minuten.
+   Keine Rückmeldung während der Überprüfung, am Schluss die Punktzahl. Es wird nichts an die Lehrperson geschickt. */
+.wrap{max-width:760px}
+.uhr{font:700 1.05rem/1 var(--text);font-variant-numeric:tabular-nums;background:var(--soft);color:var(--akzent);border-radius:999px;padding:10px 14px;white-space:nowrap}
+.uhr.knapp{background:var(--falsch-bg);color:var(--falsch)}
+.regeln{margin:10px 0 0;padding-left:1.2em}
+.regeln li{margin:4px 0}
+.merk{margin-top:14px;background:var(--soft);border-radius:14px;padding:12px 14px}
+.merk b{color:var(--akzent)}
+.nummern{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.nummern button{min-width:0;height:38px;border-radius:10px;border:1.5px solid var(--linie);background:var(--karte);color:var(--leise);font:700 .95rem/1 var(--text);cursor:pointer;padding:0}
+.nummern button.voll{background:var(--soft);color:var(--akzent);border-color:var(--soft)}
+.nummern button.jetzt{border-color:var(--akzent);color:var(--akzent);box-shadow:inset 0 0 0 1px var(--akzent)}
+.art{display:inline-block;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--soft);color:var(--akzent);border-radius:999px;padding:3px 10px}
+.dewort{font:600 clamp(1.9rem,7vw,2.5rem)/1.15 var(--titel);margin:14px 0 18px;text-align:center;overflow-wrap:anywhere}
+.ein-label{display:block;font-weight:700;margin-bottom:6px}
+.klein{font-size:.92rem;color:var(--leise);margin:8px 0 0}
+.liste{display:grid;gap:8px;margin-top:14px}
+.liste label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:center}
+.liste label span{font-weight:700;overflow-wrap:anywhere}
+.liste .kurz{padding:9px 12px;font-size:1.05rem}
+@media (max-width:480px){ .liste label{grid-template-columns:1fr;gap:4px} }
+.warnung{margin-top:12px;font-weight:700;color:var(--falsch)}
+.zeilen{display:grid;gap:8px;margin-top:12px}
+.erg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start;border:1.5px solid var(--linie);border-radius:14px;padding:10px 12px}
+.erg .ic{grid-row:1/4;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--falsch)}
+.erg.gut{border-color:var(--gut);background:var(--gut-bg)} .erg.gut .ic{background:var(--gut)}
+.erg.fast .ic{background:#c58a00}
+.erg .de{font-weight:700}
+.erg .du{font-size:.95rem;color:var(--leise)}
+.erg .du s{color:var(--falsch)}
+.erg .lsg{font-size:.95rem}
+.erg .lsg b{color:var(--ink)}
+.ergebnis .gross{margin:6px 0}
+</style>
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="lp-zurueck" href="./#englisch">‹ Lernportal</a>
+    <div class="lp-logo">10′</div>
+    <h1 class="lp-titel"><small>Englisch · Young World 4</small>Kurzüberprüfung Unit 2</h1>
+    <div class="lp-rechts"><span class="uhr" id="uhr" hidden></span></div>
+  </header>
+  <main id="app"></main>
+</div>
+<script>
+(function(){
+"use strict";
+/* Wörter wie im Vokabeltrainer «Vokabeln Unit 2» (tierwoerter.html) – bei Änderungen dort auch hier nachführen */
+const WORDS = [
+  // Tierfakten
+  {en:"life expectancy", de:"Lebenserwartung", g:"f"},
+  {en:"breeding", de:"Fortpflanzung", g:"f"},
+  {en:"social behaviour", de:"Sozialverhalten", g:"f", alt:["social behavior"]},
+  {en:"size", de:"Grösse", g:"f"},
+  {en:"body feature", de:"Körpermerkmal", g:"f"},
+  {en:"habitat", de:"Lebensraum", g:"f"},
+  {en:"female", de:"Weibchen", g:"f"},
+  {en:"male", de:"Männchen", g:"f"},
+  {en:"weight", de:"Gewicht", g:"f"},
+  {en:"enemy", de:"Feind", g:"f", alt:["enemies"]},
+  {en:"poisonous", de:"giftig", g:"f"},
+  {en:"danger", de:"Gefahr", g:"f"},
+  {en:"migration", de:"Wanderung, Zug (der Tiere)", g:"f"},
+  // Tiere
+  {en:"jellyfish", de:"Qualle", g:"t"},
+  {en:"eagle", de:"Adler", g:"t"},
+  {en:"ape", de:"(Menschen-)Affe", g:"t"},
+  {en:"beetle", de:"Käfer", g:"t"},
+  {en:"marmot", de:"Murmeltier", g:"t"},
+  {en:"shark", de:"Hai", g:"t"},
+  {en:"stork", de:"Storch", g:"t"},
+  {en:"turtle", de:"(See-)Schildkröte", g:"t"},
+  {en:"whale", de:"Wal", g:"t"},
+  // Verben & Ausdrücke (past = Vergangenheit; bei regelmässigen Verben wird -d/-ed auch akzeptiert)
+  {en:"newborn", de:"neugeboren", g:"f"},
+  {en:"survive", de:"überleben", g:"v"},
+  {en:"feed on", de:"sich ernähren von", g:"v", past:"fed on"},
+  {en:"protect from", de:"(be)schützen vor", g:"v"},
+  {en:"lay eggs", de:"Eier legen", g:"v", past:"laid eggs"},
+  {en:"give birth", de:"zur Welt bringen", g:"v", past:"gave birth"},
+  {en:"care for", de:"sich kümmern um", g:"v"},
+  {en:"move", de:"(sich) bewegen", g:"v"},
+  {en:"breathe", de:"atmen", g:"v"},
+  {en:"attack", de:"Angriff", g:"f"},
+  {en:"spend", de:"verbringen (Zeit)", g:"v", past:"spent"},
+  {en:"breed", de:"sich fortpflanzen", g:"v", past:"bred"},
+  {en:"die of hunger", de:"an Hunger sterben", g:"v"},
+  {en:"return", de:"zurückkehren", g:"v"},
+  {en:"mate", de:"sich paaren", g:"v"},
+  {en:"build a nest", de:"ein Nest bauen", g:"v", past:"built a nest"},
+  {en:"collect", de:"sammeln", g:"v"},
+  {en:"weigh", de:"wiegen", g:"v"},
+];
+WORDS.forEach((w,i) => { w.id = i; });
+const ARTNAME = {f:"Tierfakten", t:"Tier", v:"Verb / Ausdruck"};
+const ANZAHL = 10, DAUER = 10 * 60 * 1000;
+const KEY = "ku2.lauf", KEY_LETZTE = "ku2.letzte";
+
+/* ---------- Hilfen ---------- */
+const app = document.getElementById("app"), uhr = document.getElementById("uhr");
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mische = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+const lies = (k, d) => { try{ const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } };
+const schreib = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+const loesch = k => { try{ localStorage.removeItem(k); }catch(e){} };
+const punkteText = p => (Math.floor(p) || (p % 1 ? "" : "0")) + (p % 1 ? "½" : "");
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms/1000)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+
+/* ---------- Bewertung ---------- */
+function norm(s){
+  let t = String(s||"").toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.,!?;:"()\[\]\/]/g," ").replace(/\s+/g," ").trim();
+  t = t.replace(/^to /,"").replace(/^(the|a|an) /,"");
+  return t;
+}
+const kompakt = s => s.replace(/[\s'\-]/g,"");
+function regelPast(en){ const [v, ...rest] = en.split(" "); return [v.endsWith("e") ? v+"d" : v+"ed", ...rest].join(" "); }
+/* alle Formen, die als richtig zählen: Grundform, Varianten, Vergangenheit */
+function formen(w){
+  const f = [w.en, ...(w.alt||[])];
+  if(w.g === "v") f.push(w.past || regelPast(w.en));
+  return [...new Set(f.map(norm))];
+}
+const ALLE = WORDS.map(w => ({id:w.id, f:formen(w)}));
+/* Abstand mit Vertauschen zweier Nachbarbuchstaben (ein Fehler = 1) */
+function abstand(a, b){
+  const d = Array.from({length:a.length+1}, (_,i) => [i, ...Array(b.length).fill(0)]);
+  for(let j=0;j<=b.length;j++) d[0][j] = j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){
+    const k = a[i-1] === b[j-1] ? 0 : 1;
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+k);
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
+/* 1 Punkt: richtig geschrieben. ½ Punkt: ein Buchstabe falsch, zu viel, zu wenig oder vertauscht (Wörter ab 4 Buchstaben)
+   oder nur ein Leerschlag falsch – aber nicht, wenn die Antwort ein anderes Wort der Liste ist. */
+function bewerte(w, antwort){
+  const a = norm(antwort);
+  if(!a) return {p:0, art:"leer"};
+  const f = formen(w);
+  if(f.includes(a)) return {p:1, art:"gut"};
+  if(ALLE.some(x => x.id !== w.id && x.f.includes(a))) return {p:0, art:"falsch"};
+  if(f.some(x => kompakt(x) === kompakt(a))) return {p:.5, art:"fast"};
+  if(f.some(x => kompakt(x).length >= 4 && abstand(a, x) === 1)) return {p:.5, art:"fast"};
+  return {p:0, art:"falsch"};
+}
+
+/* ---------- Ablauf ---------- */
+let L = lies(KEY, null);          // laufende Überprüfung: {ids, ant, start, pos}
+let takt = null;
+
+function neueWoerter(){
+  const letzte = lies(KEY_LETZTE, []);
+  const frisch = mische(WORDS.filter(w => !letzte.includes(w.id)));
+  const rest = mische(WORDS.filter(w => letzte.includes(w.id)));
+  return frisch.concat(rest).slice(0, ANZAHL).map(w => w.id);
+}
+function speichern(){ if(L) schreib(KEY, L); }
+const restzeit = () => L ? L.start + DAUER - Date.now() : 0;
+
+function uhrStarten(){
+  clearInterval(takt);
+  const tick = () => {
+    if(!L) return;
+    const r = restzeit();
+    uhr.hidden = false;
+    uhr.textContent = "⏱ " + mmss(r);
+    uhr.classList.toggle("knapp", r <= 60000);
+    uhr.setAttribute("aria-label", "Noch " + mmss(r) + " Minuten");
+    if(r <= 0) abgeben(true);
+  };
+  tick(); takt = setInterval(tick, 500);
+}
+
+function start(){
+  clearInterval(takt); uhr.hidden = true;
+  app.innerHTML = `
+    <section class="karte">
+      <h2>So geht's</h2>
+      <ul class="regeln">
+        <li>Du bekommst <b>${ANZAHL} zufällige Wörter</b> aus Unit 2.</li>
+        <li>Du siehst das deutsche Wort und <b>schreibst das englische</b>.</li>
+        <li>Du hast <b>höchstens 10 Minuten</b> Zeit. Die Uhr siehst du oben rechts.</li>
+        <li>Richtig geschrieben = 1 Punkt. Ein kleiner Schreibfehler (ein Buchstabe) = ½ Punkt.</li>
+        <li>Erst am Schluss siehst du deine Punktzahl und die Lösungen.</li>
+      </ul>
+      <div class="merk">
+        <b>Verben:</b> Hier reicht die Grundform, z. B. <b>give birth</b>.<br>
+        Im Test musst du aber auch die <b>Vergangenheitsform</b> schreiben: <b>gave birth</b>.
+      </div>
+      <div class="aktionen">
+        <button class="btn" type="button" id="los">Start – die Zeit läuft ⏱</button>
+        <a class="btn zweit" href="tierwoerter.html" style="text-decoration:none">Zuerst noch üben</a>
+      </div>
+    </section>`;
+  document.getElementById("los").onclick = () => {
+    L = {ids:neueWoerter(), ant:Array(ANZAHL).fill(""), start:Date.now(), pos:0};
+    speichern(); uhrStarten(); frage(0);
+  };
+}
+
+function nummern(aktiv){
+  return `<nav class="nummern" aria-label="Wörter">${L.ids.map((_,i) =>
+    `<button type="button" data-i="${i}" class="${L.ant[i].trim()?"voll":""} ${i===aktiv?"jetzt":""}" aria-label="Wort ${i+1}${L.ant[i].trim()?" (ausgefüllt)":""}">${i+1}</button>`).join("")}</nav>`;
+}
+function nummernAktiv(merken){
+  app.querySelectorAll(".nummern button").forEach(b => b.onclick = () => { merken(); frage(+b.dataset.i); });
+}
+
+function frage(i){
+  L.pos = i; speichern();
+  const w = WORDS[L.ids[i]], letzte = i === ANZAHL-1;
+  app.innerHTML = `
+    ${nummern(i)}
+    <section class="karte">
+      <div class="zeile"><span class="art">${ARTNAME[w.g]}</span><span class="sp"></span><span class="leise">Wort ${i+1} von ${ANZAHL}</span></div>
+      <div class="dewort" lang="de">${esc(w.de)}</div>
+      <form id="form" autocomplete="off">
+        <label class="ein-label" for="ein">Auf Englisch:</label>
+        <input class="kurz" id="ein" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${letzte?"done":"next"}" value="${esc(L.ant[i])}">
+        ${w.g === "v" ? `<p class="klein">Die Grundform reicht.</p>` : ""}
+        <div class="aktionen">
+          ${i>0 ? `<button class="btn zweit" type="button" id="zurueck">‹ Zurück</button>` : ""}
+          <span class="sp"></span>
+          <button class="btn" type="submit">${letzte ? "Fertig ›" : "Weiter ›"}</button>
+        </div>
+      </form>
+    </section>`;
+  const ein = document.getElementById("ein");
+  const merken = () => { L.ant[i] = ein.value; speichern(); };
+  ein.addEventListener("input", merken);
+  document.getElementById("form").onsubmit = e => { e.preventDefault(); merken(); letzte ? uebersicht() : frage(i+1); };
+  const z = document.getElementById("zurueck"); if(z) z.onclick = () => { merken(); frage(i-1); };
+  nummernAktiv(merken);
+  setTimeout(() => { ein.focus(); ein.setSelectionRange(ein.value.length, ein.value.length); }, 30);
+}
+
+function uebersicht(){
+  L.pos = ANZAHL; speichern();
+  app.innerHTML = `
+    <section class="karte">
+      <h2>Bist du fertig?</h2>
+      <p class="leise" style="margin:0">Schau alles nochmals an. Du kannst hier noch etwas ändern.</p>
+      <div class="liste">${L.ids.map((id,i) => `
+        <label><span lang="de">${i+1}. ${esc(WORDS[id].de)}</span>
+          <input class="kurz" data-i="${i}" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(L.ant[i])}"></label>`).join("")}
+      </div>
+      <p class="warnung" id="leer" hidden></p>
+      <div class="aktionen">
+        <button class="btn zweit" type="button" id="zurueck">‹ Zurück</button>
+        <span class="sp"></span>
+        <button class="btn" type="button" id="abgeben">Abgeben</button>
+      </div>
+    </section>`;
+  const leerAnzeigen = () => {
+    const n = L.ant.filter(a => !a.trim()).length, el = document.getElementById("leer");
+    el.hidden = !n; el.textContent = n === 1 ? "1 Wort ist noch leer." : n + " Wörter sind noch leer.";
+  };
+  app.querySelectorAll(".liste input").forEach(inp => inp.addEventListener("input", () => { L.ant[+inp.dataset.i] = inp.value; speichern(); leerAnzeigen(); }));
+  leerAnzeigen();
+  document.getElementById("zurueck").onclick = () => frage(ANZAHL-1);
+  document.getElementById("abgeben").onclick = () => abgeben(false);
+}
+
+function abgeben(zeitUm){
+  if(!L) return;
+  clearInterval(takt);
+  const lauf = L; L = null; loesch(KEY); schreib(KEY_LETZTE, lauf.ids);
+  uhr.hidden = true;
+  const gebraucht = Math.min(DAUER, Date.now() - lauf.start);
+  const zeilen = lauf.ids.map((id,i) => ({w:WORDS[id], a:lauf.ant[i], r:bewerte(WORDS[id], lauf.ant[i])}));
+  const summe = zeilen.reduce((s,z) => s + z.r.p, 0);
+  const satz = summe === ANZAHL ? "Perfekt – alles richtig!" : summe >= 8 ? "Sehr gut!" : summe >= 6 ? "Gut gemacht!"
+    : summe >= 4 ? "Da geht noch mehr – übe die Wörter nochmals." : "Übe die Wörter im Vokabeltrainer und versuch es nochmals.";
+  const verbMitPast = zeilen.filter(z => z.w.past);
+  app.innerHTML = `
+    <section class="karte ergebnis">
+      ${zeitUm ? `<p style="margin:0;font-weight:700;color:var(--falsch)">Die Zeit ist um.</p>` : ""}
+      <div class="gross">${punkteText(summe)} von ${ANZAHL}</div>
+      <h2>${satz}</h2>
+      <p class="leise" style="margin:0">Punkte · gebraucht: ${mmss(gebraucht)} Minuten</p>
+    </section>
+    <section class="karte" style="margin-top:14px">
+      <h3>Deine Antworten</h3>
+      <div class="zeilen">${zeilen.map(z => {
+        const ic = z.r.art === "gut" ? "✓" : z.r.art === "fast" ? "½" : "✗";
+        const du = z.r.art === "leer" ? "nichts geschrieben" : z.r.art === "gut" ? `Du: ${esc(z.a.trim())}` : `Du: <s>${esc(z.a.trim())}</s>${z.r.art==="fast"?" – kleiner Schreibfehler":""}`;
+        return `<div class="erg ${z.r.art === "leer" ? "falsch" : z.r.art}">
+          <span class="ic" aria-hidden="true">${ic}</span>
+          <span class="de" lang="de">${esc(z.w.de)}</span>
+          <span class="du">${du}</span>
+          ${z.r.art === "gut" ? "" : `<span class="lsg">Richtig: <b lang="en">${esc(z.w.en)}</b>${z.w.past ? ` <span class="leise">(Vergangenheit: ${esc(z.w.past)})</span>` : ""}</span>`}
+        </div>`; }).join("")}
+      </div>
+      <div class="merk">
+        <b>Für den Test:</b> Bei den Verben musst du auch die Vergangenheitsform schreiben können${verbMitPast.length ? ": " + verbMitPast.map(z => `${esc(z.w.en)} → <b>${esc(z.w.past)}</b>`).join(", ") : ", z. B. give birth → <b>gave birth</b>"}.
+      </div>
+    </section>
+    <div class="aktionen">
+      <button class="btn" type="button" id="nochmals">Nochmals mit neuen Wörtern</button>
+      <a class="btn zweit" href="tierwoerter.html" style="text-decoration:none">Wörter üben</a>
+      <a class="btn zweit" href="./#englisch" style="text-decoration:none">Zum Lernportal</a>
+    </div>`;
+  document.getElementById("nochmals").onclick = start;
+  window.scrollTo({top:0});
+}
+
+/* ---------- Start: laufende Überprüfung fortsetzen (Uhr läuft weiter) ---------- */
+if(L && Array.isArray(L.ids) && L.ids.length === ANZAHL && L.ids.every(id => WORDS[id])){
+  if(restzeit() <= 0) abgeben(true);
+  else { uhrStarten(); L.pos >= ANZAHL ? uebersicht() : frage(L.pos || 0); }
+} else { L = null; loesch(KEY); start(); }
+})();
+</script>
+<script src="lp-live.js" defer></script>
+</body>
+</html>

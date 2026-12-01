@@ -44,7 +44,8 @@
     "flexibel-rechnen.html":"Mathe · Flexibel rechnen", "einmaleins.html":"Mathe · Einmaleins", "gymi.html":"Mathe · Gymi-Training",
     "rechtschreibung.html":"Deutsch · Rechtschreibung", "grammatik.html":"Deutsch · Grammatik", "lesen.html":"Deutsch · Leseverstehen",
     "hoeren.html":"Deutsch · Hörverstehen", "faelle.html":"Deutsch · Fälle",
-    "tierwoerter.html":"Englisch · Vokabeln", "englisch-lesen.html":"Englisch · Leseverstehen",
+    "tierwoerter.html":"Englisch · Vokabeln", "kurzueberpruefung-unit2.html":"Englisch · Kurzüberprüfung Unit 2",
+    "englisch-lesen.html":"Englisch · Leseverstehen",
     "englisch-hoeren.html":"Englisch · Hörverstehen", "englisch-schreiben.html":"Englisch · Schreiben",
     "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt",
     "filme.html":"Filmrangliste"
