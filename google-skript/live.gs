@@ -16,7 +16,7 @@
  * Einrichten (eigenes Apps-Script-Projekt «Lernportal Live», nicht in der Tabelle):
  * 1. script.google.com → Neues Projekt → diesen Inhalt hineinkopieren → speichern.
  * 2. Bereitstellen → Neue Bereitstellung → Typ «Web-App» · Ausführen als: «Ich» · Zugriff: «Jeder».
- * 3. Die Web-App-URL (endet auf /exec) in lp-live.js (ENDPOINT) und in der Station (QUELLEN.live) eintragen.
+ * 3. Die Web-App-URL (endet auf /exec) in lp-live.js (ENDPOINT) und in der Station (LIVE_URL – nicht in QUELLEN!) eintragen.
  * Der Schlüssel der Station meldet sich beim ersten Abruf selbst an (Skripteigenschaft «SCHLUESSEL»).
  * Neu einrichten: Projekteinstellungen → Skripteigenschaften → «SCHLUESSEL» löschen.
  */
