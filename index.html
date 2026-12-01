@@ -333,15 +333,12 @@ const FAECHER = [
   { id:'mathe', name:'Mathe',
     tipp:'Tippe beim Start immer <b>deine Zahl</b> ein. Dann machst du genau dort weiter, wo du aufgehört hast.',
     trainer:[
-      { name:'Proportionalität', text:'Wertetabellen, Strecke und Zeit, Geschwindigkeit in km/h.', zeichen:'km/h', url:BASIS+'proportionalitaet.html', chips:[] },
-      { name:'Umgekehrte Proportionalität', text:'Doppelt so viele – halb so lang: verteilen, Maschinen, Tempo.', zeichen:'·2 :2', url:BASIS+'umgekehrte-proportionalitaet.html', chips:[] },
-      { name:'Wertepaare und Wertetabellen', text:'Proportional, umgekehrt proportional oder weder noch?', zeichen:'x | y', url:BASIS+'wertetabellen.html', chips:[] },
-      /* Mathepläne 12–15 (LZK 6.5), am 30.11.2026 vorbereitet. versteckt:true = fertig, aber für die Kinder noch nicht sichtbar
-         (auch nicht in «Das solltest du noch üben»). Zum Freischalten «versteckt:true» löschen. */
-      { name:'Addieren und Subtrahieren', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[], versteckt:true },
-      { name:'Multiplizieren und Dividieren', text:'Mal und durch mit Dezimalzahlen – wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[], versteckt:true },
-      { name:'Überschlagen', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[], versteckt:true },
-      { name:'Flexibel rechnen', text:'Geschickt addieren und multiplizieren: Partner, fast 100, mal 5.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[], versteckt:true },
+      /* Mathepläne 12–15 (LZK 6.5), seit 01.12.2026 für die Kinder offen. Die Pläne der LZK 6.4 (Proportionalität,
+         Umgekehrte Proportionalität, Wertepaare und Wertetabellen) sind abgeschlossen – ihre Seiten leiten hierher um. */
+      { name:'Addieren und Subtrahieren', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[] },
+      { name:'Multiplizieren und Dividieren', text:'Mal und durch mit Dezimalzahlen – wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[] },
+      { name:'Überschlagen', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[] },
+      { name:'Flexibel rechnen', text:'Geschickt addieren und multiplizieren: Partner, fast 100, mal 5.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[] },
       { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:'1×1', url:BASIS+'einmaleins.html', chips:[] },
       /* Gymi-Training (Beta, 19.11.2026): Aufgaben im Stil der Gymiprüfung – üben oder als Prüfung mit Zeit */
       { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:'Gymi', url:BASIS+'gymi.html', chips:[] }
