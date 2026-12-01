@@ -17,11 +17,13 @@
      wortschatz  Wörter aus dem Zusammenhang verstehen
      ganz        verstehen, worum es geht (Hauptaussage, Tatsache/Meinung)
    ===================================================================== */
+/* Nur Stimmen aus Deutschland (de-DE): Die Schweizer Stimmen (Leni/Jan) klangen für die Kinder
+   nach Schweizerdeutsch – darum am 01.12.2026 ersetzt. Keine Schweizer Stimmen mehr verwenden. */
 const HOER_STIMMEN = {
   erzaehlerin: "de-DE-KatjaNeural",
-  frau:        "de-CH-LeniNeural",
+  frau:        "de-DE-SeraphinaMultilingualNeural",
   mann:        "de-DE-ConradNeural",
-  mann_ch:     "de-CH-JanNeural",
+  mann2:       "de-DE-FlorianMultilingualNeural",
   maedchen:    "de-DE-GiselaNeural",
   junge:       "de-DE-KillianNeural"
 };
@@ -31,7 +33,7 @@ const HOERTEXTE = [
 /* ===================== Stufe 1: Genau zuhören ===================== */
 { id:"h1-bahnhof", stufe:1, titel:"Durchsage am Bahnhof", art:"Durchsage", thema:"Unterwegs mit dem Zug",
   situation:"Du bist im Hauptbahnhof Zürich und willst mit dem Zug nach Chur fahren. Da kommt eine Durchsage.",
-  rollen:{ D:{name:"Durchsage", stimme:"mann_ch"} },
+  rollen:{ D:{name:"Durchsage", stimme:"mann2"} },
   teile:[
     ["D","Achtung, eine Information zum Interregio nach Chur, Abfahrt zehn Uhr zweiunddreissig. Dieser Zug fährt heute nicht auf Gleis neun, sondern auf Gleis sieben. Der Zug hat etwa zehn Minuten Verspätung. Grund dafür ist eine Störung bei Thalwil. Bitte beachten Sie: Heute gibt es in diesem Zug keinen Speisewagen."],
     ["D","Ich wiederhole: Der Interregio nach Chur, Abfahrt zehn Uhr zweiunddreissig, fährt heute auf Gleis sieben. Er hat etwa zehn Minuten Verspätung. Wir bitten um Entschuldigung."]
@@ -109,7 +111,7 @@ const HOERTEXTE = [
 
 { id:"h2-pet", stufe:2, titel:"Was passiert mit der PET-Flasche?", art:"Interview im Radio", thema:"NMG Umwelt",
   situation:"In einer Radiosendung spricht die Moderatorin mit Herrn Graf. Er arbeitet in einer Recyclingfirma.",
-  rollen:{ M:{name:"Moderatorin", stimme:"erzaehlerin"}, G:{name:"Herr Graf", stimme:"mann_ch"} },
+  rollen:{ M:{name:"Moderatorin", stimme:"erzaehlerin"}, G:{name:"Herr Graf", stimme:"mann2"} },
   teile:[
     ["M","Willkommen bei «Wissen am Mittag». In der Schweiz trinken wir jedes Jahr aus über einer Milliarde PET-Flaschen. Was passiert eigentlich mit diesen Flaschen? Das frage ich Herrn Graf. Er arbeitet in einer Recyclingfirma. Herr Graf, wohin gehört eine leere PET-Flasche?"],
     ["G","In die PET-Sammlung. Sammelstellen gibt es in fast jedem Supermarkt und an vielen Bahnhöfen. Ganz wichtig: Nur Getränkeflaschen aus PET gehören hinein. Flaschen von Shampoo oder Putzmitteln gehören nicht in die PET-Sammlung."],

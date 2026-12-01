@@ -5,14 +5,14 @@
   "titel": "Durchsage am Bahnhof",
   "teile": [
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "Achtung, eine Information zum Interregio nach Chur, Abfahrt zehn Uhr zweiunddreissig. Dieser Zug fährt heute nicht auf Gleis neun, sondern auf Gleis sieben. Der Zug hat etwa zehn Minuten Verspätung. Grund dafür ist eine Störung bei Thalwil. Bitte beachten Sie: Heute gibt es in diesem Zug keinen Speisewagen.",
     "tempo": "-3%",
     "hoehe": "+0%",
     "pause": 700
    },
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "Ich wiederhole: Der Interregio nach Chur, Abfahrt zehn Uhr zweiunddreissig, fährt heute auf Gleis sieben. Er hat etwa zehn Minuten Verspätung. Wir bitten um Entschuldigung.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -26,21 +26,21 @@
   "titel": "Eine Nachricht von der Trainerin",
   "teile": [
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Hallo Nora, hier ist Sandra vom Fussballclub. Ich melde mich, weil sich beim Training am Donnerstag etwas ändert. Nach dem vielen Regen ist der Rasen zu nass. Darum trainieren wir am Donnerstag in der Turnhalle. Das Training beginnt wie immer um fünf Uhr, aber es dauert heute nur bis sechs.",
     "tempo": "-3%",
     "hoehe": "+0%",
     "pause": 700
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Bitte bring Hallenschuhe mit, keine Fussballschuhe! Und vergiss deine Trinkflasche nicht.",
     "tempo": "-3%",
     "hoehe": "+0%",
     "pause": 700
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Noch etwas: Am Samstag spielen wir ein Turnier in Winterthur. Wir treffen uns um Viertel nach acht beim Bahnhof Stettbach. Wenn du am Samstag nicht kannst, schick mir bitte bis Freitag eine Nachricht. Tschüss, bis Donnerstag!",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -208,7 +208,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "In die PET-Sammlung. Sammelstellen gibt es in fast jedem Supermarkt und an vielen Bahnhöfen. Ganz wichtig: Nur Getränkeflaschen aus PET gehören hinein. Flaschen von Shampoo oder Putzmitteln gehören nicht in die PET-Sammlung.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -222,7 +222,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "Ein Lastwagen bringt sie in ein Sortierwerk. Dort werden sie nach Farben sortiert: durchsichtig, hellblau, grün und braun. Danach werden die Flaschen in ganz kleine Stücke zerschnitten und gewaschen. Diese Stücke nennt man Flakes, auf Deutsch Flocken.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -236,7 +236,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "Ja. Die Flocken werden geschmolzen. Daraus entstehen kleine Körner. Aus den Körnern macht eine Fabrik wieder neue Flaschen. Aus farbigen Flocken macht man zum Beispiel auch Fasern für Pullover.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -250,7 +250,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-JanNeural",
+    "stimme": "de-DE-FlorianMultilingualNeural",
     "text": "Mehr als acht von zehn Flaschen. Das ist schon viel. Aber jede Flasche, die im Abfall landet, ist eine verlorene Flasche. Darum mein Tipp: Leere Flaschen flach drücken und immer zur Sammelstelle bringen.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -334,7 +334,7 @@
   "titel": "Streit um den Pausenplatz",
   "teile": [
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Im Klassenrat haben wir heute ein Thema von Lina. Lina, erzähl mal.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -362,7 +362,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Ben, wie siehst du das?",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -376,7 +376,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Hat jemand eine Idee, wie wir das lösen könnten?",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -404,7 +404,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Dann stimmen wir ab. Wer ist für Linas Vorschlag mit den zwei Hälften? … Das ist die Mehrheit. Wir probieren es zwei Wochen lang aus und sprechen dann im Klassenrat wieder darüber.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -432,7 +432,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Im Moment haben wir vierzehn Hunde, etwa dreissig Katzen und viele Kaninchen und Meerschweinchen.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -446,7 +446,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Manche wurden gefunden, zum Beispiel eine Katze, die sich verlaufen hat. Andere werden abgegeben. Oft hören wir: «Wir haben keine Zeit mehr für den Hund.» Oder: «Unser Kind hat keine Lust mehr auf das Kaninchen.»",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -460,7 +460,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Ja, das ist es manchmal. Ein Tier ist kein Spielzeug. Ein Kaninchen kann acht bis zehn Jahre alt werden, eine Katze sogar fünfzehn Jahre oder mehr. Man muss sich also gut überlegen, ob man so lange für ein Tier sorgen will.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -474,7 +474,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Wenn ein Tier, das lange bei uns war, endlich ein neues Zuhause findet. Letzte Woche hat ein älteres Ehepaar unseren Hund Bruno abgeholt. Bruno war fast ein Jahr hier, weil niemand einen alten Hund wollte. Als er ins Auto gesprungen ist, hat er mit dem Schwanz gewedelt wie verrückt. Da hatte ich Tränen in den Augen.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -488,7 +488,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Die vielen Wochenenden. Die Tiere brauchen auch am Sonntag Futter und Bewegung. Aber ehrlich gesagt: Ich würde mit keinem anderen Beruf tauschen.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -516,7 +516,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Noa, kommst du kurz mit? Ich brauche jemanden, der mir hilft, den Tee für morgen vorzubereiten.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -530,7 +530,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Weisst du, in meinem ersten Lager war ich auch ganz still. Ich habe die ganze erste Nacht an meinen Hund gedacht.",
     "tempo": "-3%",
     "hoehe": "+0%",
@@ -544,7 +544,7 @@
     "pause": 450
    },
    {
-    "stimme": "de-CH-LeniNeural",
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
     "text": "Das verstehe ich gut. Möchtest du ihr morgen eine Postkarte schreiben? Dann kannst du ihr erzählen, was ihr hier alles erlebt.",
     "tempo": "-3%",
     "hoehe": "+0%",
