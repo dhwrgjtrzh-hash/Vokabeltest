@@ -39,7 +39,7 @@ html[data-fach][data-trainer="kurzueberpruefung"]{--lp-bg:#f8e1dd}
 .warnung{margin-top:12px;font-weight:700;color:var(--falsch)}
 .zeilen{display:grid;gap:8px;margin-top:12px}
 .erg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;align-items:start;border:1.5px solid var(--linie);border-radius:14px;padding:10px 12px}
-.erg .ic{grid-row:1/4;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--falsch)}
+.erg .ic{grid-row:1/5;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--falsch)}
 .erg.gut{border-color:var(--gut);background:var(--gut-bg)} .erg.gut .ic{background:var(--gut)}
 .erg.fast .ic{background:#c58a00}
 .erg .de{font-weight:700}
@@ -48,6 +48,9 @@ html[data-fach][data-trainer="kurzueberpruefung"]{--lp-bg:#f8e1dd}
 .erg .lsg{font-size:.95rem}
 .erg .lsg b{color:var(--ink)}
 .ergebnis .gross{margin:6px 0}
+.erg .selbst{grid-column:2;justify-self:start;margin-top:4px;font:700 .9rem/1.2 var(--text);border:1.5px solid var(--linie);background:var(--karte);color:var(--ink);border-radius:999px;padding:7px 12px;cursor:pointer;min-height:36px}
+.erg .selbst:hover{border-color:var(--gut);color:var(--gut)}
+.erg .selbst:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="lernportal.css">
 </head>
@@ -288,7 +291,16 @@ function abgeben(zeitUm){
   uhr.hidden = true;
   const gebraucht = Math.min(DAUER, Date.now() - lauf.start);
   const zeilen = lauf.ids.map((id,i) => ({w:WORDS[id], a:lauf.ant[i], r:bewerte(WORDS[id], lauf.ant[i])}));
-  const summe = zeilen.reduce((s,z) => s + z.r.p, 0);
+  ergebnis(zeilen, gebraucht, zeitUm);
+  window.scrollTo({top:0});
+}
+
+/* Ergebnis. Die Kinder dürfen eine falsche oder halbe Antwort selbst als richtig zählen (Wunsch 01.12.2026) –
+   das ist sichtbar markiert und lässt sich zurücknehmen. */
+const punkte = z => z.selbst ? 1 : z.r.p;
+function ergebnis(zeilen, gebraucht, zeitUm){
+  const summe = zeilen.reduce((s,z) => s + punkte(z), 0);
+  const selbst = zeilen.filter(z => z.selbst).length;
   const satz = summe === ANZAHL ? "Perfekt – alles richtig!" : summe >= 8 ? "Sehr gut!" : summe >= 6 ? "Gut gemacht!"
     : summe >= 4 ? "Da geht noch mehr – übe die Wörter nochmals." : "Übe die Wörter im Vokabeltrainer und versuch es nochmals.";
   const verbMitPast = zeilen.filter(z => z.w.past);
@@ -297,18 +309,26 @@ function abgeben(zeitUm){
       ${zeitUm ? `<p style="margin:0;font-weight:700;color:var(--falsch)">Die Zeit ist um.</p>` : ""}
       <div class="gross">${punkteText(summe)} von ${ANZAHL}</div>
       <h2>${satz}</h2>
-      <p class="leise" style="margin:0">Punkte · gebraucht: ${mmss(gebraucht)} Minuten</p>
+      <p class="leise" style="margin:0">Punkte · gebraucht: ${mmss(gebraucht)} Minuten${selbst ? ` · ${selbst === 1 ? "1 Antwort" : selbst + " Antworten"} selbst als richtig gezählt` : ""}</p>
     </section>
     <section class="karte" style="margin-top:14px">
       <h3>Deine Antworten</h3>
-      <div class="zeilen">${zeilen.map(z => {
-        const ic = z.r.art === "gut" ? "✓" : z.r.art === "fast" ? "½" : "✗";
-        const du = z.r.art === "leer" ? "nichts geschrieben" : z.r.art === "gut" ? `Du: ${esc(z.a.trim())}` : `Du: <s>${esc(z.a.trim())}</s>${z.r.art==="fast"?" – kleiner Schreibfehler":""}`;
-        return `<div class="erg ${z.r.art === "leer" ? "falsch" : z.r.art}">
+      <p class="klein" style="margin-top:0">Ist eine Antwort eigentlich richtig, obwohl sie rot oder gelb ist? Dann tippe auf <b>«Ist eigentlich richtig»</b> – du bekommst den Punkt.</p>
+      <div class="zeilen">${zeilen.map((z,i) => {
+        const art = z.selbst ? "gut" : z.r.art === "leer" ? "falsch" : z.r.art;
+        const ic = art === "gut" ? "✓" : art === "fast" ? "½" : "✗";
+        const du = z.r.art === "leer" ? "nichts geschrieben"
+          : z.r.art === "gut" ? `Du: ${esc(z.a.trim())}`
+          : z.selbst ? `Du: ${esc(z.a.trim())} – von dir als richtig gezählt`
+          : `Du: <s>${esc(z.a.trim())}</s>${z.r.art==="fast"?" – kleiner Schreibfehler":""}`;
+        const knopf = z.r.art === "falsch" || z.r.art === "fast"
+          ? `<button class="selbst" type="button" data-i="${i}">${z.selbst ? "↺ Rückgängig" : "✓ Ist eigentlich richtig"}</button>` : "";
+        return `<div class="erg ${art}">
           <span class="ic" aria-hidden="true">${ic}</span>
           <span class="de" lang="de">${esc(z.w.de)}</span>
           <span class="du">${du}</span>
           ${z.r.art === "gut" ? "" : `<span class="lsg">Richtig: <b lang="en">${esc(z.w.en)}</b>${z.w.past ? ` <span class="leise">(Vergangenheit: ${esc(z.w.past)})</span>` : ""}</span>`}
+          ${knopf}
         </div>`; }).join("")}
       </div>
       <div class="merk">
@@ -321,7 +341,12 @@ function abgeben(zeitUm){
       <a class="btn zweit" href="./#englisch" style="text-decoration:none">Zum Lernportal</a>
     </div>`;
   document.getElementById("nochmals").onclick = start;
-  window.scrollTo({top:0});
+  app.querySelectorAll(".selbst").forEach(b => b.onclick = () => {
+    const y = window.scrollY, z = zeilen[+b.dataset.i];
+    z.selbst = !z.selbst;
+    ergebnis(zeilen, gebraucht, zeitUm);
+    window.scrollTo({top:y});
+  });
 }
 
 /* ---------- Start: laufende Überprüfung fortsetzen (Uhr läuft weiter) ---------- */
