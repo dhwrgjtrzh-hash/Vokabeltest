@@ -68,7 +68,7 @@ dialog::backdrop{background:rgba(10,15,30,.45)}
 .b-sitzt{background:var(--gut)}.b-arbeit{background:var(--mittel)}.b-neu{background:var(--grau)}
 .legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--leise);margin:12px 0 4px}
 .legende i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.ue-kopf,.kind>summary{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(150px,2.2fr) 110px 120px 92px;gap:14px;align-items:center}
+.ue-kopf,.kind>summary{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(150px,2.2fr) 100px 150px 92px;gap:14px;align-items:center}
 .ue-kopf{font-size:13px;font-weight:700;color:var(--leise);padding:14px 10px 6px}
 .kind{border-top:1px solid var(--linie)}
 .kind>summary{list-style:none;cursor:pointer;padding:10px;border-radius:10px;color:var(--ink)}
@@ -94,6 +94,28 @@ dialog::backdrop{background:rgba(10,15,30,.45)}
 .pill.eins,.pill.falsch,.pill.offen{color:var(--mittel);background:color-mix(in srgb,var(--mittel) 14%,transparent)}
 .pill.neu{color:var(--leise);background:color-mix(in srgb,var(--leise) 14%,transparent)}
 .sl li{display:grid;grid-template-columns:150px 190px minmax(0,1fr);gap:2px 10px;padding:6px 0;border-top:1px solid var(--linie);font-size:14px}
+.wl .fz{font-size:13.5px;color:var(--gut)}
+/* Übungsmenge und Rechtschreibbereiche (seit 01.12.2026) */
+.menge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.menge>div{border:1px solid var(--linie);border-radius:12px;padding:10px 12px}
+.menge .lab{font-size:13px;color:var(--leise)}
+.menge .gross{font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;font-weight:600;font-size:22px;line-height:1.2}
+.menge .klein{font-size:13px;color:var(--leise)}
+.tagbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:86px;margin-top:12px}
+.tagbars .tb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--leise)}
+.tagbars .tb i{display:block;width:100%;max-width:26px;border-radius:4px 4px 0 0;background:var(--akzent)}
+.tagbars .tb.heute span:last-child{color:var(--ink);font-weight:700}
+.rsbars{display:grid;gap:5px;margin-top:6px}
+.rsbar{display:grid;grid-template-columns:minmax(150px,1.4fr) minmax(80px,2fr) 46px 60px;gap:10px;align-items:center;font-size:14px}
+.rsbar .bal{height:9px;border-radius:5px;background:var(--grau);overflow:hidden}.rsbar .bal i{display:block;height:100%}
+.rsbar .q{font-weight:700;text-align:right}
+.punkt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0}
+.g{background:var(--gut)}.y{background:var(--mittel)}.r{background:var(--falsch)}
+.qg{color:var(--gut)}.qy{color:var(--mittel)}.qr{color:var(--falsch)}
+.bereich{border:1px solid var(--linie);border-radius:12px;padding:10px 12px;margin-top:10px}
+.bereich .kopfz{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.bereich .bsp{margin-top:6px;font-size:14px}.bereich .bsp s{color:var(--falsch)}
+.bereich .hilfe{margin-top:6px;font-size:14px}.bereich .hilfe b{font-size:12.5px;color:var(--leise);text-transform:uppercase;letter-spacing:.03em;margin-right:6px}
 @media (max-width:640px){
   .ue-kopf{display:none}
   .kind>summary{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name zul" "lw lw" "kiste tage";gap:6px 10px}
@@ -103,6 +125,8 @@ dialog::backdrop{background:rgba(10,15,30,.45)}
   .wl li>:nth-child(3){grid-column:2/3}
   .sl li{grid-template-columns:minmax(0,1fr) auto}
   .sl li>:nth-child(3){grid-column:1/3;color:var(--leise)}
+  .menge{grid-template-columns:1fr}
+  .rsbar{grid-template-columns:minmax(0,1fr) 70px 42px;font-size:13.5px}.rsbar .n{display:none}
 }
 </style>
 </head>
@@ -117,6 +141,7 @@ dialog::backdrop{background:rgba(10,15,30,.45)}
 <div class="leiste" id="leiste" hidden><div class="in"><span id="status" class="leise"></span><span class="sp"></span><button class="btn primary" id="speichern" disabled>Speichern</button></div></div>
 <dialog id="dlg"></dialog>
 
+<script src="rs-regeln.js?v=1"></script>
 <script>
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbyk0lFil4xRSsFLkPV_RuamQ-XPSU9Hn76HxHjInfYCJyDaVxjsW1S7gQHBP1rYV5dT/exec";
 const UEBUNG = "Lernwörter", GZ = Array.from({length:21}, (_,i)=>String(i+1));
@@ -421,7 +446,56 @@ async function uebersicht(neu){
   }
 }
 
-function falschGeschrieben(A){ return [...new Set(A.filter(a => !a.ok && a.a).map(a => String(a.a).slice(0, 40)))].slice(0, 4); }
+/* Was hat das Kind statt des Worts geschrieben? Nur echte Schreibweisen des Worts zeigen.
+   Ein anderes Wort aus dem Satz (früher bei weggelassenem Lückenwort so gespeichert, z. B. «Wandern» statt «habe»)
+   oder etwas ganz anderes gehört nicht dazu – sonst stehen Wörter da, die das Kind gar nicht falsch geschrieben hat. */
+const klein = t => ohneDach(String(t || "")).toLowerCase().replace(/^[«»"„“”'(\[]+|[«»"„“”'.,;:!?)\]]+$/g, "");
+function istSchreibweise(w, a, saetze){
+  const z = klein(w), x = klein(a);
+  if (!x || !z) return false;
+  if (x === z) return true;   // nur Gross/klein falsch
+  const zT = new Set(z.split(" "));
+  const andere = new Set();
+  (saetze || []).forEach(sx => normT(sx).split(" ").map(klein).forEach(t => { if (t && !zT.has(t)) andere.add(t); }));
+  if (andere.has(x) || (x.includes(" ") && x.split(" ").every(t => andere.has(t) || zT.has(t)) && x.split(" ").some(t => andere.has(t)))) return false;
+  return ausrichten(z, x).dist / Math.max(z.length, x.length) <= 0.75;
+}
+function falschGeschrieben(A, w, saetze){ return [...new Set(A.filter(a => !a.ok && a.a && istSchreibweise(w, a.a, saetze)).map(a => String(a.a).slice(0, 40)))].slice(0, 4); }
+/* Versuche und Fehler eines Worts: aus «wz» (alle Übungsarten seit Beginn), sonst aus den Antworten in Fehlerkiste/Lernwörtern */
+function zaehlung(K, antw, w, saetze){
+  const z = K.wz && K.wz[ohneDach(w)];
+  if (z) return {n: z[0], f: z[1], schreib: z[2].filter(a => istSchreibweise(w, a, saetze)).slice(0, 4)};
+  const A = antw[w] || [];
+  return {n: A.length, f: A.filter(a => !a.ok).length, schreib: falschGeschrieben(A, w, saetze)};
+}
+
+/* Übungsmenge im Rechtschreibtrainer (aktive Minuten und geschriebene Wörter pro Tag, wie in der Station) */
+const tagSchluessel = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function letzteTage(n){ const out = []; for (let i = n - 1; i >= 0; i--){ const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - i); out.push(tagSchluessel(d)); } return out; }
+function mengeVon(tage){
+  if (!tage) return null;
+  const summe = keys => keys.reduce((s, k) => { const v = tage[k]; if (v && (v[0] > 0 || v[1] > 0)){ s.min += v[0]; s.w += v[1]; s.tage++; } return s; }, {min: 0, w: 0, tage: 0});
+  const alle = Object.keys(tage).sort();
+  return {d7: summe(letzteTage(7)), d14: summe(letzteTage(14)), total: summe(alle), seit: alle[0] || null, tage};
+}
+/* Rechtschreibbereiche aus den letzten 400 geschriebenen Wörtern (gleiche Rechnung wie in der Station) */
+function bereicheVon(liste){
+  if (!liste || !liste.length) return null;
+  const cat = {}, bsp = {};
+  let nW = 0, okW = 0;
+  const items = liste.map(([w, a, ok, ims]) => {
+    if (!w){ const x = cat.SO || (cat.SO = {n: 0, f: 0}); x.n++; x.f++; return null; }
+    const res = pruefeWort(w, a || "", !!ims); zaehle(res, cat); nW++; if (res.ok) okW++;
+    return {w, a, res};
+  }).filter(Boolean);
+  items.slice().reverse().forEach(i => {
+    if (i.res.ok || !i.a) return;
+    const w = ohneDach(i.w), d = ausrichten(w.toLowerCase(), String(i.a).toLowerCase()).dist / Math.max(w.length, String(i.a).length);
+    if (d > 0.5) return;   // nur Beispiele, bei denen man das Wort noch erkennt
+    fehlerBereiche(i.res).forEach(c => { const l = bsp[c] || (bsp[c] = []); if (l.length < 3 && !l.some(x => x.w === w)) l.push({w, a: i.a}); });
+  });
+  return {cat, bsp, nW, quote: nW ? Math.round(okW / nW * 100) : null};
+}
 
 function kindModell(g){
   const K = (UEB && UEB.kinder[g]) || {}, st = K.stand || null, kiste = (st && st.kiste) || {}, lwSet = new Set((st && st.lw) || []);
@@ -449,17 +523,18 @@ function kindModell(g){
     if (k) benutzt.add(k.key);
     const A = antw[w] || [];
     const s = !da ? "neu" : !k ? "sitzt" : (k.n || 0) >= 1 ? "eins" : A.length ? "falsch" : "offen";
-    return {nr: i + 1, w: e.w, x: e.x, s, falsch: falschGeschrieben(A)};
+    return {nr: i + 1, w: e.w, x: e.x, s, z: zaehlung(K, antw, w, [x, k && k.x].filter(Boolean))};
   });
   // übrige Fehlerkiste: Wörter aus den eigenen Fehlern (Einträge alter Listen verschwinden beim nächsten Öffnen)
   const rest = eintraege.filter(v => frei(v) && !v.lk).sort((a, b) => (b.t || 0) - (a.t || 0))
-    .map(v => ({w: v.w, s: (v.n || 0) >= 1 ? "eins" : "falsch", falsch: falschGeschrieben(antw[v.w] || [])}));
+    .map(v => ({w: v.w, s: (v.n || 0) >= 1 ? "eins" : "falsch", z: zaehlung(K, antw, v.w, eintraege.filter(e => e.w === v.w && e.x).map(e => e.x))}));
   const sitzungen = Object.values(sitz).sort((a, b) => b.ende - a.ende);
   const seit = Date.now() - 14 * TAG, tage = new Set(), z14 = {lw: [0, 0], ki: [0, 0]};
   sitzungen.forEach(s => { if (s.ende >= seit) { tage.add(new Date(s.ende).toDateString()); ["lw", "ki"].forEach(a => { z14[a][0] += s[a][0]; z14[a][1] += s[a][1]; }); } });
   const c = {sitzt: 0, arbeit: 0, neu: 0};
   woerter.forEach(w => c[w.s === "sitzt" ? "sitzt" : w.s === "neu" ? "neu" : "arbeit"]++);
-  return {g, woerter, rest, c, sitzungen, kisteN: Object.keys(kiste).length, tage14: tage.size, z14,
+  const menge = mengeVon(K.tage);
+  return {g, woerter, rest, c, sitzungen, kisteN: Object.keys(kiste).length, tage14: menge ? menge.d14.tage : tage.size, z14, menge, bereiche: bereicheVon(K.woerter),
     zuletzt: sitzungen.length ? sitzungen[0].ende : 0, daten: !!(st || woerter.length || sitzungen.length)};
 }
 
@@ -479,17 +554,19 @@ function zeichneUeb(){
   const box = $("#ueb"), M = GZ.map(kindModell), mit = M.filter(m => m.daten), ohne = M.filter(m => !m.daten).map(m => m.g);
   const C = mit.reduce((s, m) => ({sitzt: s.sitzt + m.c.sitzt, arbeit: s.arbeit + m.c.arbeit, neu: s.neu + m.c.neu}), {sitzt: 0, arbeit: 0, neu: 0});
   const total = C.sitzt + C.arbeit + C.neu;
+  const mitMenge = mit.filter(m => m.menge);
+  KLASSE14 = mitMenge.length ? mitMenge.reduce((s, m) => s + m.menge.d14.min, 0) / mitMenge.length : null;
   const zeile = m => { const n = m.woerter.length, alt = n && (!m.zuletzt || m.zuletzt < Date.now() - 7 * TAG);
     return `<details class="kind" data-g="${m.g}"${OFFEN_K.has(m.g) ? " open" : ""}><summary>
       <span class="k-name"><b>${esc(anzeige(m.g))}</b></span>
       <span class="k-lw">${n ? balken(m.c) + `<div class="lwtxt">${m.c.sitzt} von ${n} ${n === 1 ? "Lernwort sitzt" : "Lernwörtern sitzen"}</div>` : `<span class="leise">keine Lernwörter</span>`}</span>
       <span class="k-kiste">📦 ${m.kisteN} <span class="leise">${m.kisteN === 1 ? "Wort" : "Wörter"}</span></span>
-      <span class="k-tage">${m.tage14 ? `${m.tage14} ${m.tage14 === 1 ? "Tag" : "Tage"}<span class="mobil leise"> geübt (14 Tage)</span>` : `<span class="leise">nicht geübt<span class="mobil"> (14 Tage)</span></span>`}</span>
+      <span class="k-tage">${m.tage14 ? `${m.tage14} ${m.tage14 === 1 ? "Tag" : "Tage"}${m.menge ? ` · ${minuten(m.menge.d14.min)}` : ""}<span class="mobil leise"> geübt (14 Tage)</span>` : `<span class="leise">nicht geübt<span class="mobil"> (14 Tage)</span></span>`}</span>
       <span class="k-zul${alt ? " alt" : ""}">${m.zuletzt ? `<span class="mobil leise">zuletzt </span>${wann(m.zuletzt)}` : "–"}</span>
     </summary><div class="k-detail">${detail(m)}</div></details>`; };
   box.innerHTML = `<div class="karte">
       <div class="zeile"><div style="flex:1;min-width:220px"><b>Klasse:</b> ${total ? `${C.sitzt} von ${total} Lernwörtern sitzen · ${C.arbeit} in der Fehlerkiste${C.neu ? ` · ${C.neu} noch nicht im Trainer` : ""}` : "noch keine Lernwörter"}
-        <div class="leise">Stand ${datumZeit(UEB.t)} · Übungen der letzten 60 Tage</div></div>
+        <div class="leise">Stand ${datumZeit(UEB.t)}${KLASSE14 != null ? ` · Rechtschreibtrainer letzte 14 Tage: im Schnitt ${minuten(KLASSE14)} pro Kind` : " · Übungen der letzten 60 Tage"}</div></div>
         <button class="btn" id="ueNeu">↻ Aktualisieren</button></div>
       <div class="legende"><span><i class="b-sitzt"></i>sitzt (zweimal richtig)</span><span><i class="b-arbeit"></i>in der Fehlerkiste</span><span><i class="b-neu"></i>noch nicht im Trainer</span></div>
       <div class="ue-kopf"><span>Kind</span><span>Lernwörter</span><span>Fehlerkiste</span><span>Geübt (14 Tage)</span><span>Zuletzt</span></div>
@@ -502,16 +579,57 @@ function zeichneUeb(){
   box.querySelectorAll("[data-bearbeiten]").forEach(b => b.onclick = () => bearbeite(b.dataset.bearbeiten));
 }
 
+let KLASSE14 = null;
+const minuten = min => { const m = Math.round(min || 0); if (min > 0 && m < 1) return "< 1 Min."; return m < 60 ? `${m} Min.` : `${Math.floor(m / 60)} Std. ${String(m % 60).padStart(2, "0")} Min.`; };
+const zahl = n => Number(n || 0).toLocaleString("de-CH");
+/* Wie oft war das Wort falsch? Und wie hat das Kind es geschrieben? */
+function fehlerZeile(z){
+  if (!z || !z.n) return "";
+  if (!z.f) return `<div class="fz">${z.n === 1 ? "1 Versuch, richtig" : `${z.n} Versuche, alle richtig`}</div>`;
+  return `<div class="fx"><b>${z.f}× falsch</b> von ${z.n} ${z.n === 1 ? "Versuch" : "Versuchen"}${z.schreib.length ? ` · geschrieben: ${z.schreib.map(esc).join(" · ")}` : ""}</div>`;
+}
+function mengeHtml(m){
+  const M = m.menge;
+  if (!M) return `<p class="kurz">${m.tage14 ? `In den letzten 14 Tagen an <b>${m.tage14} ${m.tage14 === 1 ? "Tag" : "Tagen"}</b> geübt` : "In den letzten 14 Tagen nicht geübt"}.</p>`;
+  const kachel = (lab, x, extra) => `<div><div class="lab">${lab}</div><div class="gross">${x.tage ? minuten(x.min) : "–"}</div>
+    <div class="klein">${x.tage ? `an ${x.tage} ${x.tage === 1 ? "Tag" : "Tagen"} · ${zahl(x.w)} Wörter` : "nicht geübt"}${extra || ""}</div></div>`;
+  const tage = letzteTage(14), max = Math.max(10, ...tage.map(t => (M.tage[t] || [0])[0])), heute = tagSchluessel(new Date());
+  const bars = tage.map(t => { const v = (M.tage[t] || [0, 0]), d = new Date(t + "T12:00:00");
+    return `<div class="tb${t === heute ? " heute" : ""}" title="${esc(d.toLocaleDateString("de-CH", {weekday: "long", day: "numeric", month: "long"}))}: ${v[0] ? `${minuten(v[0])}, ${v[1]} Wörter` : "nicht geübt"}"><span>${v[0] ? Math.max(1, Math.round(v[0])) : ""}</span><i style="height:${v[0] ? Math.max(4, v[0] / max * 60) : 0}px"></i><span>${d.toLocaleDateString("de-CH", {weekday: "short"}).slice(0, 2)}</span></div>`; }).join("");
+  return `<div class="menge">${kachel("Letzte 7 Tage", M.d7)}${kachel("Letzte 14 Tage", M.d14, KLASSE14 != null ? `<br>Klasse im Schnitt: ${minuten(KLASSE14)}` : "")}${kachel(M.seit ? `Seit ${new Date(M.seit + "T12:00:00").toLocaleDateString("de-CH", {day: "numeric", month: "long"})}` : "Total", M.total)}</div>
+    <div class="tagbars" aria-label="Minuten pro Tag, letzte 14 Tage">${bars}</div>
+    <p class="leise" style="margin:6px 0 0">Aktive Übungszeit im Rechtschreibtrainer (Minuten pro Tag). Pausen über 2 Minuten zählen nicht.</p>`;
+}
+function bereicheHtml(B){
+  if (!B) return "";
+  const rate = c => (B.cat[c].n - B.cat[c].f) / B.cat[c].n, pc = c => Math.round(rate(c) * 100), fb = p => p >= 90 ? "g" : p >= 75 ? "y" : "r";
+  const cs = CAT_ORDER.filter(c => B.cat[c] && B.cat[c].n >= 3);
+  if (!cs.length) return "";
+  const bars = cs.map(c => { const p = pc(c), x = B.cat[c];
+    return `<div class="rsbar"><span><span class="punkt" style="background:${CATS[c].farbe}"></span>${esc(CATS[c].name)}</span><span class="bal"><i class="${fb(p)}" style="width:${p}%"></i></span><b class="q q${fb(p)}">${p} %</b><span class="leise n">${x.n - x.f}/${x.n}</span></div>`; }).join("");
+  const schwach = cs.filter(c => B.cat[c].n >= 6 && rate(c) < 0.75).sort((a, b) => rate(a) - rate(b)).slice(0, 4);
+  const fast = cs.filter(c => c !== "SO" && B.cat[c].n >= 6 && rate(c) >= 0.75 && rate(c) < 0.9).sort((a, b) => rate(a) - rate(b)).slice(0, 3);
+  const liste = schwach.length ? schwach : fast;
+  const karte = c => { const b = B.bsp[c] || [];
+    return `<div class="bereich"><div class="kopfz"><span><span class="punkt" style="background:${CATS[c].farbe}"></span><b>${esc(CATS[c].name)}</b></span><b class="q${fb(pc(c))}">${pc(c)} %</b><span class="leise">${B.cat[c].n - B.cat[c].f} von ${B.cat[c].n} Stellen richtig</span></div>
+      ${b.length ? `<div class="bsp">Beispiele: ${b.map(x => `<s>${esc(x.a)}</s> → <b>${esc(x.w)}</b>`).join(" · ")}</div>` : ""}
+      <div class="hilfe"><b>So erklären</b>${esc(CATS[c].tipp)}</div>
+      <div class="hilfe"><b>Übungsidee</b>${esc(CATS[c].lp)}${HEFT[c] ? ` ${esc(HEFT[c])}` : ""}</div></div>`; };
+  return `<h3>Rechtschreibbereiche</h3>
+    <p class="leise" style="margin:0">${B.nW < 40 ? `Erst ${B.nW} Wörter geschrieben – die Einschätzung ist noch unsicher. ` : ""}Von den letzten ${zahl(B.nW)} geschriebenen Wörtern sind <b>${B.quote} %</b> richtig. Der Balken zeigt, wie oft die Regel an den passenden Stellen stimmt. Grün ab 90 %, gelb ab 75 %.</p>
+    <div class="rsbars">${bars}</div>
+    ${liste.length ? `<p style="margin:14px 0 0"><b>${schwach.length ? "Das sollte das Kind üben" : "Noch nicht ganz sicher"}</b> <span class="leise">(${schwach.length ? "unter 75 %, der schwächste zuerst" : "75–89 %"})</span></p>${liste.map(karte).join("")}` : `<p style="margin:10px 0 0">Alle Bereiche sind bei 90 % oder mehr. 👍</p>`}`;
+}
+
 function detail(m){
   const pill = s => `<span class="pill ${s}" title="${esc(PILL_TITEL[s])}">${PILL[s]}</span>`;
-  const fx = f => f.length ? `<div class="fx">falsch geschrieben: ${f.map(esc).join(" · ")}</div>` : "";
-  let h = `<p class="kurz">${m.tage14 ? `In den letzten 14 Tagen an <b>${m.tage14} ${m.tage14 === 1 ? "Tag" : "Tagen"}</b> geübt` : "In den letzten 14 Tagen nicht geübt"}${
-    [anteil(m.z14.lw, "Lernwörter:"), anteil(m.z14.ki, "übrige Fehlerkiste:")].filter(Boolean).map(t => " · " + t).join("")}.</p>`;
+  let h = `<h3 style="margin-top:6px">Übungsmenge Rechtschreibung</h3>` + mengeHtml(m) + `<p class="kurz">${
+    [anteil(m.z14.lw, "Lernwörter (14 Tage):"), anteil(m.z14.ki, "übrige Fehlerkiste:")].filter(Boolean).join(" · ")}</p>` + bereicheHtml(m.bereiche);
   h += `<h3>Lernwörter</h3>` + (m.woerter.length
-    ? `<ul class="wl">${m.woerter.map(w => `<li><span class="nr">${w.nr}</span><span>${pill(w.s)}</span><span><b>${esc(w.w)}</b>${w.x ? ` <span class="satz">${esc(w.x)}</span>` : ""}${fx(w.falsch)}</span></li>`).join("")}</ul>`
+    ? `<ul class="wl">${m.woerter.map(w => `<li><span class="nr">${w.nr}</span><span>${pill(w.s)}</span><span><b>${esc(w.w)}</b>${w.x ? ` <span class="satz">${esc(w.x)}</span>` : ""}${fehlerZeile(w.z)}</span></li>`).join("")}</ul>`
     : `<p class="leise" style="margin:0">Für dieses Kind gibt es noch keine Lernwörter.</p>`);
   h += `<h3>Weitere Wörter in der Fehlerkiste <span class="leise">(${m.rest.length})</span></h3>` + (m.rest.length
-    ? `<p class="leise" style="margin:0 0 4px;font-size:14px">Wörter, die das Kind beim Üben falsch geschrieben hat.</p><ul class="wl">${m.rest.map((w, i) => `<li><span class="nr">${i + 1}</span><span>${pill(w.s)}</span><span><b>${esc(w.w)}</b>${fx(w.falsch)}</span></li>`).join("")}</ul>`
+    ? `<p class="leise" style="margin:0 0 4px;font-size:14px">Wörter, die das Kind beim Üben falsch geschrieben hat.</p><ul class="wl">${m.rest.map((w, i) => `<li><span class="nr">${i + 1}</span><span>${pill(w.s)}</span><span><b>${esc(ohneDach(w.w))}</b>${fehlerZeile(w.z)}</span></li>`).join("")}</ul>`
     : `<p class="leise" style="margin:0">Keine.</p>`);
   const dauer = s => { const min = (s.ende - s.start) / 6e4; return s.start && min > 0.5 && min < 180 ? ` · ${Math.max(1, Math.round(min))} Min.` : ""; };
   h += `<h3>Letzte Übungen im Rechtschreibtrainer</h3>` + (m.sitzungen.length

@@ -303,7 +303,13 @@ function lernwoerterErlaubt_(d) {
 }
 
 /* Pro Glückszahl: Lernwörter-Liste, Fehlerkiste und Stufe aus dem Lernstand sowie die Rechtschreib-Runden
- * der letzten 60 Tage (nur Antworten auf Lernwörter und Wörter aus der Fehlerkiste). Keine Namen – nur Glückszahlen. */
+ * der letzten 60 Tage (nur Antworten auf Lernwörter und Wörter aus der Fehlerkiste). Keine Namen – nur Glückszahlen.
+ * Seit 01.12.2026 zusätzlich (für die Übersicht der Fachpersonen):
+ *   woerter: die letzten 400 geschriebenen Wörter [Wort, Antwort, richtig 1/0, im Satz 1/0] – für die Rechtschreibbereiche
+ *   wz:      {Wort: [Versuche, davon falsch, [falsche Schreibweisen, neueste zuerst]]} – nur Wörter aus Fehlerkiste und
+ *            Lernwörter-Liste, seit Beginn, aus allen Übungsarten (auch Etappen und Sätzen)
+ *   tage:    {"JJJJ-MM-TT": [aktive Minuten, geschriebene Wörter]} – Übungsmenge im Rechtschreibtrainer, seit Beginn
+ *            (aktive Zeit wie in der Station: Pausen über 2 Minuten zählen nicht, neue Sitzung nach 15 Minuten) */
 function lwUebersicht_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), kinder = {};
   const k = function (g) { return kinder[g] || (kinder[g] = { lernwoerter: null, stand: null, runden: [] }); };
@@ -316,12 +322,66 @@ function lwUebersicht_() {
         k(g).stand = { t: P.t || Number(z[2]) || 0, stufe: P.stufe || 0, etappe: P.etappe || 0, kiste: P.kiste || {}, lw: Object.keys(P.lw || {}) }; }
     } catch (x) {}
   });
-  const seit = Date.now() - 60 * 864e5;
-  daten_("Rechtschreibung").runden.forEach(function (r) {
-    const t = Date.parse(r.datum || r.zeit); if (!(t >= seit)) return;
-    const a = (r.aufgaben || []).filter(function (x) { return x && x.w && (x.lw || x.q === "K"); })
-      .map(function (x) { return { w: x.w, a: x.a, ok: x.ok ? 1 : 0, t: x.t || t, lw: x.lw ? 1 : 0 }; });
-    k(String(r.glueckszahl)).runden.push({ zeit: t, start: Number(r.start) || 0, art: r.art || "", punkte: Number(r.punkte) || 0, max: Number(r.max) || 0, antworten: a });
+  /* Wörter, deren Fehler gezählt werden: Fehlerkiste und Lernwörter-Liste (Schreibweise wie im Trainer) */
+  const ohneDach = function (w) { return String(w || "").replace(/^\^/, ""); };
+  const norm = function (s) { return String(s || "").replace(/­/g, "").normalize("NFC").replace(/ß/g, "ss").replace(/ẞ/g, "SS").replace(/[‘’`´]/g, "'").replace(/\s+/g, " ").trim(); };
+  const wichtig = {};
+  Object.keys(kinder).forEach(function (g) {
+    const K = kinder[g], m = wichtig[g] = {};
+    if (K.stand) Object.keys(K.stand.kiste).forEach(function (key) { const v = K.stand.kiste[key]; if (v && v.w) m[ohneDach(v.w)] = 1; });
+    if (K.lernwoerter) K.lernwoerter.woerter.forEach(function (e) { const w = norm(e && e.w).replace(/[.!?,;:]+$/, ""); if (w) m[w] = 1; });
   });
-  return { ok: true, kinder: kinder };
+  const seit = Date.now() - 60 * 864e5, W = {}, Z = {}, PKT = {};
+  daten_("Rechtschreibung").runden.forEach(function (r) {
+    const t = Date.parse(r.datum || r.zeit), g = String(r.glueckszahl);
+    const auf = (r.aufgaben || []).filter(function (x) { return x; });
+    if (auf.length) {
+      const w = W[g] || (W[g] = []), z = Z[g] || (Z[g] = {}), m = wichtig[g] || {}, p = PKT[g] || (PKT[g] = []);
+      auf.forEach(function (x) {
+        const tx = Number(x.t) > 1e12 ? Number(x.t) : t, ok = x.ok ? 1 : 0;
+        w.push([String(x.w || ""), String(x.a || ""), ok, (x.k === "S" || x.ims) ? 1 : 0, tx]);
+        const ow = ohneDach(x.w);
+        if (ow && m[ow]) { const e = z[ow] || (z[ow] = [0, 0, []]); e[0]++; if (!ok) { e[1]++; if (x.a) e[2].push([String(x.a).slice(0, 40), tx]); } }
+      });
+      /* Zeitpunkte wie in der Station: jedes Wort ein Punkt, ein Satz ein Punkt */
+      const start = Number(r.start) > 1e12 ? Number(r.start) : 0;
+      if (auf.every(function (x) { return Number(x.t) > 1e12; })) {
+        const saetze = {};
+        auf.forEach(function (x) {
+          if (x.k === "S") { const s = saetze[x.z] || (saetze[x.z] = { zeit: 0, n: 0, start: start }); s.zeit = Math.max(s.zeit, Number(x.t)); if (x.w) s.n++; }
+          else p.push({ zeit: Number(x.t), n: x.w ? 1 : 0, start: start });
+        });
+        Object.keys(saetze).forEach(function (q) { p.push(saetze[q]); });
+      } else if (!isNaN(t)) p.push({ zeit: t, n: auf.filter(function (x) { return x.w; }).length, alt: true, m: Math.max(1, Number(r.max) || auf.length) });
+    }
+    if (!(t >= seit)) return;
+    const a = auf.filter(function (x) { return x.w && (x.lw || x.q === "K"); })
+      .map(function (x) { return { w: x.w, a: x.a, ok: x.ok ? 1 : 0, t: x.t || t, lw: x.lw ? 1 : 0 }; });
+    k(g).runden.push({ zeit: t, start: Number(r.start) || 0, art: r.art || "", punkte: Number(r.punkte) || 0, max: Number(r.max) || 0, antworten: a });
+  });
+  const tz = Session.getScriptTimeZone() || "Europe/Zurich";
+  Object.keys(W).forEach(function (g) {
+    const K = k(g);
+    K.woerter = W[g].sort(function (a, b) { return a[4] - b[4]; }).slice(-400).map(function (x) { return x.slice(0, 4); });
+    K.wz = {};
+    Object.keys(Z[g] || {}).forEach(function (w) { const e = Z[g][w], gesehen = {}, liste = [];
+      e[2].sort(function (a, b) { return b[1] - a[1]; }).forEach(function (f) { if (!gesehen[f[0]] && liste.length < 6) { gesehen[f[0]] = 1; liste.push(f[0]); } });
+      K.wz[w] = [e[0], e[1], liste]; });
+    /* Sitzungen und aktive Zeit (wie sessions() in der Station), pro Tag des Sitzungsendes */
+    const tage = {}, ps = (PKT[g] || []).sort(function (a, b) { return a.zeit - b.zeit; });
+    const tag = function (ms) { return Utilities.formatDate(new Date(ms), tz, "yyyy-MM-dd"); };
+    let s = null;
+    const abschliessen = function () { if (!s) return; const d = tage[tag(s.bis)] || (tage[tag(s.bis)] = [0, 0]); d[0] += s.aktiv; d[1] += s.n; };
+    ps.forEach(function (q) {
+      if (!s || q.zeit - s.bis > 15 * 60e3) {
+        abschliessen();
+        const erst = q.alt ? q.m * 15e3 : (q.start && q.zeit - q.start > 0 && q.zeit - q.start <= 15 * 60e3 ? q.zeit - q.start : 15e3);
+        s = { bis: q.zeit, aktiv: Math.min(erst, 120e3), n: q.n };
+      } else { s.aktiv += Math.min(q.zeit - s.bis, q.alt ? q.m * 120e3 : 120e3); s.bis = q.zeit; s.n += q.n; }
+    });
+    abschliessen();
+    Object.keys(tage).forEach(function (d) { tage[d][0] = Math.round(tage[d][0] / 6e3) / 10; });
+    K.tage = tage;
+  });
+  return { ok: true, v: 2, kinder: kinder };
 }
