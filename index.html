@@ -81,6 +81,10 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 [data-fach="mi"]{--c:var(--mi); --soft:var(--mi-soft)}
 /* Noch nicht freigeschaltet (z. B. ein Test, der erst später startet) */
 .trainer.zu{cursor:default; box-shadow:none; border-style:dashed; opacity:.85}
+/* Überprüfungen (z. B. Kurzüberprüfung Englisch): rötlicher Knopf statt weiss (01.12.2026) */
+.trainer.pruefung{background:#fbe3df; border-color:#f2b8ae}
+.trainer.pruefung .t-ico{background:#fff}
+@media (prefers-color-scheme: dark){ .trainer.pruefung{background:#3a1d1c; border-color:#7a3a33} .trainer.pruefung .t-ico{background:var(--surface)} }
 .trainer.zu:hover{transform:none; border-color:var(--line)}
 .trainer.zu .pfeil{background:var(--line); color:var(--muted)}
 .trainer .zu-satz{display:block; margin-top:6px; font-size:14px; font-weight:700; color:var(--c)}
@@ -357,7 +361,7 @@ const FAECHER = [
     tipp:'Übe die Wörter so lange, bis du sie <b>ohne Fehler</b> schreiben kannst.',
     trainer:[
       /* Kurzüberprüfung Unit 2 (01.12.2026, zuoberst): 10 zufällige Wörter schreiben, höchstens 10 Minuten, Punktzahl am Schluss – ohne Auswertung */
-      { name:'Kurzüberprüfung Unit 2', text:'10 zufällige Wörter auf Englisch schreiben – in höchstens 10 Minuten.', zeichen:'10′', url:BASIS+'kurzueberpruefung-unit2.html', chips:['Vokabeln','10 Minuten'] },
+      { name:'Kurzüberprüfung Unit 2', text:'10 zufällige Wörter auf Englisch schreiben – in höchstens 10 Minuten.', zeichen:'10′', url:BASIS+'kurzueberpruefung-unit2.html', chips:['Vokabeln','10 Minuten'], stil:'pruefung' },
       { name:'Vokabeln Unit 2', text:'Tiere, Tierfakten und Verben aus Young World 4, Unit 2.', zeichen:'ABC', url:BASIS+'tierwoerter.html', chips:['Vokabeln'] },
       /* Englisch Lesen, Hören, Schreiben (Beta, 24.11.2026): allgemein über Young World 4, nach Stufen statt Units */
       { name:'Leseverstehen', beta:true, text:'Englische Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:'Aa', url:BASIS+'englisch-lesen.html', chips:[] },
@@ -425,7 +429,7 @@ function fachseite(f){
       <ul class="liste">
         ${f.trainer.filter(t => !t.extra && sichtbar(t)).map(t => `
           <li>
-            <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer" href="${esc(t.url)}"`}>
+            <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}"`}>
               <span class="t-ico">${t.zeichen}</span>
               <span>
                 <p class="t-name">${t.name}${t.beta ? '<span class="beta-name">🧪 Beta-Test</span>' : ''}${t.hinweis ? `<span class="hinweis-name">${t.hinweis}</span>` : ''}</p>
