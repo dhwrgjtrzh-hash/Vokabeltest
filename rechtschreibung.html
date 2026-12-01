@@ -989,10 +989,18 @@ for(const s of [1,2,3,4,5]){ POOL_W[s] = WORTE.filter(w=>w.s===s && !SB_W.has(w.
 /* ===== Sprachausgabe ===== */
 const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 let VOICE = null;
+/* Gerätestimme nur, wenn es keine Aufnahme gibt (z. B. Lernwörter, «in Teilen hören»).
+   Hochdeutsch aus Deutschland zuerst – Schweizer Gerätestimmen (de-CH) klangen für die Kinder nach
+   Schweizerdeutsch (01.12.2026) und kommen nur noch zum Zug, wenn es gar keine andere deutsche Stimme gibt.
+   Unter den Stimmen aus Deutschland die natürlicheren zuerst (Edge «Natural/Online», Apple «Premium/Erweitert»). */
 function waehleStimme(){
   if(!TTS) return;
   const vs = speechSynthesis.getVoices();
-  VOICE = vs.find(v=>/^de[-_]CH/i.test(v.lang)) || vs.find(v=>/^de[-_]DE/i.test(v.lang) && v.localService) || vs.find(v=>/^de/i.test(v.lang)) || null;
+  const gut = v => /natural|online|neural|premium|enhanced|erweitert|google/i.test(v.name);
+  const DE = vs.filter(v=>/^de[-_]DE/i.test(v.lang));
+  VOICE = DE.find(gut) || DE.find(v=>v.localService) || DE[0]
+       || vs.find(v=>/^de/i.test(v.lang) && !/^de[-_]CH/i.test(v.lang))
+       || vs.find(v=>/^de/i.test(v.lang)) || null;
 }
 if(TTS){ waehleStimme(); speechSynthesis.onvoiceschanged = waehleStimme; }
 /* Nur für die Sprachausgabe: Schweizer «ss» nach langem Vokal/Doppellaut als «ß» vorlesen lassen */
