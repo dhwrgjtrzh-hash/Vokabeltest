@@ -1,11 +1,21 @@
 /* =====================================================================
-   Lernportal 6b – Live-Meldung an die Station (01.12.2026)
+   Lernportal 6b – Live-Meldung an die Station (01.12.2026, Version 2)
 
    Damit René in der Station (Reiter «Live») sieht, wer während der Lektion im Lernportal übt:
-   - «da»     : Portal ist vorne, das Kind arbeitet
-   - «ruhig»  : Portal ist vorne, aber seit 3 Minuten keine Eingabe (Tippen, Schreiben, Scrollen; Ton zählt als Arbeit)
-   - «weg»    : anderer Tab, anderer Browser, anderes Programm oder Fenster minimiert
-   - «extern» : über einen Link im Portal auf eine fremde Seite gewechselt (z. B. ZVV-Reise auf claude.ai)
+   - «da»       : Portal ist sichtbar, das Kind arbeitet
+   - «ruhig»    : Portal ist sichtbar, aber seit 3 Minuten keine Eingabe (Tippen, Schreiben, Scrollen; Ton zählt als Arbeit)
+   - «nebenher» : Portal ist noch sichtbar, aber ein anderes Fenster ist aktiv (z. B. zweiter Browser daneben)
+   - «weg»      : Portal ist nicht sichtbar – anderer Tab, anderer Browser oder anderes Programm davor, Fenster minimiert
+   - «extern»   : über einen Link im Portal auf eine fremde Seite gewechselt (z. B. ZVV-Reise auf claude.ai)
+   - «zu»       : Seite im Portal gewechselt (die neue Seite meldet sich selbst) – der Dienst löscht diesen Eintrag
+
+   Version 2 (01.12.2026 nachmittags, nach falschen «nicht im Portal»-Meldungen):
+   - jede geöffnete Seite meldet mit eigener Kennung (INST); die Station nimmt pro Kind den besten Zustand.
+     Ein zweiter, liegengebliebener Tab oder ein Fenster im Hintergrund macht ein arbeitendes Kind nicht mehr rot.
+   - rot («weg») nur noch, wenn das Portal wirklich nicht sichtbar ist. Fehlender Fokus allein (Fokus in der
+     Adresszeile, Seite ohne Fokus geladen) zählt nicht; ein Wechsel in ein anderes Fenster daneben ist gelb («nebenher»).
+   - Glückszahl passend zum Trainer (Rechtschreibung und Fälle: rs.gz zuerst, sonst uebung.gz).
+   - Tablets ohne gespeicherte Glückszahl melden sich ohne Zahl – die Station zählt sie («ohne Glückszahl»).
 
    Datenschutz:
    - geschickt wird nur die Glückszahl (nie ein Name), der Zustand, der Name des Trainers und die Gerätekennung
@@ -13,29 +23,36 @@
      sofort und das Tablet fragt nur noch einmal pro Minute nach (z. B. bei Hausaufgaben zu Hause)
    - gespeichert wird nichts dauerhaft (nur Zwischenspeicher, «Live beenden» löscht alles) – siehe google-skript/live.gs
 
-   Einbinden: <script src="lp-live.js" defer></script> in jeder Seite des Portals (nicht in lernwoerter.html).
+   Einbinden: <script src="lp-live.js" defer></script> in JEDER Seite des Portals (nicht in lernwoerter.html),
+   ausserhalb des Ordners mit voller Adresse (z. B. Wagenrennen). Neue Seite → Namen unten in SEITEN eintragen.
    ===================================================================== */
 (function(){
   "use strict";
+  if (window.LPLive) return;                            // doppelt eingebunden
   const ENDPOINT = "https://script.google.com/macros/s/AKfycbwwBTpi7L1zrtRREM_a5bcRHOPVKGktTxfObvu09NrDnUDfJJWtf8r1phqbAJ6cmMEd/exec";
   if (!/^https:\/\/script\.google\.com\//.test(ENDPOINT)) return;
   if (/[?&]vorschau/.test(location.search)) return;
+  /* Renés eigene Mac-App «Stationen» (Reiter Lernportal) meldet nicht – sonst erschiene sein Mac als Tablet */
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.station) return; } catch(e){}
 
   const RUHIG_MS = 3 * 60000;      // so lange ohne Eingabe gilt als «ruhig»
-  const PULS_MS = 60000;           // Lebenszeichen, solange die Seite vorne ist
+  const PULS_MS = 45000;           // Lebenszeichen, solange die Seite sichtbar ist
   const PAUSE_MS = 60000;          // Live ist aus: so lange warten, bis das Tablet wieder fragt
+  const FOKUS_MS = 1500;           // so lange warten, ob der Fokus wirklich in ein anderes Fenster ging
 
   const store = {
     get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
     set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
     del(k){ try{ localStorage.removeItem(k); }catch(e){} }
   };
-  /* gleiche Gerätekennung wie lp-ergebnisse.js und der Rechtschreibtrainer */
+  /* gleiche Gerätekennung wie lp-ergebnisse.js und der Rechtschreibtrainer; dazu eine Kennung für diese Seite */
   const GERAET = (() => { let g = store.get("rs.geraet"); if(!g){ g = Date.now().toString(36) + Math.random().toString(36).slice(2,8); store.set("rs.geraet", g); } return g; })();
-  const glueckszahl = () => {
-    const z = String(store.get("uebung.gz") || store.get("rs.gz") || store.get("dz.gz") || "").replace(/\D/g, "");
-    return /^\d{1,2}$/.test(z) && +z >= 1 && +z <= 21 ? String(+z) : "";
-  };
+  const INST = Math.random().toString(36).slice(2, 10);
+  const DATEI = location.pathname.split("/").pop();
+  const zahl = v => { const z = String(v || "").replace(/\D/g, ""); return /^\d{1,2}$/.test(z) && +z >= 1 && +z <= 21 ? String(+z) : ""; };
+  /* die Glückszahl, mit der dieser Trainer arbeitet */
+  const REIHENFOLGE = /^(rechtschreibung|faelle)\.html$/.test(DATEI) ? ["rs.gz", "uebung.gz", "dz.gz"] : ["uebung.gz", "rs.gz", "dz.gz"];
+  const glueckszahl = () => { for (const k of REIHENFOLGE){ const z = zahl(store.get(k)); if (z) return z; } return ""; };
 
   /* Name der Seite, wie ihn die Station zeigt */
   const SEITEN = {
@@ -50,21 +67,34 @@
     "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt",
     "filme.html":"Filmrangliste"
   };
+  const ORDNER = { "/Wagenrennen/":"NMG · Wagenrennen durch Rom" };   // Seiten ausserhalb des Portal-Ordners
   const FAECHER = { mathe:"Mathe", deutsch:"Deutsch", englisch:"Englisch", franzoesisch:"Französisch", nmg:"NMG", mi:"Medien und Informatik" };
   function seite(){
-    const datei = location.pathname.split("/").pop();
-    if (SEITEN[datei]) return SEITEN[datei];
+    if (SEITEN[DATEI]) return SEITEN[DATEI];
+    for (const o in ORDNER) if (location.pathname.startsWith(o)) return ORDNER[o];
     const fach = FAECHER[(location.hash || "").slice(1)];
-    return fach ? "Portal · " + fach : "Portal (Fächerwahl)";
+    if (fach) return "Portal · " + fach;
+    return /^(|index\.html)$/.test(DATEI) ? "Portal (Fächerwahl)" : "Portal · " + DATEI.replace(/\.html$/, "");
   }
+
+  /* Welche Seite hat diese im selben Tab ersetzt? (sessionStorage gilt pro Tab und übersteht den Seitenwechsel –
+     zuverlässiger als eine Meldung beim Verlassen, die unterwegs verloren gehen kann) */
+  let ersetzt = null;
+  try {
+    const v = JSON.parse(sessionStorage.getItem("lp.live.vorher") || "null");
+    sessionStorage.removeItem("lp.live.vorher");
+    if (v && v.inst && v.inst !== INST && Date.now() - (+v.um || 0) < 20000) ersetzt = { inst: String(v.inst), gz: String(v.gz || ""), bis: Date.now() + 60000 };
+  } catch(e){}
+  const vorherMerken = () => { try { sessionStorage.setItem("lp.live.vorher", JSON.stringify({ inst: INST, gz: glueckszahl(), um: Date.now() })); } catch(e){} };
 
   /* ---------- Zustand ---------- */
   let zustand = "", seit = Date.now(), ziel = "";
   let letzteEingabe = Date.now();
-  let gesendet = { z:"", s:"", um:0 };   // was zuletzt angekommen ist
+  let fokusWeg = false, fokusWegSeit = 0;   // nur nach einem echten Wechsel in ein anderes Fenster
+  let gesendet = { z:"", s:"", um:0 };      // was zuletzt angekommen ist
   let versuchUm = 0, unterwegs = 0, intern = 0, extern = null;
 
-  const vorne = () => document.visibilityState === "visible" && document.hasFocus();
+  const sichtbar = () => document.visibilityState === "visible";
   function tonLaeuft(){
     try { if (window.speechSynthesis && speechSynthesis.speaking) return true; } catch(e){}
     return [...document.querySelectorAll("audio,video")].some(m => !m.paused && !m.ended);
@@ -75,114 +105,125 @@
     if (z !== "extern") ziel = "";
     return true;
   }
-  function meldung(){
-    return { typ:"live", v:1, glueckszahl:glueckszahl(), geraet:GERAET, zustand, seite:seite(), ziel, t:Date.now(), seit };
+  /* Wie steht es gerade um diese Seite? */
+  function lage(){
+    if (!sichtbar()) return extern && Date.now() - extern.um < 5000 ? ["extern", extern.um] : ["weg", Date.now()];
+    if (fokusWeg) return ["nebenher", fokusWegSeit];
+    if (tonLaeuft()) letzteEingabe = Date.now();
+    if (Date.now() - letzteEingabe > RUHIG_MS) return ["ruhig", letzteEingabe];
+    return ["da", Date.now()];
+  }
+  function meldung(z){
+    const m = { typ:"live", v:2, glueckszahl:glueckszahl(), geraet:GERAET, inst:INST, zustand:z || zustand, seite:seite(), ziel, t:Date.now(), seit };
+    if (ersetzt && Date.now() < ersetzt.bis) { m.ersetzt = ersetzt.inst; m.ersetzt_gz = ersetzt.gz; }
+    return m;
   }
   const pausiert = () => Number(store.get("lp.live.pause") || 0) > Date.now();
 
   /* normal senden (Antwort sagt, ob Live läuft) */
   function senden(dringend){
     const m = meldung();
-    if (!m.glueckszahl || !zustand) return;
-    if (pausiert()) return;
+    if (!zustand || pausiert()) return;
     const jetzt = Date.now();
-    const gleich = gesendet.z === m.zustand && gesendet.s === m.seite;
+    const gleich = gesendet.z === m.zustand && gesendet.s === m.seite && gesendet.g === m.glueckszahl;
     if (!dringend && gleich && jetzt - gesendet.um < PULS_MS - 5000) return;
-    if (jetzt - versuchUm < 4000 && gleich) return;
+    if (jetzt - versuchUm < 3000 && gleich) return;
     if (!dringend && unterwegs && jetzt - unterwegs < 10000) return;   // Antwort steht noch aus
     versuchUm = unterwegs = jetzt;
     fetch(ENDPOINT, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(m), keepalive:true })
       .then(r => r.json())
       .then(d => {
         if (!d || !d.ok) return;
-        if (d.aktiv === false) { store.set("lp.live.pause", String(Date.now() + PAUSE_MS)); gesendet = { z:"", s:"", um:0 }; return; }
+        if (d.aktiv === false) { store.set("lp.live.pause", String(Date.now() + PAUSE_MS)); gesendet = { z:"", s:"", g:"", um:0 }; return; }
         store.del("lp.live.pause");
-        gesendet = { z:m.zustand, s:m.seite, um:Date.now() };
+        gesendet = { z:m.zustand, s:m.seite, g:m.glueckszahl, um:Date.now() };
       })
       .catch(() => {})
       .then(() => { unterwegs = 0; });
   }
   /* beim Verlassen: ohne auf eine Antwort zu warten */
+  function beacon(m){
+    const daten = JSON.stringify(m);
+    try { if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([daten], { type:"text/plain;charset=utf-8" }))) return true; } catch(e){}
+    try { fetch(ENDPOINT, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:daten, keepalive:true }).catch(() => {}); return true; } catch(e){}
+    return false;
+  }
   function abschied(){
     const m = meldung();
-    if (!m.glueckszahl || !zustand || pausiert()) return;
+    if (!zustand || pausiert()) return;
     if (gesendet.z === m.zustand && gesendet.s === m.seite && Date.now() - gesendet.um < 20000) return;   // schon gemeldet
-    const daten = JSON.stringify(m);
-    try {
-      if (navigator.sendBeacon && navigator.sendBeacon(ENDPOINT, new Blob([daten], { type:"text/plain;charset=utf-8" }))) { gesendet = { z:m.zustand, s:m.seite, um:Date.now() }; return; }
-    } catch(e){}
-    try { fetch(ENDPOINT, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:daten, keepalive:true }).catch(() => {}); } catch(e){}
+    if (beacon(m)) gesendet = { z:m.zustand, s:m.seite, g:m.glueckszahl, um:Date.now() };
   }
-
-  function weg(){
-    if (extern && Date.now() - extern.um < 4000) { setze("extern"); ziel = extern.ziel; }
-    else setze("weg");
-    abschied();
+  /* Zustand neu bestimmen und melden, wenn er sich geändert hat (oder ein Lebenszeichen fällig ist) */
+  function aktualisieren(dringend){
+    const [z, zeit] = lage();
+    const neu = setze(z, zeit);
+    if (z === "extern" && extern) ziel = extern.ziel;
+    if (z === "weg" || z === "extern") abschied();
+    else senden(dringend || neu);
   }
-  function da(){
-    extern = null;
-    letzteEingabe = Date.now();
-    if (setze("da")) senden(true);
-  }
+  const imPortalWechsel = () => Date.now() - intern < 4000;
 
   /* ---------- Ereignisse ---------- */
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") weg();
-    else if (document.hasFocus()) da();
+    if (!sichtbar() && imPortalWechsel()) return;        // Seite wird gerade durch einen anderen Trainer ersetzt
+    if (sichtbar()) { extern = null; if (document.hasFocus()) { fokusWeg = false; letzteEingabe = Date.now(); } }
+    aktualisieren(true);
   });
-  /* anderes Fenster (z. B. zweiter Browser daneben) – kurz warten, ob der Fokus wirklich weg ist */
+  /* anderes Fenster (z. B. zweiter Browser daneben) – kurz warten, ob der Fokus wirklich weg ist.
+     Zählt nur gelb («nebenher»): Das Portal ist ja noch sichtbar. */
   window.addEventListener("blur", () => {
     setTimeout(() => {
-      if (document.visibilityState !== "visible" || document.hasFocus()) return;
+      if (!sichtbar() || document.hasFocus()) return;
       const a = document.activeElement;
       if (a && a.tagName === "IFRAME") return;          // Fokus in einem Rahmen der Seite: bleibt im Portal
-      weg();
-    }, 1200);
+      if (!fokusWeg) { fokusWeg = true; fokusWegSeit = Date.now(); }
+      aktualisieren(true);
+    }, FOKUS_MS);
   });
-  window.addEventListener("focus", () => { if (document.visibilityState === "visible") da(); });
-  window.addEventListener("pageshow", e => { if (e.persisted && vorne()) { zustand = ""; da(); } });
+  window.addEventListener("focus", () => { fokusWeg = false; letzteEingabe = Date.now(); if (sichtbar()) aktualisieren(true); });
+  window.addEventListener("pageshow", e => { if (e.persisted){ extern = null; fokusWeg = false; letzteEingabe = Date.now(); zustand = ""; aktualisieren(true); } });
   window.addEventListener("pagehide", () => {
-    if (Date.now() - intern < 4000) return;             // Wechsel zu einem anderen Trainer im Portal: die neue Seite meldet sich
-    weg();
+    vorherMerken();
+    if (imPortalWechsel()) { if (zustand && !pausiert()) beacon(meldung("zu")); return; }   // neue Seite im Portal meldet sich selbst
+    if (extern && Date.now() - extern.um < 5000) { setze("extern", extern.um); ziel = extern.ziel; } else setze("weg");
+    abschied();
   });
-  window.addEventListener("hashchange", () => { if (zustand === "da" || zustand === "ruhig") { letzteEingabe = Date.now(); setze("da"); senden(true); } });
+  window.addEventListener("hashchange", () => { letzteEingabe = Date.now(); aktualisieren(true); });
 
   /* Links: im Portal bleiben oder hinaus (z. B. ZVV-Reise, KI-Test) */
   document.addEventListener("click", e => {
     const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
     let url; try { url = new URL(a.href, location.href); } catch(x){ return; }
+    const neuerTab = !!a.target && a.target !== "_self";  // neuer Tab: diese Seite bleibt offen
     /* im Portal bleibt, wer im Ordner des Portals bleibt (Wagenrennen u. a. liegen auf demselben Server, aber ausserhalb) */
     const basis = location.pathname.replace(/[^/]*$/, "");
-    if (url.origin === location.origin && url.pathname.startsWith(basis)) { intern = Date.now(); return; }
+    if (url.origin === location.origin && url.pathname.startsWith(basis)) { if (!neuerTab && url.pathname !== location.pathname) intern = Date.now(); return; }
     const n = a.querySelector(".t-name,.x-name");
     const text = ((n ? n.firstChild && n.firstChild.textContent : "") || a.textContent || url.hostname).replace(/\s+/g, " ").trim().slice(0, 40);
-    extern = { um:Date.now(), ziel:text };
-    setze("extern"); ziel = text;
-    abschied();
+    extern = { um:Date.now(), ziel:text };               // geht die Seite gleich unsichtbar, heisst es «ausserhalb: …»
+    if (!neuerTab) { setze("extern"); ziel = text; abschied(); }
   }, true);
 
-  /* Eingaben: Kind arbeitet */
+  /* Eingaben: Kind arbeitet in dieser Seite (eine Eingabe beweist auch, dass sie den Fokus hat) */
   const eingabe = () => {
     letzteEingabe = Date.now();
-    if (zustand === "ruhig" && vorne()) { setze("da"); senden(true); }
+    if (fokusWeg && document.hasFocus()) fokusWeg = false;
+    if (zustand !== "da" && sichtbar()) aktualisieren(true);
   };
   ["pointerdown","keydown","input","touchstart","wheel","scroll"].forEach(t => window.addEventListener(t, eingabe, { capture:true, passive:true }));
 
   /* ---------- Takt: Ruhe erkennen und Lebenszeichen ---------- */
   setInterval(() => {
-    if (document.visibilityState !== "visible") return;
-    if (tonLaeuft()) letzteEingabe = Date.now();
-    if (vorne()) {
-      if (zustand !== "da" && zustand !== "ruhig") { extern = null; letzteEingabe = Date.now(); setze("da"); }
-      else if (zustand === "da" && Date.now() - letzteEingabe > RUHIG_MS) setze("ruhig", letzteEingabe);
-    } else if (zustand === "da" || zustand === "ruhig") setze("weg");
-    senden(false);
+    if (!sichtbar()) return;
+    if (fokusWeg && document.hasFocus()) fokusWeg = false;   // falls das focus-Ereignis fehlte
+    aktualisieren(false);
   }, 15000 + Math.floor(Math.random() * 3000));
 
-  /* Start (leicht verzögert, damit nicht alle Tablets gleichzeitig senden) */
-  setze(vorne() ? "da" : "weg");
-  setTimeout(() => { if (vorne() && zustand !== "da") setze("da"); senden(true); }, 600 + Math.floor(Math.random() * 2500));
+  /* Start (leicht verzögert, damit nicht alle Tablets gleichzeitig senden). Eine Seite, die ohne Fokus lädt
+     (z. B. Fokus noch in der Adresszeile), zählt als «da» – das Kind sieht sie ja. */
+  setTimeout(() => aktualisieren(true), 200 + Math.floor(Math.random() * 1000));
 
-  window.LPLive = { zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert() }) };
+  window.LPLive = { version: 2, zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert(), inst: INST, fokusWeg }) };
 })();
