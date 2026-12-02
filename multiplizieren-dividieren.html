@@ -98,7 +98,7 @@ const GOALS = [
    <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p>
    <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p>
    <p><b>4.8 : 6</b>: 48 Zehntel : 6 = 8 Zehntel = <b>0.8</b></p>
-   <p><b>78 : 20</b>: zuerst durch 2: 39 · dann durch 10: <b>3.9</b></p>`,
+   <p><b>78 : 20</b>: zuerst durch 2: 39<br>dann durch 10: <b>3.9</b></p>`,
  /* Aufwärmen: Einmaleins mit Zehnteln */
  warm(){
    if(Math.random()<.5){ const d = rnd(2,4), p = rnd(1, Math.floor(9/d)); const x = p/10, erg = exakt(d*x);
@@ -226,10 +226,10 @@ const GOALS = [
 /* ---------- Geeignetes Vorgehen ---------- */
 {id:"GV", code:"", title:"Geeignetes Vorgehen", ic:"🧭", c:"#e0732b", info:"Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen", tb:"TB S. 52–54 · AH S. 11",
  help:()=>`<p>Schau zuerst die Zahlen an: <b>im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p>
-   <p><b>Mit Notizen:</b> 6 · 0.37 → 6 · 0.3 = 1.8 · 6 · 0.07 = 0.42 · 1.8 + 0.42 = <b>2.22</b></p>
+   <p><b>Mit Notizen:</b> 6 · 0.37<br>6 · 0.3 = 1.8<br>6 · 0.07 = 0.42<br>1.8 + 0.42 = <b>2.22</b></p>
    <p><b>Schriftlich mal:</b> 36 · 0.48 → ohne Punkt: 36 · 48 = 1728 → 0.48 hat 2 Stellen nach dem Punkt → <b>17.28</b></p>
-   <p><b>Schriftlich durch:</b> 18.36 : 4 → 18 : 4 = 4, Rest 2 → 23 : 4 = 5, Rest 3 → 36 : 4 = 9 → <b>4.59</b></p>
-   <p>Kontrolliere mit einem <b>Überschlag</b>: 36 · 0.5 = 18 ✓ · 20 : 4 = 5 ✓</p>`,
+   <p><b>Schriftlich durch:</b> 18.36 : 4<br>18 : 4 = 4, Rest 2 → jetzt kommt der Punkt<br>23 : 4 = 5, Rest 3<br>36 : 4 = 9 → <b>4.59</b></p>
+   <p>Kontrolliere mit einem <b>Überschlag</b>:<br>36 · 0.5 = 18 ✓<br>20 : 4 = 5 ✓</p>`,
  /* Aufwärmen: einfache Rechnung zum Zerlegen */
  warm(){
    if(Math.random()<.5){ const d = rnd(2,3), g = rnd(1,3), p = rnd(1, Math.floor(9/d)); const x = exakt(g+p/10), erg = malE(d,x);
@@ -280,8 +280,10 @@ const GOALS = [
        return rechne([a,b], [op], erg, "Rechne aus.", explain);
      }
      if(art==="durch25"){ const q = dz(1,19,2); a = malE(q,25); b = 25; op = ":"; if(!hat3(a) || stellen(a) > 2) continue;
-       const erg = q, h = durchE(a,100);
-       explain = `<p>${ueberDurch(a,b)}</p>` + ol([`: 25 ist das Gleiche wie : 100 und dann · 4.`, `${zahl(a)} : 100 = ${zahl(h)}`, `${zahl(h)} · 4 = <b>${zahl(erg)}</b>`]);
+       const erg = q, h = a / 100, a4 = malE(a, 4);
+       explain = `<p>${ueberDurch(a,b)}</p>` + (hat3(h)
+         ? ol([`: 25 ist das Gleiche wie : 100 und dann · 4.`, `${zahl(a)} : 100 = ${zahl(h)}`, `${zahl(h)} · 4 = <b>${zahl(erg)}</b>`])
+         : ol([`: 25 ist das Gleiche wie · 4 und dann : 100.`, `${zahl(a)} · 4 = ${zahl(a4)}`, `${zahl(a4)} : 100 = <b>${zahl(erg)}</b>`]));   // nie 4 Stellen nach dem Punkt
        return rechne([a,b], [op], erg, "Rechne aus.", explain);
      }
      if(art==="durch12"){ const d = pick([11,12,14,15,16]), q = dz(2,19,2); a = malE(q,d); b = d; op = ":"; if(!hat3(a) || stellen(a) > 2) continue;

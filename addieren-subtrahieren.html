@@ -106,8 +106,8 @@ const GOALS = [
 /* ---------- Im Kopf rechnen ---------- */
 {id:"AK", code:"", title:"Im Kopf rechnen", ic:"🧠", c:"#2f5bea", info:"Dezimalzahlen im Kopf addieren und subtrahieren", tb:"TB S. 51 · AH S. 3–4",
  help:()=>`<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p>
-   <p><b>4.6 + 2.7</b>: 4 + 2 = 6 · 0.6 + 0.7 = 1.3 · 6 + 1.3 = <b>7.3</b></p>
-   <p><b>9.2 − 3.4</b>: zuerst die Ganzen: 9.2 − 3 = 6.2 · dann den Rest: 6.2 − 0.4 = <b>5.8</b></p>
+   <p><b>4.6 + 2.7</b>:<br>4 + 2 = 6<br>0.6 + 0.7 = 1.3<br>6 + 1.3 = <b>7.3</b></p>
+   <p><b>9.2 − 3.4</b>:<br>zuerst die Ganzen: 9.2 − 3 = 6.2<br>dann den Rest: 6.2 − 0.4 = <b>5.8</b></p>
    <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>`,
  /* Aufwärmen: Zehntel ohne Übergang */
  warm(){
@@ -173,7 +173,7 @@ const GOALS = [
 /* ---------- Geeignetes Vorgehen ---------- */
 {id:"AV", code:"", title:"Geeignetes Vorgehen", ic:"🧭", c:"#d6336c", info:"Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen", tb:"TB S. 48–50 · AH S. 6–7",
  help:()=>`<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p>
-   <p><b>Mit Notizen:</b> 23.46 + 5.38 → 23 + 5 = 28 · 0.46 + 0.38 = 0.84 · 28 + 0.84 = <b>28.84</b></p>
+   <p><b>Mit Notizen:</b> 23.46 + 5.38<br>23 + 5 = 28<br>0.46 + 0.38 = 0.84<br>28 + 0.84 = <b>28.84</b></p>
    <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p>
    ${untereinander([{z:41.6,op:""},{z:7.258,op:"+"}], 48.858)}
    <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>`,
@@ -276,7 +276,7 @@ const GOALS = [
 {id:"MZ", code:"", erw:true, title:"Mehrere Zahlen", ic:"📐", c:"#a05a00", info:"Mehrere Dezimalzahlen addieren oder subtrahieren", tb:"TB S. 50 · AH S. 6",
  help:()=>`<p>Schreibe alle Zahlen untereinander – <b>Dezimalpunkt unter Dezimalpunkt</b> – und fülle leere Stellen mit 0 auf.</p>
    <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p>
-   <p><b>50 − 12.6 − 8.35</b>: 12.6 + 8.35 = 20.95 · 50 − 20.95 = <b>29.05</b></p>`,
+   <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>`,
  gen(lv){
    for(let t=0; t<400; t++){
      let zahlen, ops;

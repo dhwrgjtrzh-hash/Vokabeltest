@@ -13,7 +13,7 @@ window.MATHE_PLAENE = [
     "titel": "Im Kopf rechnen",
     "info": "Dezimalzahlen im Kopf addieren und subtrahieren",
     "erw": false,
-    "hilfe": "<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p> <p><b>4.6 + 2.7</b>: 4 + 2 = 6 · 0.6 + 0.7 = 1.3 · 6 + 1.3 = <b>7.3</b></p> <p><b>9.2 − 3.4</b>: zuerst die Ganzen: 9.2 − 3 = 6.2 · dann den Rest: 6.2 − 0.4 = <b>5.8</b></p> <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>",
+    "hilfe": "<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p> <p><b>4.6 + 2.7</b>:<br>4 + 2 = 6<br>0.6 + 0.7 = 1.3<br>6 + 1.3 = <b>7.3</b></p> <p><b>9.2 − 3.4</b>:<br>zuerst die Ganzen: 9.2 − 3 = 6.2<br>dann den Rest: 6.2 − 0.4 = <b>5.8</b></p> <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>",
     "buch": "Buch S. 51 · Arbeitsheft S. 3–4"
    },
    {
@@ -21,7 +21,7 @@ window.MATHE_PLAENE = [
     "titel": "Geeignetes Vorgehen",
     "info": "Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen",
     "erw": false,
-    "hilfe": "<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 23.46 + 5.38 → 23 + 5 = 28 · 0.46 + 0.38 = 0.84 · 28 + 0.84 = <b>28.84</b></p> <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p> <div class=\"tabwrap\"><table class=\"schr\"><tr class=\"\"><td class=\"op\"></td><td>4</td><td>1</td><td class=\"pkt\">.</td><td>6</td><td class=\"nul\">0</td><td class=\"nul\">0</td></tr><tr class=\"\"><td class=\"op\">+</td><td></td><td>7</td><td class=\"pkt\">.</td><td>2</td><td>5</td><td>8</td></tr><tr class=\"summe\"><td class=\"op\"></td><td>4</td><td>8</td><td class=\"pkt\">.</td><td>8</td><td>5</td><td>8</td></tr></table></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
+    "hilfe": "<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 23.46 + 5.38<br>23 + 5 = 28<br>0.46 + 0.38 = 0.84<br>28 + 0.84 = <b>28.84</b></p> <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p> <div class=\"tabwrap\"><table class=\"schr\"><tr class=\"\"><td class=\"op\"></td><td>4</td><td>1</td><td class=\"pkt\">.</td><td>6</td><td class=\"nul\">0</td><td class=\"nul\">0</td></tr><tr class=\"\"><td class=\"op\">+</td><td></td><td>7</td><td class=\"pkt\">.</td><td>2</td><td>5</td><td>8</td></tr><tr class=\"summe\"><td class=\"op\"></td><td>4</td><td>8</td><td class=\"pkt\">.</td><td>8</td><td>5</td><td>8</td></tr></table></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
     "buch": "Buch S. 48–50 · Arbeitsheft S. 6–7"
    },
    {
@@ -37,7 +37,7 @@ window.MATHE_PLAENE = [
     "titel": "Mehrere Zahlen",
     "info": "Mehrere Dezimalzahlen addieren oder subtrahieren",
     "erw": true,
-    "hilfe": "<p>Schreibe alle Zahlen untereinander – <b>Dezimalpunkt unter Dezimalpunkt</b> – und fülle leere Stellen mit 0 auf.</p> <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p> <p><b>50 − 12.6 − 8.35</b>: 12.6 + 8.35 = 20.95 · 50 − 20.95 = <b>29.05</b></p>",
+    "hilfe": "<p>Schreibe alle Zahlen untereinander – <b>Dezimalpunkt unter Dezimalpunkt</b> – und fülle leere Stellen mit 0 auf.</p> <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p> <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>",
     "buch": "Buch S. 50 · Arbeitsheft S. 6"
    }
   ]
@@ -51,7 +51,7 @@ window.MATHE_PLAENE = [
     "titel": "Im Kopf mal und durch",
     "info": "Dezimalzahlen im Kopf multiplizieren und dividieren",
     "erw": false,
-    "hilfe": "<p>Rechne zuerst mit den <b>Ziffern</b>, ohne Dezimalpunkt. Setze dann den Punkt.</p> <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p> <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p> <p><b>4.8 : 6</b>: 48 Zehntel : 6 = 8 Zehntel = <b>0.8</b></p> <p><b>78 : 20</b>: zuerst durch 2: 39 · dann durch 10: <b>3.9</b></p>",
+    "hilfe": "<p>Rechne zuerst mit den <b>Ziffern</b>, ohne Dezimalpunkt. Setze dann den Punkt.</p> <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p> <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p> <p><b>4.8 : 6</b>: 48 Zehntel : 6 = 8 Zehntel = <b>0.8</b></p> <p><b>78 : 20</b>: zuerst durch 2: 39<br>dann durch 10: <b>3.9</b></p>",
     "buch": "Buch S. 55 · Arbeitsheft S. 9"
    },
    {
@@ -75,7 +75,7 @@ window.MATHE_PLAENE = [
     "titel": "Geeignetes Vorgehen",
     "info": "Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen",
     "erw": false,
-    "hilfe": "<p>Schau zuerst die Zahlen an: <b>im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 6 · 0.37 → 6 · 0.3 = 1.8 · 6 · 0.07 = 0.42 · 1.8 + 0.42 = <b>2.22</b></p> <p><b>Schriftlich mal:</b> 36 · 0.48 → ohne Punkt: 36 · 48 = 1728 → 0.48 hat 2 Stellen nach dem Punkt → <b>17.28</b></p> <p><b>Schriftlich durch:</b> 18.36 : 4 → 18 : 4 = 4, Rest 2 → 23 : 4 = 5, Rest 3 → 36 : 4 = 9 → <b>4.59</b></p> <p>Kontrolliere mit einem <b>Überschlag</b>: 36 · 0.5 = 18 ✓ · 20 : 4 = 5 ✓</p>",
+    "hilfe": "<p>Schau zuerst die Zahlen an: <b>im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 6 · 0.37<br>6 · 0.3 = 1.8<br>6 · 0.07 = 0.42<br>1.8 + 0.42 = <b>2.22</b></p> <p><b>Schriftlich mal:</b> 36 · 0.48 → ohne Punkt: 36 · 48 = 1728 → 0.48 hat 2 Stellen nach dem Punkt → <b>17.28</b></p> <p><b>Schriftlich durch:</b> 18.36 : 4<br>18 : 4 = 4, Rest 2 → jetzt kommt der Punkt<br>23 : 4 = 5, Rest 3<br>36 : 4 = 9 → <b>4.59</b></p> <p>Kontrolliere mit einem <b>Überschlag</b>:<br>36 · 0.5 = 18 ✓<br>20 : 4 = 5 ✓</p>",
     "buch": "Buch S. 52–54 · Arbeitsheft S. 11"
    },
    {
@@ -105,7 +105,7 @@ window.MATHE_PLAENE = [
     "titel": "Mal und durch überschlagen",
     "info": "Multiplikationen und Divisionen ungefähr ausrechnen",
     "erw": false,
-    "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b> · <b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>",
+    "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>",
     "buch": "Buch S. 57–58 · Arbeitsheft S. 14"
    },
    {
@@ -121,7 +121,7 @@ window.MATHE_PLAENE = [
     "titel": "Grösser oder kleiner?",
     "info": "Zwei Rechnungen überschlagen und vergleichen",
     "erw": false,
-    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche die Überschläge.</p> <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400 · rechts ≈ 1500 + 2400 = 3900 → links ist kleiner: <b>&lt;</b></p> <p>Merke: Die Spitze von &lt; und &gt; zeigt immer auf die <b>kleinere</b> Seite.</p>",
+    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche die Überschläge.</p> <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <b>&lt;</b></p> <p>Merke: Die Spitze von &lt; und &gt; zeigt immer auf die <b>kleinere</b> Seite.</p>",
     "buch": "Arbeitsheft S. 16"
    },
    {
@@ -151,7 +151,7 @@ window.MATHE_PLAENE = [
     "titel": "Geschickt multiplizieren",
     "info": "Die Reihenfolge ändern und Partner suchen, die 1, 10 oder 100 geben",
     "erw": false,
-    "hilfe": "<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p> <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p> <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p> <p>Gute Partner: 2 · 5 = 10 · 4 · 25 = 100 · 8 · 125 = 1000 · 4 · 0.25 = 1 · 2 · 0.5 = 1 · 5 · 0.2 = 1</p>",
+    "hilfe": "<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p> <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p> <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p> <p>Gute Partner:<br>2 · 5 = 10 &nbsp;&nbsp; 4 · 25 = 100 &nbsp;&nbsp; 8 · 125 = 1000<br>4 · 0.25 = 1 &nbsp;&nbsp; 2 · 0.5 = 1 &nbsp;&nbsp; 5 · 0.2 = 1</p>",
     "buch": "Buch S. 61 · Arbeitsheft S. 18"
    },
    {
@@ -165,9 +165,9 @@ window.MATHE_PLAENE = [
    {
     "id": "FH",
     "titel": "Mit 5, 25 und 50",
-    "info": "Mal 5 = mal 10 und halbieren · halbieren und verdoppeln",
+    "info": "Mal 5 = mal 10 und halbieren, halbieren und verdoppeln",
     "erw": false,
-    "hilfe": "<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mal 50</b>: mal 100, dann durch 2 · <b>Mal 25</b>: mal 100, dann durch 4</p> <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 4.25 = 4 · 8.5 = 2 · 17 = <b>34</b></p>",
+    "hilfe": "<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p> <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 4.25 = 4 · 8.5 = 2 · 17 = <b>34</b></p>",
     "buch": "Buch S. 61, 63 · Arbeitsheft S. 18, 20"
    },
    {

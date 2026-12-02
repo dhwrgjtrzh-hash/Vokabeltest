@@ -90,8 +90,8 @@ const GOALS = [
        return {type:"input", html, answer:erg, unit:"Fr.", k:[kk(preise, preise.slice(1).map(()=>"+"))],
          text:`Preise ${preise.map(chfZahl).join(" + ")}`, show:chf(erg),
          explain: ol([`Runde jeden Preis auf ganze Franken: ${rundeP.join(" + ")} = ${summe(rundeP)}`,
-           `Korrigieren: ${fuenf} Preise sind je 0.05 zu tief gerundet worden (x.95 → x+1)${null5 ? `, ${null5} Preis${null5>1?"e":""} je 0.05 zu hoch (x.05 → x)` : ""}: ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))}`,
-           `${summe(rundeP)} ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))} = <b>${chfZahl(erg)}</b>`])};
+           `Korrigieren: ${fuenf} Preise wurden aufgerundet (x.95 → x+1), das ist je 0.05 zu viel${null5 ? `. ${null5} Preis${null5>1?"e wurden":" wurde"} abgerundet (x.05 → x), das ist je 0.05 zu wenig` : ""}. ${korr ? `Zusammen: ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))}` : "Das hebt sich gerade auf."}`,
+           korr ? `${summe(rundeP)} ${korr<0?"−":"+"} ${chfZahl(Math.abs(korr))} = <b>${chfZahl(erg)}</b>` : `Total: <b>${chfZahl(erg)}</b>`])};
      }
      if(art==="nahe100" || art==="nahe10"){
        const basis = art==="nahe100" ? 100 : 10, n = art==="nahe100" ? 5 : 6;
@@ -126,7 +126,7 @@ const GOALS = [
  help:()=>`<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p>
    <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p>
    <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p>
-   <p>Gute Partner: 2 · 5 = 10 · 4 · 25 = 100 · 8 · 125 = 1000 · 4 · 0.25 = 1 · 2 · 0.5 = 1 · 5 · 0.2 = 1</p>`,
+   <p>Gute Partner:<br>2 · 5 = 10 &nbsp;&nbsp; 4 · 25 = 100 &nbsp;&nbsp; 8 · 125 = 1000<br>4 · 0.25 = 1 &nbsp;&nbsp; 2 · 0.5 = 1 &nbsp;&nbsp; 5 · 0.2 = 1</p>`,
  /* Aufwärmen: 2 · 37 · 5 */
  warm(){
    const x = rnd(11,49), z = shuffle([2, x, 5]), erg = 10*x;
@@ -180,9 +180,9 @@ const GOALS = [
  }},
 
 /* ---------- Mit 5, 25 und 50 ---------- */
-{id:"FH", code:"", title:"Mit 5, 25 und 50", ic:"✌️", c:"#e0732b", info:"Mal 5 = mal 10 und halbieren · halbieren und verdoppeln", tb:"TB S. 61, 63 · AH S. 18, 20",
+{id:"FH", code:"", title:"Mit 5, 25 und 50", ic:"✌️", c:"#e0732b", info:"Mal 5 = mal 10 und halbieren, halbieren und verdoppeln", tb:"TB S. 61, 63 · AH S. 18, 20",
  help:()=>`<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p>
-   <p><b>Mal 50</b>: mal 100, dann durch 2 · <b>Mal 25</b>: mal 100, dann durch 4</p>
+   <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p>
    <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p>
    <p><b>Halbieren und verdoppeln:</b> 8 · 4.25 = 4 · 8.5 = 2 · 17 = <b>34</b></p>`,
  /* Aufwärmen: 5 · gerade Zahl */
@@ -213,8 +213,10 @@ const GOALS = [
        const d = art==="durch5" ? 5 : art==="durch50" ? 50 : art==="durch25" ? 25 : 500;
        const x = art==="durch5" ? dz(10,99,1) : art==="durch50" ? dz(100,999,1) : art==="durch25" ? dz(10,99,1) : dz(10,99,1);
        const erg = durchE(x, d); if(!hat3(erg)) continue;
-       const H = d===5 ? 10 : d===50 ? 100 : d===25 ? 100 : 1000, n = H/d, h = durchE(x, H);
-       return rechne([x,d], [":"], erg, "Rechne geschickt.", ol([`: ${d} ist das Gleiche wie : ${zahl(H)} und dann · ${n}`, `${zahl(x)} : ${zahl(H)} = ${zahl(h)}`, `${zahl(h)} · ${n} = <b>${zahl(erg)}</b>`]));
+       const H = d===5 ? 10 : d===50 ? 100 : d===25 ? 100 : 1000, n = H/d, h = x / H;
+       if(hat3(h)) return rechne([x,d], [":"], erg, "Rechne geschickt.", ol([`: ${d} ist das Gleiche wie : ${zahl(H)} und dann · ${n}`, `${zahl(x)} : ${zahl(H)} = ${zahl(h)}`, `${zahl(h)} · ${n} = <b>${zahl(erg)}</b>`]));
+       const xn = malE(x, n);   // sonst zuerst mal, dann durch – so gibt es keine Zahl mit 4 Stellen nach dem Punkt
+       return rechne([x,d], [":"], erg, "Rechne geschickt.", ol([`: ${d} ist das Gleiche wie · ${n} und dann : ${zahl(H)}`, `${zahl(x)} · ${n} = ${zahl(xn)}`, `${zahl(xn)} : ${zahl(H)} = <b>${zahl(erg)}</b>`]));
      }
      /* halbieren und verdoppeln: 8 · 19.25 = 4 · 38.5 = 2 · 77 = 154 */
      const f = pick([4,8,16]), y = pick([rnd(11,49), dz(1,19,1)]);
@@ -249,7 +251,8 @@ const GOALS = [
        schritte = [`Beide Male kommt <b>${zahl(x)}</b> vor: ${a} ${OPS[ops[0]]} ${b} = ${S}`, `${S} · ${zahl(x)} = <b>${zahl(erg)}</b>`];
      } else if(art==="durchPlus" || art==="durchMinus"){
        const d = pick([2,4,5,8]), S = d * pick([5,10,15,20,25]) ;
-       const a = dz(1, S-1, pick([1,2])), b = exakt(art==="durchPlus" ? S - a : a - S);
+       const z = dz(1, S-1, pick([1,2]));
+       const a = art==="durchPlus" ? z : exakt(S + z), b = art==="durchPlus" ? exakt(S - z) : z;   // (64.8 : 4) − (4.8 : 4)
        if(b <= 0 || !hat3(b) || a===b) continue;
        const ops = [art==="durchPlus" ? "+" : "-"];
        K = klammer([[a,":",d],[b,":",d]], ops);

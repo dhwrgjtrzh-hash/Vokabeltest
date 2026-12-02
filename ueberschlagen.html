@@ -132,7 +132,7 @@ const GOALS = [
  help:()=>`<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p>
    <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p>
    <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p>
-   <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b> · <b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>`,
+   <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>`,
  /* Aufwärmen: einstellige Zahl mal fast Hunderter, zwei Antworten */
  warm(){
    const d = rnd(2,5), h = rnd(1,4)*100, x = h - rnd(1,4), C = d*h;
@@ -143,7 +143,7 @@ const GOALS = [
  },
  gen(lv){
    for(let t=0; t<800; t++){
-     let zahlen, ops, F, schritte;
+     let zahlen, ops, F, schritte, s = null;
      const art = pick(lv===1 ? ["malStufe","malStufe2","durchStufe"] : lv===2 ? ["dMal","dezMal","durchStufe","durchDez"] : ["ddMal","dezMal2","durchDD","durchNah"]);
      if(art==="malStufe"){ zahlen = [rnd(3,9), rnd(1000,99999)]; ops = ["*"]; }
      else if(art==="malStufe2"){ zahlen = [rnd(12,99), rnd(12,999)]; ops = ["*"]; }
@@ -159,16 +159,16 @@ const GOALS = [
      const stufe = ["malStufe","malStufe2","durchStufe","durchDez"].includes(art);
      const U2 = zweiStellen(zahlen, ops);
      if(stufe){ F = stufen(E, 3); if(!F) continue; }
-     else { const s = pick([1,2,5].map(f=>f*potenz(E)/10).concat([potenz(E)])); F = fenster(E, s, 3); if(!F || F.werte.some(w=>!hat3(w))) continue; }
+     else { s = pick([1,2,5].map(f=>f*potenz(E)/10).concat([potenz(E)])); F = fenster(E, s, 3); if(!F || F.werte.some(w=>!hat3(w))) continue; }
      if(naechste(F.werte, U2) !== F.C) continue;
      if(ops[0]==="*"){
        const R = rundeMD(zahlen, ops, stufe ? 1 : 2);
-       if(stufe ? naechste(F.werte, R.U) !== F.C : !klar(F.werte, F.C, R.U)) continue;
+       if(stufe ? naechste(F.werte, R.U) !== F.C : !klar(F.werte, F.C, R.U) || Math.abs(R.U - F.C) > s/2) continue;
        const ger = zahlen.map((z,i)=>z===R.g[i] ? null : `${zahl(z)} ≈ ${zahl(R.g[i])}`).filter(Boolean);
        schritte = [ger.length ? `Runde: ${ger.join(", ")}` : "Rechne im Kopf.", `${ausdr(R.g, ops)} = ${zahl(rund(R.U,3))}`];
      } else {
        const P = passendDurch(zahlen[0], zahlen[1], 2);
-       if(!P.q || (stufe ? naechste(F.werte, P.q) !== F.C : !klar(F.werte, F.C, P.q))) continue;
+       if(!P.q || (stufe ? naechste(F.werte, P.q) !== F.C : !klar(F.werte, F.C, P.q) || Math.abs(P.q - F.C) > s/2)) continue;
        schritte = [P.b2 !== zahlen[1] ? `Runde: ${zahl(zahlen[1])} ≈ ${zahl(P.b2)} und ${zahl(zahlen[0])} ≈ ${zahl(P.a2)} (so geht die Division gut auf)` : `Suche eine Zahl in der Nähe, die sich gut durch ${zahl(zahlen[1])} teilen lässt: ${zahl(zahlen[0])} ≈ ${zahl(P.a2)}`, `${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`];
      }
      return naechsteAufgabe(zahlen, ops, F, schritte);
@@ -235,7 +235,7 @@ const GOALS = [
 /* ---------- Grösser oder kleiner? ---------- */
 {id:"UV", code:"", title:"Grösser oder kleiner?", ic:"⚖️", c:"#e0732b", info:"Zwei Rechnungen überschlagen und vergleichen", tb:"AH S. 16",
  help:()=>`<p>Überschlage <b>beide Seiten</b> und vergleiche die Überschläge.</p>
-   <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400 · rechts ≈ 1500 + 2400 = 3900 → links ist kleiner: <b>&lt;</b></p>
+   <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <b>&lt;</b></p>
    <p>Merke: Die Spitze von &lt; und &gt; zeigt immer auf die <b>kleinere</b> Seite.</p>`,
  /* Aufwärmen: ganz verschiedene Seiten */
  warm(){
@@ -300,14 +300,14 @@ const GOALS = [
      let g, U, schritte;
      if(ops.includes("*") || ops.includes(":")){
        if(art==="malDurch"){ g = [grob(zahlen[0],1), grob(zahlen[1],1), zahlen[2]]; const P = g[0]*g[1]; U = P/g[2];
-         schritte = [`Runde: ${zahlen.slice(0,2).map((z,i)=>`${z} ≈ ${g[i]}`).join(", ")}`, `${g[0]} · ${g[1]} = ${zahl(P)}`, `${zahl(P)} : ${g[2]} = ${zahl(rund(U,3))}`]; }
+         schritte = [`Runde: ${zahlen.slice(0,2).map((z,i)=>`${z} ≈ ${g[i]}`).join(", ")}`, `${g[0]} · ${g[1]} = ${zahl(P)}`, `${zahl(P)} : ${g[2]} ${ganz(U*100) ? "=" : "≈"} ${zahl(ganz(U*100) ? U : rund(U, U >= 10 ? 0 : 1))}`]; }
        else { g = [zahlen[0], rundAuf(zahlen[1],1), rundAuf(zahlen[2],1)]; const P = g[0]*g[1]; U = P - g[2];
          schritte = [`Runde: ${zahl(zahlen[1])} ≈ ${zahl(g[1])}`, `${g[0]} · ${zahl(g[1])} = ${zahl(P)}`, `${zahl(P)} − ${zahl(g[2])} = ${zahl(U)}`]; }
      } else {
        const p = art==="acht" ? 0.1 : 1, R = rundePM(zahlen, ops, p); g = R.g; U = R.U;
        schritte = [`Runde auf ${stelleName(p)}: ${zahlen.map((z,i)=>`${zahl(z)} ≈ ${zahl(g[i])}`).join(", ")}`, `${ausdr(g, ops)} = ${zahl(U)}`];
      }
-     if(!klar(F.werte, F.C, U)) continue;
+     if(!klar(F.werte, F.C, U) || Math.abs(U - F.C) > s/2) continue;   // der Überschlag der Erklärung landet bei der richtigen Zahl
      return naechsteAufgabe(zahlen, ops, F, schritte, "Welche der vier Zahlen liegt am nächsten beim Resultat? Überschlage.");
    }
  }},
