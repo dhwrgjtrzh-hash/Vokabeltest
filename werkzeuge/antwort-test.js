@@ -16,7 +16,7 @@ let fehler = 0, n = 0;
 const fragen = [];
 for(const [quelle, liste] of Object.entries(T)) for(const t of liste) for(const q of t.fragen) if(q.typ === "kurz")
   fragen.push({quelle, t, q, sp: quelle.startsWith("en") ? "en" : "de"});
-const pruef = (f, eingabe) => P.kurz(eingabe, f.q.loesung, f.q.frage, {sprache:f.sp, text:textVon(f.t)});
+const pruef = (f, eingabe) => P.kurz(eingabe, f.q.loesung, f.q.frage, {sprache:f.sp, text:textVon(f.t), hoeren:f.quelle.endsWith("hoeren")});   // wie im Trainer (verstehen.js)
 function erwarte(f, eingabe, soll, tipp){
   n++;
   const r = pruef(f, eingabe);
@@ -113,12 +113,61 @@ const FALSCH_FREI = [
   ["Welche Farbe hat der Anhänger", "rot oder blau"], ["Welche Farbe hat der Anhänger", "blau"], ["Welche Farbe hat der Anhänger", "rosa"], ["Welche Farbe hat der Anhänger", "tot"],
   ["Was will Noa auf die Postkarte", "einen Steinbock"], ["Was will Noa auf die Postkarte", "ein Murmeltier oder einen Steinbock"],
 ];
+/* 4. Hörverstehen (hoeren:true): Schreibweise zählt nicht, nur der Klang – die Kinder haben die Wörter nie geschrieben gesehen */
+const HOEREN_RICHTIG = [
+  ["How many children are there in Lena", ["twenti", "tweny", "tventy", "twentie", "twanty", "twendy", "zwanzich", "twenty chidren"]],
+  ["What time does Isla get up", ["haf past six", "half pass six", "half paste six", "halv past six", "half past sics", "half pased six", "half bast six", "six törti", "six thirti", "haf pas 6", "halb sieben"]],
+  ["How long can a cheetah", ["thirti seconds", "thörti seconds", "therty secunds", "törti", "about tirty seconds", "thirdy", "tirti sekonds"]],
+  ["In which year did the first railway", ["eitin forti seven"]],
+  ["Until what time is the cable car", ["tu oclock", "to o'clock", "too oclock", "two o clok", "2 o'clok"]],
+  ["How many strawberries", ["twelf", "twelfe", "tvelve", "twelv strawberrys"]],
+  ["How much do they pay altogether", ["fiftien", "fiftin", "fifeteen", "fiftteen", "fifteen franks"]],
+  ["What does Ollie eat", ["see gras", "seegras", "si gras", "see grass", "sigrass", "sea crass", "algea"]],
+  ["How many points does Lily", ["for points", "fore", "foure", "she gets for points"]],
+  ["What does «C U L8R» mean", ["si ju leiter", "see ju later", "see you leiter", "si you later", "see yu later", "see you laiter", "sea you later", "see you leter"]],
+  ["How much does Lara's snowboard", ["sixti", "sexty", "sixtie", "sixti franks"]],
+  ["What do they call the thick brown", ["kokoa mass", "cocoa mas", "kokoa", "cocoa masse", "cocao mass"]],
+  ["Auf welchem Gleis fährt der Zug heute", ["Gleis siben", "Glais 7", "Gleis sibe"]],
+  ["Um wie viel Uhr trifft sich", ["Firtel nach acht", "Virtel nach 8", "fiertel nach acht", "Viertel ab acht", "Virtl nach acht", "viertel nah acht"]],
+  ["Um wie viel Uhr ist die Klasse", ["halb fümf", "halp fünf", "halb fünnf"]],
+  ["Wie nennt man die ganz kleinen Plastikstücke", ["Fleiks", "Flaks", "Fleks", "Floken", "Flokken", "Fläks", "Fläiks"]],
+  ["Welche Farbe hat der Anhänger", ["Roht", "Rod", "root", "Rott", "rohd"]],
+  ["Was will Noa auf die Postkarte", ["Murmeltir", "Murmelthier", "Mormeltier", "Murmeldier", "Murmeltiehr", "Murmältier"]],
+];
+const HOEREN_FALSCH = [
+  ["How many children are there in Lena", ["twelve", "thirty", "21", "seventy", "plenty"]],
+  ["What time does Isla get up", ["half past seven", "half past five", "quarter past six", "half seven", "seven thirty", "halb sechs", "haf past sefen"]],
+  ["How long can a cheetah", ["thirteen seconds", "forty seconds", "third", "trade"]],
+  ["Until what time is the cable car", ["three o'clock", "one o'clock", "to the top", "3"]],
+  ["How many strawberries", ["twenty", "eleven", "twelfth"]],
+  ["How much do they pay altogether", ["fifty", "fifty francs", "fifteen or fifty", "sixteen"]],
+  ["What does Ollie eat", ["plants", "seaweed", "see", "sea", "small fish", "sea horse"]],
+  ["How many points does Lily", ["five", "fourteen", "forty", "few", "full", "food", "fair", "view"]],
+  ["What does «C U L8R» mean", ["see you tomorrow", "see ya", "sea you", "letter", "sister"]],
+  ["How much does Lara's snowboard", ["sixteen", "six", "sixty or seventy", "sexteen"]],
+  ["What do they call the thick brown", ["cocoa butter", "butter", "cocoa beans", "brown mass", "cocoa milk"]],
+  ["Auf welchem Gleis fährt der Zug heute", ["Gleis 17", "siebzehn", "sechs", "sibzig"]],
+  ["Um wie viel Uhr trifft sich", ["Viertel vor acht", "halb neun", "Viertel nach neun", "um acht", "Viertel ab neun", "Firtel vor acht"]],
+  ["Um wie viel Uhr ist die Klasse", ["halb vier", "halb sechs", "16 Uhr", "fünf"]],
+  ["Wie nennt man die ganz kleinen Plastikstücke", ["Flaschen", "Kugeln", "Fasern", "Schnipsel", "Körner", "Pellets", "Granulat", "Fäden", "Splitter", "Pulver"]],
+  ["Welche Farbe hat der Anhänger", ["Rad", "Rat", "Brot", "rost", "rollen", "grün"]],
+  ["Was will Noa auf die Postkarte", ["Berge", "einen Adler", "Gämse"]],
+];
 const FF = teil => { const f = fragen.find(x => x.q.frage.includes(teil)); if(!f) throw new Error("Frage fehlt: " + teil); return f; };
 for(const [id, liste] of Object.entries(RICHTIG)) if(liste.length) for(const e of liste) erwarte(F(id), e, true);
 for(const [teil, e, tipp] of RICHTIG_FREI) erwarte(FF(teil), e, true, tipp);
 for(const [teil, e] of FALSCH_FREI) erwarte(FF(teil), e, false);
 /* Die Frage abschreiben ist keine Antwort */
 for(const f of fragen) erwarte(f, f.q.frage, false);
+
+/* Hörverstehen */
+for(const [teil, liste] of HOEREN_RICHTIG) for(const e of liste) erwarte(FF(teil), e, true);
+for(const [teil, liste] of HOEREN_FALSCH) for(const e of liste) erwarte(FF(teil), e, false);
+/* Beim Lesen bleibt es streng: dort steht das Wort im Text */
+for(const [teil, e] of [["Wie nennt man die ganz kleinen Plastikstücke", "Fleiks"], ["What does «C U L8R» mean", "si ju leiter"], ["How long can a cheetah", "thörti"]]){
+  n++; const f = FF(teil), r = P.kurz(e, f.q.loesung, f.q.frage, {sprache:f.sp, text:textVon(f.t)});
+  if(r.ok){ fehler++; console.log(`✗ ohne hoeren:true richtig: «${e}»`); }
+}
 
 console.log(`\n${fragen.length} Kurzantwort-Fragen · ${n} Prüfungen · ${fehler ? fehler + " Fehler" : "alles korrekt ✓"}`);
 process.exitCode = fehler ? 1 : 0;

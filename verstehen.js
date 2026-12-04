@@ -393,8 +393,9 @@ function baueEingabe(q){
 /* ===== Prüfen ===== */
 const norm = s => String(s||"").normalize("NFC").replace(/ß/g,"ss").replace(/[’‘`´]/g,"'").toLowerCase().replace(/[«»"„“”.,;:!?]/g,"").replace(/(^|\s)'|'(\s|$)/g,"$1$2").replace(/\s+/g," ").trim();
 /* Kurzantworten prüft antwort-pruefen.js (gemeinsam mit lesen.html): ganze Sätze, Zahlen als Wort oder Ziffer,
-   Bereiche (4 or 5 = 4-5), Uhrzeiten, Einzahl/Mehrzahl, kleine Tippfehler – aber kein Raten und keine Verneinungen. */
-const kurzPruefen = (eingabe, q) => window.AntwortPruefen.kurz(eingabe, q.loesung, q.frage, {sprache: EN ? "en" : "de", text: saetze(S.t).join(" ")});
+   Bereiche (4 or 5 = 4-5), Uhrzeiten, Einzahl/Mehrzahl, kleine Tippfehler – aber kein Raten und keine Verneinungen.
+   Beim Hören zählt der Klang, nicht die Schreibweise (hoeren:true, seit 04.12.2026). */
+const kurzPruefen = (eingabe, q) => window.AntwortPruefen.kurz(eingabe, q.loesung, q.frage, {sprache: EN ? "en" : "de", text: saetze(S.t).join(" "), hoeren: HOEREN});
 const belegIdx = q => { if(!S.t.absaetze) return []; const S_ = saetze(S.t); return [].concat(q.beleg||[]).flatMap(b => S_.map((s,i) => s.includes(b) ? i : -1).filter(i => i >= 0)); };
 
 function pruefen(){
@@ -449,7 +450,8 @@ function pruefen(){
   if(q.typ === "kurz"){
     const r = kurzPruefen(A.text, q); ok = r.ok; antwort = A.text.trim(); loesung = q.loesung[0];
     $("#kurz").readOnly = true; $("#kurz").style.borderColor = ok ? "var(--gut)" : "var(--falsch)";
-    if(ok && r.tippfehler) zusatz = `Kleiner Schreibfehler – so schreibt man es: «${r.loesung}».`;
+    if(ok && r.tippfehler) zusatz = HOEREN ? `Die Schreibweise zählt beim Hören nicht. Geschrieben wird es so: «${r.loesung}».`
+                                           : `Kleiner Schreibfehler – so schreibt man es: «${r.loesung}».`;
     if(!ok) zusatz = `Richtig wäre: «${q.loesung[0]}».`;
   }
   if(q.typ === "ordnen"){
