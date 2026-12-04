@@ -60,7 +60,7 @@
     "multiplizieren-dividieren.html":"Mathe · Multiplizieren und Dividieren", "ueberschlagen.html":"Mathe · Überschlagen",
     "flexibel-rechnen.html":"Mathe · Flexibel rechnen", "einmaleins.html":"Mathe · Einmaleins", "gymi.html":"Mathe · Gymi-Training",
     "rechtschreibung.html":"Deutsch · Rechtschreibung", "grammatik.html":"Deutsch · Grammatik", "lesen.html":"Deutsch · Leseverstehen",
-    "hoeren.html":"Deutsch · Hörverstehen", "faelle.html":"Deutsch · Fälle",
+    "hoeren.html":"Deutsch · Hörverstehen", "faelle.html":"Deutsch · Fälle", "komma.html":"Deutsch · Kommatrainer",
     "tierwoerter.html":"Englisch · Vokabeln", "kurzueberpruefung-unit2.html":"Englisch · Kurzüberprüfung Unit 2",
     "englisch-lesen.html":"Englisch · Leseverstehen",
     "englisch-hoeren.html":"Englisch · Hörverstehen", "englisch-schreiben.html":"Englisch · Schreiben",
