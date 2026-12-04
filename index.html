@@ -85,6 +85,13 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer.pruefung{background:#fbe3df; border-color:#f2b8ae}
 .trainer.pruefung .t-ico{background:#fff}
 @media (prefers-color-scheme: dark){ .trainer.pruefung{background:#3a1d1c; border-color:#7a3a33} .trainer.pruefung .t-ico{background:var(--surface)} }
+/* NMG (04.12.2026): Wagenrennen (Spiel) mit grünem Rand, ZVV-Reise (kein Römer-Thema) mit blauem Rand – beide mit Abstand zum Römer-Trainer */
+.liste li.abstand{margin-top:10px}
+.trainer.spiel, .trainer.zvv{border-width:3px; border-color:var(--rand)}
+.trainer.spiel:hover, .trainer.zvv:hover{border-color:var(--rand)}
+.trainer.spiel .pfeil, .trainer.zvv .pfeil{background:var(--rand)}
+.trainer.spiel{--rand:#2fa35c} .trainer.zvv{--rand:#1f6fd1}
+@media (prefers-color-scheme: dark){ .trainer.spiel{--rand:#5cd28a} .trainer.zvv{--rand:#6aa8ff} }
 .trainer.zu:hover{transform:none; border-color:var(--line)}
 .trainer.zu .pfeil{background:var(--line); color:var(--muted)}
 .trainer .zu-satz{display:block; margin-top:6px; font-size:14px; font-weight:700; color:var(--c)}
@@ -378,23 +385,29 @@ const FAECHER = [
     tipp:'Den Römer-Trainer kannst du <b>so oft du willst</b> wiederholen. Für das <b>Wagenrennen</b> brauchst du den Code von deiner Lehrperson. Die <b>ZVV-Reise</b> macht ihr in eurer Reisegruppe am Tablet.',
     trainer:[
       { name:'Römer-Trainer', text:'Zu jedem Kapitel im Dossier eine Übung, dazu vier Repetitionen.', zeichen:'XII', url:BASIS+'roemer.html', chips:['Die Römer'] },
-      /* Wagenrennen durch Rom (01.12.2026): Klassenrennen mit Code, eigenes Repo «Wagenrennen» – Lehrperson steuert es über die Zentrale */
-      { name:'Wagenrennen durch Rom', text:'Mit dem Streitwagen vom Circus Maximus quer durch Rom – im Klassenrennen gegen alle.', zeichen:'🏇', url:'https://dhwrgjtrzh-hash.github.io/Wagenrennen/', chips:['Die Römer','Spiel'] },
-      /* ZVV-Reise (27.11.2026): Training Fahrplan lesen + Reiseplanung der Reisegruppen – Artefakt auf claude.ai (öffentlich geteilt) */
-      { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'https://claude.ai/artifact/4tc3eNR7y17iAkmJjYA8mK', chips:['Reisegruppe'] }
+      /* Wagenrennen durch Rom (01.12.2026): Klassenrennen mit Code, eigenes Repo «Wagenrennen» – Lehrperson steuert es über die Zentrale.
+         Seit 04.12.2026 etwas abgesetzt (Abstand) mit grünem Rand – ein Spiel, kein Trainer. */
+      { name:'Wagenrennen durch Rom', text:'Mit dem Streitwagen vom Circus Maximus quer durch Rom – im Klassenrennen gegen alle.', zeichen:'🏇', url:'https://dhwrgjtrzh-hash.github.io/Wagenrennen/', chips:['Die Römer','Spiel'], stil:'spiel', abstand:true },
+      /* ZVV-Reise (27.11.2026): Training Fahrplan lesen + Reiseplanung der Reisegruppen – Artefakt auf claude.ai (öffentlich geteilt).
+         Seit 04.12.2026 abgesetzt mit blauem Rand: gehört zu NMG, aber nicht zum Thema Römer. */
+      { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'https://claude.ai/artifact/4tc3eNR7y17iAkmJjYA8mK', chips:['Reisegruppe'], stil:'zvv', abstand:true }
     ]},
   { id:'mi', name:'Medien und Informatik',
     tipp:'In der <b>KI-Lernwerkstatt</b> übst du, so oft du willst. Den <b>KI-Test</b> machst du nur einmal: Gib am Anfang deine Glückszahl ein und lies jede Aufgabe genau.',
     trainer:[
-      { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'] },
+      /* KI-Lernwerkstatt und KI-Test am 04.12.2026 aus dem Portal genommen (versteckt:true) – zum Wiedereinblenden versteckt:true entfernen.
+         Solange kein Trainer sichtbar ist, erscheint das Fach «Medien und Informatik» auch nicht auf der Startseite. */
+      { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'], versteckt:true },
       /* ab: Erst ab diesem Zeitpunkt anklickbar (der Test selbst ist bis dahin auch auf dem Server gesperrt). */
       { name:'KI-Test', text:'Lernzielkontrolle «Künstliche Intelligenz».', zeichen:'LZK', url:'https://script.google.com/macros/s/AKfycbzCgeEM0MkaJv9LTmw849YvxM4CWkRtHluxmOvm_lZclG1_ODIoqO8k6QRLMiyVM-06/exec', chips:['Lernzielkontrolle'],
-        ab:'2026-11-20T10:00:00+01:00', abText:'Freitag, 20. November, um 10 Uhr', notiz:'Wir verschieben den Test um 1 Woche.' }
+        ab:'2026-11-20T10:00:00+01:00', abText:'Freitag, 20. November, um 10 Uhr', notiz:'Wir verschieben den Test um 1 Woche.', versteckt:true }
     ]}
 ];
 const gesperrt = t => t.ab && Date.now() < Date.parse(t.ab);
 /* Versteckte Trainer (vorbereitet, noch nicht freigeschaltet) zeigt das Portal nirgends an */
 const sichtbar = t => !t.versteckt;
+/* Fächer ohne sichtbaren Trainer (z. B. Medien und Informatik seit 04.12.2026) erscheinen nicht */
+const fachSichtbar = f => f.trainer.some(sichtbar);
 /* Mathepläne, deren Trainer die Kinder sehen – nur diese kommen in den Status und in «Das solltest du noch üben» */
 const PLAENE = () => (window.MATHE_PLAENE || []).filter(p => FAECHER.some(f => f.trainer.some(t => sichtbar(t) && t.url.endsWith('/' + p.url))));
 
@@ -406,7 +419,7 @@ function startseite(){
     <section class="ansicht" aria-labelledby="frage">
       <p class="frage" id="frage">Was möchtest du heute üben?</p>
       <div class="faecher">
-        ${FAECHER.map(f => `
+        ${FAECHER.filter(fachSichtbar).map(f => `
           <button class="fach" type="button" data-fach="${f.id}" id="fach-${f.id}">
             <span class="ico">${ICONS[f.id]}</span>
             <span class="name">${f.name}</span>
@@ -428,7 +441,7 @@ function fachseite(f){
       <p class="tipp">${f.tipp}</p>
       <ul class="liste">
         ${f.trainer.filter(t => !t.extra && sichtbar(t)).map(t => `
-          <li>
+          <li${t.abstand ? ' class="abstand"' : ''}>
             <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}"`}>
               <span class="t-ico">${t.zeichen}</span>
               <span>
@@ -589,7 +602,7 @@ async function matheUeben(){
 
 function zeigen(){
   const id = (location.hash || '').slice(1);
-  const f = FAECHER.find(x => x.id === id);
+  const f = FAECHER.find(x => x.id === id && fachSichtbar(x));
   document.body.classList.toggle('fach-offen', !!f);
   if (f) fachseite(f); else startseite();
   window.scrollTo(0, 0);
