@@ -627,6 +627,15 @@ G.nominal = () => { const [v, w, n, ja, e] = nimm(NOMINAL); return {typ:"wahl", 
 
 /* ---- Verben ---- */
 G.verbTap = () => tapWortart("V");
+G.verbTapAlle = () => tapWortart("V", {alle:true});   // auch Sätze mit «das Lachen», «das Spielen» (Nomen aus Verben)
+/* Konjugationsprobe: Welche Wörter sind Verben? (in Grossbuchstaben, damit die Schreibweise nichts verrät) */
+G.verbMulti = () => {
+  const ja = mische(VERBEN).slice(0, 3);
+  const nein = mische(NOMEN.map(x => x[1]).concat(ADJ.map(a => a[0]), PARTIKELN)).slice(0, 3);
+  return {typ:"multi", thema:"Verben erkennen", frage:"Welche Wörter sind Verben? Mach die Konjugationsprobe (ich …, du …).", gross:true,
+    optionen:mische(ja.map(v => v.inf).concat(nein)), richtig:ja.map(v => v.inf),
+    erkl:`Verben kann man konjugieren: ${ja.map(v => `${v.inf} – ich ${v.pr[0]}, du ${v.pr[1]}`).join(" · ")}.`};
+};
 G.grundform = (stark) => {
   const v = nimm(stark ? VERBEN.filter(v => v.stark) : VERBEN);
   const formen = [[v.pr[1], "du"], [v.pr[2], "er"], [v.pr[4], "ihr"]].concat(stark ? [[v.pt[0], "ich (Präteritum)"], [v.pp, "Partizip"]] : []);
@@ -953,13 +962,16 @@ const THEMEN = [
       "Verben sagen, was jemand tut oder was geschieht: spielen, regnen, sein.",
       "<b>Konjugationsprobe:</b> Man kann Verben konjugieren: ich spiele, du spielst, er spielt …",
       "<b>Grundform (Infinitiv):</b> spielen · <b>Personalform:</b> die Form, die zur Person passt: du spielst.",
-      "<b>Zeitformen:</b> Präsens (ich spiele) · Präteritum (ich spielte) · Perfekt (ich habe gespielt) · Plusquamperfekt (ich hatte gespielt) · Futur (ich werde spielen). Gründlich üben kannst du sie im Thema <b>Zeitformen</b>.",
-      "Das Perfekt bildet man mit «haben» oder «sein». Bei Bewegungen von einem Ort zum andern meist mit «sein»: ich bin gelaufen."
+      "Bei manchen Verben ändert sich der Selbstlaut: ich lese – du liest, ich fahre – er fährt.",
+      "Ein Verb kann aus mehreren Teilen bestehen: Wir <b>haben</b> einen Fuchs <b>gesehen</b>. Die Personalform steht an 2. Stelle, der weitere Verbteil am Schluss.",
+      "<b>Knacknuss:</b> Mit einem Begleiter wird ein Verb zum Nomen: das Lachen, beim Spielen.",
+      "Die <b>Zeitformen</b> übst du im Thema <b>Zeitformen</b>."
     ],
+    /* 04.12.2026: Zeitformen-Aufgaben herausgenommen – sie haben jetzt ein eigenes Thema */
     stufen:[
-      {titel:"Grundlagen", text:"Verben finden, Grundform, Personalform, drei Zeitformen", gen:["verbTap","grundform","personalform","zeitform"]},
-      {titel:"Vertiefung", text:"Alle fünf Zeitformen, Sätze umsetzen, Personalform finden", gen:["zeitform5","zeitSetzen","personalformTap"]},
-      {titel:"Knacknüsse", text:"Unregelmässige Verben, haben oder sein, Verbteile", gen:["personalformStark","praeteritum","habenSein","verbteile","grundformStark"]}
+      {titel:"Grundlagen", text:"Verben finden, Grundform, Personalform", gen:["verbTap","grundform","personalform"]},
+      {titel:"Vertiefung", text:"Konjugationsprobe, Personalform im Satz finden, Selbstlaut ändert sich (du liest)", gen:["verbMulti","personalformTap","personalformStark"]},
+      {titel:"Knacknüsse", text:"Mehrere Verbteile, Nomen aus Verben, Grundform von unregelmässigen Formen", gen:["verbteile","verbTapAlle","grundformStark"]}
     ]},
   /* Zeitformen (04.12.2026): längere Runden (10 Aufgaben, geschafft ab 8), viel selbst schreiben */
   {id:"zeitformen", name:"Zeitformen", zeichen:"Zf", farbe:"#9b2c2c", runde:10, bestanden:8,
