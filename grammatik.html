@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <link rel="stylesheet" href="lernportal.css">
 <style>
-/* Aufbau: Kopf wie alle Trainer. Startseite = 8 Themen-Kacheln (ohne Scrollen, auch auf dem Handy).
-   Thema = 3 Stufen (Grundlagen, Vertiefung, Knacknüsse). Runde = 8 Aufgaben, je eine Karte mit Rückmeldung. */
+/* Aufbau: Kopf wie alle Trainer. Startseite = 9 Themen-Kacheln (ohne Scrollen, auch auf dem Handy).
+   Thema = 3 Stufen (Grundlagen, Vertiefung, Knacknüsse). Runde = 8 Aufgaben (Zeitformen: 10), je eine Karte mit Rückmeldung. */
 :root{
   --bg:var(--lp-bg,#f3f6fb); --karte:var(--lp-karte,#fff); --ink:var(--lp-ink,#1b2433); --leise:var(--lp-leise,#5f6b85); --linie:var(--lp-linie,#dfe5ef);
   --akzent:var(--lp-akzent,#c2255c); --soft:var(--lp-akzent-soft,#fbe6ee);
@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 /* ----- Startseite: Themen ----- */
 .frage-oben{font:500 1.2rem/1.2 var(--titel);margin:2px 0 10px}
 .themen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media (min-width:700px){ .themen{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px} }
+@media (min-width:700px){ .themen{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px} }
 .thema{--c:var(--akzent);display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;
   background:var(--karte);border:2px solid var(--linie);border-radius:16px;padding:11px 12px 10px;min-height:0}
 .thema:hover{border-color:var(--c)}
@@ -62,6 +62,8 @@ button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 .punkte i.gut{background:var(--c)}
 .thema .stand{font-size:.82rem;color:var(--leise);line-height:1.25}
 @media (min-width:700px){ .thema{padding:14px 14px 12px;gap:8px} .zeichen{min-width:40px;height:40px;font-size:1.1rem} .thema .name{font-size:1.15rem} .thema .stand{font-size:.88rem} }
+/* Handy: 9 Kacheln in 5 Reihen – etwas kompakter, damit die Startseite ohne Scrollen Platz hat (auch 375×667) */
+@media (max-width:699px){ .thema{padding:8px 10px 7px;gap:4px} .thema .zeichen{min-width:30px;height:30px;font-size:.95rem} .themen{gap:8px} .wrap:has(.themen){padding-bottom:12px} }
 
 /* ----- Thema: Stufen ----- */
 .th-kopf{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -187,6 +189,8 @@ details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 
 const UEBUNG = "Grammatik";
 const VORSCHAU = /[?&]vorschau/.test(location.search);   // zum Ausprobieren: keine Glückszahl, nichts wird gesendet
 const PRO_RUNDE = 8, BESTANDEN = 6;                       // geschafft ab 6 von 8 richtig
+const proRunde = t => (t && t.runde) || PRO_RUNDE;        // ein Thema kann längere Runden haben (Zeitformen: 10, geschafft ab 8)
+const bestanden = t => (t && t.bestanden) || BESTANDEN;
 const {THEMEN, PRONOMENLISTE, WA} = window.GRAMMATIK;
 const app = document.getElementById("app");
 const $ = s => document.querySelector(s);
@@ -203,9 +207,11 @@ const HEFT = {
   partikeln:{s:"S. 53",    e:"S. 99"},
   kreisel:  {s:"S. 54–55", e:"S. 100–101"},
   morpheme: {s:"S. 56–59", e:"S. 102–105"},
-  saetze:   {s:"S. 60–63", e:"S. 106–109"}
+  saetze:   {s:"S. 60–63", e:"S. 106–109"},
+  zeitformen:{s:"S. 42–47", e:"S. 90–93", kapitel:"Verben"}   // Zeitformen gehören im Heft zum Kapitel «Verben»
 };
-const heftHinweis = t => HEFT[t.id] ? `<p class="heft">📘 <b>Lieber im Heft üben?</b> Im Übungsheft findest du «${esc(t.name)}» auf ${HEFT[t.id].s}. Die Erklärung dazu steht auf ${HEFT[t.id].e}.</p>` : "";
+const heftHinweis = t => { const h = HEFT[t.id]; if(!h) return "";
+  return `<p class="heft">📘 <b>Lieber im Heft üben?</b> ${h.kapitel ? `Im Übungsheft gehören die ${esc(t.name)} zum Kapitel «${esc(h.kapitel)}»: ${h.s}.` : `Im Übungsheft findest du «${esc(t.name)}» auf ${h.s}.`} Die Erklärung dazu steht auf ${h.e}.</p>`; };
 
 /* ===== Lernstand (pro Glückszahl, auch über mehrere Geräte) ===== */
 let gz = "", P = null;
@@ -234,7 +240,7 @@ function holeStand(weiter){
   }).catch(()=>{}).finally(w);
 }
 const stufeStand = (id, s) => ((P.th[id] || {})[s]) || null;
-const geschafft = (id, s) => { const x = stufeStand(id, s); return !!x && x.best >= BESTANDEN; };
+const geschafft = (id, s) => { const x = stufeStand(id, s); return !!x && x.best >= bestanden(thema(id)); };
 const offen = (id, s) => VORSCHAU || s === 1 || geschafft(id, s - 1);   // Vorschau (Lehrperson): alle Stufen offen
 
 /* ===== Start ===== */
@@ -255,7 +261,7 @@ function startseite(){
   window.scrollTo(0, 0);
   app.innerHTML = BETA_LEISTE + `<p class="frage-oben">Welches Thema möchtest du üben?</p>
     <div class="themen">${THEMEN.map(t => {
-      const st = [1,2,3].map(s => { const x = stufeStand(t.id, s); return x && x.best >= BESTANDEN ? "gut" : x ? "halb" : ""; });
+      const st = [1,2,3].map(s => { const x = stufeStand(t.id, s); return x && x.best >= bestanden(t) ? "gut" : x ? "halb" : ""; });
       const n = st.filter(x => x === "gut").length, beg = st.some(Boolean);
       const text = n === 3 ? "Alles geschafft 🏆" : !beg ? "Noch nicht geübt" : `${n} von 3 Stufen geschafft`;
       return `<button class="thema" style="--c:${t.farbe}" data-id="${t.id}"><span class="kopf"><span class="zeichen">${esc(t.zeichen)}</span><span class="name">${esc(t.name)}</span></span>
@@ -270,11 +276,11 @@ function themaSeite(t){
       <button class="btn zweit klein" id="alle">‹ Alle Themen</button></div>
     <div class="stufen">${t.stufen.map((s, i) => {
       const n = i + 1, x = stufeStand(t.id, n), auf = offen(t.id, n);
-      const st = !auf ? `🔒 zuerst Stufe ${n - 1}` : !x ? "neu" : x.best >= BESTANDEN ? `✓ ${x.best} von ${PRO_RUNDE}` : `bisher ${x.best} von ${PRO_RUNDE}`;
+      const st = !auf ? `🔒 zuerst Stufe ${n - 1}` : !x ? "neu" : x.best >= bestanden(t) ? `✓ ${x.best} von ${proRunde(t)}` : `bisher ${x.best} von ${proRunde(t)}`;
       return `<button class="stufe${auf ? "" : " zu"}" data-s="${n}" ${auf ? "" : 'aria-disabled="true"'}><span class="nr">${n}</span><b>${esc(s.titel)}</b>
-        <span class="txt">${esc(s.text)}</span><span class="st${x && x.best >= BESTANDEN ? " gut" : ""}">${st}</span></button>`;
+        <span class="txt">${esc(s.text)}</span><span class="st${x && x.best >= bestanden(t) ? " gut" : ""}">${st}</span></button>`;
     }).join("")}</div>
-    <p class="leise" style="font-size:.9rem;margin:10px 2px 0">Eine Runde hat ${PRO_RUNDE} Aufgaben. Mit ${BESTANDEN} richtigen hast du die Stufe geschafft – dann geht die nächste auf.</p>
+    <p class="leise" style="font-size:.9rem;margin:10px 2px 0">Eine Runde hat ${proRunde(t)} Aufgaben. Mit ${bestanden(t)} richtigen hast du die Stufe geschafft – dann geht die nächste auf.</p>
     ${heftHinweis(t)}
     <details class="hilfe"${Object.keys(P.th[t.id] || {}).length ? "" : " open"}><summary>So geht's – ${esc(t.name)}</summary><ul>${t.hilfe.map(h => `<li>${h}</li>`).join("")}</ul>
       ${t.liste ? `<button class="btn zweit klein" id="liste">📋 Pronomenliste</button>` : ""}</details>`;
@@ -308,7 +314,7 @@ function hilfeFenster(t){
 /* ===== Runde ===== */
 let R = null;
 function starteRunde(t, s){
-  R = {t, s, i:0, aufgaben:window.GRAMMATIK.runde(t.id, s, PRO_RUNDE), log:[], start:Date.now()};
+  R = {t, s, i:0, aufgaben:window.GRAMMATIK.runde(t.id, s, proRunde(t)), log:[], start:Date.now()};
   zeigeAufgabe();
 }
 function zeigeAufgabe(){
@@ -400,7 +406,7 @@ function baueTap(a, E){
     fertig(a, ok, txt([...gew].sort((x, y) => x - y).map(i => a.woerter[i])), txt(ziele.map(i => a.woerter[i])), zus);
   });
 }
-const artikel = wa => ({"Nomen":"ein Nomen","Verb":"ein Verb","Adjektiv":"ein Adjektiv","Pronomen":"ein Pronomen","Partikel":"eine Partikel","Personalform":"die Personalform","weiterer Verbteil":"ein weiterer Verbteil"})[wa] || wa;
+const artikel = wa => ({"Nomen":"ein Nomen","Verb":"ein Verb","Adjektiv":"ein Adjektiv","Pronomen":"ein Pronomen","Partikel":"eine Partikel","Personalform":"die Personalform","weiterer Verbteil":"ein weiterer Verbteil","Partizip":"das Partizip","Grundform":"die Grundform","Präsens":"im Präsens"})[wa] || wa;
 
 /* ---- Mehrere Wörter auswählen ---- */
 function baueMulti(a, E){
@@ -440,7 +446,8 @@ function vergleiche(eingabe, loesungen, ziel = {}){
 }
 function baueEingabe(a, E){
   let n = 0;
-  E.innerHTML = `<div class="kontext zeile">${a.teile.map(t => typeof t === "string" ? esc(t) : `<input class="feld" data-n="${n++}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Antwort">`).join("")}</div>`;
+  // Ausgangssatz (z. B. «Präsens: Lea liest ein Buch.»), falls die Aufgabe einen hat
+  E.innerHTML = kontextHtml(a) + `<div class="kontext zeile">${a.teile.map(t => typeof t === "string" ? esc(t) : `<input class="feld" data-n="${n++}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Antwort">`).join("")}</div>`;
   const felder = [...E.querySelectorAll(".feld")];
   const pruefen = () => {
     if(felder.some(f => !norm(f.value))) return fehlt(felder.length > 1 ? "Fülle zuerst alle Lücken aus." : "Schreib zuerst eine Antwort.");
@@ -560,11 +567,11 @@ function abschluss(){
   const vorher = x.best;
   x.n++; x.last = r; x.best = Math.max(x.best, r); x.ok += r; x.tot += n; x.t = Date.now();
   speichereP();
-  const geschafftJetzt = r >= BESTANDEN;
+  const geschafftJetzt = r >= bestanden(t);
   let txt;
-  if(geschafftJetzt && vorher < BESTANDEN) txt = s < 3 ? `🎉 Stufe ${s} geschafft! Jetzt ist Stufe ${s + 1} offen: ${t.stufen[s].titel}.` : `🏆 Du hast alle Stufen von «${t.name}» geschafft!`;
+  if(geschafftJetzt && vorher < bestanden(t)) txt = s < 3 ? `🎉 Stufe ${s} geschafft! Jetzt ist Stufe ${s + 1} offen: ${t.stufen[s].titel}.` : `🏆 Du hast alle Stufen von «${t.name}» geschafft!`;
   else if(geschafftJetzt) txt = "Wieder geschafft – sehr gut!";
-  else txt = `Für «geschafft» brauchst du ${BESTANDEN} von ${n}. Schau dir die Hilfe nochmals an und probier es gleich wieder – die Aufgaben sind jedes Mal anders.`;
+  else txt = `Für «geschafft» brauchst du ${bestanden(t)} von ${n}. Schau dir die Hilfe nochmals an und probier es gleich wieder – die Aufgaben sind jedes Mal anders.`;
   const naechste = geschafftJetzt && s < 3;
   R = null;
   app.innerHTML = `<div class="karte ergebnis"><h2>${geschafftJetzt ? "Geschafft!" : "Noch nicht ganz"}</h2><div class="gross">${r} / ${n}</div>

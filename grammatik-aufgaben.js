@@ -207,6 +207,84 @@ function zeitSatz(v, p, z){
 }
 
 /* =====================================================================
+   3b. Zeitformen (eigenes Thema, 04.12.2026 – die Verben-Stufen waren zu schnell geschafft)
+   Mehr Verben, mehr Personen, und vor allem: Formen selbst schreiben statt nur auswählen.
+   ohneGe = Partizip ohne «ge» (be-, er-, ver-) · Verben wie liegen/stehen/sitzen fehlen absichtlich
+   (in der Schweiz oft mit «sein»: ich bin gesessen – nicht eindeutig)
+   ===================================================================== */
+const VERBEN_ZUSATZ = [
+  {inf:"kochen", pr:["koche","kochst","kocht","kochen","kocht"], pt:["kochte","kochten"], pp:"gekocht", aux:"h", erg:"Spaghetti"},
+  {inf:"bauen", pr:["baue","baust","baut","bauen","baut"], pt:["baute","bauten"], pp:"gebaut", aux:"h", erg:"eine Hütte"},
+  {inf:"suchen", pr:["suche","suchst","sucht","suchen","sucht"], pt:["suchte","suchten"], pp:"gesucht", aux:"h", erg:"den Bleistift"},
+  {inf:"hören", pr:["höre","hörst","hört","hören","hört"], pt:["hörte","hörten"], pp:"gehört", aux:"h", erg:"Musik"},
+  {inf:"putzen", pr:["putze","putzt","putzt","putzen","putzt"], pt:["putzte","putzten"], pp:"geputzt", aux:"h", erg:"die Zähne"},
+  {inf:"packen", pr:["packe","packst","packt","packen","packt"], pt:["packte","packten"], pp:"gepackt", aux:"h", erg:"den Rucksack"},
+  {inf:"zeichnen", pr:["zeichne","zeichnest","zeichnet","zeichnen","zeichnet"], pt:["zeichnete","zeichneten"], pp:"gezeichnet", aux:"h", erg:"eine Karte"},
+  {inf:"warten", pr:["warte","wartest","wartet","warten","wartet"], pt:["wartete","warteten"], pp:"gewartet", aux:"h", erg:"auf den Bus"},
+  {inf:"arbeiten", pr:["arbeite","arbeitest","arbeitet","arbeiten","arbeitet"], pt:["arbeitete","arbeiteten"], pp:"gearbeitet", aux:"h", erg:"im Garten"},
+  {inf:"wandern", pr:["wandere","wanderst","wandert","wandern","wandert"], pt:["wanderte","wanderten"], pp:"gewandert", aux:"s", erg:"auf den Uetliberg"},
+  {inf:"reisen", pr:["reise","reist","reist","reisen","reist"], pt:["reiste","reisten"], pp:"gereist", aux:"s", erg:"nach Italien"},
+  {inf:"klettern", pr:["klettere","kletterst","klettert","klettern","klettert"], pt:["kletterte","kletterten"], pp:"geklettert", aux:"s", erg:"auf den Baum"},
+  {inf:"besuchen", pr:["besuche","besuchst","besucht","besuchen","besucht"], pt:["besuchte","besuchten"], pp:"besucht", aux:"h", erg:"das Museum", ohneGe:true},
+  {inf:"erzählen", pr:["erzähle","erzählst","erzählt","erzählen","erzählt"], pt:["erzählte","erzählten"], pp:"erzählt", aux:"h", erg:"eine Geschichte", ohneGe:true},
+  {inf:"bezahlen", pr:["bezahle","bezahlst","bezahlt","bezahlen","bezahlt"], pt:["bezahlte","bezahlten"], pp:"bezahlt", aux:"h", erg:"die Rechnung", ohneGe:true},
+  {inf:"rennen", pr:["renne","rennst","rennt","rennen","rennt"], pt:["rannte","rannten"], pp:"gerannt", aux:"s", erg:"zum Bahnhof", stark:true},
+  {inf:"bringen", pr:["bringe","bringst","bringt","bringen","bringt"], pt:["brachte","brachten"], pp:"gebracht", aux:"h", erg:"einen Kuchen", stark:true},
+  {inf:"fliegen", pr:["fliege","fliegst","fliegt","fliegen","fliegt"], pt:["flog","flogen"], pp:"geflogen", aux:"s", erg:"nach Spanien", stark:true},
+  {inf:"rufen", pr:["rufe","rufst","ruft","rufen","ruft"], pt:["rief","riefen"], pp:"gerufen", aux:"h", erg:"die Katze", stark:true},
+  {inf:"tragen", pr:["trage","trägst","trägt","tragen","tragt"], pt:["trug","trugen"], pp:"getragen", aux:"h", erg:"den Korb", stark:true},
+  {inf:"steigen", pr:["steige","steigst","steigt","steigen","steigt"], pt:["stieg","stiegen"], pp:"gestiegen", aux:"s", erg:"auf den Turm", stark:true},
+  {inf:"vergessen", pr:["vergesse","vergisst","vergisst","vergessen","vergesst"], pt:["vergass","vergassen"], pp:"vergessen", aux:"h", erg:"die Turnschuhe", stark:true, ohneGe:true},
+  {inf:"beginnen", pr:["beginne","beginnst","beginnt","beginnen","beginnt"], pt:["begann","begannen"], pp:"begonnen", aux:"h", erg:"mit dem Training", stark:true, ohneGe:true},
+  {inf:"verlieren", pr:["verliere","verlierst","verliert","verlieren","verliert"], pt:["verlor","verloren"], pp:"verloren", aux:"h", erg:"das Spiel", stark:true, ohneGe:true}
+];
+/* haben, sein, werden als einziges Verb im Satz – Stolperfalle: «Lea hatte Hunger» ist Präteritum, nicht Plusquamperfekt */
+const HILFS = [
+  {inf:"haben", pr:["habe","hast","hat","haben","habt"], pt:["hatte","hatten"], pp:"gehabt", aux:"h", erg:"Hunger", stark:true, hilfs:true},
+  {inf:"sein", pr:["bin","bist","ist","sind","seid"], pt:["war","waren"], pp:"gewesen", aux:"s", erg:"zu Hause", stark:true, hilfs:true},
+  {inf:"werden", pr:["werde","wirst","wird","werden","werdet"], pt:["wurde","wurden"], pp:"geworden", aux:"s", erg:"müde", stark:true, hilfs:true}
+];
+const ZV = VERBEN.map(v => v.inf === "helfen" ? Object.assign({}, v, {erg:"dem Nachbarn"}) : v)   // «Lea hilft meiner Mutter» klingt komisch
+  .concat(VERBEN_ZUSATZ);                           // alle Vollverben
+const ZV_SICHER = ZV.filter(v => !v.auxUnsicher);   // haben/sein eindeutig
+const PERS_Z = PERSONEN.concat([
+  {s:"Tim", pi:2, ti:0, haben:"hat", sein:"ist", hatte:"hatte", war:"war", werden:"wird"},
+  {s:"die Kinder", pi:3, ti:1, haben:"haben", sein:"sind", hatte:"hatten", war:"waren", werden:"werden"}
+]);
+const PRON_Z = {"ich":"ich", "Lea":"sie", "wir":"wir", "Tim":"er", "die Kinder":"sie"};
+const ZEIT_ALLE = ["pr","pt","pf","pq","fu"];
+const ALT_FORM = {wandere:["wandre"], klettere:["klettre"]};   // auch richtig
+/* Satz in Teilen: S Subjekt · PF Personalform · E Ergänzung · PP Partizip · GF Grundform */
+function zeitGlieder(v, p, z){
+  const aux = v.aux === "s" ? p.sein : p.haben, auxT = v.aux === "s" ? p.war : p.hatte;
+  const S = {t:p.s, r:"S"}, E = {t:v.erg, r:"E"};
+  return {
+    pr:[S, {t:v.pr[p.pi], r:"PF"}, E], pt:[S, {t:v.pt[p.ti], r:"PF"}, E],
+    pf:[S, {t:aux, r:"PF"}, E, {t:v.pp, r:"PP"}], pq:[S, {t:auxT, r:"PF"}, E, {t:v.pp, r:"PP"}],
+    fu:[S, {t:p.werden, r:"PF"}, E, {t:v.inf, r:"GF"}]
+  }[z];
+}
+const hs = v => v.aux === "s" ? "sein" : "haben";
+/* Warum ist es diese Zeitform? – passend zum Satz */
+function zeitGrund(v, p, z){
+  const g = zeitGlieder(v, p, z), pf = g[1].t, letzt = g[3] && g[3].t;
+  return {
+    pr: `«${pf}» steht allein und ist eine Gegenwartsform → Präsens.`,
+    pt: `«${pf}» steht allein und ist eine Vergangenheitsform (${v.inf} – ${v.pt[0]}) → Präteritum.`,
+    pf: `«${pf}» (Gegenwart von «${hs(v)}») + Partizip «${letzt}» → Perfekt.`,
+    pq: `«${pf}» (Vergangenheit von «${hs(v)}») + Partizip «${letzt}» → Plusquamperfekt.`,
+    fu: `«${pf}» + Grundform «${letzt}» → Futur.`
+  }[z];
+}
+const vorsilbe = v => (v.inf.match(/^(be|er|ver)/) || ["", ""])[1];
+function ppGrund(v){
+  if(v.ohneGe && !v.stark) return `${v.inf} → ${v.pp}: Verben mit «${vorsilbe(v)}-» am Anfang bekommen kein «ge».`;
+  if(v.ohneGe) return `«${v.inf}» ist unregelmässig: ${v.inf} – ${v.pt[0]} – ${v.pp}. Mit «${vorsilbe(v)}-» am Anfang gibt es kein «ge».`;
+  if(v.stark) return `«${v.inf}» ist unregelmässig: ${v.inf} – ${v.pt[0]} – ${v.pp}.`;
+  return `ge + ${v.inf.replace(/e?n$/, "")} + ${v.pp.endsWith("et") ? "et" : "t"} → ${v.pp}`;
+}
+
+/* =====================================================================
    4. Adjektive
    [Grundform, Vergleichsform, am …-sten, unregelmässig/Umlaut]
    ===================================================================== */
@@ -605,6 +683,99 @@ G.verbteile = () => {
     erkl:"Die Personalform steht an 2. Stelle. Weitere Verbteile stehen am Satzende: wir haben … gesehen."};
 };
 
+/* ---- Zeitformen ---- */
+const INFO_Z = {PF:"Personalform", PP:"Partizip", GF:"Grundform"};
+/* Satzteile → einzelne Wörter zum Antippen */
+function zeitWoerter(g, ziel){
+  return g.flatMap((x, i) => x.t.split(" ").map((t, k) => ({t: i === 0 && k === 0 ? gross1(t) : t, z: ziel(x.r), info: INFO_Z[x.r] || "kein Verbteil"}))).concat([{t:".", p:true}]);
+}
+G.zfErkennen = () => {
+  const v = nimm(ZV), p = nimm(PERS_Z), z = nimm(ZEIT_ALLE);
+  return {typ:"wahl", thema:"Zeitform bestimmen", frage:"In welcher Zeitform steht der Satz?", zeile:zeitSatz(v, p, z),
+    optionen:ZEIT_ALLE.map(k => ZEITEN[k]), richtig:ZEITEN[z], erkl:zeitGrund(v, p, z)};
+};
+G.zfPersonalform = () => {
+  const v = nimm(ZV), p = nimm(PERS_Z), z = nimm(["pf","pq","fu","pf","pq","fu","pr","pt"]);
+  const g = zeitGlieder(v, p, z), pf = g[1].t;
+  return {typ:"tap", einzeln:true, thema:"Personalform", frage:"Tippe die Personalform an – das konjugierte Verb.", woerter:zeitWoerter(g, r => r === "PF"),
+    erkl:`«${pf}» ist die Personalform: Sie passt sich der Person an.${g[3] ? ` «${g[3].t}» bleibt bei jeder Person gleich – es ist ${g[3].r === "PP" ? "das Partizip" : "die Grundform"}.` : ""}`};
+};
+G.zfVerbteile = () => {
+  const v = nimm(ZV), p = nimm(PERS_Z), z = nimm(["pf","pq","fu","pf","pq","fu","pr","pt"]);
+  const g = zeitGlieder(v, p, z);
+  return {typ:"tap", thema:"Verbteile", frage:"Tippe alle Verbteile an. Manchmal ist es nur einer.", woerter:zeitWoerter(g, r => !!INFO_Z[r]),
+    erkl: g[3] ? `${ZEITEN[z]}: zwei Verbteile – «${g[1].t}» und «${g[3].t}».` : `${ZEITEN[z]}: Hier gibt es nur einen Verbteil – «${g[1].t}».`};
+};
+G.zfPartizip = (stark) => {
+  const pool = stark ? ZV.filter(v => v.stark || v.ohneGe) : ZV.filter(v => !v.stark && !v.ohneGe);
+  const v = nimm(pool), p = nimm(PERS_Z), aux = v.aux === "s" ? p.sein : p.haben;
+  return {typ:"eingabe", thema: stark ? "Partizip (unregelmässig)" : "Partizip", frage:`Bilde das Partizip von «${v.inf}».`,
+    teile:[`${gross1(p.s)} ${aux} ${v.erg} `, {l:[v.pp]}, "."], erkl:ppGrund(v)};
+};
+/* Satz in eine andere Zeitform setzen – die Verbteile selbst schreiben */
+function zfSetzen(schwer){
+  const pool = schwer ? ZV_SICHER.filter(v => v.stark || v.ohneGe).concat(HILFS) : ZV_SICHER;
+  const v = nimm(pool), p = nimm(PERS_Z);
+  const [von, nach] = nimm(schwer ? [["pr","pq"],["pt","pq"],["pt","pf"],["pf","pt"],["pq","pt"],["pr","fu"],["fu","pt"],["pq","pr"]]
+                                  : [["pr","pt"],["pr","pf"],["pr","pq"],["pr","fu"],["pt","pr"],["pf","pr"],["pt","pf"]]);
+  const teile = [];
+  zeitGlieder(v, p, nach).forEach((x, i) => {
+    if(i) teile.push(" ");
+    if(INFO_Z[x.r]) teile.push({l:[x.t].concat(ALT_FORM[x.t] || [])}); else teile.push(i === 0 ? gross1(x.t) : x.t);
+  });
+  teile.push(".");
+  const extra = (nach === "pf" || nach === "pq") && v.aux === "s" ? ` «${v.inf}» geht mit «sein».` : "";
+  return {typ:"eingabe", thema:"Sätze umsetzen", frage:`Setze den Satz ins ${ZEITEN[nach]}.`, zeileHtml:true,
+    zeile:`<span class="leise">${ZEITEN[von]}:</span> ${esc(zeitSatz(v, p, von))}`, teile,
+    erkl:`${ZEIT_HILFE[nach]}${extra} → «${zeitSatz(v, p, nach)}»`};
+}
+G.zfSetzen = () => zfSetzen(false);
+G.zfSetzenSchwer = () => zfSetzen(true);
+G.zfPraeteritum = () => {
+  const v = nimm(ZV), p = nimm(PERS_Z), wann = nimm(["Gestern","Letzte Woche","Am Samstag"]);
+  return {typ:"eingabe", thema:"Präteritum", frage:`Setze «${v.inf}» im Präteritum ein.`, teile:[`${wann} `, {l:[v.pt[p.ti]]}, ` ${p.s} ${v.erg}.`],
+    erkl:`${wann} ${v.pt[p.ti]} ${p.s} ${v.erg}.${v.stark ? ` («${v.inf}» ist unregelmässig: ${v.pt[0]}, ${v.pp})` : ""}`};
+};
+/* Plusquamperfekt: was vorher passiert ist – mit «nachdem» */
+const DANACH = [[["war","waren"],"müde"],[["machte","machten"],"eine Pause"],[["hatte","hatten"],"Hunger"],[["ging","gingen"],"nach draussen"],[["war","waren"],"froh"]];
+G.zfNachdem = () => {
+  const v = nimm(ZV_SICHER), p = nimm(PERS_Z), [pt, rest] = nimm(DANACH), pr = PRON_Z[p.s];
+  const auxT = v.aux === "s" ? p.war : p.hatte;
+  const satz = `Nachdem ${p.s} ${v.erg} ${v.pp} ${auxT}, ${pt[p.ti]} ${pr} ${rest}.`;
+  return {typ:"eingabe", thema:"Plusquamperfekt mit «nachdem»", frage:`Setze «${v.inf}» ins Plusquamperfekt – das ist zuerst passiert.`,
+    teile:[`Nachdem ${p.s} ${v.erg} `, {l:[v.pp]}, " ", {l:[auxT]}, `, ${pt[p.ti]} ${pr} ${rest}.`],
+    erkl:`${satz} – Was zuerst passiert ist, steht im Plusquamperfekt (${auxT} + Partizip). Was danach kam, steht im Präteritum.`};
+};
+/* Geschichte im Präteritum – ein Verb steht im Präsens */
+G.zfFalscheZeit = () => {
+  const p = nimm(PERS_Z), pr = PRON_Z[p.s], wann = nimm([["Am Morgen","Danach","Am Abend"],["Zuerst","Dann","Zum Schluss"],["Am Samstag","Am Mittag","Später"]]);
+  const vs = mische(ZV).slice(0, 3), k = zufall(3);
+  const woerter = [];
+  vs.forEach((v, i) => {
+    const vf = i === k ? v.pr[p.pi] : v.pt[p.ti];
+    wann[i].split(" ").forEach(t => woerter.push({t, info:"kein Verb"}));
+    woerter.push({t:vf, z:i === k, info: i === k ? "Präsens" : "im Präteritum – das passt"});
+    (i === 0 ? p.s : pr).split(" ").concat(v.erg.split(" ")).forEach(t => woerter.push({t, info:"kein Verb"}));
+    woerter.push({t:".", p:true});
+  });
+  const v = vs[k];
+  return {typ:"tap", einzeln:true, thema:"Zeitform im Text", frage:"Die Geschichte steht im Präteritum. Ein Verb passt nicht dazu. Tippe es an.", woerter,
+    erkl:`«${v.pr[p.pi]}» steht im Präsens. Im Präteritum heisst es «${v.pt[p.ti]}». Eine Geschichte oder einen Bericht schreibt man in einer Zeitform.`};
+};
+/* Stolperfallen: haben, sein, werden allein oder als Hilfsverb */
+G.zfStolper = () => {
+  const allein = Math.random() < 0.55;
+  const v = allein ? nimm(HILFS) : nimm(ZV), p = nimm(PERS_Z);
+  const z = allein ? nimm(["pr","pt","pt","pf","pq","fu"]) : nimm(["pf","pq","pq","fu"]);
+  const g = zeitGlieder(v, p, z);
+  let erkl = zeitGrund(v, p, z);
+  if(allein && (z === "pr" || z === "pt")) erkl = `«${g[1].t}» ist hier das einzige Verb – kein Hilfsverb. Darum ${ZEITEN[z]} von «${v.inf}».`;
+  else if(z === "pq") erkl = `«${g[1].t}» + Partizip «${g[3].t}» → Plusquamperfekt. Steht «${g[1].t}» allein, ist es Präteritum.`;
+  else if(z === "fu") erkl = `«${g[1].t}» + Grundform «${g[3].t}» → Futur. Steht «${g[1].t}» allein, ist es Präsens.`;
+  return {typ:"wahl", thema:"Stolperfallen", frage:"In welcher Zeitform steht der Satz? Achtung, Stolperfalle!", zeile:zeitSatz(v, p, z),
+    optionen:ZEIT_ALLE.map(k => ZEITEN[k]), richtig:ZEITEN[z], erkl};
+};
+
 /* ---- Adjektive ---- */
 G.adjTap = () => tapWortart("A");
 G.adjTapKnack = () => tapWortart("A", {knack:true});
@@ -782,13 +953,30 @@ const THEMEN = [
       "Verben sagen, was jemand tut oder was geschieht: spielen, regnen, sein.",
       "<b>Konjugationsprobe:</b> Man kann Verben konjugieren: ich spiele, du spielst, er spielt …",
       "<b>Grundform (Infinitiv):</b> spielen · <b>Personalform:</b> die Form, die zur Person passt: du spielst.",
-      "<b>Zeitformen:</b> Präsens (ich spiele) · Präteritum (ich spielte) · Perfekt (ich habe gespielt) · Plusquamperfekt (ich hatte gespielt) · Futur (ich werde spielen).",
+      "<b>Zeitformen:</b> Präsens (ich spiele) · Präteritum (ich spielte) · Perfekt (ich habe gespielt) · Plusquamperfekt (ich hatte gespielt) · Futur (ich werde spielen). Gründlich üben kannst du sie im Thema <b>Zeitformen</b>.",
       "Das Perfekt bildet man mit «haben» oder «sein». Bei Bewegungen von einem Ort zum andern meist mit «sein»: ich bin gelaufen."
     ],
     stufen:[
       {titel:"Grundlagen", text:"Verben finden, Grundform, Personalform, drei Zeitformen", gen:["verbTap","grundform","personalform","zeitform"]},
       {titel:"Vertiefung", text:"Alle fünf Zeitformen, Sätze umsetzen, Personalform finden", gen:["zeitform5","zeitSetzen","personalformTap"]},
       {titel:"Knacknüsse", text:"Unregelmässige Verben, haben oder sein, Verbteile", gen:["personalformStark","praeteritum","habenSein","verbteile","grundformStark"]}
+    ]},
+  /* Zeitformen (04.12.2026): längere Runden (10 Aufgaben, geschafft ab 8), viel selbst schreiben */
+  {id:"zeitformen", name:"Zeitformen", zeichen:"Zf", farbe:"#9b2c2c", runde:10, bestanden:8,
+    hilfe:[
+      "Die Zeitform zeigt, <b>wann</b> etwas passiert.",
+      "<b>Präsens</b> (Gegenwart): Lea spielt. · <b>Präteritum</b> (Vergangenheit, in Geschichten und Berichten): Lea spielte, Lea las.",
+      "<b>Perfekt:</b> hat/ist + Partizip – Lea hat gespielt, Lea ist gelaufen. · <b>Plusquamperfekt:</b> hatte/war + Partizip – Lea hatte gespielt, Lea war gelaufen.",
+      "<b>Futur:</b> wird + Grundform – Lea wird spielen.",
+      "Die <b>Personalform</b> ist das konjugierte Verb. Sie passt sich der Person an: ich habe, du hast, er hat. Das Partizip (gespielt) und die Grundform (spielen) bleiben gleich.",
+      "<b>Partizip:</b> meist ge… -t (gespielt, gewartet) oder ge… -en (gelesen). Verben mit be-, er-, ver- haben kein «ge»: besucht, erzählt, vergessen.",
+      "Das <b>Plusquamperfekt</b> braucht man für das, was <b>noch früher</b> passiert ist: Nachdem Lea gegessen hatte, ging sie nach draussen.",
+      "<b>Stolperfalle:</b> «hatte», «war» und «wird» können auch allein stehen. «Lea hatte Hunger» ist Präteritum, «Lea wird müde» ist Präsens."
+    ],
+    stufen:[
+      {titel:"Grundlagen", text:"Zeitform bestimmen, Personalform und Verbteile finden, Partizip schreiben", gen:["zfErkennen","zfPersonalform","zfVerbteile","zfPartizip"]},
+      {titel:"Vertiefung", text:"Sätze in alle fünf Zeitformen setzen und selbst schreiben", gen:["zfSetzen","zfSetzen","zfPraeteritum","zfPartizipStark"]},
+      {titel:"Knacknüsse", text:"Plusquamperfekt mit «nachdem», Zeitform im Text, Stolperfallen", gen:["zfNachdem","zfFalscheZeit","zfStolper","zfSetzenSchwer"]}
     ]},
   {id:"adjektive", name:"Adjektive", zeichen:"A", farbe:"#2f9e44",
     hilfe:[
@@ -879,6 +1067,7 @@ G.vergleichSatzSchwer = () => G.vergleichSatz(true);
 G.zerlegenLang = () => G.zerlegen(true);
 G.bauenVT = () => G.bauen(true);
 G.verbenfaecherAlle = () => G.verbenfaecher(true);
+G.zfPartizipStark = () => G.zfPartizip(true);
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 /* Eine Runde zusammenstellen: n Aufgaben, die Generatoren reihum, keine Aufgabe doppelt */
@@ -898,5 +1087,5 @@ function runde(themaId, stufe, n){
   return out;
 }
 
-window.GRAMMATIK = {THEMEN, G, runde, PRONOMENLISTE, WA, KREISEL_FRAGEN, SAETZE, SG, VERBEN, ADJ, MORPH, satzText, kreiselWeg};
+window.GRAMMATIK = {THEMEN, G, runde, PRONOMENLISTE, WA, KREISEL_FRAGEN, SAETZE, SG, VERBEN, ADJ, MORPH, satzText, kreiselWeg, ZV, HILFS, PERS_Z};
 })();
