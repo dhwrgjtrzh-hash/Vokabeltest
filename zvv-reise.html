@@ -1,0 +1,1258 @@
+<!doctype html><html lang="de-CH"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ZVV-Reise 6b</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: eine S-Bahn-Linie mit 6 Haltestellen führt durch die Planung; oben eine Abfahrtstafel der Gruppe; Training und Lehrerbereich mit eigenen Reitern */
+:root{
+  --bg:#f4f6f3; --paper:#ffffff; --ink:#15202b; --muted:#5b6670; --line:#d5dbd6;
+  --blue:#1d4fb8; --blue-soft:#e3eafa; --signal:#f2bf13;
+  --ok:#1f8a4c; --ok-soft:#e1f3e8; --mid:#b45309; --mid-soft:#fdf0dc; --bad:#c62828; --bad-soft:#fde4e4;
+  --board:#0f1d33; --board-ink:#f2bf13; --board-dim:#8ea0bd; --on-blue:#ffffff;
+  --f-display:"Bricolage Grotesque", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1524; --paper:#14213a; --ink:#e9eef5; --muted:#9fb0c6; --line:#27385a;
+  --blue:#7ea4ff; --blue-soft:#1b2c50; --signal:#f5c62a;
+  --ok:#4ccf86; --ok-soft:#123826; --mid:#f2a64a; --mid-soft:#3a2a12; --bad:#ff7b7b; --bad-soft:#3d1a1d;
+  --board:#060d19; --board-ink:#f5c62a; --board-dim:#7d8fae; --on-blue:#0c1524; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1524; --paper:#14213a; --ink:#e9eef5; --muted:#9fb0c6; --line:#27385a;
+  --blue:#7ea4ff; --blue-soft:#1b2c50; --signal:#f5c62a;
+  --ok:#4ccf86; --ok-soft:#123826; --mid:#f2a64a; --mid-soft:#3a2a12; --bad:#ff7b7b; --bad-soft:#3d1a1d;
+  --board:#060d19; --board-ink:#f5c62a; --board-dim:#7d8fae; --on-blue:#0c1524; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 64px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800}
+h3{font-size:1.08rem;font-weight:600}
+p{margin:0}
+ul,ol{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.stack{display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font-family:var(--f-mono);font-weight:700;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* Abfahrtstafel der Gruppe */
+.board{background:var(--board);color:var(--board-ink);border-radius:var(--r);padding:16px 18px;font-family:var(--f-mono);display:grid;gap:9px}
+.board-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.board-title{font-family:var(--f-display);font-weight:800;font-size:1.45rem;color:#fff;letter-spacing:.01em;min-width:0;overflow-wrap:anywhere}
+.board-clock{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.board-row{display:grid;grid-template-columns:5.2em 1fr auto;gap:12px;align-items:baseline;border-top:1px solid #ffffff1f;padding-top:8px}
+.board-row .lbl{color:var(--board-dim);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
+.board-row .val{font-weight:700;font-size:1rem;min-width:0;overflow-wrap:anywhere}
+.board-row .val.dim{color:var(--board-dim);font-weight:500}
+.board-row .t{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* Linie */
+.linewrap{overflow-x:auto;margin:16px -4px 4px;padding:4px}
+.line{display:grid;grid-template-columns:repeat(6,minmax(58px,1fr));position:relative;min-width:348px}
+.line::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:6px;border-radius:3px;background:var(--line)}
+.line .fill{position:absolute;left:8%;top:17px;height:6px;border-radius:3px;background:var(--blue);transition:width .4s}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:4px 2px;border-radius:8px}
+.stop .dot{width:40px;height:40px;border-radius:50%;background:var(--paper);border:4px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;color:var(--muted);z-index:1;transition:all .2s}
+.stop.done .dot{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.stop.active .dot{border-color:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 35%,transparent)}
+.stop .name{font-size:.74rem;font-weight:700;color:var(--muted)}
+.stop.active .name{color:var(--ink)}
+
+/* Panels und Formulare */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:18px;margin-top:14px}
+.panel-head{display:grid;gap:6px}
+.kicker{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+label.f,.f{display:grid;gap:4px;font-weight:700;font-size:.9rem;min-width:0}
+label.f .hint{font-weight:400;color:var(--muted);font-size:.82rem}
+input[type=text],input[type=tel],input[type=time],input[type=date],select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+textarea{min-height:80px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:999px;border:2px solid var(--blue);background:var(--blue);color:var(--on-blue);font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.small{padding:6px 12px;font-size:.875rem}
+.btn.danger{border-color:var(--bad);background:transparent;color:var(--bad)}
+.note{padding:12px 14px;border-radius:10px;background:var(--blue-soft);font-size:.95rem}
+.note.mid{background:var(--mid-soft)} .note.bad{background:var(--bad-soft)} .note.ok{background:var(--ok-soft)}
+.example{display:inline-block;font-family:var(--f-mono);font-size:.68rem;background:var(--signal);color:#15202b;border-radius:4px;padding:1px 6px;font-weight:700;letter-spacing:.06em;vertical-align:middle}
+.iconbtn{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:transparent;cursor:pointer;font-size:1.15rem;color:var(--muted);flex:none}
+.tag{font-family:var(--f-mono);font-size:.7rem;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+
+/* Ampel */
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.82rem;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.mid{background:var(--mid-soft);color:var(--mid)} .pill.ok{background:var(--ok-soft);color:var(--ok)}
+.issues{display:grid;gap:6px;list-style:none;padding:0}
+.issue{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px}
+.issue.bad{background:var(--bad-soft)} .issue.mid{background:var(--mid-soft)}
+.issue .lv{font-family:var(--f-mono);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.issue.bad .lv{color:var(--bad)} .issue.mid .lv{color:var(--mid)}
+.issue .go{background:none;border:0;color:var(--blue);font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* Regeln, Ablauf, Checklisten */
+.rules{display:grid;gap:10px;counter-reset:r;list-style:none;padding:0}
+.rules li{display:grid;grid-template-columns:2.2em 1fr;gap:10px;align-items:start}
+.rules li::before{counter-increment:r;content:counter(r);width:2em;height:2em;border-radius:50%;background:var(--blue);color:var(--on-blue);display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:.9rem}
+.rules b{font-family:var(--f-display)}
+.dayflow{display:grid;gap:0;border-left:4px solid var(--blue);margin-left:6px;list-style:none;padding:0}
+.dayflow li{display:grid;grid-template-columns:5.6em 1fr;gap:10px;padding:6px 0 6px 14px;position:relative}
+.dayflow li::before{content:"";position:absolute;left:-9px;top:12px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--blue)}
+.dayflow.steps li{grid-template-columns:1.4em 1fr}
+.dayflow .t{font-family:var(--f-mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem}
+.checks{display:grid;gap:4px}
+.check{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;cursor:pointer}
+.check:hover{background:var(--bg)}
+.check input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.bigcheck{border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;font-weight:700}
+.bigcheck.on{border-color:var(--ok);background:var(--ok-soft)}
+.member{display:grid;grid-template-columns:4.4em 1fr 1.2fr auto;gap:8px;align-items:center}
+.member .gzin{text-align:center;font-family:var(--f-mono);font-weight:700}
+@media (max-width:520px){.member{grid-template-columns:4.4em 1fr auto}.member select{grid-column:1/-1;grid-row:2}}
+.sendok{color:var(--ok);font-weight:700}
+
+/* Orte */
+.place{border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;background:var(--bg)}
+.place-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.place-num{font-family:var(--f-display);font-weight:800;font-size:1.1rem}
+.segctl{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;width:max-content;max-width:100%}
+.segctl button{border:0;background:var(--paper);padding:8px 12px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted)}
+.segctl button+button{border-left:2px solid var(--line)}
+.segctl button[aria-pressed="true"]{background:var(--blue);color:var(--on-blue)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.idea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:2px;font-size:.9rem}
+.idea b{font-family:var(--f-display)}
+details.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.box summary{cursor:pointer;font-weight:700}
+details.box[open] summary{margin-bottom:10px}
+
+/* Fahrten */
+.leg{border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px}
+.leg.complete{border-color:color-mix(in srgb,var(--ok) 60%,var(--line))}
+.leg-title{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.leg-title .n{font-family:var(--f-mono);font-weight:700;color:var(--blue);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.segs{display:grid;gap:6px}
+.segrow{display:grid;grid-template-columns:4.6em 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--bg)}
+.segrow .t{font-family:var(--f-mono);font-weight:700;font-variant-numeric:tabular-nums}
+.segrow .mid{min-width:0;overflow-wrap:break-word}
+.line-badge{font-family:var(--f-mono);font-weight:700;font-size:.78rem;background:var(--blue);color:var(--on-blue);border-radius:6px;padding:1px 7px;margin-right:6px;white-space:nowrap}
+.um{font-size:.85rem;padding:2px 12px 2px calc(4.6em + 22px);color:var(--muted)}
+.um.mid{color:var(--mid);font-weight:700} .um.bad{color:var(--bad);font-weight:700}
+.segform{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;padding:12px;border:2px dashed var(--line);border-radius:10px}
+.stay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:10px;background:var(--blue-soft);font-size:.92rem}
+
+/* Zeitachse */
+.tl{list-style:none;padding:0;margin:0;display:grid}
+.tl-row{display:grid;grid-template-columns:3.3em 22px 1fr;column-gap:8px;align-items:start}
+.tl-t{font-family:var(--f-mono);font-weight:700;font-variant-numeric:tabular-nums;font-size:.9rem;text-align:right;padding-top:6px}
+.tl-d{position:relative;align-self:stretch;min-height:34px}
+.tl-d::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:4px;background:var(--line)}
+.tl-row:first-child .tl-d::before{top:14px}
+.tl-row:last-child .tl-d::before{bottom:auto;height:14px}
+.tl-d::after{content:"";position:absolute;left:4px;top:8px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:3px solid var(--blue);box-sizing:border-box}
+.tl-row>div{padding:6px 0;min-width:0;overflow-wrap:break-word}
+.tl-ort>div{background:var(--blue-soft);border-radius:10px;padding:8px 12px;margin:4px 0}
+.tl-ort .tl-d::after{border-color:var(--signal);background:var(--signal);top:14px}
+.tl-um .tl-d::after,.tl-fehlt .tl-d::after{display:none}
+.tl-um>div{font-size:.84rem;color:var(--muted);padding:2px 0}
+.tl-um .tl-d{min-height:24px}
+.tl-um.mid>div{color:var(--mid);font-weight:700}.tl-um.bad>div{color:var(--bad);font-weight:700}
+.tl-fehlt>div{color:var(--bad);font-weight:700}
+.tl-stop .tl-d::after{background:var(--blue)}
+.tl-now>div{outline:3px solid var(--signal);outline-offset:2px;border-radius:8px}
+
+/* Unterwegs */
+.nowbox{display:grid;gap:4px;padding:16px;border-radius:var(--r);background:var(--board);color:var(--board-ink);font-family:var(--f-mono)}
+.nowbox .big{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.nowbox .lbl{color:var(--board-dim);font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}
+.nowbox .txt{color:#fff;font-family:var(--f-body);font-weight:700;font-size:1.05rem}
+.sos{border:2px solid var(--bad);border-radius:var(--r);padding:16px;display:grid;gap:10px;background:var(--bad-soft)}
+.sos dl,dl.stack{margin:0;display:grid;gap:8px}
+.sos dt{font-weight:700}
+dd{margin:0}
+.num{font-family:var(--f-mono);font-weight:700;user-select:all;white-space:nowrap}
+
+/* Start */
+.hero{display:grid;gap:14px;padding:22px;border-radius:var(--r);background:var(--board);color:#fff}
+.hero h1{font-size:clamp(1.9rem,6vw,2.7rem);font-weight:800}
+.hero h1 span{color:var(--board-ink)}
+.hero p{color:#c9d4e6;max-width:58ch}
+.hero .btn.light{background:var(--board-ink);border-color:var(--board-ink);color:#15202b}
+.hero .btn.outline{background:transparent;border-color:#ffffff66;color:#fff}
+.gitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);flex-wrap:wrap}
+pre.code{white-space:pre-wrap;word-break:break-all;font-family:var(--f-mono);font-size:.74rem;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin:0;max-height:140px;overflow:auto}
+.trainlink{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;border-radius:var(--r);border:2px solid var(--blue);background:var(--blue-soft);margin-top:14px}
+
+/* Reiter */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs button{border:2px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+
+/* Training: Abfahrtstafel (eigener Look, in beiden Themen gleich) */
+.sbbwrap{overflow-x:auto;border-radius:12px;background:#0f2167}
+table.sbb{width:100%;border-collapse:collapse;color:#fff;min-width:540px}
+.sbb caption{caption-side:top;text-align:left;padding:12px 12px 6px;color:#fff;font-family:var(--f-display);font-weight:800;font-size:1.15rem}
+.sbb caption span{font-family:var(--f-mono);font-weight:700;font-size:.9rem;color:#ffd200;margin-left:10px}
+.sbb th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#b9c4ea;text-align:left;padding:8px 10px;border-bottom:1px solid #ffffff33;font-weight:700;white-space:nowrap}
+.sbb td{padding:9px 10px;border-bottom:1px solid #ffffff1f;vertical-align:top}
+.sbb tr:last-child td{border-bottom:0}
+.sbb .tm{font-family:var(--f-mono);font-weight:700;font-size:1.05rem}
+.sbb .ln{display:inline-block;background:#fff;color:#0f2167;font-weight:800;border-radius:4px;padding:0 6px;font-family:var(--f-mono)}
+.sbb .ds{font-weight:700;font-size:1.05rem}
+.sbb .via{display:block;font-size:.8rem;color:#b9c4ea}
+.sbb .gl{font-family:var(--f-mono);font-weight:700;font-size:1.15rem}
+.sbb .gl s{color:#8f9bc7;font-size:.9rem;margin-right:4px}
+.sbb .rm{color:#ffd200;font-weight:700}
+.sbb tr.cx td:not(.rm){opacity:.55;text-decoration:line-through}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#ffd200;color:#0f2167;font-size:.72rem;font-weight:800;margin-right:6px;letter-spacing:0;font-family:var(--f-mono);vertical-align:middle;flex:none}
+.legend{display:grid;gap:8px;list-style:none;padding:0}
+.legend li{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start}
+.q{display:grid;gap:8px;padding:14px;border:1px solid var(--line);border-radius:var(--r)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.opt{text-align:left;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt[disabled]{cursor:default}
+.expl{font-size:.9rem}
+.score{font-family:var(--f-display);font-weight:800;font-size:1.3rem}
+.netsvg{width:100%;max-width:600px;height:auto;display:block;margin:0 auto}
+.netsvg .lb{font-family:var(--f-body);font-size:22px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.netsvg .nb{font-family:var(--f-mono);font-size:16px;font-weight:700;fill:#fff}
+.netsvg .ns{fill:var(--paper);stroke:var(--ink);stroke-width:3}
+.netsvg .ns-tr{fill:var(--paper);stroke:var(--ink);stroke-width:4.5}
+.netbox{border:1px solid var(--line);border-radius:var(--r);padding:6px;background:var(--paper)}
+.conn{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:14px;display:grid;gap:10px}
+.conn .times{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-weight:700;font-size:1.15rem;flex-wrap:wrap}
+.conn .bar{flex:1;min-width:40px;height:3px;background:var(--ink);border-radius:2px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--f-mono);font-weight:700;font-size:.8rem;border-radius:6px;padding:2px 8px;color:#fff}
+.cdet{list-style:none;padding:0;display:grid;gap:6px}
+.cdet li{display:grid;grid-template-columns:4em 1fr;gap:10px;font-size:.92rem}
+.cdet .t{font-family:var(--f-mono);font-weight:700}
+.cdet .walk{color:var(--muted);font-style:italic}
+.task{display:grid;gap:6px;padding:16px;border-radius:var(--r);background:var(--board);color:#fff}
+.task .big{font-family:var(--f-display);font-weight:800;font-size:1.5rem}
+.task .lbl{font-family:var(--f-mono);font-size:.74rem;color:var(--board-ink);letter-spacing:.08em;text-transform:uppercase}
+
+/* Lehrerbereich */
+.gcard{border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:16px;display:grid;gap:12px}
+.gcard-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gcard-head h3{font-size:1.25rem;font-weight:800}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px}
+.meta div{display:grid;min-width:0}
+.meta .k{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.meta .v{font-weight:700;overflow-wrap:anywhere}
+.prog{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.prog .k{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px}
+.prog .c{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.prog .c.done{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--board);color:#fff;font-weight:700;font-size:.95rem}
+.status .k{font-family:var(--f-mono);font-size:.7rem;color:var(--board-ink);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stampbtn{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;font-weight:700;cursor:pointer;display:grid;text-align:left}
+.stampbtn .s{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-weight:500}
+.stampbtn[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.stampbtn[aria-pressed="true"] .s{color:var(--ok);font-weight:700}
+.minichecks{display:flex;flex-wrap:wrap;gap:4px 14px}
+.minichecks label{display:flex;gap:6px;align-items:center;font-size:.9rem;cursor:pointer}
+.minichecks input{width:19px;height:19px;accent-color:var(--ok)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.tbl{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+.tbl th,.tbl td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.tbl th{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:var(--bg)}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td:first-child{font-family:var(--f-mono);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl td:last-child{white-space:nowrap}
+.lesson{display:grid;gap:10px}
+.flow4{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:f}
+.flow4 li{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:4px;background:var(--bg);font-size:.9rem}
+.flow4 li b{font-family:var(--f-display);font-size:1.05rem}
+.flow4 li b::before{counter-increment:f;content:counter(f) " · ";color:var(--blue)}
+.tbl.lt{min-width:480px}
+.slidebar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.slide{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,4vw,36px);display:grid;gap:20px;margin-top:14px;font-size:1.15rem}
+.slide h1{font-size:clamp(1.8rem,5vw,2.7rem);font-weight:800}
+.slide .small{font-size:.95rem}
+.slide .legend.big li{font-size:1.15rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:start}
+details.scard{border:2px solid var(--line);border-radius:12px;padding:14px;background:var(--bg)}
+details.scard[open]{border-color:var(--blue)}
+.scard summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:flex-start;font-family:var(--f-display);font-weight:700;font-size:1.05rem}
+.scard summary::-webkit-details-marker{display:none}
+.scard .lsg{margin:10px 0 0;padding-top:10px;border-top:1px dashed var(--line);font-size:1rem}
+.card{border:2px solid var(--line);border-radius:12px;padding:14px;font-weight:700;font-family:var(--f-display);font-size:1.05rem;display:flex;gap:8px;align-items:flex-start;background:var(--bg)}
+.task .tline{font-size:1.05rem}
+.task .tline::before{content:"› ";color:var(--board-ink);font-weight:700}
+.slidenav{display:grid;gap:8px;margin-top:16px}
+.sn-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sn-l{font-family:var(--f-mono);font-weight:700;font-size:.8rem;color:var(--muted);width:2.2em}
+.slidenav button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:.82rem;cursor:pointer;color:var(--muted)}
+.slidenav button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+.btn[disabled]{opacity:.4;cursor:default}
+.slide a:not(.btn){color:var(--blue);font-weight:700}
+.lesson h3{font-size:1.2rem}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="lp-live.js?v=2" defer></script>
+
+<script>
+(function(){
+/* ===== Einstellungen (hier anpassen) ===== */
+const CONFIG={
+  klasse:"6b",
+  start:"Zürich, Genossenschaftsstrasse", // Haltestelle bei der Schule, so wie im ZVV-Fahrplan
+  startAlt:"Zürich, Saatlenstrasse",       // zweite Haltestelle beim Coop
+  fruehesteAbfahrt:"08:25",        // Kinder treffen 08:00–08:20 ein
+  reisetag:"2026-12-14",           // Montag, 14. Dezember 2026; leer = Kinder tragen ihn ein
+  treffzeit:"15:00",               // Rückkehr an die Schule; leer = Kinder tragen sie ein
+  maxDraussen:90,                  // Minuten am Stück draussen (Winter)
+  minUmsteigen:5,                  // empfohlene Umsteigezeit in Minuten
+  mittagVon:"11:30", mittagBis:"13:30",
+  maxOrte:4,
+  /* Google-Skript «Übungen – Resultate» (gleiche Adresse wie lp-ergebnisse.js). Dorthin gehen die Pläne –
+     ohne Vornamen und ohne Telefonnummern. Die Station zeigt sie im Reiter «ZVV-Pläne». */
+  endpoint:"https://script.google.com/macros/s/AKfycbzrgzAVAzJ9qKnFE-A4AocZiMw3cG-8pMTBbJ73ypN3HQH7XzOCM7hVgW2WbqBkBNIs/exec"
+};
+const KEY="zvv-reise-6b-v2", TKEY="zvv-reise-6b-lehrer-v2";
+const ZVV_FAHRPLAN="https://www.zvv.ch/de/fahrplan-und-informationen/fahrplan.html";
+const ZVV_ORTE="https://www.zvv.ch/de/fahrplan-und-informationen/liniennetzplaene/regionalnetz.html";
+
+const ROLES=[
+  ["","– keine Aufgabe –",""],
+  ["nav","Navigator:in","liest den Fahrplan, findet Gleis und Kante"],
+  ["zeit","Zeitwächter:in","achtet auf Abfahrten und Treffzeit"],
+  ["billett","Billett-Chef:in","erinnert ans Abstempeln"],
+  ["handy","Handy-Chef:in","trägt das Gruppenhandy, nimmt Anrufe ab"]
+];
+const RULES=[
+  ["Zusammenbleiben.","Wir bleiben immer zusammen. Niemand geht allein weg, auch nicht kurz. Beim Ein- und Aussteigen zählen wir, ob alle da sind."],
+  ["Billett abstempeln.","Beim ersten Einsteigen stempeln wir das Billett im Entwerter an der Haltestelle ab. Wir haben es den ganzen Tag dabei."],
+  ["Handy nur für die Reise.","Das Gruppenhandy ist für den Fahrplan und für den Kontakt mit der Lehrperson. Kein Gamen, keine Videos. So bleibt der Akku voll."],
+  ["Erreichbar sein.","Das Handy ist laut gestellt. Wenn die Lehrperson anruft, nehmen wir sofort ab."],
+  ["Plan einhalten.","Wir fahren nur an die Orte in unserem Plan und bleiben im ZVV-Gebiet. Müssen wir etwas ändern, rufen wir zuerst die Lehrperson an."],
+  ["Bei Problemen anrufen.","Wenn etwas nicht klappt, rufen wir sofort die Lehrperson an."],
+  ["Sicher unterwegs.","Am Bahnsteig warten wir hinter der weissen Linie. Wir gehen nie mit fremden Personen mit."],
+  ["Warm bleiben.","Draussen bleiben wir höchstens "+CONFIG.maxDraussen+" Minuten am Stück. Dann gehen wir an einen warmen Ort."],
+  ["Höflich im ÖV.","Wir sind ruhig, machen Sitzplätze für ältere Personen frei und stellen Rucksäcke nicht auf die Sitze."],
+  ["Pünktlich zurück.","Wir sind zur Treffzeit zurück an der Schule."]
+];
+const SOS=[
+  ["Zug oder Bus verpasst, Fahrt fällt aus","Zusammenbleiben. Nächste Verbindung im ZVV-Fahrplan suchen. Lehrperson anrufen."],
+  ["Jemand fehlt","Am letzten gemeinsamen Ort warten. Das Kind und die Lehrperson anrufen. Niemand geht allein suchen."],
+  ["Billett verloren oder Kontrolle","Ruhig und höflich bleiben. Lehrperson anrufen."],
+  ["Akku fast leer","Handy nur noch für Notfälle brauchen. Lehrperson kurz informieren."],
+  ["Verletzung oder Gefahr","Sanität 144, Polizei 117, Notruf 112. Erwachsene oder Bahnpersonal um Hilfe bitten. Danach die Lehrperson anrufen."]
+];
+const PACK=["Billett (alle)","Gruppenhandy, voll geladen","Ausgedruckter Reiseplan","Warme Kleidung, Mütze, Handschuhe","Zmittag oder Geld dafür","Trinkflasche"];
+const IDEAS=[
+  ["Zürich Flughafen","Zürich Flughafen","Abflughallen und Shops: viel drinnen, gratis."],
+  ["Winterthur","Winterthur","Altstadt mit vielen Gassen, grosser Bahnhof."],
+  ["Uster","Uster","Städtchen, zu Fuss zum Greifensee (draussen)."],
+  ["Bülach","Bülach","Kleine Altstadt, Bahnhof mit vielen S-Bahnen."],
+  ["Eglisau","Eglisau","Städtchen am Rhein, viel draussen."],
+  ["Wädenswil","Wädenswil","Am Zürichsee, Hafen und Altstadt."],
+  ["Uetliberg","Uetliberg","Aussicht, nur draussen und kalt. Bis 12.12.2026 fährt die S10 nur ab Zürich Selnau."],
+  ["Zoo Zürich","Zürich, Zoo","Kostet Eintritt, vorher mit der Lehrperson klären."]
+];
+const ART={draussen:"draussen",drinnen:"drinnen",beides:"drinnen und draussen"};
+const STEPS=[["regeln","Regeln"],["team","Team"],["orte","Orte"],["verbindungen","Fahrten"],["kontrolle","Kontrolle"],["unterwegs","Unterwegs"]];
+
+/* ===== Hilfsfunktionen ===== */
+const $=s=>document.querySelector(s);
+function uid(){return Math.random().toString(36).slice(2,10)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function mins(t){if(!t||!/^\d{1,2}:\d{2}/.test(t))return NaN;const [h,m]=t.split(":").map(Number);return h*60+m}
+function fmt(m){if(!isFinite(m))return "";m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")}
+function dur(m){if(!isFinite(m))return "";const h=Math.floor(m/60),r=m%60;return h?`${h} h ${String(r).padStart(2,"0")} min`:`${r} min`}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function nowStr(){return fmt(nowMin())}
+function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayISO(){return isoOf(new Date())}
+function nextSchoolDay(){const d=new Date();do{d.setDate(d.getDate()+1)}while(d.getDay()===0||d.getDay()===6);return isoOf(d)}
+function fmtDate(iso){if(!iso)return "";try{return new Date(iso+"T12:00").toLocaleDateString("de-CH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){return iso}}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),2200)}
+function load(k,def){try{const r=localStorage.getItem(k);if(r){const v=JSON.parse(r);if(v&&typeof v==="object")return v}}catch(e){}return def}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function zvvUrl(from,to,date,time){const q=new URLSearchParams();if(from)q.set("fromname",from);if(to)q.set("toname",to);if(date)q.set("date",date);if(time)q.set("time",time);const s=q.toString();return ZVV_FAHRPLAN+(s?"?"+s:"")}
+function armed(b,label){if(b.dataset.armed)return true;b.dataset.armed="1";const old=b.textContent;b.textContent=label||"Wirklich?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=old}},3000);return false}
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ===== Datenmodell ===== */
+function newGroup(){return {id:uid(),v:2,name:"",members:[0,1,2,3].map(()=>({gz:"",name:"",role:""})),phone:"",lehrerTel:"",date:CONFIG.reisetag,treffzeit:CONFIG.treffzeit,start:CONFIG.start,regelnOk:false,places:[],rueckreise:[],pack:{},zvvOk:false,example:false,updated:Date.now()}}
+function newPlace(){return {id:uid(),name:"",stop:"",was:"",art:"",bleiben:60,mittag:false,mittagWo:"",anreise:[]}}
+const S_=v=>typeof v==="string"?v.slice(0,200):"";
+function normSeg(s){s=s||{};return {id:S_(s.id)||uid(),dep:S_(s.dep),line:S_(s.line),from:S_(s.from),to:S_(s.to),arr:S_(s.arr),pl:S_(s.pl)}}
+function normalize(g){g=g&&typeof g==="object"?g:{};const n=newGroup();
+  n.id=S_(g.id)||n.id;n.name=S_(g.name);n.phone=S_(g.phone);n.lehrerTel=S_(g.lehrerTel);n.date=S_(g.date)||n.date;n.treffzeit=S_(g.treffzeit)||n.treffzeit;n.start=S_(g.start)||n.start;if(n.start==="Zürich, Leutschenbach")n.start=CONFIG.start;
+  n.regelnOk=!!g.regelnOk;n.zvvOk=!!g.zvvOk;n.example=!!g.example;n.updated=+g.updated||Date.now();
+  n.members=Array.isArray(g.members)?g.members.slice(0,8).map(m=>({gz:String((m&&m.gz)||"").replace(/\D/g,"").slice(0,2),name:S_(m&&m.name),role:S_(m&&m.role)})):n.members;
+  n.places=Array.isArray(g.places)?g.places.slice(0,8).map(p=>{p=p||{};const q=newPlace();return {id:S_(p.id)||q.id,name:S_(p.name),stop:S_(p.stop),was:S_(p.was),art:ART[p.art]?p.art:"",bleiben:+p.bleiben||60,mittag:!!p.mittag,mittagWo:S_(p.mittagWo),anreise:Array.isArray(p.anreise)?p.anreise.slice(0,10).map(normSeg):[]}}):[];
+  n.rueckreise=Array.isArray(g.rueckreise)?g.rueckreise.slice(0,10).map(normSeg):[];
+  n.pack={};if(g.pack&&typeof g.pack==="object")PACK.forEach((_,i)=>{if(g.pack[i])n.pack[i]=true});
+  return n}
+function exampleGroup(){const g=newGroup();Object.assign(g,{example:true,name:"Gruppe Murmeltier",date:CONFIG.reisetag||todayISO(),treffzeit:CONFIG.treffzeit||"15:15",
+  members:[{gz:"1",name:"Lea",role:"nav"},{gz:"2",name:"Timo",role:"zeit"},{gz:"3",name:"Aylin",role:"billett"},{gz:"4",name:"Noah",role:"handy"}],
+  phone:"078 000 00 00",lehrerTel:"079 000 00 00",regelnOk:true,zvvOk:true,pack:{0:true,1:true,2:true,3:true,4:true,5:true},
+  places:[
+   {id:uid(),name:"Flughafen Zürich",stop:"Zürich Flughafen",was:"Flugzeuge beobachten, Abflughalle anschauen",art:"drinnen",bleiben:90,mittag:false,mittagWo:"",
+    anreise:[{id:uid(),dep:"08:28",line:"Bus 781",from:CONFIG.start,to:"Zürich, Fernsehstudio",arr:"08:29",pl:""},{id:uid(),dep:"08:32",line:"Tram 12",from:"Zürich, Fernsehstudio",to:"Zürich Flughafen, Bahnhof",arr:"08:42",pl:""}]},
+   {id:uid(),name:"Winterthur Altstadt",stop:"Winterthur",was:"Altstadt anschauen, Zmittag",art:"beides",bleiben:180,mittag:true,mittagWo:"Im Bahnhof Winterthur (drinnen)",
+    anreise:[{id:uid(),dep:"10:27",line:"S24",from:"Zürich Flughafen",to:"Winterthur",arr:"10:46",pl:"Gleis 2"}]}],
+  rueckreise:[{id:uid(),dep:"14:10",line:"S8",from:"Winterthur",to:"Zürich Oerlikon",arr:"14:29",pl:"Gleis 9"},{id:uid(),dep:"14:34",line:"Bus 787",from:"Zürich, Bahnhof Oerlikon",to:CONFIG.start,arr:"14:38",pl:""}]});return g}
+
+/* ===== Plan-Logik ===== */
+function sortSegs(a){return (a||[]).slice().sort((x,y)=>(x.dep||"99").localeCompare(y.dep||"99"))}
+function pLabel(p,i){return (p&&(p.name||p.stop))||("Ort "+((i||0)+1))}
+function legsOf(g){const out=[];let prev={stop:g.start,name:"Schule"};
+  g.places.forEach((p,i)=>{out.push({key:p.id,idx:i,fromStop:prev.stop,fromName:prev.name,toStop:p.stop,toName:pLabel(p,i),segs:sortSegs(p.anreise),place:p});prev={stop:p.stop,name:pLabel(p,i)}});
+  out.push({key:"rueck",idx:g.places.length,fromStop:prev.stop,fromName:prev.name,toStop:g.start,toName:"Schule",segs:sortSegs(g.rueckreise),place:null});return out}
+const legDep=l=>l&&l.segs.length?l.segs[0].dep:"";
+const legArr=l=>l&&l.segs.length?l.segs[l.segs.length-1].arr:"";
+function segArray(g,key){if(key==="rueck")return g.rueckreise;const p=g.places.find(p=>p.id===key);return p?p.anreise:null}
+function suggestDep(g,L,i){if(i===0)return CONFIG.fruehesteAbfahrt;const a=mins(legArr(L[i-1]));if(!isFinite(a))return "";return fmt(a+(+g.places[i-1].bleiben||0))}
+
+function dauer(m){if(!isFinite(m))return "";const h=Math.floor(m/60),r=m%60;const hs=h?(h===1?"1 Stunde":h+" Stunden"):"";const rs=r?(r===1?"1 Minute":r+" Minuten"):"";return [hs,rs].filter(Boolean).join(" ")||"0 Minuten"}
+const uhr=t=>t+" Uhr";
+const q=x=>"«"+x+"»";
+function checkPlan(g){const I=[];const add=(lvl,step,text)=>{if(!I.some(x=>x.text===text))I.push({lvl,step,text})};
+  if(!g.regelnOk)add("bad","regeln","Ihr habt die Regeln noch nicht bestätigt.");
+  if(!g.name.trim())add("bad","team","Der Gruppenname fehlt.");
+  if(g.members.filter(m=>m.name.trim()).length<2)add("bad","team","Tragt die Vornamen aller Gruppenmitglieder ein.");
+  {const gzs=g.members.filter(m=>m.name.trim()||String(m.gz||"").trim()).map(m=>String(m.gz||"").trim());
+   if(gzs.some(z=>!z))add("bad","team","Tragt bei allen Gruppenmitgliedern die Glückszahl ein.");
+   else if(gzs.some(z=>!/^\d{1,2}$/.test(z)||+z<1||+z>21))add("bad","team","Die Glückszahlen gehen von 1 bis 21. Prüft eure Zahlen.");
+   else if(new Set(gzs.map(Number)).size<gzs.length)add("bad","team","Eine Glückszahl steht zweimal. Jedes Kind hat seine eigene Zahl.");}
+  if(!g.phone.trim())add("bad","team","Die Nummer des Gruppenhandys fehlt.");
+  if(!g.lehrerTel.trim())add("bad","team","Die Handynummer der Lehrperson fehlt.");
+  if(!g.treffzeit)add("bad","team","Die Treffzeit an der Schule fehlt.");
+  if(!g.date)add("mid","team","Der Reisetag fehlt. Ohne Datum sucht der ZVV-Fahrplan Verbindungen für heute.");
+  if(!g.places.length)add("bad","orte","Ihr habt noch keinen Ort gewählt.");
+  g.places.forEach((p,i)=>{const nm=pLabel(p,i);
+    if(!p.name.trim())add("bad","orte",`Ort ${i+1}: Der Name fehlt.`);
+    if(!p.stop.trim())add("bad","orte",`${q(nm)}: Die Haltestelle fehlt.`);
+    if(!p.art)add("mid","orte",`${q(nm)}: Wählt aus, ob ihr dort drinnen oder draussen seid.`)});
+  const L=legsOf(g);
+  L.forEach(l=>{const nm=l.place?`Die Fahrt nach ${q(l.toName)}`:"Die Rückfahrt zur Schule";
+    if(!l.segs.length){add("bad","verbindungen",`${nm} fehlt noch.`);return}
+    l.segs.forEach((s,k)=>{
+      if(!s.dep||!s.arr)add("bad","verbindungen",`${nm}: Bei einer Fahrt fehlt die Abfahrts- oder Ankunftszeit.`);
+      else if(mins(s.arr)<mins(s.dep))add("bad","verbindungen",`${nm}: Die Ankunft (${uhr(s.arr)}) ist früher als die Abfahrt (${uhr(s.dep)}). Prüft die Zeiten.`);
+      const nx=l.segs[k+1];
+      if(nx&&s.arr&&nx.dep){const gap=mins(nx.dep)-mins(s.arr);
+        if(gap<0)add("bad","verbindungen",`Umsteigen an der Haltestelle ${q(s.to||"?")}: Ihr kommt um ${uhr(s.arr)} an, der Anschluss fährt aber schon um ${uhr(nx.dep)}. Das geht nicht.`);
+        else if(gap<CONFIG.minUmsteigen)add("mid","verbindungen",`Umsteigen an der Haltestelle ${q(s.to||"?")}: Ihr habt nur ${dauer(gap)} Zeit. Besser sind mindestens ${CONFIG.minUmsteigen} Minuten. Nehmt eine spätere Verbindung oder fragt die Lehrperson.`)}})});
+  const first=legDep(L[0]);
+  if(first&&mins(first)<mins(CONFIG.fruehesteAbfahrt))add("bad","verbindungen",`Eure erste Fahrt startet um ${uhr(first)}. Ihr könnt aber frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`);
+  g.places.forEach((p,i)=>{const a=legArr(L[i]),d=legDep(L[i+1]);if(!a||!d)return;const st=mins(d)-mins(a);const nm=q(pLabel(p,i));
+    if(st<0){add("bad","verbindungen",`${nm}: Ihr kommt um ${uhr(a)} an, die Weiterfahrt ist aber schon um ${uhr(d)}. Das geht nicht.`);return}
+    if(st<20)add("mid","verbindungen",`${nm}: Ihr seid nur ${dauer(st)} dort. Lohnt sich dieser Halt?`);
+    if(p.art==="draussen"&&st>CONFIG.maxDraussen)add(st>CONFIG.maxDraussen+60?"bad":"mid","orte",`${nm}: Ihr seid ${dauer(st)} draussen. Im Winter höchstens ${CONFIG.maxDraussen} Minuten am Stück draussen bleiben. Bleibt kürzer oder plant eine Pause an einem warmen Ort.`);
+    else if(st>240)add("mid","orte",`${nm}: Ihr seid ${dauer(st)} am gleichen Ort. Ist das so gewollt?`)});
+  const mp=g.places.map((p,i)=>({p,i})).filter(x=>x.p.mittag);
+  if(g.places.length&&!mp.length)add("bad","orte","Der Zmittag fehlt. Setzt bei einem Ort den Haken «Hier essen wir Zmittag».");
+  mp.forEach(({p,i})=>{const a=legArr(L[i]),d=legDep(L[i+1]);if(!a||!d)return;
+    const ov=Math.min(mins(d),mins(CONFIG.mittagBis))-Math.max(mins(a),mins(CONFIG.mittagVon));const nm=q(pLabel(p,i));
+    if(ov<=0)add("mid","orte",`Ihr wollt am Ort ${nm} Zmittag essen. Dort seid ihr aber von ${a} bis ${uhr(d)}, also nicht über Mittag. Wählt für den Zmittag einen Ort, an dem ihr zwischen ${CONFIG.mittagVon} und ${uhr(CONFIG.mittagBis)} mindestens 30 Minuten seid.`);
+    else if(ov<30)add("mid","orte",`Ihr wollt am Ort ${nm} Zmittag essen. Zwischen ${CONFIG.mittagVon} und ${uhr(CONFIG.mittagBis)} seid ihr dort aber nur ${dauer(ov)}. Plant mindestens 30 Minuten für den Zmittag ein.`)});
+  const back=legArr(L[L.length-1]);
+  if(back&&g.treffzeit){const diff=mins(g.treffzeit)-mins(back);
+    if(diff<0)add("bad","verbindungen",`Ihr seid erst um ${uhr(back)} zurück an der Schule. Die Treffzeit ist aber ${uhr(g.treffzeit)}. Nehmt eine frühere Verbindung.`);
+    else if(diff<10)add("mid","verbindungen",(diff===0?`Ihr seid genau zur Treffzeit (${uhr(back)}) zurück.`:`Ihr seid um ${uhr(back)} zurück, nur ${dauer(diff)} vor der Treffzeit.`)+` Nehmt lieber eine frühere Verbindung, falls ihr Verspätung habt.`)}
+  if(!g.zvvOk)add("mid","kontrolle","Prüft in der ZVV-Ortsliste, ob alle Orte im ZVV-Gebiet liegen, und setzt den Haken.");
+  if(!PACK.every((_,i)=>g.pack[i]))add("mid","kontrolle","Hakt die Packliste ganz ab.");
+  return I}
+function ampel(I){const b=I.filter(x=>x.lvl==="bad").length,m=I.filter(x=>x.lvl==="mid").length;
+  if(b)return {cls:"bad",text:b===1?"1 Fehler":`${b} Fehler`,b,m};
+  if(m)return {cls:"mid",text:m===1?"1 Punkt prüfen":`${m} Punkte prüfen`,b,m};
+  return {cls:"ok",text:"Plan bereit",b,m}}
+
+function timeline(g){const L=legsOf(g),T=[];T.push({t:"start",time:legDep(L[0])});
+  L.forEach((l,i)=>{
+    if(!l.segs.length)T.push({t:"fehlt",name:l.toName});
+    l.segs.forEach((s,k)=>{T.push({t:"fahrt",s});const nx=l.segs[k+1];if(nx){const gap=(s.arr&&nx.dep)?mins(nx.dep)-mins(s.arr):NaN;T.push({t:"um",at:s.to,gap})}});
+    if(l.place){const a=legArr(l),d=legDep(L[i+1]);T.push({t:"ort",p:l.place,i,a,d,st:(a&&d)?mins(d)-mins(a):NaN})}
+    else T.push({t:"ende",time:legArr(l)})});return T}
+function statusAt(g,t){const L=legsOf(g);const segs=[];L.forEach(l=>l.segs.forEach(s=>{if(isFinite(mins(s.dep))&&isFinite(mins(s.arr)))segs.push(Object.assign({leg:l},s))}));
+  if(!segs.length)return {text:"Noch keine Verbindungen im Plan",next:null};
+  if(t<mins(segs[0].dep))return {text:`Noch an der Schule, Abfahrt um ${uhr(segs[0].dep)}`,next:segs[0],where:"start"};
+  for(let k=0;k<segs.length;k++){const s=segs[k],nx=segs[k+1];
+    if(t>=mins(s.dep)&&t<mins(s.arr))return {text:`Unterwegs${s.line?" mit "+s.line:""} nach ${q(s.to)}, Ankunft um ${uhr(s.arr)}`,next:nx,where:"seg:"+s.id};
+    if(nx&&t>=mins(s.arr)&&t<mins(nx.dep)){
+      if(nx.leg!==s.leg&&s.leg.place)return {text:`Am Ort ${q(pLabel(s.leg.place,s.leg.idx))}, weiter um ${uhr(nx.dep)}`,next:nx,where:"ort:"+s.leg.place.id};
+      return {text:`Umsteigen an der Haltestelle ${q(s.to)}, weiter um ${uhr(nx.dep)}`,next:nx,where:"seg:"+nx.id}}}
+  return {text:`Zurück an der Schule (geplant um ${uhr(segs[segs.length-1].arr)})`,next:null,where:"ende"}}
+
+/* ===== Plan-Code ===== */
+function b64u(bytes){let s="";for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb64u(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function encodePlan(g){const o=Object.assign({},g);delete o.example;const bytes=new TextEncoder().encode(JSON.stringify(o));
+  if(window.CompressionStream){try{const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer();return "ZVV6B1-"+b64u(new Uint8Array(buf))+"."}catch(e){}}
+  return "ZVV6B0-"+b64u(bytes)+"."}
+async function decodePlan(code){const m=code.match(/^ZVV6B([01])-([A-Za-z0-9_-]+)\.?$/);if(!m)throw new Error("format");let bytes=unb64u(m[2]);
+  if(m[1]==="1"){bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}
+  return normalize(JSON.parse(new TextDecoder().decode(bytes)))}
+async function decodeMany(text){const parts=[...String(text||"").matchAll(/ZVV6B[01]-[A-Za-z0-9_\-\s]+?(?:\.|$)/g)].map(m=>m[0].replace(/\s+/g,""));const ok=[];let bad=0;
+  for(const p of parts){try{ok.push(await decodePlan(p))}catch(e){bad++}}return {ok,bad,found:parts.length}}
+
+/* ===== Automatisch an die Lehrperson =====
+   Wie die Trainer im Lernportal: Der Plan geht an das Google-Skript «Übungen – Resultate» (Übung «ZVV-Reise»).
+   Geschickt wird nur: Gruppenname, Glückszahlen und Aufgaben, Reisetag, Orte, Verbindungen und Haken.
+   Vornamen und Telefonnummern bleiben auf diesem Tablet. Die Station (Reiter «ZVV-Pläne») nimmt pro Gruppe den neusten Stand.
+   Gesendet wird 15 Sekunden nach der letzten Änderung (spätestens nach 60 Sekunden); ohne Internet später. */
+const OUT_KEY="zvv-reise-6b-senden";
+const NOSEND=/[?&]vorschau/.test(location.search)||(()=>{try{return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.station)}catch(e){return false}})();
+const GERAET=(()=>{let g=null;try{g=localStorage.getItem("rs.geraet")}catch(e){}if(!g){g=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem("rs.geraet",g)}catch(e){}}return g})();
+let OUT=load(OUT_KEY,{}),SENT=load(OUT_KEY+"-ok",{});
+let sendTimer=null,sendFirst=0,sending=false;
+const gzClean=v=>{const z=String(v==null?"":v).replace(/\D/g,"");return z&&+z>=1&&+z<=21?String(+z):""};
+function sendbar(g){return !!g&&!g.example&&!NOSEND&&!TEACHER&&!!(g.name.trim()||g.members.some(m=>gzClean(m.gz)))}
+function planFuerLehrperson(g){const A=ampel(checkPlan(g));
+  return {v:3,id:g.id,name:g.name.slice(0,40),members:g.members.filter(m=>gzClean(m.gz)||m.role).map(m=>({gz:gzClean(m.gz),role:m.role})),
+    date:g.date,treffzeit:g.treffzeit,start:g.start,regelnOk:g.regelnOk,zvvOk:g.zvvOk,pack:g.pack,places:g.places,rueckreise:g.rueckreise,
+    updated:g.updated,fehler:A.b,pruefen:A.m}}
+function queueSend(g){if(!sendbar(g))return;
+  const I=checkPlan(g);
+  OUT[g.id]={um:Date.now(),rec:{typ:"uebung-runde",id:g.id+"-"+Date.now().toString(36),uebung:"ZVV-Reise",glueckszahl:"",thema:(g.name||"Gruppe ohne Namen").slice(0,40),
+    punkte:STEPS.filter(x=>x[0]!=="unterwegs"&&stepDone(g,x[0],I)).length,max:5,gruppe:g.id,geraet:GERAET,plan:planFuerLehrperson(g)}};
+  store(OUT_KEY,OUT);
+  const now=Date.now();if(!sendFirst)sendFirst=now;clearTimeout(sendTimer);
+  sendTimer=setTimeout(flush,Math.max(0,Math.min(15000,sendFirst+60000-now)));updSendStat()}
+async function flush(){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
+  const ids=Object.keys(OUT);if(!ids.length||sending)return;
+  if(!navigator.onLine){updSendStat();return}
+  sending=true;
+  try{for(const id of ids){const o=OUT[id];if(!o)continue;
+      try{const r=await fetch(CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o.rec),keepalive:true});
+        const t=await r.text();if(!/"ok"\s*:\s*true/.test(t))throw new Error("abgelehnt");
+        if(OUT[id]&&OUT[id].um===o.um)delete OUT[id];SENT[id]=Date.now()}catch(e){}}}
+  finally{sending=false;store(OUT_KEY,OUT);store(OUT_KEY+"-ok",SENT);updSendStat();
+    if(Object.keys(OUT).length&&!sendTimer)sendTimer=setTimeout(flush,30000)}}
+function sendStatusHtml(g,lang){if(!g)return "";
+  if(g.example)return lang?"Das ist nur ein Beispiel. Es geht nicht an die Lehrperson.":"Beispiel · wird nicht geschickt";
+  if(NOSEND||TEACHER)return lang?"Vorschau: Von hier aus geht nichts an die Lehrperson.":"Vorschau · wird nicht geschickt";
+  if(!sendbar(g))return lang?"Sobald ihr den Gruppennamen oder eure Glückszahlen eingetragen habt, geht euer Plan automatisch an die Lehrperson.":"Gespeichert auf diesem Tablet";
+  if(OUT[g.id])return navigator.onLine?(lang?"Eure neusten Änderungen werden gleich an die Lehrperson geschickt …":"Wird gleich geschickt …"):(lang?"Kein Internet. Euer Plan geht an die Lehrperson, sobald das Tablet wieder online ist.":"Kein Internet · wird später geschickt");
+  if(SENT[g.id]){const d=new Date(SENT[g.id]),t=fmt(d.getHours()*60+d.getMinutes());
+    return lang?`<span class="sendok">✓ Euer Plan ist bei der Lehrperson angekommen</span> (Stand ${t} Uhr).`:`<span class="sendok">✓ Bei der Lehrperson</span> · ${t}`}
+  return lang?"Euer Plan geht automatisch an die Lehrperson, sobald ihr etwas ändert.":"Gespeichert auf diesem Tablet"}
+function updSendStat(){if(mode!=="kids"||view!=="group")return;const g=G();const a=document.getElementById("sendstat"),b=document.getElementById("sendstat2");
+  if(a)a.innerHTML=sendStatusHtml(g);if(b)b.innerHTML=sendStatusHtml(g,true)}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&Object.keys(OUT).length)flush()});
+addEventListener("online",()=>flush());addEventListener("offline",updSendStat);
+if(Object.keys(OUT).length)setTimeout(flush,2500);
+
+/* ===== PDF ===== */
+function pdfTxt(s){return String(s??"").replace(/[–—]/g,"-").replace(/→|›/g,"-").replace(/[‘’]/g,"'").replace(/[“”„]/g,'"').replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g,"")}
+function pdfGroup(doc,g){const W=210,M=15;let y=0;const T=(s,x,yy,o)=>doc.text(pdfTxt(s),x,yy,o);
+  const ensure=h=>{if(y+h>282){doc.addPage();y=18}};
+  doc.setFillColor(15,29,51);doc.rect(0,0,W,30,"F");
+  doc.setTextColor(242,191,19);doc.setFont("helvetica","bold");doc.setFontSize(9);T("ZVV-REISE KLASSE "+CONFIG.klasse.toUpperCase()+" · REISEPLAN",M,10);
+  doc.setTextColor(255,255,255);doc.setFontSize(19);T(g.name||"Gruppe ohne Namen",M,21);
+  doc.setFontSize(10);doc.setFont("helvetica","normal");T(g.date?fmtDate(g.date):"Reisetag fehlt",W-M,14,{align:"right"});T("Treffzeit Schule: "+(g.treffzeit||"fehlt"),W-M,21,{align:"right"});
+  doc.setTextColor(21,32,43);y=38;doc.setFontSize(10);
+  const team=g.members.filter(m=>m.name.trim()).map(m=>{const r=ROLES.find(x=>x[0]===m.role);return m.name+(r&&r[0]?" ("+r[1]+")":"")}).join(", ")||"-";
+  doc.setFont("helvetica","bold");T("Team:",M,y);doc.setFont("helvetica","normal");const tl=doc.splitTextToSize(pdfTxt(team),W-2*M-16);doc.text(tl,M+16,y);y+=tl.length*5+1;
+  doc.setFont("helvetica","bold");T("Gruppenhandy:",M,y);doc.setFont("helvetica","normal");T(g.phone||"-",M+28,y);
+  doc.setFont("helvetica","bold");T("Lehrperson:",M+90,y);doc.setFont("helvetica","normal");T(g.lehrerTel||"-",M+112,y);y+=9;
+  doc.setFont("helvetica","bold");doc.setFontSize(13);T("Tagesplan",M,y);y+=3;doc.setDrawColor(213,219,214);doc.line(M,y,W-M,y);y+=6;doc.setFontSize(10);
+  timeline(g).forEach(it=>{
+    if(it.t==="start"){ensure(8);doc.setFont("helvetica","bold");T(it.time||"--:--",M,y);T("Start: "+g.start+" (Schule). Billett beim Einsteigen abstempeln!",M+28,y);y+=7}
+    else if(it.t==="fahrt"){const s=it.s;const route=doc.splitTextToSize(pdfTxt((s.from||"?")+" - "+(s.to||"?")),92);ensure(route.length*5+3);
+      doc.setFont("helvetica","normal");T((s.dep||"?")+"-"+(s.arr||"?"),M,y);doc.setFont("helvetica","bold");T(s.line||"",M+28,y);doc.setFont("helvetica","normal");doc.text(route,M+50,y);
+      if(s.pl)T(s.pl,W-M,y,{align:"right"});y+=route.length*5+1.5}
+    else if(it.t==="um"){ensure(6);doc.setFontSize(8.5);const bad=it.gap<0,mid=it.gap<CONFIG.minUmsteigen;
+      doc.setTextColor(bad?198:mid?180:91,bad?40:mid?83:102,bad?40:mid?9:112);doc.setFont("helvetica","italic");T("Umsteigen in "+(it.at||"?")+": "+(isFinite(it.gap)?(it.gap<0?"Anschluss ist schon weg!":dauer(it.gap)+" Zeit"):"?"),M+50,y);
+      doc.setTextColor(21,32,43);doc.setFontSize(10);y+=5}
+    else if(it.t==="fehlt"){ensure(8);doc.setTextColor(198,40,40);doc.setFont("helvetica","bold");T("Verbindung nach "+it.name+" fehlt!",M+28,y);doc.setTextColor(21,32,43);y+=7}
+    else if(it.t==="ort"){const p=it.p;const sub=[];if(p.was)sub.push("Was: "+p.was);if(p.mittag)sub.push("Zmittag: "+(p.mittagWo||"ja"));
+      const subl=doc.splitTextToSize(pdfTxt(sub.join("   ·   ")),W-2*M-32);const h=8+subl.length*4.6+2;ensure(h+2);
+      doc.setFillColor(227,234,250);doc.roundedRect(M-2,y-5,W-2*M+4,h,2,2,"F");
+      doc.setFont("helvetica","bold");T((it.a||"?")+"-"+(it.d||"?"),M,y);doc.setFontSize(11);T(pLabel(p,it.i),M+28,y);
+      doc.setFont("helvetica","normal");doc.setFontSize(9);T("Haltestelle "+(p.stop||"?")+"  ·  "+(ART[p.art]||"?")+(isFinite(it.st)?"  ·  "+dur(it.st):""),W-M,y,{align:"right"});
+      if(subl.length){doc.text(subl,M+28,y+5)}doc.setFontSize(10);y+=h+1}
+    else if(it.t==="ende"){ensure(8);doc.setFont("helvetica","bold");T(it.time||"--:--",M,y);T("Zurück an der Schule. Treffzeit "+(g.treffzeit||"?"),M+28,y);y+=8}});
+  const I=checkPlan(g).filter(x=>x.step!=="kontrolle"||x.lvl==="bad");y+=2;ensure(12);
+  doc.setFont("helvetica","bold");doc.setFontSize(11);T("Plan-Check",M,y);y+=5;doc.setFontSize(9.5);
+  if(!I.length){doc.setTextColor(31,138,76);T("Alles in Ordnung.",M,y);doc.setTextColor(21,32,43);y+=6}
+  I.forEach(x=>{const l=doc.splitTextToSize(pdfTxt(x.text),W-2*M-24);ensure(l.length*4.6+1);doc.setFont("helvetica","bold");
+    if(x.lvl==="bad")doc.setTextColor(198,40,40);else doc.setTextColor(180,83,9);T(x.lvl==="bad"?"FEHLER":"PRÜFEN",M,y);doc.setTextColor(21,32,43);doc.setFont("helvetica","normal");doc.text(l,M+22,y);y+=l.length*4.6+1});
+  const box=["Immer zusammenbleiben. Beim Ein- und Aussteigen zählen.","Billett beim ersten Einsteigen abstempeln und immer dabeihaben.","Handy nur für Fahrplan und Lehrperson. Kein Gamen. Anrufe sofort abnehmen.","Bei Problemen sofort die Lehrperson anrufen: "+(g.lehrerTel||"________"),"Notfall: Sanität 144 · Polizei 117 · Notruf 112"];
+  y+=3;ensure(box.length*5+12);doc.setDrawColor(198,40,40);doc.setLineWidth(.6);doc.roundedRect(M-2,y-4,W-2*M+4,box.length*5+8,2,2,"S");doc.setLineWidth(.2);
+  doc.setFont("helvetica","bold");doc.setFontSize(10);T("Wichtig unterwegs",M,y+1);doc.setFont("helvetica","normal");doc.setFontSize(9.5);box.forEach((b,i)=>T("- "+b,M,y+6+i*5));y+=box.length*5+10;
+  ensure(10);doc.setFontSize(9);doc.setTextColor(91,102,112);T("Kontrolliert (Lehrperson): ______________________",M,y+4);doc.setTextColor(21,32,43)}
+function pdfOverview(doc,groups){const W=210,M=15;let y=18;doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text(pdfTxt("ZVV-Reise Klasse "+CONFIG.klasse+" - Übersicht"),M,y);
+  doc.setFontSize(9);doc.setFont("helvetica","normal");doc.text(pdfTxt("Stand "+new Date().toLocaleString("de-CH")),W-M,y,{align:"right"});y+=10;
+  const cols=[["Gruppe",M],["Handy",M+38],["Orte",M+70],["Ab",M+136],["Zurück",M+149],["Check",M+170]];
+  doc.setFont("helvetica","bold");cols.forEach(c=>doc.text(c[0],c[1],y));y+=2;doc.line(M,y,W-M,y);y+=5;doc.setFont("helvetica","normal");
+  groups.forEach(g=>{const L=legsOf(g),A=ampel(checkPlan(g).filter(x=>x.step!=="kontrolle"||x.lvl==="bad"));const orte=doc.splitTextToSize(pdfTxt(g.places.map((p,i)=>pLabel(p,i)).join(", ")||"-"),62);const nm=doc.splitTextToSize(pdfTxt(g.name||"?"),36);const h=Math.max(orte.length,nm.length)*4.6+2;
+    if(y+h>285){doc.addPage();y=18}doc.text(nm,cols[0][1],y);doc.text(pdfTxt(g.phone||"-"),cols[1][1],y);doc.text(orte,cols[2][1],y);doc.text(legDep(L[0])||"-",cols[3][1],y);doc.text((legArr(L[L.length-1])||"-")+(g.treffzeit?"/"+g.treffzeit:""),cols[4][1],y);
+    if(A.cls==="bad")doc.setTextColor(198,40,40);else if(A.cls==="mid")doc.setTextColor(180,83,9);else doc.setTextColor(31,138,76);doc.text(pdfTxt(A.cls==="ok"?"bereit":A.cls==="bad"?A.b+" Fehler":"prüfen"),cols[5][1],y);doc.setTextColor(21,32,43);y+=h;doc.setDrawColor(230,233,230);doc.line(M,y-3,W-M,y-3)})}
+function buildPdf(groups,overview){const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4"});let first=true;
+  if(overview){pdfOverview(doc,groups);first=false}
+  groups.forEach(g=>{if(!first)doc.addPage();first=false;pdfGroup(doc,g)});return doc.output("blob")}
+async function savePdf(groups,overview,name){
+  if(!DL){toast("PDF speichern geht in dieser Ansicht nicht.");return}
+  if(!window.jspdf||!window.jspdf.jsPDF){toast("Der PDF-Baustein ist nicht geladen. Seite neu laden.");return}
+  let blob;try{blob=buildPdf(groups,overview)}catch(e){toast("PDF konnte nicht erstellt werden.");return}
+  try{await DL.save({filename:name.replace(/[^\wäöüÄÖÜ .-]/g,"").trim()+".pdf",data:blob});toast("PDF gespeichert")}
+  catch(e){if(e&&e.code==="declined")return;if(e&&e.code==="rate_limited"){toast("Bitte kurz warten und nochmals versuchen.");return}toast("PDF konnte nicht gespeichert werden.")}}
+
+/* ===== Training: Übungsnetz (erfunden) ===== */
+const NET={lines:[
+  {id:"S1",color:"#d23a2e",stops:["Seedorf","Hafenplatz","Mittelstadt","Lindenhof","Bergdorf"]},
+  {id:"S2",color:"#2563c9",stops:["Waldegg","Mittelstadt","Brunnwil","Flughof"]},
+  {id:"S3",color:"#1c8a4a",stops:["Mühlental","Brunnwil","Schlossberg"]}],
+  pos:{"Seedorf":[60,190],"Hafenplatz":[170,190],"Mittelstadt":[290,190],"Lindenhof":[410,190],"Bergdorf":[520,190],"Waldegg":[290,55],"Brunnwil":[290,320],"Flughof":[290,440],"Mühlental":[110,320],"Schlossberg":[470,320]},
+  lbl:{"Seedorf":[64,170,"middle"],"Hafenplatz":[170,226,"middle"],"Mittelstadt":[304,172,"start"],"Lindenhof":[410,224,"middle"],"Bergdorf":[516,170,"middle"],"Waldegg":[308,63,"start"],"Brunnwil":[306,348,"start"],"Flughof":[308,448,"start"],"Mühlental":[110,302,"middle"],"Schlossberg":[466,302,"middle"]},
+  badge:{"Seedorf":[24,190],"Bergdorf":[556,190],"Waldegg":[290,22],"Flughof":[290,474],"Mühlental":[74,320],"Schlossberg":[506,320]}};
+const linesAt=st=>NET.lines.filter(l=>l.stops.includes(st));
+function dirOf(line,a,b){return line.stops.indexOf(b)>line.stops.indexOf(a)?line.stops[line.stops.length-1]:line.stops[0]}
+function netSvg(){const P=NET.pos;let s=`<svg viewBox="0 0 580 492" class="netsvg" role="img" aria-label="Übungsnetz mit den Linien S1, S2 und S3">`;
+  NET.lines.forEach(l=>{s+=`<polyline points="${l.stops.map(x=>P[x].join(",")).join(" ")}" fill="none" stroke="${l.color}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`});
+  NET.lines.forEach(l=>{[l.stops[0],l.stops[l.stops.length-1]].forEach(e=>{const b=NET.badge[e];s+=`<g transform="translate(${b[0]},${b[1]})"><rect x="-22" y="-14" width="44" height="28" rx="7" fill="${l.color}"/><text x="0" y="6" text-anchor="middle" class="nb">${l.id}</text></g>`})});
+  Object.keys(P).forEach(n=>{const [x,y]=P[n];const tr=linesAt(n).length>1;s+=`<circle cx="${x}" cy="${y}" r="${tr?13:8}" class="${tr?"ns-tr":"ns"}"/>`;const L=NET.lbl[n];s+=`<text x="${L[0]}" y="${L[1]}" text-anchor="${L[2]}" class="lb">${esc(n)}</text>`});
+  return s+`</svg>`}
+function mc(q,ans,opts,expl){let o=[...new Set([ans,...opts])].filter(Boolean);o=[ans,...shuffle(o.filter(x=>x!==ans)).slice(0,3)];return {q,ans,opts:shuffle(o),expl}}
+function netQuestions(){const st=Object.keys(NET.pos),qs=[];let guard=0;const ends=[...new Set(NET.lines.flatMap(l=>[l.stops[0],l.stops[l.stops.length-1]]))];
+  while(qs.length<5&&guard++<300){const a=pick(st),b=pick(st);if(a===b)continue;const common=NET.lines.find(l=>l.stops.includes(a)&&l.stops.includes(b));let q=null;
+    if(common){if(Math.random()<.45)q=mc(`Du fährst von ${a} nach ${b}. Welche Linie nimmst du?`,common.id,NET.lines.map(l=>l.id),`${a} und ${b} liegen beide auf der ${common.id}.`);
+      else{const d=dirOf(common,a,b);q=mc(`Du fährst mit der ${common.id} von ${a} nach ${b}. Welche Richtung steht auf dem Zug?`,"Richtung "+d,ends.map(e=>"Richtung "+e),`Die Richtung ist immer die Endstation. Von ${a} nach ${b} fährt die ${common.id} Richtung ${d}.`)}}
+    else{let t=null,l1=null,l2=null;linesAt(a).forEach(x=>linesAt(b).forEach(y=>{const c=x.stops.find(z=>y.stops.includes(z));if(c&&!t){t=c;l1=x;l2=y}}));if(!t)continue;
+      q=mc(`Von ${a} nach ${b} musst du einmal umsteigen. Wo?`,t,shuffle(st.filter(x=>x!==a&&x!==b)),`Mit der ${l1.id} Richtung ${dirOf(l1,a,t)} bis ${t}. Dort umsteigen in die ${l2.id} Richtung ${dirOf(l2,t,b)}.`)}
+    if(q&&!qs.some(x=>x.q===q.q))qs.push(q)}
+  return qs}
+
+/* ===== Training: Abfahrtstafel (erfunden) ===== */
+const DIRS=[{line:"S1",dest:"Bergdorf",via:"Lindenhof"},{line:"S1",dest:"Seedorf",via:"Hafenplatz"},{line:"S2",dest:"Flughof",via:"Brunnwil"},{line:"S2",dest:"Waldegg",via:""}];
+const EXAMPLE_BOARD={now:540,rows:[
+  {line:"S1",dest:"Bergdorf",via:"Lindenhof",time:544,gleis:3,rem:null},
+  {line:"S2",dest:"Flughof",via:"Brunnwil",time:547,gleis:6,rem:{type:"delay",min:4}},
+  {line:"S1",dest:"Seedorf",via:"Hafenplatz",time:551,gleis:2,rem:null},
+  {line:"S2",dest:"Waldegg",via:"",time:555,gleis:5,rem:{type:"gleis",neu:7}},
+  {line:"S1",dest:"Bergdorf",via:"Lindenhof",time:559,gleis:3,rem:{type:"cancel"}}]};
+function genBoard(){const now=rint(96,180)*5;const gl=shuffle([1,2,3,4,5,6,7,8]);let rows=[];
+  DIRS.forEach((d,i)=>{const iv=pick([15,15,30]);let t=now+rint(1,Math.min(iv,14));while(t<=now+45){rows.push(Object.assign({},d,{time:t,gleis:gl[i],rem:null}));t+=iv}});
+  rows.sort((a,b)=>a.time-b.time);rows=rows.slice(0,7);const idx=shuffle(rows.map((_,i)=>i));
+  rows[idx[0]].rem={type:"delay",min:rint(3,8)};
+  const r2=rows[idx[1]];r2.rem=Math.random()<.5?{type:"cancel"}:{type:"gleis",neu:pick([1,2,3,4,5,6,7,8].filter(g=>g!==r2.gleis))};
+  return {now,rows}}
+const realTime=r=>r.time+(r.rem&&r.rem.type==="delay"?r.rem.min:0);
+const realGleis=r=>r.rem&&r.rem.type==="gleis"?r.rem.neu:r.gleis;
+const isCx=r=>r.rem&&r.rem.type==="cancel";
+const rowLabel=r=>`${fmt(r.time)} ${r.line} nach ${r.dest}`;
+function boardQuestions(B){const R=B.rows,Q=[],ok=R.filter(r=>!isCx(r));
+  const r1=pick(ok);Q.push(mc(`Auf welchem Gleis fährt die ${r1.line} nach ${r1.dest} um ${fmt(r1.time)} ab?`,"Gleis "+realGleis(r1),R.map(r=>"Gleis "+r.gleis).concat(["Gleis "+r1.gleis,"Gleis "+(r1.gleis%8+1)]),
+    r1.rem&&r1.rem.type==="gleis"?`Achtung, Gleisänderung! Der Zug fährt nicht auf Gleis ${r1.gleis}, sondern auf Gleis ${r1.rem.neu}.`:`Das Gleis steht in der Spalte «Gleis».`));
+  const vias=DIRS.filter(d=>d.via&&R.some(r=>r.dest===d.dest&&!isCx(r)));
+  if(vias.length){const d=pick(vias);const firstAny=R.find(r=>r.dest===d.dest);const first=R.find(r=>r.dest===d.dest&&!isCx(r));
+    let ex=`Nach ${d.via} fährt der Zug Richtung ${d.dest} (steht unter «über»).`;if(isCx(firstAny))ex+=` Der Zug um ${fmt(firstAny.time)} fällt aus, also nehmt ihr den nächsten.`;if(first.rem&&first.rem.type==="delay")ex+=` Er hat ${first.rem.min} Min. Verspätung.`;
+    Q.push(mc(`Du willst nach ${d.via}. Wann fährt dein nächster Zug wirklich ab?`,fmt(realTime(first)),R.map(r=>fmt(r.time)).concat([fmt(first.time),fmt(firstAny.time)]),ex))}
+  const dr=R.find(r=>r.rem&&r.rem.type==="delay");if(dr)Q.push(mc(`Der Zug um ${fmt(dr.time)} nach ${dr.dest} hat Verspätung. Wann fährt er ab?`,fmt(realTime(dr)),[fmt(dr.time),fmt(dr.time+dr.rem.min+5),fmt(dr.time+2*dr.rem.min+1),fmt(dr.time-dr.rem.min)],`«+${dr.rem.min}'» heisst ${dr.rem.min} Minuten Verspätung: ${fmt(dr.time)} + ${dr.rem.min} Min. = ${fmt(realTime(dr))}.`));
+  const wr=shuffle(ok.filter(r=>!r.rem))[0];if(wr){const w=wr.time-B.now;Q.push(mc(`Es ist ${fmt(B.now)}. Wie lange wartest du auf die ${wr.line} nach ${wr.dest} um ${fmt(wr.time)}?`,w+" Min.",[w+5,w+10,Math.max(1,w-3),w+2].map(x=>x+" Min."),`${fmt(wr.time)} minus ${fmt(B.now)} = ${w} Minuten.`))}
+  const cr=R.find(isCx);if(cr)Q.push(mc("Welcher Zug fällt aus?",rowLabel(cr),R.filter(r=>r!==cr).map(rowLabel),`Beim Zug um ${fmt(cr.time)} steht «fällt aus». Nehmt den nächsten Zug in die gleiche Richtung.`));
+  return Q}
+function sbbHtml(B,annot){const M=n=>annot?`<span class="mk">${n}</span>`:"";
+  return `<div class="sbbwrap"><table class="sbb"><caption>Mittelstadt · Abfahrt <span>${fmt(B.now)}</span></caption>
+   <thead><tr><th>${M(1)}Abfahrt</th><th>${M(2)}Linie</th><th>${M(3)}Nach</th><th>${M(4)}Gleis</th><th>${M(5)}Hinweis</th></tr></thead>
+   <tbody>${B.rows.map(r=>`<tr class="${isCx(r)?"cx":""}"><td class="tm">${fmt(r.time)}</td><td><span class="ln">${r.line}</span></td><td><span class="ds">${esc(r.dest)}</span>${r.via?`<span class="via">über ${esc(r.via)}</span>`:""}</td>
+     <td class="gl">${r.rem&&r.rem.type==="gleis"?`<s>${r.gleis}</s>${r.rem.neu}`:r.gleis}</td><td class="rm">${!r.rem?"":r.rem.type==="delay"?`+${r.rem.min}'`:r.rem.type==="cancel"?"fällt aus":`Gleisänderung`}</td></tr>`).join("")}</tbody></table></div>`}
+
+/* ===== Training: Verbindungs-Challenge (echter ZVV-Fahrplan) ===== */
+const ZIELE=["Winterthur","Uster","Bülach","Eglisau","Wädenswil","Zürich Flughafen","Dietikon","Affoltern am Albis","Horgen","Meilen","Wetzikon","Effretikon","Thalwil","Dübendorf","Stäfa","Hinwil","Andelfingen","Kloten","Schlieren","Rüti ZH"];
+function newChallenge(prev){let z;do{z=pick(ZIELE)}while(prev&&z===prev.ziel&&ZIELE.length>1);return {ziel:z,von:CONFIG.start,date:nextSchoolDay(),time:fmt(rint(102,126)*5),ans:{dep:"",line:"",pl:"",um:"",arr:""},checked:false,msg:"",done:false}}
+
+/* ===== Zustand ===== */
+let S=load(KEY,{groups:{},current:null});if(!S.groups)S={groups:{},current:null};
+Object.keys(S.groups).forEach(k=>{S.groups[k]=normalize(S.groups[k])});
+if(!S.train||typeof S.train!=="object")S.train={ok:0,total:0};
+let TS=load(TKEY,{groups:{},day:{},orga:{}});["groups","day","orga"].forEach(k=>{if(!TS[k]||typeof TS[k]!=="object")TS[k]={}});
+Object.keys(TS.groups).forEach(k=>{TS.groups[k]=normalize(TS.groups[k])});
+let mode="kids",view="start",step="regeln",ttab="unterricht",trTab="tafel",drafts={},openG={},DL=null;
+const TR={board:null,bq:null,ba:{},nq:null,na:{},aq:null,aa:{},ap:null,ch:null};
+const save=()=>{store(KEY,S);if(mode==="kids"&&view==="group"&&G())queueSend(G())}, tsave=()=>store(TKEY,TS);
+const G=()=>S.groups[S.current];
+/* Lehrerbereich: mit #lehrperson geöffnet (App «Stationen» → Menü «ZVV-Reise»). In diesem Browserfenster geht
+   danach nie ein Plan an Google – auch nicht, wenn die Lehrperson am Beamer eine Gruppe vorzeigt. */
+let TEACHER=location.hash==="#lehrperson";
+function canTeacher(){return TEACHER}
+addEventListener("hashchange",()=>{if(location.hash==="#lehrperson"){TEACHER=true;mode="teacher"}render()});
+if(location.hash==="#lehrperson")mode="teacher";
+
+/* ===== Bindung von Eingaben ===== */
+function setPath(obj,path,val){const t=path.split(".");let cur=obj;
+  for(let i=0;i<t.length-1;i++){let nx=Array.isArray(cur)?(/^\d+$/.test(t[i])?cur[+t[i]]:cur.find(x=>x&&x.id===t[i])):cur[t[i]];
+    if(nx==null){if(Array.isArray(cur))return;nx=cur[t[i]]={}}cur=nx}
+  const k=t[t.length-1];if(Array.isArray(cur)&&!/^\d+$/.test(k))return;cur[k]=val}
+function valOf(el){if(el.type==="checkbox")return el.checked;if(el.dataset.num!==undefined)return Number(el.value);return el.value}
+const isFull=el=>el.type==="checkbox"||el.tagName==="SELECT";
+let liveT;function liveSoon(){clearTimeout(liveT);liveT=setTimeout(live,250)}
+
+/* ===== Rendern ===== */
+const app=$("#app");
+function render(){const y=scrollY,a=document.activeElement,aid=a&&a.id;
+  if(mode==="present"&&canTeacher())renderPresent();
+  else if(mode==="teacher"&&canTeacher())renderTeacher();
+  else{mode="kids";if(view==="training")renderTraining();else if(view==="group"&&G())renderGroup();else renderStart()}
+  if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){try{el.focus({preventScroll:true})}catch(e){}}}
+  scrollTo(0,y);afterRender()}
+function afterRender(){}
+function topbar(){return `<div class="topbar"><span class="brand">ZVV-Reise · Klasse ${esc(CONFIG.klasse)}</span><div class="row">${!canTeacher()?`<a class="btn ghost small" href="./#nmg">‹ Lernportal</a>`:""}${canTeacher()?(mode==="teacher"?`<button class="btn ghost small" data-act="mode" data-v="kids">Zur Schüleransicht</button>`:`<button class="btn ghost small" data-act="mode" data-v="teacher">Lehrerbereich</button>`):""}</div></div>`}
+
+function renderStart(){const ids=Object.keys(S.groups);
+  app.innerHTML=`${topbar()}
+  <section class="hero">
+    <div class="kicker" style="color:var(--board-ink)">Klasse ${esc(CONFIG.klasse)} · Reisetag ohne Begleitung</div>
+    <h1>ZVV-<span>Entdeckungs</span>reise</h1>
+    <p>Eure Gruppe plant den Reisetag selbst: Ihr wählt Orte im ZVV-Gebiet, sucht die Verbindungen und prüft, ob alles aufgeht. Euer Plan kommt automatisch zu eurer Lehrperson.</p>
+    <div class="row"><button class="btn light" data-act="new">Neue Gruppe starten</button>
+    <button class="btn outline" data-act="example">Beispiel ansehen</button></div>
+  </section>
+  <div class="trainlink"><div><h3>Training: Fahrplan lesen</h3><p class="small muted">Abfahrtstafel, ZVV-Fahrplan, Liniennetz und eine Verbindungs-Challenge.</p></div><button class="btn" data-act="training">Zum Training</button></div>
+  <div class="linewrap"><div class="line">${STEPS.map((s,i)=>`<div class="stop"><div class="dot">${i+1}</div><div class="name">${s[1]}</div></div>`).join("")}</div></div>
+  ${ids.length?`<section class="panel"><h3>Gruppen auf diesem Gerät</h3><div class="stack">${ids.map(id=>{const g=S.groups[id];const A=ampel(checkPlan(g));
+    return `<div class="gitem"><div><b>${esc(g.name||"Gruppe ohne Namen")}</b> ${g.example?'<span class="example">BEISPIEL</span>':""}<div class="small muted">${g.places.length?esc(g.places.map((p,i)=>pLabel(p,i)).join(" · ")):"Noch keine Orte"}</div></div>
+    <div class="row"><span class="pill ${A.cls}">${A.text}</span><button class="btn small" data-act="open" data-id="${esc(id)}">Öffnen</button><button class="btn small danger" data-act="del" data-id="${esc(id)}">Löschen</button></div></div>`}).join("")}</div></section>`:""}
+  <p class="small muted" style="margin-top:14px">Euer Plan wird auf diesem Tablet gespeichert. Zur Lehrperson gehen nur Gruppenname, Glückszahlen, Orte und Verbindungen – keine Vornamen und keine Telefonnummern.</p>`}
+
+function boardHtml(g){const st=statusAt(g,nowMin()),A=ampel(checkPlan(g)),nx=st.next;
+  return `<div class="board" aria-label="Abfahrtstafel der Gruppe"><div class="board-top"><div class="board-title">${esc(g.name||"Neue Gruppe")} ${g.example?'<span class="example">BEISPIEL</span>':""}</div><div class="row"><span class="pill ${A.cls}">${A.text}</span><span class="board-clock" data-clock>${nowStr()}</span></div></div>
+  <div class="board-row"><span class="lbl">Orte</span><span class="val ${g.places.length?"":"dim"}">${g.places.length?esc(g.places.map((p,i)=>pLabel(p,i)).join(" › ")):"noch keine gewählt"}</span><span></span></div>
+  <div class="board-row"><span class="lbl">Nächste</span><span class="val ${nx?"":"dim"}">${nx?esc((nx.line?nx.line+" ":"")+"nach "+(nx.to||"?"))+(nx.pl?" · "+esc(nx.pl):""):"keine geplante Abfahrt"}</span><span class="t">${nx?esc(nx.dep):""}</span></div>
+  <div class="board-row"><span class="lbl">Treffzeit</span><span class="val ${g.treffzeit?"":"dim"}">${g.treffzeit?"zurück an der Schule":"noch offen"}</span><span class="t">${esc(g.treffzeit)}</span></div></div>`}
+function stepDone(g,s,I){const has=st=>I.some(x=>x.step===st&&x.lvl==="bad");
+  return {regeln:g.regelnOk,team:!has("team"),orte:g.places.length>0&&!has("orte"),verbindungen:g.places.length>0&&!has("verbindungen"),kontrolle:!I.length,unterwegs:false}[s]}
+function lineHtml(g){const I=checkPlan(g);const idx=STEPS.findIndex(s=>s[0]===step);let lastDone=-1;STEPS.forEach((s,i)=>{if(stepDone(g,s[0],I)&&i===lastDone+1)lastDone=i});
+  const w=lastDone<0?0:(lastDone/(STEPS.length-1))*84;
+  return `<div class="linewrap"><nav class="line" aria-label="Schritte der Planung"><div class="fill" style="width:${w}%"></div>${STEPS.map((s,i)=>{const d=stepDone(g,s[0],I);
+    return `<button class="stop ${d?"done":""} ${i===idx?"active":""}" data-act="step" data-v="${s[0]}" aria-current="${i===idx?"step":"false"}"><span class="dot">${d?"✓":i+1}</span><span class="name">${s[1]}</span></button>`}).join("")}</nav></div>`}
+function renderGroup(){const g=G();
+  app.innerHTML=`${topbar()}<div class="row between" style="margin-bottom:12px"><button class="btn ghost small" data-act="home">← Alle Gruppen</button><span class="small muted" id="sendstat" aria-live="polite">${sendStatusHtml(g)}</span></div>
+  <div id="boardslot">${boardHtml(g)}</div><div id="lineslot">${lineHtml(g)}</div><div id="pane">${PANES[step](g)}</div>`}
+function live(){if(mode!=="kids"||view!=="group"||!G())return;const g=G();
+  const b=$("#boardslot");if(b)b.innerHTML=boardHtml(g);const l=$("#lineslot");if(l)l.innerHTML=lineHtml(g);
+  const lv=$("#live");if(lv&&LIVE[step])lv.innerHTML=LIVE[step](g);updSendStat()}
+function nextBtn(label,to){return `<div class="row" style="justify-content:flex-end"><button class="btn" data-act="step" data-v="${to}">${label} →</button></div>`}
+function issuesHtml(I,filter,withGo){const L=filter?I.filter(x=>filter.includes(x.step)):I;if(!L.length)return "";
+  return `<ul class="issues">${L.map(x=>`<li class="issue ${x.lvl}"><span class="lv">${x.lvl==="bad"?"Fehler":"Prüfen"}</span><span>${esc(x.text)}</span>${withGo&&x.step!==step?`<button class="go" data-act="step" data-v="${x.step}">ändern</button>`:"<span></span>"}</li>`).join("")}</ul>`}
+
+const PANES={},LIVE={};
+PANES.regeln=g=>`<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 1</span><h2>So läuft der Reisetag</h2></div>
+  <ol class="dayflow">
+    <li><span class="t">08:00</span><span>Ihr trefft bis spätestens <b>08:20</b> im Schulhaus ein.</span></li>
+    <li><span class="t">08:20</span><span>Die Lehrperson kontrolliert, ob eure Gruppe vollständig ist und alles dabei hat. Dann schickt sie euch los.</span></li>
+    <li><span class="t">Start</span><span>Beim ersten Einsteigen an der Haltestelle stempelt ihr euer <b>Billett im Entwerter</b> ab.</span></li>
+    <li><span class="t">Tag</span><span>Ihr reist nach eurem Plan. Die Lehrperson ruft euch <b>zweimal</b> an. Ihr meldet euch nur, wenn etwas ist.</span></li>
+    <li><span class="t">${esc(g.treffzeit||"Treffzeit")}</span><span>Ihr seid pünktlich zurück an der Schule.</span></li>
+  </ol>
+  <div class="panel-head"><h3>Unsere Regeln</h3></div>
+  <ol class="rules">${RULES.map(r=>`<li><span><b>${esc(r[0])}</b> ${esc(r[1])}</span></li>`).join("")}</ol>
+  <details class="box"><summary>Was tun, wenn etwas passiert?</summary><dl class="stack">${SOS.map(s=>`<div><dt><b>${esc(s[0])}</b></dt><dd class="small">${esc(s[1])}</dd></div>`).join("")}</dl></details>
+  <label class="check bigcheck ${g.regelnOk?"on":""}"><input type="checkbox" id="regelnOk" data-bind="regelnOk" ${g.regelnOk?"checked":""}>Wir haben die Regeln gelesen und halten uns daran.</label>
+  ${nextBtn("Weiter zum Team","team")}</section>`;
+
+PANES.team=g=>`<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 2</span><h2>Euer Reiseteam</h2><p class="muted">Jedes Kind trägt seine Glückszahl und seinen Vornamen ein. Zur Lehrperson geht nur die Glückszahl, der Vorname bleibt auf diesem Tablet. Die Aufgaben helfen euch unterwegs.</p></div>
+  <label class="f">Gruppenname<span class="hint">Ein Fantasiename, keine Namen von Kindern.</span><input type="text" id="t-name" data-bind="name" maxlength="40" value="${esc(g.name)}" placeholder="z. B. Gruppe Steinbock"></label>
+  <div class="stack"><h3>Mitglieder</h3>
+  ${g.members.map((m,i)=>`<div class="member"><input type="text" class="gzin" id="mg-${i}" aria-label="Glückszahl ${i+1}" inputmode="numeric" pattern="[0-9]*" maxlength="2" data-bind="members.${i}.gz" value="${esc(m.gz)}" placeholder="Nr."><input type="text" id="m-${i}" aria-label="Vorname ${i+1}" data-bind="members.${i}.name" value="${esc(m.name)}" placeholder="Vorname" maxlength="24">
+    <select id="mr-${i}" aria-label="Aufgabe" data-bind="members.${i}.role">${ROLES.map(r=>`<option value="${r[0]}" ${m.role===r[0]?"selected":""}>${esc(r[1])}</option>`).join("")}</select>
+    <button class="iconbtn" data-act="delMember" data-i="${i}" aria-label="Mitglied entfernen">×</button></div>`).join("")}
+  ${g.members.length<6?`<div><button class="btn ghost small" data-act="addMember">+ Mitglied</button></div>`:""}
+  <details class="box small"><summary>Was machen die Aufgaben?</summary><ul class="stack" style="padding-left:1.2em">${ROLES.slice(1).map(r=>`<li><b>${esc(r[1])}</b> ${esc(r[2])}</li>`).join("")}</ul></details></div>
+  <div class="grid2">
+    <label class="f">Nummer Gruppenhandy<span class="hint">Bleibt auf diesem Tablet.</span><input type="tel" id="t-phone" data-bind="phone" value="${esc(g.phone)}" placeholder="07x xxx xx xx"></label>
+    <label class="f">Handynummer Lehrperson<span class="hint">Bleibt auf diesem Tablet.</span><input type="tel" id="t-lt" data-bind="lehrerTel" value="${esc(g.lehrerTel)}" placeholder="sagt euch die Lehrperson"></label>
+    <label class="f">Reisetag<input type="date" id="t-date" data-bind="date" value="${esc(g.date)}" ${CONFIG.reisetag?"readonly":""}></label>
+    <label class="f">Treffzeit zurück an der Schule<input type="time" id="t-treff" data-bind="treffzeit" value="${esc(g.treffzeit)}" ${CONFIG.treffzeit?"readonly":""}></label>
+  </div>
+  <label class="f">Start-Haltestelle bei der Schule<span class="hint">So, wie sie im ZVV-Fahrplan heisst. Bei der Schule gibt es zwei: «${esc(CONFIG.start)}» (Bus 781 und 787) und «${esc(CONFIG.startAlt)}» beim Coop (Bus 61 und 62).</span><input type="text" id="t-start" data-bind="start" list="startstops" value="${esc(g.start)}"><datalist id="startstops"><option value="${esc(CONFIG.start)}"></option><option value="${esc(CONFIG.startAlt)}"></option></datalist></label>
+  <div id="live">${LIVE.team(g)}</div>
+  ${nextBtn("Weiter zu den Orten","orte")}</section>`;
+LIVE.team=g=>issuesHtml(checkPlan(g),["team"])||`<p class="note ok small">Euer Team ist komplett.</p>`;
+
+PANES.orte=g=>`<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 3</span><h2>Wohin wollt ihr?</h2><p class="muted">Wählt 1 bis ${CONFIG.maxOrte} Orte im ZVV-Gebiet. Überlegt bei jedem Ort, was ihr dort macht und wie lange ihr bleibt.</p></div>
+  <div class="note small"><b>Achtung Winter:</b> Draussen höchstens ${CONFIG.maxDraussen} Minuten am Stück. Plant einen <b>Zmittag</b> zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis} ein, am besten an einem warmen Ort. Die Reisezeit zwischen den Orten zählt auch!</div>
+  <details class="box"><summary>Ideen für Orte</summary><div class="ideas">${IDEAS.map(x=>`<div class="idea"><b>${esc(x[0])}</b><span class="small muted">Haltestelle: ${esc(x[1])}</span><span class="small">${esc(x[2])}</span></div>`).join("")}</div><p class="small muted" style="margin-top:8px">Ihr dürft auch andere Orte wählen. Eintritte kosten Geld: vorher mit der Lehrperson klären.</p></details>
+  <div class="stack">${g.places.map((p,i)=>`<div class="place">
+    <div class="place-head"><span class="place-num">Ort ${i+1}</span><button class="btn small danger" data-act="delPlace" data-id="${p.id}">Ort löschen</button></div>
+    <div class="grid2">
+      <label class="f">Name des Ortes<input type="text" id="p-${p.id}-name" data-bind="places.${p.id}.name" value="${esc(p.name)}" placeholder="z. B. Winterthur Altstadt"></label>
+      <label class="f">Haltestelle<span class="hint">Genau wie im ZVV-Fahrplan, z. B. «Winterthur». Kein Restaurant- oder Strassenname.</span><input type="text" id="p-${p.id}-stop" data-bind="places.${p.id}.stop" value="${esc(p.stop)}" placeholder="z. B. Winterthur"></label>
+    </div>
+    <label class="f">Was macht ihr dort?<input type="text" id="p-${p.id}-was" data-bind="places.${p.id}.was" value="${esc(p.was)}" placeholder="z. B. Altstadt anschauen, Bibliothek besuchen"></label>
+    <div class="grid2">
+      <div class="f">Drinnen oder draussen?
+        <div class="segctl" role="group" aria-label="Drinnen oder draussen">${["drinnen","beides","draussen"].map(a=>`<button type="button" aria-pressed="${p.art===a}" data-act="setArt" data-id="${p.id}" data-v="${a}">${a}</button>`).join("")}</div></div>
+      <label class="f">Wie lange wollt ihr bleiben?<select id="p-${p.id}-bl" data-bind="places.${p.id}.bleiben" data-num>${[20,30,45,60,75,90,120,150,180,210,240].map(v=>`<option value="${v}" ${+p.bleiben===v?"selected":""}>${dur(v)}</option>`).join("")}</select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="p-${p.id}-mt" data-bind="places.${p.id}.mittag" ${p.mittag?"checked":""}>Hier essen wir Zmittag</label>
+    ${p.mittag?`<label class="f">Wo esst ihr?<input type="text" id="p-${p.id}-mw" data-bind="places.${p.id}.mittagWo" value="${esc(p.mittagWo)}" placeholder="z. B. im Bahnhof, eigener Lunch an einem warmen Ort"></label>`:""}
+  </div>`).join("")}</div>
+  ${g.places.length<CONFIG.maxOrte?`<div><button class="btn ghost" data-act="addPlace">+ ${g.places.length?"Weiteren Ort":"Ersten Ort"} hinzufügen</button></div>`:""}
+  <div id="live">${LIVE.orte(g)}</div>
+  ${nextBtn("Weiter zu den Fahrten","verbindungen")}</section>`;
+LIVE.orte=g=>issuesHtml(checkPlan(g),["orte"])||(g.places.length?`<p class="note ok small">Eure Orte sind bereit.</p>`:"");
+
+function draftFor(g,l){if(!drafts[l.key]){const last=l.segs[l.segs.length-1];drafts[l.key]={dep:"",line:"",from:last?last.to:l.fromStop,to:"",arr:"",pl:""}}return drafts[l.key]}
+function umHtml(s,nx){const gap=mins(nx.dep)-mins(s.arr);if(!isFinite(gap))return "";const c=gap<0?"bad":gap<CONFIG.minUmsteigen?"mid":"";
+  return `<div class="um ${c}">Umsteigen: ${gap<0?"Der Anschluss ist schon weg!":dauer(gap)+" Zeit"}${c==="mid"?" (knapp)":""}</div>`}
+function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.key;
+  const intro=i===0?`Ihr könnt frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`:(sug?`Ihr kommt um ${esc(uhr(legArr(L[i-1])))} an und wollt ${dauer(+g.places[i-1].bleiben)} bleiben. Sucht eine Verbindung ab etwa <b>${uhr(sug)}</b>.`:"Tragt zuerst die Fahrt davor ein.");
+  let stay="";if(l.place&&legArr(l)&&legDep(L[i+1])){const st=mins(legDep(L[i+1]))-mins(legArr(l));stay=`<div class="stay"><b>${esc(l.toName)}</b><span>${esc(legArr(l))}–${esc(legDep(L[i+1]))}</span><span class="tag">${st>=0?dur(st):"?"}</span>${l.place.art?`<span class="tag">${ART[l.place.art]}</span>`:""}${l.place.mittag?'<span class="tag">Zmittag</span>':""}</div>`}
+  return `<div class="leg ${l.segs.length?"complete":""}">
+   <div class="leg-title"><span class="n">${l.place?"Fahrt "+(i+1):"Rückfahrt"}</span><h3>${esc(l.fromName)} → ${esc(l.toName)}</h3></div>
+   <p class="small">${intro}</p>
+   ${(l.toStop&&l.fromStop)?`<div><a class="btn ghost small" href="${esc(zvvUrl(l.fromStop,l.toStop,g.date,sug))}" target="_blank" rel="noopener">Verbindungen im ZVV-Fahrplan anzeigen ↗</a></div>`:`<p class="note mid small">Für die Suche fehlt die Haltestelle. Tragt sie unter «Orte» ein.</p>`}
+   <div class="segs">${l.segs.map((s,j)=>`<div class="segrow"><span class="t">${esc(s.dep)}</span><span class="mid">${s.line?`<span class="line-badge">${esc(s.line)}</span>`:""}${esc(s.from)} → ${esc(s.to)}<span class="small muted"> · an ${esc(s.arr)}${s.pl?" · "+esc(s.pl):""}</span></span><button class="iconbtn" data-act="delSeg" data-leg="${k}" data-id="${esc(s.id)}" aria-label="Fahrt löschen">×</button></div>${l.segs[j+1]?umHtml(s,l.segs[j+1]):""}`).join("")||`<p class="small muted">Noch keine Fahrt eingetragen.</p>`}</div>
+   <div class="segform" aria-label="Fahrt eintragen">
+     <label class="f">Ab<input type="time" id="d-${k}-dep" data-draft="${k}.dep" value="${esc(d.dep)}"></label>
+     <label class="f">Linie<input type="text" id="d-${k}-line" data-draft="${k}.line" value="${esc(d.line)}" placeholder="S8, Tram 10…"></label>
+     <label class="f">Von<input type="text" id="d-${k}-from" data-draft="${k}.from" value="${esc(d.from)}"></label>
+     <label class="f">Nach<input type="text" id="d-${k}-to" data-draft="${k}.to" value="${esc(d.to)}" placeholder="${esc(l.toStop||"")}"></label>
+     <label class="f">An<input type="time" id="d-${k}-arr" data-draft="${k}.arr" value="${esc(d.arr)}"></label>
+     <label class="f">Gleis/Kante<input type="text" id="d-${k}-pl" data-draft="${k}.pl" value="${esc(d.pl)}" placeholder="Gleis 3"></label>
+   </div>
+   <p class="small" id="msg-${k}" style="color:var(--bad)"></p>
+   <div><button class="btn small" data-act="addSeg" data-leg="${k}">Fahrt eintragen</button></div>
+  </div>${stay}`}
+PANES.verbindungen=g=>{const L=legsOf(g);
+  return `<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 4</span><h2>Eure Fahrten</h2></div>
+  <ol class="dayflow steps small">
+    <li><span class="t">1</span><span>Tippt auf <b>«Verbindungen im ZVV-Fahrplan anzeigen»</b>. Start, Ziel, Datum und Zeit sind schon ausgefüllt.</span></li>
+    <li><span class="t">2</span><span>Prüft oben im ZVV-Fahrplan, ob bei «Von» und «Nach» die richtigen Haltestellen stehen. Wenn nicht, ändert sie dort.</span></li>
+    <li><span class="t">3</span><span>Wählt eine Verbindung und tragt <b>jede Fahrt einzeln</b> ein. Wer umsteigt, braucht zwei oder mehr Zeilen.</span></li>
+  </ol>
+  ${g.places.length?L.map((l,i)=>legHtml(g,L,i)).join(""):`<p class="note mid">Wählt zuerst eure Orte.</p><div><button class="btn" data-act="step" data-v="orte">Zu den Orten</button></div>`}
+  <div id="live">${LIVE.verbindungen(g)}</div>
+  ${nextBtn("Weiter zur Kontrolle","kontrolle")}</section>`};
+LIVE.verbindungen=g=>issuesHtml(checkPlan(g),["verbindungen"])||(g.places.length?`<p class="note ok small">Alle Fahrten gehen auf.</p>`:"");
+
+function tlHtml(g,hl){return `<ol class="tl">${timeline(g).map(it=>{
+  if(it.t==="start")return `<li class="tl-row tl-stop"><span class="tl-t">${esc(it.time||"--:--")}</span><span class="tl-d"></span><div><b>Start: ${esc(g.start)}</b><div class="small muted">Billett beim Einsteigen abstempeln!</div></div></li>`;
+  if(it.t==="fahrt"){const s=it.s;return `<li class="tl-row ${hl==="seg:"+s.id?"tl-now":""}"><span class="tl-t">${esc(s.dep)}</span><span class="tl-d"></span><div>${s.line?`<span class="line-badge">${esc(s.line)}</span>`:""}${esc(s.from)} → ${esc(s.to)} <span class="small muted">an ${esc(s.arr)}${s.pl?" · "+esc(s.pl):""}</span></div></li>`}
+  if(it.t==="um"){const c=it.gap<0?"bad":it.gap<CONFIG.minUmsteigen?"mid":"";return `<li class="tl-row tl-um ${c}"><span class="tl-t"></span><span class="tl-d"></span><div>Umsteigen: ${isFinite(it.gap)?(it.gap<0?"Der Anschluss ist schon weg!":dauer(it.gap)+" Zeit"):"?"}</div></li>`}
+  if(it.t==="fehlt")return `<li class="tl-row tl-fehlt"><span class="tl-t"></span><span class="tl-d"></span><div>Verbindung nach ${esc(it.name)} fehlt</div></li>`;
+  if(it.t==="ort"){const p=it.p;return `<li class="tl-row tl-ort ${hl==="ort:"+p.id?"tl-now":""}"><span class="tl-t">${esc(it.a||"?")}</span><span class="tl-d"></span><div><b>${esc(pLabel(p,it.i))}</b> ${p.art?`<span class="tag">${ART[p.art]}</span>`:""} ${p.mittag?'<span class="tag">Zmittag</span>':""}<div class="small">${esc(it.a||"?")}–${esc(it.d||"?")}${isFinite(it.st)?" · "+dur(it.st):""}</div>${p.was?`<div class="small muted">${esc(p.was)}</div>`:""}${p.mittag&&p.mittagWo?`<div class="small muted">Zmittag: ${esc(p.mittagWo)}</div>`:""}</div></li>`}
+  if(it.t==="ende")return `<li class="tl-row tl-stop ${hl==="ende"?"tl-now":""}"><span class="tl-t">${esc(it.time||"--:--")}</span><span class="tl-d"></span><div><b>Zurück an der Schule</b><div class="small muted">Treffzeit ${esc(g.treffzeit||"?")}</div></div></li>`;
+  return ""}).join("")}</ol>`}
+PANES.kontrolle=g=>{const A=ampel(checkPlan(g));
+  return `<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 5</span><h2>Plan-Check</h2></div>
+  <p class="note small"><b>Fertig?</b> Behebt alle Fehler. Euer Plan kommt automatisch zu eurer Lehrperson.</p>
+  <div id="live">${LIVE.kontrolle(g)}</div>
+  <div class="grid2">
+    <div class="stack"><h3>Packliste</h3><div class="checks">${PACK.map((x,i)=>`<label class="check"><input type="checkbox" id="pk-${i}" data-bind="pack.${i}" ${g.pack[i]?"checked":""}>${esc(x)}</label>`).join("")}</div></div>
+    <div class="stack"><h3>ZVV-Gebiet</h3><p class="small muted">Euer Billett gilt nur im ZVV-Gebiet. In der ZVV-Ortsliste hat jeder Ort eine Tarifzone. Steht dort «Nicht im ZVV-Tarifgebiet», dürft ihr nicht hin.</p>
+      <div><a class="btn ghost small" href="${ZVV_ORTE}" target="_blank" rel="noopener">ZVV-Ortsliste mit Tarifzonen ↗</a></div>
+      <label class="check"><input type="checkbox" id="zvvOk" data-bind="zvvOk" ${g.zvvOk?"checked":""}>Alle Orte liegen im ZVV-Gebiet.</label></div>
+  </div>
+  <div class="stack"><h3>Euer Tagesplan</h3>${tlHtml(g)}</div>
+  <div class="stack"><h3>Euer Plan bei der Lehrperson</h3>
+    <p class="small">Euer Plan geht automatisch an eure Lehrperson. Sie kontrolliert ihn und druckt ihn aus. Wenn ihr etwas ändert, bekommt sie die neue Fassung auch automatisch.</p>
+    <p class="note small" id="sendstat2" aria-live="polite">${sendStatusHtml(g,true)}</p>
+    ${A.b?`<p class="small muted">Euer Plan hat noch Fehler. Die Lehrperson sieht sie auch und kann euch helfen.</p>`:""}
+    <p class="small muted">Zur Lehrperson gehen Gruppenname, Glückszahlen, Orte und Verbindungen. Vornamen und Telefonnummern bleiben auf diesem Tablet.</p>
+  </div>
+  ${nextBtn("Zur Ansicht für unterwegs","unterwegs")}</section>`};
+LIVE.kontrolle=g=>{const I=checkPlan(g),A=ampel(I);return `<div class="stack"><div class="row"><span class="pill ${A.cls}">${A.text}</span><span class="small muted">${A.cls==="ok"?"Alles geprüft. Ihr seid startklar.":"Behebt zuerst die Fehler. «Prüfen» heisst: Schaut es euch nochmals an."}</span></div>${issuesHtml(I,null,true)}</div>`};
+
+function nowHtml(g){const t=nowMin(),st=statusAt(g,t),nx=st.next;const left=nx?mins(nx.dep)-t:NaN;const tz=g.treffzeit?mins(g.treffzeit)-t:NaN;
+  return `<div class="nowbox"><span class="lbl">Jetzt laut Plan · ${nowStr()}</span><span class="txt">${esc(st.text)}</span>
+   ${nx?`<span class="lbl" style="margin-top:8px">Nächste Abfahrt</span><span class="big">${esc(nx.dep)} · ${esc(nx.line||"")}</span><span class="txt">nach ${esc(nx.to)}${nx.pl?" · "+esc(nx.pl):""}${isFinite(left)&&left>=0?` · in ${dur(left)}`:""}</span>`:""}
+   ${isFinite(tz)?`<span class="lbl" style="margin-top:8px">Treffzeit ${esc(g.treffzeit)}</span><span class="txt">${tz>=0?"noch "+dur(tz):"vorbei"}</span>`:""}</div>`}
+PANES.unterwegs=g=>`<section class="panel">
+  <div class="panel-head"><span class="kicker">Schritt 6 · am Reisetag</span><h2>Unterwegs</h2><p class="small muted">So sieht euer Reisetag aus. Am Reisetag habt ihr den ausgedruckten Plan dabei.</p></div>
+  <div id="nowslot">${nowHtml(g)}</div>
+  <div class="note small"><b>Denkt daran:</b> Billett abgestempelt? Alle da? Handy laut, kein Gamen.</div>
+  <div class="sos"><h3>Problem? So geht ihr vor</h3>
+    <p>Lehrperson anrufen: <span class="num">${esc(g.lehrerTel||"Nummer fehlt")}</span></p>
+    <dl>${SOS.map(s=>`<div><dt>${esc(s[0])}</dt><dd class="small">${esc(s[1])}</dd></div>`).join("")}</dl></div>
+  <div class="stack"><h3>Euer Tagesplan</h3><div id="tlslot">${tlHtml(g,statusAt(g,nowMin()).where)}</div></div></section>`;
+
+/* ===== Training ===== */
+const TRTABS=[["tafel","Abfahrtstafel"],["app","ZVV-Fahrplan lesen"],["netz","Liniennetz"],["challenge","Verbindungs-Challenge"]];
+function quizHtml(qs,answers,prefix){const done=Object.keys(answers).length,right=qs.filter((q,i)=>answers[i]===q.ans).length;
+  return `<div class="row between"><h3>Fragen</h3><span class="score">${right} / ${qs.length}</span></div>
+  ${qs.map((q,i)=>{const a=answers[i];return `<div class="q"><b>${i+1}. ${esc(q.q)}</b><div class="opts">${q.opts.map((o,j)=>{const cls=a===undefined?"":o===q.ans?"right":o===a?"wrong":"";
+    return `<button class="opt ${cls}" data-act="trAns" data-set="${prefix}" data-q="${i}" data-o="${j}" ${a!==undefined?"disabled":""}>${esc(o)}</button>`}).join("")}</div>
+    ${a!==undefined?`<p class="expl"><b>${a===q.ans?"Richtig!":"Nicht ganz."}</b> ${esc(q.expl)}</p>`:""}</div>`}).join("")}
+  ${done===qs.length?`<p class="note ${right===qs.length?"ok":"mid"}"><b>${right} von ${qs.length} richtig.</b> ${right===qs.length?"Super! Probiert eine neue Runde.":"Schaut die Erklärungen an und probiert eine neue Runde."}</p>`:""}`}
+function boardExplainHtml(){return `  ${sbbHtml(EXAMPLE_BOARD,true)}
+  <ul class="legend">
+    <li><span class="mk">1</span><span><b>Abfahrt:</b> Um diese Zeit fährt der Zug laut Fahrplan ab.</span></li>
+    <li><span class="mk">2</span><span><b>Linie:</b> S1, S2 … sind S-Bahnen. IR und IC sind schnelle Züge. Euer ZVV-Billett gilt im ZVV-Gebiet in allen Zügen.</span></li>
+    <li><span class="mk">3</span><span><b>Nach:</b> Die Endstation ist die Richtung des Zuges. «über» nennt wichtige Halte unterwegs. Steigt nur ein, wenn euer Ziel auf dieser Strecke liegt.</span></li>
+    <li><span class="mk">4</span><span><b>Gleis:</b> Hier fährt der Zug ab. Beim Bus heisst das «Kante».</span></li>
+    <li><span class="mk">5</span><span><b>Hinweis:</b> «+4'» heisst 4 Minuten Verspätung. «Gleisänderung»: Der Zug fährt auf einem anderen Gleis. «fällt aus»: Dieser Zug fährt nicht, nehmt den nächsten.</span></li>
+  </ul>
+  <p class="note small">Am Gleis selbst gibt es eine kleine Anzeige. Prüft dort nochmals: Stimmen Linie und Richtung?</p>`}
+function appExplainHtml(){return `  <ol class="dayflow steps">
+    <li><span class="t">1</span><span>Bei <b>«Von»</b> die Start-Haltestelle eingeben, z. B. «${esc(CONFIG.start)}». Aus der Liste den richtigen Eintrag antippen.</span></li>
+    <li><span class="t">2</span><span>Bei <b>«Nach»</b> das Ziel eingeben. Achtung: Wählt eine Haltestelle, kein Restaurant und keine Adresse.</span></li>
+    <li><span class="t">3</span><span><b>Datum und Zeit</b> einstellen: Wann wollt ihr losfahren? Auf der ZVV-Webseite sind sie versteckt. Tippt rechts neben «Von» und «Nach» auf den Knopf mit den Strichen. Lasst den Schalter auf <b>«Ab»</b>: Dann zeigt der Fahrplan Verbindungen ab dieser Zeit.</span></li>
+    <li><span class="t">4</span><span>Die Liste zeigt mehrere Verbindungen. Lest Abfahrt, Ankunft, Dauer und die Linien.</span></li>
+    <li><span class="t">5</span><span>Tippt eine Verbindung an. Jetzt seht ihr jede Fahrt mit Gleis oder Kante und wo ihr umsteigt.</span></li>
+  </ol>
+  <div class="stack"><h3>So sieht eine Verbindung aus <span class="tag">Beispiel im Übungsnetz</span></h3>
+  <div class="conn" aria-label="Beispiel einer Verbindung">
+    <div class="times"><span class="mk">1</span>09:12 <span class="bar"></span> 09:31 <span class="mk">2</span><span class="small muted">19 min</span></div>
+    <div class="row"><span class="mk">3</span><span class="chip" style="background:${NET.lines[0].color}">S1</span><span class="muted">›</span><span class="chip" style="background:${NET.lines[1].color}">S2</span><span class="small muted">1× umsteigen</span></div>
+    <div class="small"><span class="mk">4</span>ab Hafenplatz, Gleis 1</div>
+  </div>
+  <p class="small"><b>Nach dem Antippen</b> <span class="mk">5</span></p>
+  <ul class="cdet">
+    <li><span class="t">09:12</span><span>Hafenplatz, Gleis 1 · <b>S1</b> Richtung Bergdorf</span></li>
+    <li><span class="t">09:18</span><span>an Mittelstadt, Gleis 3</span></li>
+    <li><span class="t"></span><span class="walk">Umsteigen: 3 Min. Fussweg, 6 Min. Zeit</span></li>
+    <li><span class="t">09:24</span><span>Mittelstadt, Gleis 6 · <b>S2</b> Richtung Flughof</span></li>
+    <li><span class="t">09:31</span><span>an Brunnwil, Gleis 2</span></li>
+  </ul></div>
+  <ul class="legend">
+    <li><span class="mk">1</span><span>Abfahrt und Ankunft</span></li>
+    <li><span class="mk">2</span><span>Reisezeit</span></li>
+    <li><span class="mk">3</span><span>Linien in der Reihenfolge, wie ihr sie braucht</span></li>
+    <li><span class="mk">4</span><span>Wo es losgeht: Haltestelle und Gleis oder Kante</span></li>
+    <li><span class="mk">5</span><span>Die Details: jede Fahrt mit Richtung, Gleis und Umsteigeort. Diese Zeilen tragt ihr später in euren Reiseplan ein.</span></li>
+  </ul>
+`}
+function netExplainHtml(){return `  <div class="netbox">${netSvg()}</div>
+  <ul class="legend">
+    <li><span class="mk">1</span><span>Jede <b>Linie</b> hat eine Farbe und eine Nummer (S1, S2, S3).</span></li>
+    <li><span class="mk">2</span><span>Ein <b>Punkt</b> ist eine Haltestelle. Ein <b>grosser Kreis</b> heisst: Hier treffen sich Linien, hier könnt ihr umsteigen.</span></li>
+    <li><span class="mk">3</span><span>Jede Linie fährt in <b>beide Richtungen</b>. Die Richtung heisst wie die <b>Endstation</b>, z. B. «S1 Richtung Bergdorf».</span></li>
+  </ul>
+`}
+const TRP={};
+TRP.tafel=()=>{if(!TR.board){TR.board=genBoard();TR.bq=boardQuestions(TR.board);TR.ba={}}
+  return `<section class="panel"><div class="panel-head"><span class="kicker">Teil 1</span><h2>Die Abfahrtstafel lesen</h2><p class="muted">Im Bahnhof hängen grosse Tafeln mit allen Abfahrten. Diese Übungstafel zeigt den erfundenen Bahnhof «Mittelstadt».</p></div>
+  ${boardExplainHtml()}</section>
+  <section class="panel"><div class="panel-head"><span class="kicker">Übung</span><h2>Jetzt ihr: Neue Tafel</h2><p class="small muted">Jede Runde gibt es eine neue Tafel mit erfundenen Zeiten.</p></div>
+  ${sbbHtml(TR.board,false)}
+  ${quizHtml(TR.bq,TR.ba,"b")}
+  <div><button class="btn" data-act="trNewBoard">Neue Tafel</button></div></section>`};
+function appQuestions(){return [
+  mc("Um wie viel Uhr fahrt ihr in Hafenplatz ab?","09:12",["09:18","09:24","09:31"],"Die erste Zeit in der Verbindung ist die Abfahrt: 09:12."),
+  mc("Auf welchem Gleis steigt ihr in Hafenplatz ein?","Gleis 1",["Gleis 2","Gleis 3","Gleis 6"],"In den Details steht: Hafenplatz, Gleis 1."),
+  mc("Wo steigt ihr um?","Mittelstadt",["Hafenplatz","Bergdorf","Brunnwil"],"Ihr fahrt mit der S1 bis Mittelstadt. Dort steigt ihr in die S2 um."),
+  mc("Wie viele Minuten habt ihr zum Umsteigen?","6 Min.",["3 Min.","7 Min.","12 Min."],"Ankunft 09:18, Weiterfahrt 09:24: Das sind 6 Minuten. Davon braucht ihr 3 Minuten für den Fussweg."),
+  mc("Auf welchem Gleis fährt die S2 in Mittelstadt ab?","Gleis 6",["Gleis 3","Gleis 1","Gleis 2"],"Ihr kommt auf Gleis 3 an und müsst zu Gleis 6 wechseln."),
+  mc("Was steht vorne auf der S2, in die ihr einsteigt?","Richtung Flughof",["Richtung Brunnwil","Richtung Waldegg","Richtung Bergdorf"],"Auf dem Zug steht immer die Endstation: Flughof. Brunnwil ist euer Ziel, aber nicht die Endstation."),
+  mc("Wie lange dauert die ganze Reise?","19 Min.",["6 Min.","12 Min.","31 Min."],"Von 09:12 bis 09:31 sind es 19 Minuten.")]}
+function newAppTask(){return {von:CONFIG.start,ziel:"Zürich HB",date:nextSchoolDay(),time:"09:00",ans:{dep:"",line:"",pl:"",um:"",arr:""},msg:"",ok:false}}
+TRP.app=()=>{if(!TR.aq){TR.aq=appQuestions();TR.aa={}}if(!TR.ap)TR.ap=newAppTask();const t=TR.ap,a=t.ans;return `<section class="panel"><div class="panel-head"><span class="kicker">Teil 2</span><h2>Den ZVV-Fahrplan lesen</h2><p class="muted">So sucht ihr eine Verbindung im ZVV-Fahrplan (Webseite oder App).</p></div>
+  ${appExplainHtml()}
+  </section>
+  <section class="panel"><div class="panel-head"><span class="kicker">Übung 1</span><h2>Fragen zur Beispielverbindung</h2><p class="small muted">Schaut euch die Verbindung oben genau an und beantwortet die Fragen.</p></div>
+  ${quizHtml(TR.aq,TR.aa,"a")}
+  <div><button class="btn ghost" data-act="trNewApp">Nochmals versuchen</button></div></section>
+  <section class="panel"><div class="panel-head"><span class="kicker">Übung 2</span><h2>Auftrag am Tablet</h2><p class="small muted">Jetzt im echten ZVV-Fahrplan. Tippt Von, Nach, Datum und Zeit selbst ein. Datum und Zeit findet ihr hinter dem Knopf mit den Strichen, der Schalter bleibt auf «Ab». Dann tippt ihr die erste Verbindung an und tragt sie hier ein.</p></div>
+  <div class="task"><span class="lbl">Euer Auftrag</span><span class="big">${esc(t.von)} → ${esc(t.ziel)}</span><span>${esc(fmtDate(t.date))}: Ihr wollt frühestens um <b>${esc(t.time)} Uhr</b> losfahren.</span><span class="small">Nehmt die erste Verbindung, die der ZVV-Fahrplan ab dieser Zeit anzeigt.</span></div>
+  <div><a class="btn ghost" href="${ZVV_FAHRPLAN}" target="_blank" rel="noopener">ZVV-Fahrplan öffnen ↗</a></div>
+  <div class="segform">
+    <label class="f">Abfahrt<input type="time" id="ap-dep" data-ap="dep" value="${esc(a.dep)}"></label>
+    <label class="f">Erste Linie<input type="text" id="ap-line" data-ap="line" value="${esc(a.line)}" placeholder="z. B. Tram 11"></label>
+    <label class="f">Gleis/Kante<input type="text" id="ap-pl" data-ap="pl" value="${esc(a.pl)}" placeholder="z. B. Kante A"></label>
+    <label class="f">Umsteigen in<input type="text" id="ap-um" data-ap="um" value="${esc(a.um)}" placeholder="Ort oder «direkt»"></label>
+    <label class="f">Ankunft<input type="time" id="ap-arr" data-ap="arr" value="${esc(a.arr)}"></label>
+  </div>
+  ${t.msg?`<p class="note ${t.ok?"":"bad"} small">${t.msg}</p>`:""}
+  ${t.ok?`<div class="stack"><p><b>Jetzt vergleichen:</b> Öffnet die gleiche Suche und tippt die erste Verbindung an. Stimmen Abfahrt, Linie, Gleis, Umsteigeort und Ankunft?</p>
+    <div class="row"><a class="btn ghost" href="${esc(zvvUrl(t.von,t.ziel,t.date,t.time))}" target="_blank" rel="noopener">Vergleich im ZVV-Fahrplan ↗</a><button class="btn ghost" data-act="apReset">Nochmals von vorne</button></div></div>`
+   :`<div><button class="btn" data-act="apCheck">Eingaben prüfen</button></div>`}
+  <p class="small muted">Weiter geht es mit der Verbindungs-Challenge: Dort bekommt ihr zufällige Ziele.</p></section>`};
+TRP.netz=()=>{if(!TR.nq){TR.nq=netQuestions();TR.na={}}
+  return `<section class="panel"><div class="panel-head"><span class="kicker">Teil 3</span><h2>Das Liniennetz verstehen</h2><p class="muted">Auf dem echten ZVV-Plan sieht es genauso aus, nur mit viel mehr Linien. Das hier ist ein erfundenes Übungsnetz.</p></div>
+  ${netExplainHtml()}
+  ${quizHtml(TR.nq,TR.na,"n")}
+  <div><button class="btn" data-act="trNewNet">Neue Fragen</button></div></section>`};
+TRP.challenge=()=>{if(!TR.ch)TR.ch=newChallenge();const c=TR.ch,a=c.ans,sc=S.train;
+  return `<section class="panel"><div class="panel-head"><span class="kicker">Teil 4</span><h2>Verbindungs-Challenge</h2><p class="muted">Sucht die Verbindung selbst im echten ZVV-Fahrplan. Tippt Von, Nach, Datum und Zeit selbst ein. Datum und Zeit findet ihr hinter dem Knopf mit den Strichen, der Schalter bleibt auf «Ab». Dann tragt ihr eure Lösung hier ein und vergleicht sie selbst.</p></div>
+  <div class="task"><span class="lbl">Euer Auftrag</span><span class="big">${esc(c.von)} → ${esc(c.ziel)}</span><span>${esc(fmtDate(c.date))}: Ihr wollt frühestens um <b>${esc(c.time)} Uhr</b> losfahren.</span><span class="small">Nehmt die erste Verbindung, die der ZVV-Fahrplan ab dieser Zeit anzeigt.</span></div>
+  <div class="row"><a class="btn ghost" href="${ZVV_FAHRPLAN}" target="_blank" rel="noopener">ZVV-Fahrplan öffnen ↗</a><span class="small muted">Selbst verglichen: <b>${sc.ok}</b> von ${sc.total} richtig</span></div>
+  <div class="segform">
+    <label class="f">Abfahrt<input type="time" id="ch-dep" data-ch="dep" value="${esc(a.dep)}"></label>
+    <label class="f">Erste Linie<input type="text" id="ch-line" data-ch="line" value="${esc(a.line)}" placeholder="z. B. Tram 10"></label>
+    <label class="f">Gleis/Kante<input type="text" id="ch-pl" data-ch="pl" value="${esc(a.pl)}" placeholder="z. B. Kante B"></label>
+    <label class="f">Wie oft umsteigen?<select id="ch-um" data-ch="um">${["","0","1","2","3 oder mehr"].map(v=>`<option value="${v}" ${a.um===v?"selected":""}>${v===""?"wählen":v}</option>`).join("")}</select></label>
+    <label class="f">Ankunft<input type="time" id="ch-arr" data-ch="arr" value="${esc(a.arr)}"></label>
+  </div>
+  ${c.msg?`<p class="note ${c.done?(c.selfOk?"ok":"mid"):c.checked?"":"bad"} small">${c.msg}</p>`:""}
+  ${!c.checked?`<div><button class="btn" data-act="chCheck">Eingaben prüfen</button></div>`:
+   (!c.done?`<div class="stack"><p><b>Jetzt vergleichen:</b> Öffnet die gleiche Suche im ZVV-Fahrplan und tippt die erste Verbindung an. Stimmen Abfahrt, erste Linie, Gleis oder Kante, Umsteigen und Ankunft?</p>
+    <div><a class="btn ghost" href="${esc(zvvUrl(c.von,c.ziel,c.date,c.time))}" target="_blank" rel="noopener">Vergleich im ZVV-Fahrplan ↗</a></div>
+    <div class="row"><button class="btn" data-act="chSelf" data-v="1">Stimmt alles</button><button class="btn ghost" data-act="chSelf" data-v="0">Stimmt nicht ganz</button></div></div>`
+   :`<div class="row"><button class="btn" data-act="chNew">Neues Ziel</button></div>`)}
+  </section>`};
+function renderTraining(){app.innerHTML=`${topbar()}<div class="row between" style="margin-bottom:12px"><button class="btn ghost small" data-act="home">← Zur Startseite</button><span class="small muted">Training: Fahrplan lesen</span></div>
+  <section class="hero"><div class="kicker" style="color:var(--board-ink)">Training</div><h1>Fahrplan <span>lesen</span></h1><p>Bevor ihr plant, übt ihr: Wie lese ich eine Abfahrtstafel? Wie finde ich eine Verbindung? In welche Richtung muss ich einsteigen?</p></section>
+  <nav class="tabs" aria-label="Training">${TRTABS.map(t=>`<button data-act="trTab" data-v="${t[0]}" aria-pressed="${trTab===t[0]}">${t[1]}</button>`).join("")}</nav>
+  <div id="trpane">${TRP[trTab]()}</div>`}
+
+/* ===== Lehrerbereich ===== */
+const ZVV_PLAENE="https://www.zvv.ch/de/fahrplan-und-informationen/liniennetzplaene.html";
+const ZVV_NETZ="https://www.zvv.ch/content/dam/fahrgastinfo/netzpl%C3%A4ne/zvv-verbund.pdf";
+const ZVV_STADT="https://www.zvv.ch/content/dam/fahrgastinfo/netzpl%C3%A4ne/stadt-zuerich.pdf";
+const ZVV_ZONEN="https://www.zvv.ch/content/dam/fahrgastinfo/zonen/zvv-tarifzonen.pdf";
+const TTABS=[["unterricht","Unterricht"],["tag","Reisetag"],["orga","Organisation"]];
+const ORGA=[
+  ["Vorher","Schulleitung informieren und Einverständnis für die Reise ohne Begleitung einholen."],
+  ["Vorher","Eltern schriftlich informieren (Escola): Datum, Ablauf, Treffzeiten, Reise in Gruppen ohne Begleitung, deine Nummer."],
+  ["Vorher","Billette besorgen: eines pro Kind und Reserve. Gültigkeit für das ganze ZVV-Gebiet prüfen."],
+  ["Vorher","ZVV-Netzplan für Lektion 2 am PC bereitlegen (PDF, Link im Reiter «Unterricht», Lektion 2)."],
+  ["Vorher","Jeder Reisegruppe ein Tablet zuteilen und beschriften. Der Plan ist nur auf diesem Tablet gespeichert."],
+  ["Vorher","Reisegruppen einteilen (3–4 Kinder), in jeder Gruppe ein verlässliches Kind."],
+  ["Vorher","Gruppenhandys klären: welches Handy, Nummer, Akku, wenn möglich Powerbank."],
+  ["Vorher","Nummern der Gruppenhandys in der Station (Reiter «ZVV-Pläne») bei jeder Gruppe eintragen. Sie bleiben auf deinem Mac."],
+  ["Vorher","Notfallliste mit Elternnummern auf Papier bereithalten (nicht im Tool)."],
+  ["Vorher","Pläne in der Station (Reiter «ZVV-Pläne») kontrollieren und drucken (pro Gruppe ein Exemplar, eins für dich)."],
+  ["Vortag","Wetter prüfen und die Kinder an warme Kleidung erinnern."],
+  ["Vortag","Störungen und Baustellen auf zvv.ch prüfen."],
+  ["Vortag","Eigenes Handy laden, Gruppennummern speichern."]
+];
+const CARDS=[
+  ["Euer Zug fällt aus.","Zusammenbleiben. Nächste Verbindung im ZVV-Fahrplan suchen. Lehrperson anrufen."],
+  ["Der Bus hat Verspätung, ihr verpasst den Anschluss.","Ruhig bleiben, die nächste Verbindung suchen. Wird es knapp für die Treffzeit, die Lehrperson anrufen."],
+  ["Jemand aus der Gruppe ist plötzlich nicht mehr da.","Am letzten gemeinsamen Ort warten. Das Kind und die Lehrperson anrufen. Niemand geht allein suchen."],
+  ["Das Gruppenhandy hat nur noch 10 % Akku.","Handy nur noch für Notfälle brauchen, kein Fahrplan-Surfen. Lehrperson kurz informieren."],
+  ["Ein Kind hat sein Billett verloren.","Ruhig bleiben und die Lehrperson anrufen. Bei einer Kontrolle höflich erklären, was passiert ist."],
+  ["Es schneit stark und ihr seid draussen.","An einen warmen Ort gehen, z. B. in den Bahnhof. Muss der Plan ändern: Lehrperson anrufen."],
+  ["Ihr findet das Gleis nicht.","Auf der Abfahrtstafel nachschauen. Bahnpersonal oder Leute am Schalter fragen."],
+  ["Ihr sitzt im falschen Zug.","An der nächsten Haltestelle alle zusammen aussteigen. Verbindung zurück suchen, Lehrperson anrufen."],
+  ["Jemand fühlt sich nicht gut.","Das Kind nie allein lassen. Lehrperson anrufen. Im Notfall Sanität 144."],
+  ["Eine fremde Person will, dass ihr mitkommt.","Nein sagen und zusammen weggehen. Bahnpersonal oder andere Erwachsene ansprechen, Lehrperson anrufen."]
+];
+const DAYCHECK=[["komplett","vollständig"],["billett","Billett dabei"],["plan","Plan dabei"],["handy","Handy geladen"]];
+const STAMPS=[["geprueft","Plan geprüft"],["los","Losgeschickt"],["anruf1","Anruf 1"],["anruf2","Anruf 2"],["zurueck","Zurück"]];
+const CHECKLIST=()=>`<ul class="stack small" style="padding-left:1.2em">
+    <li>Erste Abfahrt nicht vor ${CONFIG.fruehesteAbfahrt}.</li><li>Umsteigezeit: unter ${CONFIG.minUmsteigen} Min. orange, Anschluss unmöglich rot.</li>
+    <li>Draussen länger als ${CONFIG.maxDraussen} Min. am Stück: orange, ab ${CONFIG.maxDraussen+60} Min. rot.</li>
+    <li>Zmittag eingeplant, mindestens 30 Min. zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis}.</li>
+    <li>Rückkehr vor der Treffzeit, mit mindestens 10 Min. Reserve.</li><li>Ob die Orte im ZVV-Gebiet liegen, kann das Tool nicht prüfen. Die Kinder bestätigen es mit der ZVV-Ortsliste, du kontrollierst es.</li></ul>`;
+const kidTask=(lines)=>`<div class="task"><span class="lbl">Auftrag für die Kinder</span>${lines.map(l=>`<span class="tline">${l}</span>`).join("")}</div>`;
+
+/* Folien zum Zeigen am Beamer */
+const SLIDES=[
+ {id:"reisetag",l:1,t:"So läuft der Reisetag",h:()=>`<ol class="dayflow">
+    <li><span class="t">08:00</span><span>Ihr trefft bis spätestens <b>08:20</b> im Schulhaus ein.</span></li>
+    <li><span class="t">08:20</span><span>Ich kontrolliere jede Gruppe: alle da, Billett, Reiseplan, Gruppenhandy geladen. Dann schicke ich euch los.</span></li>
+    <li><span class="t">Start</span><span>Beim ersten Einsteigen stempelt ihr das <b>Billett im Entwerter</b> ab.</span></li>
+    <li><span class="t">Tag</span><span>Ihr reist nach eurem Plan, in Gruppen, ohne Erwachsene. Ich rufe euch <b>zweimal</b> an. Ihr meldet euch nur, wenn etwas ist.</span></li>
+    <li><span class="t">${CONFIG.treffzeit||"Treffzeit"}</span><span>Ihr seid pünktlich zurück an der Schule.</span></li></ol>`},
+ {id:"regeln",l:1,t:"Unsere Regeln",h:()=>`<ol class="rules">${RULES.map(r=>`<li><span><b>${esc(r[0])}</b> ${esc(r[1])}</span></li>`).join("")}</ol>`},
+ {id:"situationen",l:1,t:"Was macht ihr, wenn …?",h:()=>`<p class="muted">Ich zeige euch eine Karte nach der anderen. Was macht ihr? Welche Regel hilft? Dann zeigen wir die Lösung.</p>
+    <div class="cards">${CARDS.map((c,i)=>`<details class="scard"><summary><span class="mk">${i+1}</span><span>${esc(c[0])}</span></summary><p class="lsg"><b>So geht's:</b> ${esc(c[1])}</p></details>`).join("")}</div>
+    <p class="small muted">Auf eine Karte tippen, um die Lösung zu zeigen.</p>`},
+ {id:"billett",l:1,t:"Billett abstempeln",h:()=>`<ol class="dayflow steps">
+    <li><span class="t">1</span><span>An der Haltestelle den <b>Entwerter</b> suchen: ein kleiner Kasten mit einem Schlitz.</span></li>
+    <li><span class="t">2</span><span>Das Billett so hineinschieben, wie es darauf angezeigt ist.</span></li>
+    <li><span class="t">3</span><span>Jetzt sind Datum und Uhrzeit aufgedruckt. Erst dann ist das Billett gültig.</span></li>
+    <li><span class="t">4</span><span>Das Billett gut aufbewahren. Bei einer Kontrolle zeigt ihr es.</span></li></ol>
+    <p class="note">Wir stempeln <b>einmal</b> ab, beim ersten Einsteigen am Morgen.</p>`},
+ {id:"gruppe",l:1,t:"Eure Reisegruppe am Tablet",h:()=>kidTask(["Setzt euch in eurer Reisegruppe an euer Tablet.","Öffnet im Lernportal unter NMG die <b>ZVV-Reise</b> und tippt auf <b>«Neue Gruppe starten»</b>.","<b>Schritt 1 «Regeln»:</b> Lest die Regeln nochmals zusammen und setzt den Haken.","<b>Schritt 2 «Team»:</b> Gruppenname, eure Glückszahlen, Vornamen und Aufgaben eintragen.","Die Nummern zeige ich euch. Was ihr noch nicht wisst, tragt ihr später ein."])+`<p class="note"><b>Wichtig:</b> Euer Plan ist auf diesem Tablet gespeichert. Nehmt in jeder Lektion dasselbe Tablet. Zu mir kommt er automatisch, aber ohne eure Vornamen und Telefonnummern.</p>`},
+ {id:"karte",l:2,t:"Die ZVV-Karte lesen",h:()=>`<ul class="legend big">
+    <li><span class="mk">1</span><span>Jede <b>Linie</b> hat eine Farbe und eine Nummer, z. B. S8.</span></li>
+    <li><span class="mk">2</span><span>Die Punkte sind <b>Haltestellen</b>.</span></li>
+    <li><span class="mk">3</span><span>Die <b>Endstation</b> einer Linie ist ihre Richtung. Sie steht vorne auf dem Zug.</span></li>
+    <li><span class="mk">4</span><span>Wo sich Linien treffen, könnt ihr <b>umsteigen</b>.</span></li></ul>
+    <div class="row"><a class="btn" href="${ZVV_NETZ}" target="_blank" rel="noopener">ZVV-Netzplan (ganzes Gebiet) ↗</a><a class="btn ghost" href="${ZVV_STADT}" target="_blank" rel="noopener">Netzplan Stadt Zürich ↗</a><a class="btn ghost" href="${ZVV_ZONEN}" target="_blank" rel="noopener">Tarifzonen ↗</a></div>
+    <p class="small muted">Die Pläne sind PDFs von zvv.ch. Öffne den Netzplan hier am PC und zoome am Beamer an die Stellen heran, über die ihr sprecht.</p>
+    <details class="box"><summary>Zum Üben: das vereinfachte Übungsnetz aus dem Training</summary><div class="netbox">${netSvg()}</div></details>`},
+ {id:"kartenauftrag",l:2,t:"Fragen zur ZVV-Karte",h:()=>`<p class="muted">Ich zeige die Karte am Beamer. Wer findet die Antwort und zeigt sie uns?</p><ol class="rules">
+    <li><span>Wo ist <b>Zürich HB</b>? Wo ist unsere Gegend (Oerlikon, Schwamendingen)?</span></li>
+    <li><span>Welche S-Bahn fährt von Zürich HB nach <b>Winterthur</b>? Wie heisst ihre <b>Endstation</b>?</span></li>
+    <li><span>Wo treffen sich <b>mindestens drei Linien</b>?</span></li>
+    <li><span>Wählt einen Ort am Rand der Karte. Wie kommt man von Zürich HB dorthin? Wo muss man umsteigen?</span></li></ol>
+    <div class="row"><a class="btn ghost" href="${ZVV_NETZ}" target="_blank" rel="noopener">ZVV-Netzplan öffnen ↗</a></div>`},
+ {id:"tafel",l:2,t:"Die Abfahrtstafel",h:()=>boardExplainHtml()},
+ {id:"uebung1",l:2,t:"Jetzt ihr: Training",h:()=>kidTask(["Setzt euch in eurer Reisegruppe an euer Tablet. Öffnet im Lernportal unter NMG die <b>ZVV-Reise</b> und tippt auf <b>«Zum Training»</b>.","<b>Abfahrtstafel:</b> eine Runde. Schreibt eure Punkte auf.","<b>Liniennetz:</b> eine Runde. Schreibt eure Punkte auf.","Fertig? Macht eine zweite Runde mit einer neuen Tafel."])},
+ {id:"fahrplan",l:3,t:"Den ZVV-Fahrplan lesen",h:()=>appExplainHtml()+`<div><a class="btn ghost" href="${ZVV_FAHRPLAN}" target="_blank" rel="noopener">Live im ZVV-Fahrplan zeigen ↗</a></div>`},
+ {id:"uebung2",l:3,t:"Jetzt ihr: Verbindungen suchen",h:()=>kidTask(["Training › <b>ZVV-Fahrplan lesen</b>: Übung 1 (Fragen) und Übung 2 (Schule → Zürich HB).","Training › <b>Verbindungs-Challenge</b>: Sucht Verbindungen zu zufälligen Zielen.","Vergleicht jede Lösung selbst mit dem ZVV-Fahrplan. Ziel: <b>3 richtige</b> Lösungen."])},
+ {id:"orte",l:3,t:"Eure Orte wählen",h:()=>`<ol class="rules">
+    <li><span>Wählt <b>1 bis 3 Orte</b> im ZVV-Gebiet. Prüft in der <a href="${ZVV_ORTE}" target="_blank" rel="noopener">ZVV-Ortsliste</a>: Hat der Ort eine Tarifzone?</span></li>
+    <li><span>Schreibt die <b>genaue Haltestelle</b> auf, so wie im ZVV-Fahrplan. Kein Restaurant, keine Adresse.</span></li>
+    <li><span>Überlegt: Was macht ihr dort? Seid ihr drinnen oder draussen? Wie lange bleibt ihr?</span></li>
+    <li><span>Im Winter höchstens <b>${CONFIG.maxDraussen} Minuten am Stück draussen</b>.</span></li>
+    <li><span>Plant einen <b>Zmittag</b> zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis} ein, am besten an einem warmen Ort.</span></li>
+    <li><span>Eintritte kosten Geld: vorher mit mir klären.</span></li></ol>
+    ${kidTask(["In eurer Gruppe: Schritt 3 <b>«Orte»</b> ausfüllen."])}`},
+ {id:"fahrten",l:4,t:"Eure Fahrten planen",h:()=>`<ol class="dayflow steps">
+    <li><span class="t">1</span><span>Im Schritt «Fahrten» auf <b>«Verbindungen im ZVV-Fahrplan anzeigen»</b> tippen. Start, Ziel, Datum und Zeit sind ausgefüllt.</span></li>
+    <li><span class="t">2</span><span>Im ZVV-Fahrplan prüfen, ob bei «Von» und «Nach» die richtigen Haltestellen stehen.</span></li>
+    <li><span class="t">3</span><span>Eine Verbindung wählen und <b>jede Fahrt einzeln</b> eintragen.</span></li></ol>
+    <div class="stack"><h3>Das Tool prüft für euch</h3>${CHECKLIST()}</div>`},
+ {id:"schicken",l:4,t:"Euer Plan kommt zu mir",h:()=>kidTask(["Schritt 5 <b>«Kontrolle»</b>: Alle Fehler beheben, Packliste und ZVV-Gebiet abhaken.","Oben steht <b>«✓ Bei der Lehrperson»</b>: Euer Plan ist automatisch bei mir.","Ändert ihr später etwas, kommt die neue Fassung auch automatisch."])+`<p class="small muted">Zu mir gehen nur Gruppenname, Glückszahlen, Orte und Verbindungen. Eure Vornamen und Telefonnummern bleiben auf dem Tablet.</p>`},
+ {id:"anruf",l:5,t:"Wenn ich euch anrufe",h:()=>`<p>Die Handy-Chefin oder der Handy-Chef nimmt sofort ab. Ich frage:</p><ul class="rules">
+    <li><span>Wo seid ihr gerade?</span></li><li><span>Sind alle da?</span></li><li><span>Läuft alles nach Plan? Wann fahrt ihr weiter?</span></li><li><span>Ist euch warm genug? Habt ihr gegessen?</span></li><li><span>Wie viel Akku hat das Handy noch?</span></li></ul>`},
+ {id:"notfall",l:5,t:"Wenn etwas passiert",h:()=>`<div class="sos"><dl>${SOS.map(s=>`<div><dt>${esc(s[0])}</dt><dd>${esc(s[1])}</dd></div>`).join("")}</dl></div>`},
+ {id:"packliste",l:5,t:"Packliste und Gruppenhandy",h:()=>`<ul class="rules">${PACK.map(p=>`<li><span>${esc(p)}</span></li>`).join("")}</ul>
+    ${kidTask(["Packt am Vorabend alles ein und ladet das Gruppenhandy voll.","Den gedruckten Plan bekommt ihr von mir.","Speichert meine Handynummer im Gruppenhandy."])}`}
+];
+const SLIDE_PLAN=[["reisetag",1],["regeln",1],["situationen",1],["billett",1],["karte",1],["kartenauftrag",2],["tafel",2],["uebung1",2],["fahrplan",3],["uebung2",3],["gruppe",4],["orte",4],["fahrten",5],["schicken",5],["anruf",6],["notfall",6],["packliste",6]];
+SLIDES.forEach(x=>{const p=SLIDE_PLAN.find(y=>y[0]===x.id);if(p)x.l=p[1]});
+SLIDES.sort((a,b)=>SLIDE_PLAN.findIndex(y=>y[0]===a.id)-SLIDE_PLAN.findIndex(y=>y[0]===b.id));
+const slideIdx=id=>Math.max(0,SLIDES.findIndex(s=>s.id===id));
+const LESSONS=[
+  {t:"Lektion 1 · Reisetag, Regeln, ZVV-Karte",m:"Alles im Plenum am Beamer. Material: PC mit Beamer, ein echtes Billett.",rows:[
+    ["5'","Reisetag vorstellen: Die Reisegruppen fahren selbstständig im ZVV-Gebiet. Treffpunkt 08:00–08:20, Rückkehr zur Treffzeit, du rufst jede Gruppe zweimal an.","Plenum am Beamer",{s:"reisetag"}],
+    ["10'","Regeln gemeinsam lesen. Bei jeder Regel fragen: Warum ist sie wichtig?","Plenum am Beamer",{s:"regeln"}],
+    ["15'","Situationskarten: Du öffnest eine Karte nach der anderen. Die Kinder melden sich mit Ideen: Was machen wir? Welche Regel hilft? Danach die Lösung aufklappen.","Plenum am Beamer",{s:"situationen"}],
+    ["5'","Billett abstempeln erklären und ein echtes Billett herumzeigen.","Plenum am Beamer",{s:"billett"}],
+    ["10'","ZVV-Netzplan am Beamer zeigen: Linien, Haltestellen, Endstation = Richtung, Umsteigen.","Plenum am Beamer",{s:"karte"}]]},
+  {t:"Lektion 2 · Karte und Abfahrtstafel üben",m:"Material: PC mit Beamer (ZVV-Netzplan als PDF), pro Reisegruppe ein Tablet.",rows:[
+    ["10'","Vier Fragen zur Karte: Die Kinder kommen nach vorne und zeigen die Antwort an der Projektion.","Plenum am Beamer",{s:"kartenauftrag"}],
+    ["10'","Abfahrtstafel erklären: Abfahrt, Linie, Richtung und «über», Gleis, Hinweise (Verspätung, Gleisänderung, fällt aus).","Plenum am Beamer",{s:"tafel"}],
+    ["25'","Die Reisegruppen kommen am Tablet zusammen. Training «Abfahrtstafel» und «Liniennetz», je mindestens zwei Runden, Punkte notieren.","Reisegruppe am Tablet",{s:"uebung1"}]]},
+  {t:"Lektion 3 · ZVV-Fahrplan üben",m:"Material: PC mit Beamer, Tablets mit Zugang zu zvv.ch.",rows:[
+    ["10'","ZVV-Fahrplan erklären: fünf Schritte und Beispielverbindung, danach kurz live am PC zeigen.","Plenum am Beamer",{s:"fahrplan"}],
+    ["15'","Training «ZVV-Fahrplan lesen»: Übung 1 (7 Fragen) und Übung 2 (Schule → Zürich HB).","Reisegruppe am Tablet",{s:"uebung2"}],
+    ["20'","Training «Verbindungs-Challenge»: zufällige Ziele selbst suchen und vergleichen. Ziel: 3 richtige Lösungen. Das Tool prüft nur, ob die Angaben möglich sind. Ob die Verbindung stimmt, vergleichen die Kinder selbst mit dem ZVV-Fahrplan. Lass dir stichprobenweise eine Lösung am Tablet zeigen.","Reisegruppe am Tablet",{s:"uebung2"}]]},
+  {t:"Lektion 4 · Eigene Reise planen: Gruppe und Orte",m:"Material: PC mit Beamer, pro Reisegruppe ein beschriftetes Tablet (ab jetzt immer dasselbe).",rows:[
+    ["5'","Zeigen, wie die Gruppe im Tool startet. Wichtig: Der Plan ist nur auf diesem Tablet gespeichert.","Plenum am Beamer",{s:"gruppe"}],
+    ["10'","«Neue Gruppe starten»: Schritt 1 Regeln bestätigen, Schritt 2 Team ausfüllen (Gruppenname, Glückszahlen, Vornamen, Aufgaben, Nummern).","Reisegruppe am Tablet",{k:"Gruppe › Regeln, Team"}],
+    ["5'","Regeln für die Ortswahl zeigen: ZVV-Gebiet, genaue Haltestelle, höchstens 90 Min. draussen, Zmittag.","Plenum am Beamer",{s:"orte"}],
+    ["25'","Schritt «Orte»: 1–3 Orte wählen, genaue Haltestelle, was sie dort machen, drinnen/draussen, Aufenthaltsdauer, Zmittag-Ort. Du siehst in der Station, wie weit jede Gruppe ist und wohin sie will.","Reisegruppe am Tablet",{k:"Gruppe › Orte"}]]},
+  {t:"Lektion 5 · Eigene Reise planen: Fahrten",m:"Material: PC mit Beamer, Tablets.",rows:[
+    ["5'","Vorgehen im Schritt «Fahrten» zeigen.","Plenum am Beamer",{s:"fahrten"}],
+    ["30'","Alle Fahrten eintragen. Rote und orange Hinweise beheben. In der Station siehst du laufend, welche Verbindungen die Gruppen gewählt haben.","Reisegruppe am Tablet",{k:"Gruppe › Fahrten"}],
+    ["10'","Schritt «Kontrolle»: alle Fehler beheben, Packliste und ZVV-Gebiet abhaken. Oben steht «✓ Bei der Lehrperson».","Reisegruppe am Tablet",{s:"schicken"}],
+    ["Danach","In der Station (Reiter «ZVV-Pläne») die Pläne kontrollieren, «Plan geprüft» antippen, Rückmeldung als Notiz.","Lehrperson",{t:"gruppen"}]]},
+  {t:"Lektion 6 · Generalprobe",m:"Material: gedruckte Pläne (aus der Station), Elterninformation, Gruppenhandys. Kann auch kürzer sein.",rows:[
+    ["10'","Deine Rückmeldung umsetzen. Änderungen kommen automatisch in deiner Station an.","Reisegruppe am Tablet",{t:"gruppen"}],
+    ["15'","Anruf üben: Du rufst das Gruppenhandy einer Gruppe an, die Klasse hört zu. Danach die Notfälle am Beamer wiederholen.","Plenum am Beamer",{s:"anruf"}],
+    ["10'","Ablauf und Packliste zeigen. Jede Gruppe nennt dir die Nummer ihres Gruppenhandys, du trägst sie in der Station ein.","Plenum, dann Reisegruppe",{s:"packliste"}],
+    ["10'","Gedruckte Pläne verteilen und kontrollieren lassen, Elterninformation mitgeben.","Plenum",{t:"gruppen"}]]}
+];
+function linkCell(x){if(!x)return "";if(x.s)return `<button class="btn small" data-act="show" data-v="${x.s}">Zeigen</button>`;if(x.t)return `<span class="tag">Station › ZVV-Pläne</span>`;if(x.k)return `<span class="tag">Kinder: ${esc(x.k)}</span>`;return ""}
+
+function renderTeacher(){
+  app.innerHTML=`${topbar()}
+  <div class="board"><div class="board-top"><div class="board-title">Lehrerbereich ZVV-Reise</div><span class="board-clock" data-clock>${nowStr()}</span></div>
+  <div class="board-row"><span class="lbl">Pläne</span><span class="val">kommen automatisch in die Station · Reiter «ZVV-Pläne»</span><span></span></div></div>
+  <nav class="tabs" aria-label="Lehrerbereich">${TTABS.map(t=>`<button data-act="ttab" data-v="${t[0]}" aria-pressed="${ttab===t[0]}">${t[1]}</button>`).join("")}</nav>
+  <div id="tpane">${TPANES[ttab]()}</div>`}
+const TPANES={};
+TPANES.unterricht=()=>`<section class="panel"><div class="panel-head"><h2>Alles für den Unterricht</h2><p class="muted">Die Kinder öffnen die Seite im Lernportal (NMG › ZVV-Reise). Den Lehrerbereich öffnest du über die App «Stationen» (Menü «ZVV-Reise»).</p></div>
+  <ol class="flow4">
+    <li><b>Zeigen</b><span>Du zeigst alles am PC mit dem Beamer. Jede Zeile unten hat einen Knopf «Zeigen».</span></li>
+    <li><b>Üben</b><span>Die Reisegruppen üben am Tablet im Training: Abfahrtstafel, ZVV-Fahrplan, Liniennetz, Challenge.</span></li>
+    <li><b>Planen</b><span>Jede Reisegruppe plant am Tablet ihren Reisetag. Das Tool prüft den Plan sofort.</span></li>
+    <li><b>Kontrollieren</b><span>Die Pläne kommen automatisch in deine Station, Reiter «ZVV-Pläne»: wie weit jede Gruppe ist, wohin sie will und welche Verbindungen sie gewählt hat.</span></li>
+  </ol>
+  <div class="row"><button class="btn" data-act="show" data-v="reisetag">Präsentation starten</button><button class="btn ghost" data-act="mode" data-v="kids">Schüleransicht öffnen</button></div></section>
+  ${LESSONS.map((l,li)=>`<section class="panel lesson"><div class="row between"><h3>${esc(l.t)}</h3><button class="btn ghost small" data-act="show" data-v="${SLIDES.find(s=>s.l===li+1).id}">Lektion präsentieren</button></div><p class="small muted">${esc(l.m)}</p>
+    <div class="tblwrap"><table class="tbl lt"><thead><tr><th>Zeit</th><th>Arbeitsauftrag</th><th>Sozialform</th></tr></thead><tbody>${l.rows.map(r=>`<tr><td>${esc(r[0])}</td><td><div class="stack" style="gap:6px"><span>${esc(r[1])}</span>${r[3]?`<div>${linkCell(r[3])}</div>`:""}</div></td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table></div></section>`).join("")}`;
+TPANES.tag=()=>`<section class="panel">
+  <div class="panel-head"><h2>Ablauf am Reisetag</h2></div>
+  <ol class="dayflow">
+    <li><span class="t">08:00</span><span>Die Kinder treffen bis spätestens 08:20 im Schulhaus ein.</span></li>
+    <li><span class="t">08:20</span><span>Jede Gruppe kontrollieren und in der Station (Reiter «ZVV-Pläne») abhaken: vollständig, Billett, gedruckter Plan, Gruppenhandy geladen. Kurzer Testanruf aufs Gruppenhandy.</span></li>
+    <li><span class="t">ab 08:25</span><span>Gruppen nach Abfahrtszeit losschicken und «Losgeschickt» antippen. Erinnern: Billett beim ersten Einsteigen an der Haltestelle abstempeln.</span></li>
+    <li><span class="t">Vormittag</span><span><b>Anruf 1</b> bei jeder Gruppe, z. B. zwischen 10 und 11 Uhr. «Jetzt laut Plan» zeigt dir, wo sie sein sollte. Nicht während einer knappen Umsteigezeit anrufen.</span></li>
+    <li><span class="t">Nachmittag</span><span><b>Anruf 2</b>, z. B. nach dem Zmittag: Habt ihr gegessen? Wann fahrt ihr zurück?</span></li>
+    <li><span class="t">Treffzeit</span><span>Rückkehr kontrollieren und «Zurück» antippen.</span></li>
+  </ol>
+  <div class="row"><button class="btn ghost small" data-act="show" data-v="notfall">Notfall-Folie zeigen</button></div>
+  <div class="stack"><h3>Wenn eine Gruppe nicht erreichbar ist</h3><p class="small">Vorschlag, mit der Schulleitung abzusprechen: nach 5 Minuten nochmals anrufen, im Plan nachschauen, wo die Gruppe sein sollte, und eine SMS schicken. Wenn sie nach etwa 20 Minuten noch nicht erreichbar ist, die Schulleitung informieren und die Notfallliste bereithalten.</p></div>
+  <p class="note small">Die Gruppen melden sich nur bei Problemen. Halte dein Handy laut und den ZVV-Fahrplan offen, damit du bei Ausfällen mitsuchen kannst.</p></section>`;
+TPANES.orga=()=>`<section class="panel"><div class="panel-head"><h2>Organisation</h2><p class="small muted">Deine Checkliste. Die Haken bleiben auf diesem Gerät gespeichert.</p></div>
+  <div class="checks">${ORGA.map((o,i)=>`<label class="check"><input type="checkbox" id="or-${i}" data-tbind="orga.${i}" ${TS.orga[i]?"checked":""}><span><span class="tag">${o[0]}</span> ${esc(o[1])}</span></label>`).join("")}</div>
+  <div class="row"><a class="btn ghost small" href="${ZVV_PLAENE}" target="_blank" rel="noopener">Alle ZVV-Netz- und Zonenpläne ↗</a></div></section>`;
+
+/* Präsentation */
+let presIdx=0;
+function renderPresent(){const i=Math.max(0,Math.min(SLIDES.length-1,presIdx)),sl=SLIDES[i];presIdx=i;
+  app.innerHTML=`<div class="slidebar"><button class="btn ghost small" data-act="presClose">← Lehrerbereich</button><span class="brand">Lektion ${sl.l} · Folie ${i+1} von ${SLIDES.length}</span>
+    <div class="row"><button class="btn ghost small" data-act="presGo" data-v="-1" ${i?"":"disabled"}>‹ Zurück</button><button class="btn small" data-act="presGo" data-v="1" ${i<SLIDES.length-1?"":"disabled"}>Weiter ›</button></div></div>
+  <section class="slide"><span class="kicker">Lektion ${sl.l}</span><h1>${esc(sl.t)}</h1>${sl.h()}</section>
+  <nav class="slidenav" aria-label="Alle Folien">${[1,2,3,4,5,6].map(l=>`<div class="sn-group"><span class="sn-l">L${l}</span>${SLIDES.map((s,j)=>s.l===l?`<button data-act="presTo" data-v="${j}" aria-pressed="${j===i}">${esc(s.t)}</button>`:"").join("")}</div>`).join("")}</nav>`}
+document.addEventListener("keydown",e=>{if(mode!=="present"||e.target.closest("input,textarea,select"))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();ACT.presGo({dataset:{v:"1"}})}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();ACT.presGo({dataset:{v:"-1"}})}
+  else if(e.key==="Escape"){ACT.presClose()}});
+
+/* ===== Aktionen ===== */
+const ACT={
+  mode:b=>{mode=b.dataset.v;render();scrollTo(0,0)},
+  new:()=>{const g=newGroup();S.groups[g.id]=g;S.current=g.id;view="group";step="regeln";save();render();scrollTo(0,0)},
+  example:()=>{const g=exampleGroup();S.groups[g.id]=g;S.current=g.id;view="group";step="kontrolle";save();render();scrollTo(0,0)},
+  training:()=>{view="training";render();scrollTo(0,0)},
+  open:b=>{S.current=b.dataset.id;view="group";step=firstOpen(G());save();render();scrollTo(0,0)},
+  del:b=>{if(!armed(b,"Wirklich löschen?"))return;delete S.groups[b.dataset.id];delete OUT[b.dataset.id];store(OUT_KEY,OUT);if(S.current===b.dataset.id)S.current=null;save();render()},
+  home:()=>{view="start";render();scrollTo(0,0)},
+  step:b=>{step=b.dataset.v;render();scrollTo(0,0)},
+  addMember:()=>{G().members.push({gz:"",name:"",role:""});save();render()},
+  delMember:b=>{G().members.splice(+b.dataset.i,1);save();render()},
+  addPlace:()=>{const g=G();const p=newPlace();g.places.push(p);save();render();const el=document.getElementById(`p-${p.id}-name`);if(el)el.focus()},
+  delPlace:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G();g.places=g.places.filter(p=>p.id!==b.dataset.id);delete drafts[b.dataset.id];save();render()},
+  setArt:b=>{const p=G().places.find(p=>p.id===b.dataset.id);if(p){p.art=b.dataset.v;save();render()}},
+  addSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const d=drafts[k]||{};const msg=$("#msg-"+k);
+    if(!d.dep||!d.arr||!(d.from||"").trim()||!(d.to||"").trim()){if(msg)msg.textContent="Bitte Ab, Von, Nach und An ausfüllen.";return}
+    if(mins(d.arr)<mins(d.dep)){if(msg)msg.textContent="Die Ankunft liegt vor der Abfahrt. Bitte prüfen.";return}
+    arr.push(normSeg(Object.assign({id:uid()},d)));drafts[k]={dep:"",line:"",from:d.to,to:"",arr:"",pl:""};g.updated=Date.now();save();render();toast("Fahrt eingetragen");const el=document.getElementById(`d-${k}-dep`);if(el)el.focus({preventScroll:true})},
+  delSeg:b=>{const g=G(),arr=segArray(g,b.dataset.leg);if(!arr)return;const i=arr.findIndex(s=>s.id===b.dataset.id);if(i>=0)arr.splice(i,1);delete drafts[b.dataset.leg];save();render()},
+  trTab:b=>{trTab=b.dataset.v;render()},
+  trAns:b=>{const set=b.dataset.set,qi=+b.dataset.q,oi=+b.dataset.o;const qs=set==="b"?TR.bq:set==="a"?TR.aq:TR.nq,ans=set==="b"?TR.ba:set==="a"?TR.aa:TR.na;if(ans[qi]!==undefined)return;ans[qi]=qs[qi].opts[oi];render()},
+  trNewBoard:()=>{TR.board=genBoard();TR.bq=boardQuestions(TR.board);TR.ba={};render();const p=$("#trpane");if(p)p.lastElementChild.scrollIntoView({block:"start"})},
+  trNewApp:()=>{TR.aq=appQuestions();TR.aa={};render()},
+  apCheck:()=>{const t=TR.ap,a=t.ans;let m="";
+    if(!a.dep||!a.arr||!a.line.trim()||!a.um.trim())m="Tragt Abfahrt, erste Linie, Umsteigeort (oder «direkt») und Ankunft ein.";
+    else if(mins(a.dep)<mins(t.time))m=`Eure Abfahrt ${a.dep} ist zu früh. Gesucht ist eine Verbindung ab ${t.time}.`;
+    else if(mins(a.arr)<=mins(a.dep))m="Die Ankunft muss nach der Abfahrt sein.";
+    if(m){t.msg=m;t.ok=false;render();return}
+    t.msg=`Eure Angaben sind möglich. Ob es die richtige Verbindung ist, kann das Tool nicht prüfen. Vergleicht jetzt selbst mit dem ZVV-Fahrplan.`+(mins(a.dep)-mins(t.time)>20?` Tipp: Ihr fahrt erst um ${uhr(a.dep)}. Gibt es keine frühere Verbindung?`:"");t.ok=true;render()},
+  apReset:()=>{TR.ap=newAppTask();render()},
+  trNewNet:()=>{TR.nq=netQuestions();TR.na={};render()},
+  chCheck:()=>{const c=TR.ch,a=c.ans;let m="";
+    if(!a.dep||!a.arr||!a.line.trim()||!a.um)m="Tragt mindestens Abfahrt, erste Linie, Umsteigen und Ankunft ein.";
+    else if(mins(a.dep)<mins(c.time))m=`Eure Abfahrt ${a.dep} ist zu früh. Gesucht ist eine Verbindung ab ${c.time}.`;
+    else if(mins(a.arr)<=mins(a.dep))m="Die Ankunft muss nach der Abfahrt sein.";
+    if(m){c.msg=m;c.checked=false;render();return}
+    const late=mins(a.dep)-mins(c.time);c.msg=`Eure Angaben sind möglich. Ob es die richtige Verbindung ist, kann das Tool nicht prüfen. Vergleicht jetzt selbst mit dem ZVV-Fahrplan.`+(late>30?` Tipp: Ihr fahrt erst ${late} Minuten nach ${uhr(c.time)} ab. Gibt es keine frühere Verbindung?`:"");c.checked=true;render()},
+  chSelf:b=>{const c=TR.ch;if(c.done)return;S.train.total++;c.selfOk=b.dataset.v==="1";if(c.selfOk)S.train.ok++;c.done=true;c.msg=c.selfOk?"Super, gut gesucht!":"Kein Problem. Schaut euch an, was anders war, und probiert ein neues Ziel.";save();render()},
+  chNew:()=>{TR.ch=newChallenge(TR.ch);render()},
+  ttab:b=>{ttab=b.dataset.v;mode="teacher";render();scrollTo(0,0)},
+  show:b=>{presIdx=slideIdx(b.dataset.v);mode="present";render();scrollTo(0,0)},
+  presGo:b=>{presIdx=Math.max(0,Math.min(SLIDES.length-1,presIdx+(+b.dataset.v)));render();scrollTo(0,0)},
+  presTo:b=>{presIdx=+b.dataset.v;render();scrollTo(0,0)},
+  presClose:()=>{mode="teacher";render();scrollTo(0,0)},
+};
+function selectEl(el){if(!el)return;const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Code markiert. Jetzt kopieren.")}
+function firstOpen(g){const I=checkPlan(g);const s=STEPS.find(s=>!stepDone(g,s[0],I));return s?s[0]:"unterwegs"}
+
+app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||!app.contains(b))return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
+app.addEventListener("input",e=>{const el=e.target;
+  if(el.dataset.bind&&G()){setPath(G(),el.dataset.bind,valOf(el));G().updated=Date.now();save();if(!isFull(el))liveSoon()}
+  else if(el.dataset.tbind){setPath(TS,el.dataset.tbind,valOf(el));tsave()}
+  else if(el.dataset.draft){const [k,f]=el.dataset.draft.split(".");(drafts[k]||(drafts[k]={}))[f]=el.value;const m=$("#msg-"+k);if(m)m.textContent=""}
+  else if(el.dataset.ch&&TR.ch){TR.ch.ans[el.dataset.ch]=el.value}
+  else if(el.dataset.ap&&TR.ap){TR.ap.ans[el.dataset.ap]=el.value}});
+app.addEventListener("change",e=>{const el=e.target;
+  if(el.dataset.bind&&G()&&isFull(el)){setPath(G(),el.dataset.bind,valOf(el));G().updated=Date.now();save();render()}
+  else if(el.dataset.tbind&&isFull(el)){setPath(TS,el.dataset.tbind,valOf(el));tsave()}
+  else if(el.dataset.ch&&TR.ch){TR.ch.ans[el.dataset.ch]=el.value}});
+
+setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(el=>el.textContent=nowStr());
+  if(mode==="kids"&&view==="group"&&G()){const g=G();const ns=$("#nowslot");if(ns)ns.innerHTML=nowHtml(g);const tl=$("#tlslot");if(tl)tl.innerHTML=tlHtml(g,statusAt(g,nowMin()).where)}},20000);
+
+if(S.current&&S.groups[S.current]){view="group";step=firstOpen(G())}
+render();
+})();
+</script>
+
+</body></html>

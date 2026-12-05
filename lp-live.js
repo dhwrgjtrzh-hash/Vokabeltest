@@ -6,7 +6,7 @@
    - «ruhig»    : Portal ist sichtbar, aber seit 3 Minuten keine Eingabe (Tippen, Schreiben, Scrollen; Ton zählt als Arbeit)
    - «nebenher» : Portal ist noch sichtbar, aber ein anderes Fenster ist aktiv (z. B. zweiter Browser daneben)
    - «weg»      : Portal ist nicht sichtbar – anderer Tab, anderer Browser oder anderes Programm davor, Fenster minimiert
-   - «extern»   : über einen Link im Portal auf eine fremde Seite gewechselt (z. B. ZVV-Reise auf claude.ai)
+   - «extern»   : über einen Link im Portal auf eine fremde Seite gewechselt (z. B. KI-Test)
    - «zu»       : Seite im Portal gewechselt (die neue Seite meldet sich selbst) – der Dienst löscht diesen Eintrag
 
    Version 2 (01.12.2026 nachmittags, nach falschen «nicht im Portal»-Meldungen):
@@ -64,7 +64,7 @@
     "tierwoerter.html":"Englisch · Vokabeln", "kurzueberpruefung-unit2.html":"Englisch · Kurzüberprüfung Unit 2",
     "englisch-lesen.html":"Englisch · Leseverstehen",
     "englisch-hoeren.html":"Englisch · Hörverstehen", "englisch-schreiben.html":"Englisch · Schreiben",
-    "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt",
+    "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "zvv-reise.html":"NMG · ZVV-Reise", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt",
     "filme.html":"Filmrangliste"
   };
   const ORDNER = { "/Wagenrennen/":"NMG · Wagenrennen durch Rom" };   // Seiten ausserhalb des Portal-Ordners
