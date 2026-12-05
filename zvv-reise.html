@@ -326,6 +326,9 @@ const CONFIG={
 };
 const KEY="zvv-reise-6b-v2", TKEY="zvv-reise-6b-lehrer-v2";
 const ZVV_FAHRPLAN="https://www.zvv.ch/de/fahrplan-und-informationen/fahrplan.html";
+/* Bis 05.12.2026 lief die ZVV-Reise als Artefakt auf claude.ai. Dort angefangene Gruppen liegen noch im Speicher des Tablets
+   (andere Adresse) – die alte Seite zeigt einen Code, den die Kinder hier einfügen (ohne Umweg über Google). */
+const ALTE_REISE="https://claude.ai/artifact/4tc3eNR7y17iAkmJjYA8mK";
 const ZVV_ORTE="https://www.zvv.ch/de/fahrplan-und-informationen/liniennetzplaene/regionalnetz.html";
 
 const ROLES=[
@@ -725,6 +728,13 @@ function renderStart(){const ids=Object.keys(S.groups);
   ${ids.length?`<section class="panel"><h3>Gruppen auf diesem Gerät</h3><div class="stack">${ids.map(id=>{const g=S.groups[id];const A=ampel(checkPlan(g));
     return `<div class="gitem"><div><b>${esc(g.name||"Gruppe ohne Namen")}</b> ${g.example?'<span class="example">BEISPIEL</span>':""}<div class="small muted">${g.places.length?esc(g.places.map((p,i)=>pLabel(p,i)).join(" · ")):"Noch keine Orte"}</div></div>
     <div class="row"><span class="pill ${A.cls}">${A.text}</span><button class="btn small" data-act="open" data-id="${esc(id)}">Öffnen</button><button class="btn small danger" data-act="del" data-id="${esc(id)}">Löschen</button></div></div>`}).join("")}</div></section>`:""}
+  <details class="box" style="margin-top:14px"${ids.length?"":" open"}><summary>Habt ihr eure Gruppe schon in der alten ZVV-Reise angefangen? So holt ihr sie her</summary>
+    <div class="stack"><ol class="dayflow steps small">
+      <li><span class="t">1</span><span>Öffnet auf diesem Tablet die <a href="${ALTE_REISE}" target="_blank" rel="noopener"><b>alte ZVV-Reise</b></a>. Tippt dort auf <b>«Code kopieren»</b>.</span></li>
+      <li><span class="t">2</span><span>Kommt hierher zurück, tippt ins Feld unten und wählt <b>«Einsetzen»</b>.</span></li>
+      <li><span class="t">3</span><span>Tippt auf <b>«Gruppe übernehmen»</b> und tragt danach bei «Team» eure Glückszahlen ein.</span></li></ol>
+    <label class="f">Code aus der alten ZVV-Reise<textarea id="kimp" placeholder="ZVV6B1-…"></textarea></label>
+    <div><button class="btn" data-act="kimport">Gruppe übernehmen</button></div></div></details>
   <p class="small muted" style="margin-top:14px">Euer Plan wird auf diesem Tablet gespeichert. Zur Lehrperson gehen nur Gruppenname, Glückszahlen, Orte und Verbindungen – keine Vornamen und keine Telefonnummern.</p>`}
 
 function boardHtml(g){const st=statusAt(g,nowMin()),A=ampel(checkPlan(g)),nx=st.next;
@@ -1190,6 +1200,11 @@ document.addEventListener("keydown",e=>{if(mode!=="present"||e.target.closest("i
 const ACT={
   mode:b=>{mode=b.dataset.v;render();scrollTo(0,0)},
   new:()=>{const g=newGroup();S.groups[g.id]=g;S.current=g.id;view="group";step="regeln";save();render();scrollTo(0,0)},
+  kimport:async()=>{const t=$("#kimp");const r=await decodeMany(t?t.value:"");
+    if(!r.ok.length){toast(r.found?"Der Code ist beschädigt. Kopiert ihn nochmals.":"Kein Code gefunden. Kopiert ihn zuerst in der alten ZVV-Reise.");return}
+    let n=0;r.ok.forEach(g=>{g.example=false;if(!S.groups[g.id])n++;S.groups[g.id]=g});
+    S.current=r.ok[0].id;view="group";step="team";store(KEY,S);r.ok.forEach(g=>queueSend(g));render();scrollTo(0,0);
+    toast(n>1?n+" Gruppen übernommen":"Gruppe übernommen. Tragt jetzt eure Glückszahlen ein.")},
   example:()=>{const g=exampleGroup();S.groups[g.id]=g;S.current=g.id;view="group";step="kontrolle";save();render();scrollTo(0,0)},
   training:()=>{view="training";render();scrollTo(0,0)},
   open:b=>{S.current=b.dataset.id;view="group";step=firstOpen(G());save();render();scrollTo(0,0)},
