@@ -466,6 +466,7 @@ function checkPlan(g){const I=[];const add=(lvl,step,text)=>{if(!I.some(x=>x.tex
     if(v&&n)add("mid","verbindungen",`${nm} passt nicht: Sie geht von ${q(s0.from)} nach ${q(sn.to)}, ihr müsst aber von ${q(l.fromStop)} nach ${q(l.toStop)}.`+frage);
     else if(v)add("mid","verbindungen",`${nm} startet in ${q(s0.from)}, ihr seid dann aber in ${q(l.fromStop)}.`+frage);
     else if(n)add("mid","verbindungen",`${nm} endet in ${q(sn.to)}, euer Ziel ist aber ${q(l.toStop)}.`+frage)});
+  {const E=DR[g.id]||{};L.forEach(l=>{if(draftOffen(E[l.key]))add("bad","verbindungen",`${l.place?"Fahrt nach "+q(l.toName):"Rückfahrt"}: Im Formular steht noch etwas, das nicht eingetragen ist. Tippt auf «eintragen» oder löscht es.`)})}
   const first=legDep(L[0]);
   if(first&&mins(first)<mins(CONFIG.fruehesteAbfahrt))add("bad","verbindungen",`Eure erste Fahrt startet um ${uhr(first)}. Ihr könnt aber frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`);
   g.places.forEach((p,i)=>{const a=legArr(L[i]),d=legDep(L[i+1]);if(!a||!d)return;const st=mins(d)-mins(a);const nm=q(pLabel(p,i));
@@ -698,7 +699,15 @@ Object.keys(S.groups).forEach(k=>{S.groups[k]=normalize(S.groups[k])});
 if(!S.train||typeof S.train!=="object")S.train={ok:0,total:0};
 let TS=load(TKEY,{groups:{},day:{},orga:{}});["groups","day","orga"].forEach(k=>{if(!TS[k]||typeof TS[k]!=="object")TS[k]={}});
 Object.keys(TS.groups).forEach(k=>{TS.groups[k]=normalize(TS.groups[k])});
-let mode="kids",view="start",step="regeln",ttab="unterricht",trTab="tafel",drafts={},FORM_OFFEN={},openG={},DL=null;
+let mode="kids",view="start",step="regeln",ttab="unterricht",trTab="tafel",FORM_OFFEN={},openG={},DL=null;
+/* 07.12.2026: Was im Formular einer Fahrt steht, aber noch nicht eingetragen ist, bleibt auf dem Tablet gespeichert
+   (auch beim Neuladen). Pro Gruppe, Schlüssel = Ort-ID bzw. «rueck». */
+const DKEY="zvv-reise-6b-entwurf";let DR=load(DKEY,{});
+const dsave=()=>store(DKEY,DR);
+const drafts=new Proxy({},{get:(_,k)=>{const g=G();return g&&DR[g.id]?DR[g.id][k]:undefined},
+  set:(_,k,v)=>{const g=G();if(g){(DR[g.id]||(DR[g.id]={}))[k]=v;dsave()}return true},
+  deleteProperty:(_,k)=>{const g=G();if(g&&DR[g.id]){delete DR[g.id][k];dsave()}return true}});
+const draftOffen=d=>!!d&&["dep","line","to","arr"].some(f=>String(d[f]||"").trim());
 const TR={board:null,bq:null,ba:{},nq:null,na:{},aq:null,aa:{},ap:null,ch:null};
 const save=()=>{store(KEY,S);if(mode==="kids"&&view==="group"&&G())queueSend(G())}, tsave=()=>store(TKEY,TS);
 const G=()=>S.groups[S.current];
@@ -839,7 +848,7 @@ function umHtml(s,nx){const gap=mins(nx.dep)-mins(s.arr);if(!isFinite(gap))retur
   return `<div class="um ${c}">Umsteigen: ${gap<0?"Der Anschluss ist schon weg!":dauer(gap)+" Zeit"}${c==="mid"?" (knapp)":""}</div>`}
 /* Fahrten (07.12.2026, René): Nach «Fahrt eintragen» verschwindet das Formular – die Fahrt steht mit ✓ da.
    Umsteigen = weiteres Teilstück über «+ Umsteigen». Ganze Fahrt oder einzelne Teilstücke löschen (mit Rückfrage). */
-function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.key,has=l.segs.length>0,offen=!has||!!FORM_OFFEN[k];
+function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.key,has=l.segs.length>0,offen=!has||!!FORM_OFFEN[k]||draftOffen(d);
   const titel=l.place?"Fahrt "+(i+1):"Rückfahrt";
   const intro=i===0?`Ihr könnt frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`:(sug?`Ihr kommt um ${esc(uhr(legArr(L[i-1])))} an und wollt ${dauer(+g.places[i-1].bleiben)} bleiben. Sucht eine Verbindung ab etwa <b>${uhr(sug)}</b>.`:"Tragt zuerst die Fahrt davor ein.");
   let stay="";if(l.place&&legArr(l)&&legDep(L[i+1])){const st=mins(legDep(L[i+1]))-mins(legArr(l));stay=`<div class="stay"><b>${esc(l.toName)}</b><span>${esc(legArr(l))}–${esc(legDep(L[i+1]))}</span><span class="tag">${st>=0?dur(st):"?"}</span>${l.place.art?`<span class="tag">${ART[l.place.art]}</span>`:""}${l.place.mittag?'<span class="tag">Zmittag</span>':""}</div>`}
@@ -856,7 +865,7 @@ function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.k
      <label class="f">An<input type="time" id="d-${k}-arr" data-draft="${k}.arr" value="${esc(d.arr)}"></label>
      <label class="f">Gleis/Kante<input type="text" id="d-${k}-pl" data-draft="${k}.pl" value="${esc(d.pl)}" placeholder="Gleis 3"></label>
    </div>
-   <p class="small" id="msg-${k}" style="color:var(--bad)"></p>
+   <p class="small" id="msg-${k}" style="color:var(--mid)">${draftOffen(d)?"Noch nicht eingetragen! Tippt unten auf «eintragen», sonst geht es verloren.":""}</p>
    <div class="row"><button class="btn small" data-act="addSeg" data-leg="${k}">${has?"Teilstück eintragen":titel+" eintragen"}</button>${has?`<button class="btn ghost small" data-act="formZu" data-leg="${k}">Abbrechen</button>`:""}</div>`
    :`<div class="row"><button class="btn ghost small" data-act="formAuf" data-leg="${k}">+ Umsteigen: weiteres Teilstück</button><span style="flex:1"></span><button class="btn small danger" data-act="delLeg" data-leg="${k}">${titel} löschen</button></div>`}
   </div>${stay}`}
@@ -1241,7 +1250,7 @@ const ACT={
     if(!q){toast("Tragt zuerst den Namen oder die Haltestelle ein.");return}
     window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", Schweiz"),"_blank","noopener")},
   setArt:b=>{const p=G().places.find(p=>p.id===b.dataset.id);if(p){p.art=b.dataset.v;save();render()}},
-  addSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const d=drafts[k]||{};const msg=$("#msg-"+k);
+  addSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const d=drafts[k]||{};const msg=$("#msg-"+k);if(msg)msg.style.color="var(--bad)";
     if(!d.dep||!d.arr||!(d.from||"").trim()||!(d.to||"").trim()){if(msg)msg.textContent="Bitte Ab, Von, Nach und An ausfüllen.";return}
     if(mins(d.arr)<mins(d.dep)){if(msg)msg.textContent="Die Ankunft liegt vor der Abfahrt. Bitte prüfen.";return}
     const mehr=arr.length>0;arr.push(normSeg(Object.assign({id:uid()},d)));drafts[k]={dep:"",line:"",from:d.to,to:"",arr:"",pl:""};FORM_OFFEN[k]=false;g.updated=Date.now();save();render();toast(mehr?"Teilstück eingetragen":"Fahrt eingetragen")},
@@ -1282,7 +1291,8 @@ app.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||!
 app.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.bind&&G()){setPath(G(),el.dataset.bind,valOf(el));G().updated=Date.now();save();if(!isFull(el))liveSoon()}
   else if(el.dataset.tbind){setPath(TS,el.dataset.tbind,valOf(el));tsave()}
-  else if(el.dataset.draft){const [k,f]=el.dataset.draft.split(".");(drafts[k]||(drafts[k]={}))[f]=el.value;const m=$("#msg-"+k);if(m)m.textContent=""}
+  else if(el.dataset.draft){const [k,f]=el.dataset.draft.split(".");const d=drafts[k]||{};d[f]=el.value;drafts[k]=d;
+    const m=$("#msg-"+k);if(m){m.style.color="var(--mid)";m.textContent=draftOffen(d)?"Noch nicht eingetragen! Tippt unten auf «eintragen», sonst geht es verloren.":""}}
   else if(el.dataset.ch&&TR.ch){TR.ch.ans[el.dataset.ch]=el.value}
   else if(el.dataset.ap&&TR.ap){TR.ap.ans[el.dataset.ap]=el.value}});
 app.addEventListener("change",e=>{const el=e.target;
