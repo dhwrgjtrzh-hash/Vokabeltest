@@ -802,10 +802,11 @@ LIVE.team=g=>issuesHtml(checkPlan(g),["team"])||`<p class="note ok small">Euer T
 
 PANES.orte=g=>`<section class="panel">
   <div class="panel-head"><span class="kicker">Schritt 3</span><h2>Wohin wollt ihr?</h2><p class="muted">Wählt 1 bis ${CONFIG.maxOrte} Orte im ZVV-Gebiet. Überlegt bei jedem Ort, was ihr dort macht und wie lange ihr bleibt.</p></div>
+  <div class="note small"><b>Karte:</b> Mit «Auf der Karte ansehen» schaut ihr in Google Maps, wie weit es von der Haltestelle zu Fuss ist und wo ihr Zmittag essen könnt. Die Verbindungen sucht ihr aber immer im ZVV-Fahrplan.</div>
   <div class="note small"><b>Achtung Winter:</b> Draussen höchstens ${CONFIG.maxDraussen} Minuten am Stück. Plant einen <b>Zmittag</b> zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis} ein, am besten an einem warmen Ort. Die Reisezeit zwischen den Orten zählt auch!</div>
   <details class="box"><summary>Ideen für Orte</summary><div class="ideas">${IDEAS.map(x=>`<div class="idea"><b>${esc(x[0])}</b><span class="small muted">Haltestelle: ${esc(x[1])}</span><span class="small">${esc(x[2])}</span></div>`).join("")}</div><p class="small muted" style="margin-top:8px">Ihr dürft auch andere Orte wählen. Eintritte kosten Geld: vorher mit der Lehrperson klären.</p></details>
   <div class="stack">${g.places.map((p,i)=>`<div class="place">
-    <div class="place-head"><span class="place-num">Ort ${i+1}</span><button class="btn small danger" data-act="delPlace" data-id="${p.id}">Ort löschen</button></div>
+    <div class="place-head"><span class="place-num">Ort ${i+1}</span><div class="row"><button class="btn small ghost" data-act="karte" data-id="${p.id}" title="Öffnet Google Maps beim Ort: Wie weit ist es zu Fuss? Wo ist es warm?">Auf der Karte ansehen ↗</button><button class="btn small danger" data-act="delPlace" data-id="${p.id}">Ort löschen</button></div></div>
     <div class="grid2">
       <label class="f">Name des Ortes<input type="text" id="p-${p.id}-name" data-bind="places.${p.id}.name" value="${esc(p.name)}" placeholder="z. B. Winterthur Altstadt"></label>
       <label class="f">Haltestelle<span class="hint">Genau wie im ZVV-Fahrplan, z. B. «Winterthur». Kein Restaurant- oder Strassenname.</span><input type="text" id="p-${p.id}-stop" data-bind="places.${p.id}.stop" value="${esc(p.stop)}" placeholder="z. B. Winterthur"></label>
@@ -1221,6 +1222,11 @@ const ACT={
   delMember:b=>{G().members.splice(+b.dataset.i,1);save();render()},
   addPlace:()=>{const g=G();const p=newPlace();g.places.push(p);save();render();const el=document.getElementById(`p-${p.id}-name`);if(el)el.focus()},
   delPlace:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G();g.places=g.places.filter(p=>p.id!==b.dataset.id);delete drafts[b.dataset.id];save();render()},
+  karte:b=>{const p=G().places.find(p=>p.id===b.dataset.id);if(!p)return;
+    /* Google Maps nur zum Anschauen und für Fusswege – Verbindungen kommen aus dem ZVV-Fahrplan (07.12.2026) */
+    const q=[p.name.trim(),p.stop.trim()].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(", ");
+    if(!q){toast("Tragt zuerst den Namen oder die Haltestelle ein.");return}
+    window.open("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q+", Schweiz"),"_blank","noopener")},
   setArt:b=>{const p=G().places.find(p=>p.id===b.dataset.id);if(p){p.art=b.dataset.v;save();render()}},
   addSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const d=drafts[k]||{};const msg=$("#msg-"+k);
     if(!d.dep||!d.arr||!(d.from||"").trim()||!(d.to||"").trim()){if(msg)msg.textContent="Bitte Ab, Von, Nach und An ausfüllen.";return}
