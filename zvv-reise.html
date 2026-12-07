@@ -532,6 +532,7 @@ function queueSend(g){if(!sendbar(g))return;
   const I=checkPlan(g);
   OUT[g.id]={um:Date.now(),rec:{typ:"uebung-runde",id:g.id+"-"+Date.now().toString(36),uebung:"ZVV-Reise",glueckszahl:ersteGz(g),thema:(g.name||"Gruppe ohne Namen").slice(0,40),
     punkte:STEPS.filter(x=>x[0]!=="unterwegs"&&stepDone(g,x[0],I)).length,max:5,gruppe:g.id,geraet:GERAET,plan:planFuerLehrperson(g)}};
+  OUT[g.id].rec.aufgaben=[{typ:"zvv-plan",gruppe:g.id,geraet:GERAET,plan:OUT[g.id].rec.plan}];
   store(OUT_KEY,OUT);
   const now=Date.now();if(!sendFirst)sendFirst=now;clearTimeout(sendTimer);
   sendTimer=setTimeout(flush,Math.max(0,Math.min(15000,sendFirst+60000-now)));updSendStat()}
@@ -540,6 +541,7 @@ async function flush(){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
   if(!navigator.onLine){updSendStat();return}
   sending=true;
   try{for(const id of ids){const o=OUT[id];if(!o)continue;
+      if(!Array.isArray(o.rec.aufgaben)&&o.rec.plan)o.rec.aufgaben=[{typ:"zvv-plan",gruppe:o.rec.gruppe,geraet:GERAET,plan:o.rec.plan}];
       if(!o.rec.glueckszahl){const z=((o.rec.plan&&o.rec.plan.members)||[]).map(m=>gzClean(m.gz)).find(Boolean);if(z)o.rec.glueckszahl=z;else{delete OUT[id];continue}}
       try{const r=await fetch(CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o.rec),keepalive:true});
         const t=await r.text();if(!/"ok"\s*:\s*true/.test(t))throw new Error("abgelehnt");
@@ -558,6 +560,7 @@ function updSendStat(){if(mode!=="kids"||view!=="group")return;const g=G();const
   if(a)a.innerHTML=sendStatusHtml(g);if(b)b.innerHTML=sendStatusHtml(g,true)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&Object.keys(OUT).length)flush()});
 addEventListener("online",()=>flush());addEventListener("offline",updSendStat);
+try{if(localStorage.getItem(OUT_KEY+"-v")!=="3"){setTimeout(()=>{Object.values(S.groups).forEach(g=>{if(sendbar(g))queueSend(g)});try{localStorage.setItem(OUT_KEY+"-v","3")}catch(e){}},1500)}}catch(e){}
 if(Object.keys(OUT).length)setTimeout(flush,2500);
 
 /* ===== PDF ===== */
