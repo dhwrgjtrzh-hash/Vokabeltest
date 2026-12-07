@@ -521,14 +521,16 @@ const GERAET=(()=>{let g=null;try{g=localStorage.getItem("rs.geraet")}catch(e){}
 let OUT=load(OUT_KEY,{}),SENT=load(OUT_KEY+"-ok",{});
 let sendTimer=null,sendFirst=0,sending=false;
 const gzClean=v=>{const z=String(v==null?"":v).replace(/\D/g,"");return z&&+z>=1&&+z<=21?String(+z):""};
-function sendbar(g){return !!g&&!g.example&&!NOSEND&&!TEACHER&&!!(g.name.trim()||g.members.some(m=>gzClean(m.gz)))}
+const ersteGz=g=>(g.members.map(m=>gzClean(m.gz)).find(Boolean))||"";
+/* Das Google-Skript nimmt nur Runden mit Glückszahl an (07.12.2026): Gesendet wird, sobald eine Glückszahl eingetragen ist. */
+function sendbar(g){return !!g&&!g.example&&!NOSEND&&!TEACHER&&!!ersteGz(g)}
 function planFuerLehrperson(g){const A=ampel(checkPlan(g));
   return {v:3,id:g.id,name:g.name.slice(0,40),members:g.members.filter(m=>gzClean(m.gz)||m.role).map(m=>({gz:gzClean(m.gz),role:m.role})),
     date:g.date,treffzeit:g.treffzeit,start:g.start,regelnOk:g.regelnOk,zvvOk:g.zvvOk,pack:g.pack,places:g.places,rueckreise:g.rueckreise,
     updated:g.updated,fehler:A.b,pruefen:A.m}}
 function queueSend(g){if(!sendbar(g))return;
   const I=checkPlan(g);
-  OUT[g.id]={um:Date.now(),rec:{typ:"uebung-runde",id:g.id+"-"+Date.now().toString(36),uebung:"ZVV-Reise",glueckszahl:"",thema:(g.name||"Gruppe ohne Namen").slice(0,40),
+  OUT[g.id]={um:Date.now(),rec:{typ:"uebung-runde",id:g.id+"-"+Date.now().toString(36),uebung:"ZVV-Reise",glueckszahl:ersteGz(g),thema:(g.name||"Gruppe ohne Namen").slice(0,40),
     punkte:STEPS.filter(x=>x[0]!=="unterwegs"&&stepDone(g,x[0],I)).length,max:5,gruppe:g.id,geraet:GERAET,plan:planFuerLehrperson(g)}};
   store(OUT_KEY,OUT);
   const now=Date.now();if(!sendFirst)sendFirst=now;clearTimeout(sendTimer);
@@ -538,6 +540,7 @@ async function flush(){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
   if(!navigator.onLine){updSendStat();return}
   sending=true;
   try{for(const id of ids){const o=OUT[id];if(!o)continue;
+      if(!o.rec.glueckszahl){const z=((o.rec.plan&&o.rec.plan.members)||[]).map(m=>gzClean(m.gz)).find(Boolean);if(z)o.rec.glueckszahl=z;else{delete OUT[id];continue}}
       try{const r=await fetch(CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o.rec),keepalive:true});
         const t=await r.text();if(!/"ok"\s*:\s*true/.test(t))throw new Error("abgelehnt");
         if(OUT[id]&&OUT[id].um===o.um)delete OUT[id];SENT[id]=Date.now()}catch(e){}}}
@@ -546,7 +549,7 @@ async function flush(){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
 function sendStatusHtml(g,lang){if(!g)return "";
   if(g.example)return lang?"Das ist nur ein Beispiel. Es geht nicht an die Lehrperson.":"Beispiel · wird nicht geschickt";
   if(NOSEND||TEACHER)return lang?"Vorschau: Von hier aus geht nichts an die Lehrperson.":"Vorschau · wird nicht geschickt";
-  if(!sendbar(g))return lang?"Sobald ihr den Gruppennamen oder eure Glückszahlen eingetragen habt, geht euer Plan automatisch an die Lehrperson.":"Gespeichert auf diesem Tablet";
+  if(!sendbar(g))return lang?"Sobald ihr bei «Team» eure Glückszahlen eingetragen habt, geht euer Plan automatisch an die Lehrperson.":"Noch keine Glückszahl · wird noch nicht geschickt";
   if(OUT[g.id])return navigator.onLine?(lang?"Eure neusten Änderungen werden gleich an die Lehrperson geschickt …":"Wird gleich geschickt …"):(lang?"Kein Internet. Euer Plan geht an die Lehrperson, sobald das Tablet wieder online ist.":"Kein Internet · wird später geschickt");
   if(SENT[g.id]){const d=new Date(SENT[g.id]),t=fmt(d.getHours()*60+d.getMinutes());
     return lang?`<span class="sendok">✓ Euer Plan ist bei der Lehrperson angekommen</span> (Stand ${t} Uhr).`:`<span class="sendok">✓ Bei der Lehrperson</span> · ${t}`}
