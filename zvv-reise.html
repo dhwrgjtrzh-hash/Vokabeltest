@@ -1273,6 +1273,17 @@ setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(el=>el.textCo
 
 if(S.current&&S.groups[S.current]){view="group";step=firstOpen(G())}
 render();
+/* Plan von einem QR-Code aus der Station (07.12.2026): zvv-reise.html#plan=<Plan-Code>. Der Teil nach # geht nicht an den Server.
+   Gibt es die Gruppe auf diesem Tablet schon, bleiben Vornamen und Nummern von hier erhalten. */
+if(/^#plan=/.test(location.hash)){const roh=decodeURIComponent(location.hash.slice(6));
+  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
+  decodeMany(roh).then(r=>{if(!r.ok.length){toast("Der Plan aus dem QR-Code ist beschädigt. Bitte nochmals scannen.");return}
+    r.ok.forEach(g=>{const alt=S.groups[g.id];g.example=false;
+      if(alt){g.members=g.members.map(m=>{const o=alt.members.find(x=>gzClean(x.gz)&&gzClean(x.gz)===gzClean(m.gz));return o?Object.assign({},m,{name:m.name||o.name}):m});
+        g.phone=g.phone||alt.phone;g.lehrerTel=g.lehrerTel||alt.lehrerTel}
+      S.groups[g.id]=g});
+    S.current=r.ok[0].id;mode="kids";view="group";step="team";store(KEY,S);render();scrollTo(0,0);
+    toast("Plan übernommen. Tragt bei «Team» eure Vornamen und Nummern ein.")})}
 })();
 </script>
 
