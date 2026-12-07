@@ -525,7 +525,7 @@ async function decodeMany(text){const parts=[...String(text||"").matchAll(/ZVV6B
 const OUT_KEY="zvv-reise-6b-senden";
 const NOSEND=/[?&]vorschau/.test(location.search)||(()=>{try{return !!(window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.station)}catch(e){return false}})();
 const GERAET=(()=>{let g=null;try{g=localStorage.getItem("rs.geraet")}catch(e){}if(!g){g=Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem("rs.geraet",g)}catch(e){}}return g})();
-let OUT=load(OUT_KEY,{}),SENT=load(OUT_KEY+"-ok",{});
+let OUT=load(OUT_KEY,{}),SENT=load(OUT_KEY+"-ok",{}),FEHLER={};   // FEHLER: Grund, warum das letzte Senden nicht geklappt hat
 let sendTimer=null,sendFirst=0,sending=false;
 const gzClean=v=>{const z=String(v==null?"":v).replace(/\D/g,"");return z&&+z>=1&&+z<=21?String(+z):""};
 const ersteGz=g=>(g.members.map(m=>gzClean(m.gz)).find(Boolean))||"";
@@ -543,29 +543,39 @@ function queueSend(g){if(!sendbar(g))return;
   store(OUT_KEY,OUT);
   const now=Date.now();if(!sendFirst)sendFirst=now;clearTimeout(sendTimer);
   sendTimer=setTimeout(flush,Math.max(0,Math.min(15000,sendFirst+60000-now)));updSendStat()}
-async function flush(){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
+async function flush(beimVerlassen){clearTimeout(sendTimer);sendTimer=null;sendFirst=0;
   const ids=Object.keys(OUT);if(!ids.length||sending)return;
   if(!navigator.onLine){updSendStat();return}
   sending=true;
   try{for(const id of ids){const o=OUT[id];if(!o)continue;
       if(!Array.isArray(o.rec.aufgaben)&&o.rec.plan)o.rec.aufgaben=[{typ:"zvv-plan",gruppe:o.rec.gruppe,geraet:GERAET,plan:o.rec.plan}];
       if(!o.rec.glueckszahl){const z=((o.rec.plan&&o.rec.plan.members)||[]).map(m=>gzClean(m.gz)).find(Boolean);if(z)o.rec.glueckszahl=z;else{delete OUT[id];continue}}
-      try{const r=await fetch(CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o.rec),keepalive:true});
-        const t=await r.text();if(!/"ok"\s*:\s*true/.test(t))throw new Error("abgelehnt");
-        if(OUT[id]&&OUT[id].um===o.um)delete OUT[id];SENT[id]=Date.now()}catch(e){}}}
+      const body=JSON.stringify(o.rec);
+      /* Höchstens 25 s warten: Eine hängende Anfrage blockierte sonst jedes weitere Senden («Wird gleich geschickt» für immer). */
+      const ac=window.AbortController?new AbortController():null,uhrwerk=setTimeout(()=>{if(ac)ac.abort()},25000);
+      try{const r=await fetch(CONFIG.endpoint,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,keepalive:!!beimVerlassen&&body.length<60000,signal:ac?ac.signal:undefined});
+        const t=await r.text();clearTimeout(uhrwerk);
+        if(!/"ok"\s*:\s*true/.test(t)){let f="";try{f=JSON.parse(t).fehler||""}catch(x){}throw new Error(f?"Google meldet: "+f:"keine gültige Antwort von Google")}
+        delete FEHLER[id];if(OUT[id]&&OUT[id].um===o.um)delete OUT[id];SENT[id]=Date.now()}
+      catch(e){clearTimeout(uhrwerk);FEHLER[id]=e&&e.name==="AbortError"?"Google antwortet nicht (Zeitüberschreitung)":String(e&&e.message||e).slice(0,140)||"unbekannt";if(/fetch|network|load failed/i.test(FEHLER[id]))FEHLER[id]="keine Verbindung zu Google ("+FEHLER[id]+")"}}}
   finally{sending=false;store(OUT_KEY,OUT);store(OUT_KEY+"-ok",SENT);updSendStat();
     if(Object.keys(OUT).length&&!sendTimer)sendTimer=setTimeout(flush,30000)}}
 function sendStatusHtml(g,lang){if(!g)return "";
   if(g.example)return lang?"Das ist nur ein Beispiel. Es geht nicht an die Lehrperson.":"Beispiel · wird nicht geschickt";
   if(NOSEND||TEACHER)return lang?"Vorschau: Von hier aus geht nichts an die Lehrperson.":"Vorschau · wird nicht geschickt";
   if(!sendbar(g))return lang?"Sobald ihr bei «Team» eure Glückszahlen eingetragen habt, geht euer Plan automatisch an die Lehrperson.":"Noch keine Glückszahl · wird noch nicht geschickt";
-  if(OUT[g.id])return navigator.onLine?(lang?"Eure neusten Änderungen werden gleich an die Lehrperson geschickt …":"Wird gleich geschickt …"):(lang?"Kein Internet. Euer Plan geht an die Lehrperson, sobald das Tablet wieder online ist.":"Kein Internet · wird später geschickt");
+  if(OUT[g.id]){
+    if(!navigator.onLine)return lang?"Kein Internet. Euer Plan geht an die Lehrperson, sobald das Tablet wieder online ist.":"Kein Internet · wird später geschickt";
+    if(FEHLER[g.id])return lang?`<span style="color:var(--bad);font-weight:700">Senden klappt im Moment nicht.</span> Grund: ${esc(FEHLER[g.id])}. Das Tablet versucht es alle 30 Sekunden wieder. Sagt es eurer Lehrperson.`:`<span style="color:var(--bad);font-weight:700">Senden klappt nicht</span> · ${esc(FEHLER[g.id])}`;
+    if(SENT[g.id]&&Date.now()-SENT[g.id]<10*60000){const d=new Date(SENT[g.id]),t=fmt(d.getHours()*60+d.getMinutes());
+      return lang?`<span class="sendok">✓ Euer Plan ist bei der Lehrperson</span> (Stand ${t} Uhr). Eure neusten Änderungen folgen gleich.`:`<span class="sendok">✓ Bei der Lehrperson</span> · ${t} · Neues folgt gleich`}
+    return lang?"Eure neusten Änderungen werden gleich an die Lehrperson geschickt …":"Wird gleich geschickt …"}
   if(SENT[g.id]){const d=new Date(SENT[g.id]),t=fmt(d.getHours()*60+d.getMinutes());
     return lang?`<span class="sendok">✓ Euer Plan ist bei der Lehrperson angekommen</span> (Stand ${t} Uhr).`:`<span class="sendok">✓ Bei der Lehrperson</span> · ${t}`}
   return lang?"Euer Plan geht automatisch an die Lehrperson, sobald ihr etwas ändert.":"Gespeichert auf diesem Tablet"}
 function updSendStat(){if(mode!=="kids"||view!=="group")return;const g=G();const a=document.getElementById("sendstat"),b=document.getElementById("sendstat2");
   if(a)a.innerHTML=sendStatusHtml(g);if(b)b.innerHTML=sendStatusHtml(g,true)}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&Object.keys(OUT).length)flush()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&Object.keys(OUT).length)flush(true)});
 addEventListener("online",()=>flush());addEventListener("offline",updSendStat);
 try{if(localStorage.getItem(OUT_KEY+"-v")!=="3"){setTimeout(()=>{Object.values(S.groups).forEach(g=>{if(sendbar(g))queueSend(g)});try{localStorage.setItem(OUT_KEY+"-v","3")}catch(e){}},1500)}}catch(e){}
 if(Object.keys(OUT).length)setTimeout(flush,2500);
