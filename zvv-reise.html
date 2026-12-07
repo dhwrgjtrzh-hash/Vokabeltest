@@ -319,7 +319,7 @@ const CONFIG={
   maxDraussen:90,                  // Minuten am Stück draussen (Winter)
   minUmsteigen:5,                  // empfohlene Umsteigezeit in Minuten
   mittagVon:"11:30", mittagBis:"13:30",
-  maxOrte:4,
+  maxOrte:6,
   /* Google-Skript «Übungen – Resultate» (gleiche Adresse wie lp-ergebnisse.js). Dorthin gehen die Pläne –
      ohne Vornamen und ohne Telefonnummern. Die Station zeigt sie im Reiter «ZVV-Pläne». */
   endpoint:"https://script.google.com/macros/s/AKfycbzrgzAVAzJ9qKnFE-A4AocZiMw3cG-8pMTBbJ73ypN3HQH7XzOCM7hVgW2WbqBkBNIs/exec"
@@ -1100,7 +1100,7 @@ const SLIDES=[
  {id:"fahrplan",l:3,t:"Den ZVV-Fahrplan lesen",h:()=>appExplainHtml()+`<div><a class="btn ghost" href="${ZVV_FAHRPLAN}" target="_blank" rel="noopener">Live im ZVV-Fahrplan zeigen ↗</a></div>`},
  {id:"uebung2",l:3,t:"Jetzt ihr: Verbindungen suchen",h:()=>kidTask(["Training › <b>ZVV-Fahrplan lesen</b>: Übung 1 (Fragen) und Übung 2 (Schule → Zürich HB).","Training › <b>Verbindungs-Challenge</b>: Sucht Verbindungen zu zufälligen Zielen.","Vergleicht jede Lösung selbst mit dem ZVV-Fahrplan. Ziel: <b>3 richtige</b> Lösungen."])},
  {id:"orte",l:3,t:"Eure Orte wählen",h:()=>`<ol class="rules">
-    <li><span>Wählt <b>1 bis 3 Orte</b> im ZVV-Gebiet. Prüft in der <a href="${ZVV_ORTE}" target="_blank" rel="noopener">ZVV-Ortsliste</a>: Hat der Ort eine Tarifzone?</span></li>
+    <li><span>Wählt <b>1 bis ${CONFIG.maxOrte} Orte</b> im ZVV-Gebiet. Prüft in der <a href="${ZVV_ORTE}" target="_blank" rel="noopener">ZVV-Ortsliste</a>: Hat der Ort eine Tarifzone?</span></li>
     <li><span>Schreibt die <b>genaue Haltestelle</b> auf, so wie im ZVV-Fahrplan. Kein Restaurant, keine Adresse.</span></li>
     <li><span>Überlegt: Was macht ihr dort? Seid ihr drinnen oder draussen? Wie lange bleibt ihr?</span></li>
     <li><span>Im Winter höchstens <b>${CONFIG.maxDraussen} Minuten am Stück draussen</b>.</span></li>
@@ -1142,7 +1142,7 @@ const LESSONS=[
     ["5'","Zeigen, wie die Gruppe im Tool startet. Wichtig: Der Plan ist nur auf diesem Tablet gespeichert.","Plenum am Beamer",{s:"gruppe"}],
     ["10'","«Neue Gruppe starten»: Schritt 1 Regeln bestätigen, Schritt 2 Team ausfüllen (Gruppenname, Glückszahlen, Vornamen, Aufgaben, Nummern).","Reisegruppe am Tablet",{k:"Gruppe › Regeln, Team"}],
     ["5'","Regeln für die Ortswahl zeigen: ZVV-Gebiet, genaue Haltestelle, höchstens 90 Min. draussen, Zmittag.","Plenum am Beamer",{s:"orte"}],
-    ["25'","Schritt «Orte»: 1–3 Orte wählen, genaue Haltestelle, was sie dort machen, drinnen/draussen, Aufenthaltsdauer, Zmittag-Ort. Du siehst in der Station, wie weit jede Gruppe ist und wohin sie will.","Reisegruppe am Tablet",{k:"Gruppe › Orte"}]]},
+    ["25'","Schritt «Orte»: 1–"+CONFIG.maxOrte+" Orte wählen, genaue Haltestelle, was sie dort machen, drinnen/draussen, Aufenthaltsdauer, Zmittag-Ort. Du siehst in der Station, wie weit jede Gruppe ist und wohin sie will.","Reisegruppe am Tablet",{k:"Gruppe › Orte"}]]},
   {t:"Lektion 5 · Eigene Reise planen: Fahrten",m:"Material: PC mit Beamer, Tablets.",rows:[
     ["5'","Vorgehen im Schritt «Fahrten» zeigen.","Plenum am Beamer",{s:"fahrten"}],
     ["30'","Alle Fahrten eintragen. Rote und orange Hinweise beheben. In der Station siehst du laufend, welche Verbindungen die Gruppen gewählt haben.","Reisegruppe am Tablet",{k:"Gruppe › Fahrten"}],
