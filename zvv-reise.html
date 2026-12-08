@@ -120,7 +120,9 @@ textarea{min-height:80px;resize:vertical}
 
 /* Orte */
 .place{border:2px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:12px;background:var(--bg)}
-.place-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.place-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.iconbtn:disabled{opacity:.3;cursor:default}
+.iconbtn.move{width:44px;height:44px;color:var(--ink)}
 .place-num{font-family:var(--f-display);font-weight:800;font-size:1.1rem}
 .segctl{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;width:max-content;max-width:100%}
 .segctl button{border:0;background:var(--paper);padding:8px 12px;cursor:pointer;font-weight:700;font-size:.88rem;color:var(--muted)}
@@ -826,12 +828,12 @@ PANES.team=g=>`<section class="panel">
 LIVE.team=g=>issuesHtml(checkPlan(g),["team"])||`<p class="note ok small">Euer Team ist komplett.</p>`;
 
 PANES.orte=g=>`<section class="panel">
-  <div class="panel-head"><span class="kicker">Schritt 3</span><h2>Wohin wollt ihr?</h2><p class="muted">Wählt 1 bis ${CONFIG.maxOrte} Orte im ZVV-Gebiet. Überlegt bei jedem Ort, was ihr dort macht und wie lange ihr bleibt.</p></div>
+  <div class="panel-head"><span class="kicker">Schritt 3</span><h2>Wohin wollt ihr?</h2><p class="muted">Wählt 1 bis ${CONFIG.maxOrte} Orte im ZVV-Gebiet. Überlegt bei jedem Ort, was ihr dort macht und wie lange ihr bleibt. Mit ↑ und ↓ ändert ihr die Reihenfolge.</p></div>
   <div class="note small"><b>Karte:</b> Mit «Auf der Karte ansehen» schaut ihr in Google Maps, wie weit es von der Haltestelle zu Fuss ist und wo ihr Zmittag essen könnt. Die Verbindungen sucht ihr aber immer im ZVV-Fahrplan.</div>
   <div class="note small"><b>Achtung Winter:</b> Draussen höchstens ${CONFIG.maxDraussen} Minuten am Stück. Plant einen <b>Zmittag</b> zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis} ein, am besten an einem warmen Ort. Die Reisezeit zwischen den Orten zählt auch!</div>
   <details class="box"><summary>Ideen für Orte</summary><div class="ideas">${IDEAS.map(x=>`<div class="idea"><b>${esc(x[0])}</b><span class="small muted">Haltestelle: ${esc(x[1])}</span><span class="small">${esc(x[2])}</span></div>`).join("")}</div><p class="small muted" style="margin-top:8px">Ihr dürft auch andere Orte wählen. Eintritte kosten Geld: vorher mit der Lehrperson klären.</p></details>
-  <div class="stack">${g.places.map((p,i)=>`<div class="place">
-    <div class="place-head"><span class="place-num">Ort ${i+1}</span><div class="row"><button class="btn small ghost" data-act="karte" data-id="${p.id}" title="Öffnet Google Maps beim Ort: Wie weit ist es zu Fuss? Wo ist es warm?">Auf der Karte ansehen ↗</button><button class="btn small danger" data-act="delPlace" data-id="${p.id}">Ort löschen</button></div></div>
+  <div class="stack">${g.places.map((p,i)=>`<div class="place" id="place-${p.id}">
+    <div class="place-head"><span class="row"><span class="place-num">Ort ${i+1}</span>${g.places.length>1?`<button class="iconbtn move" data-act="movePlace" data-id="${p.id}" data-v="-1" aria-label="Ort ${i+1} nach vorne" title="Früher besuchen" ${i?"":"disabled"}>↑</button><button class="iconbtn move" data-act="movePlace" data-id="${p.id}" data-v="1" aria-label="Ort ${i+1} nach hinten" title="Später besuchen" ${i<g.places.length-1?"":"disabled"}>↓</button>`:""}</span><div class="row"><button class="btn small ghost" data-act="karte" data-id="${p.id}" title="Öffnet Google Maps beim Ort: Wie weit ist es zu Fuss? Wo ist es warm?">Auf der Karte ansehen ↗</button><button class="btn small danger" data-act="delPlace" data-id="${p.id}">Ort löschen</button></div></div>
     <div class="grid2">
       <label class="f">Name des Ortes<input type="text" id="p-${p.id}-name" data-bind="places.${p.id}.name" value="${esc(p.name)}" placeholder="z. B. Winterthur Altstadt"></label>
       <label class="f">Haltestelle<span class="hint">Genau wie im ZVV-Fahrplan, z. B. «Winterthur». Kein Restaurant- oder Strassenname.</span><input type="text" id="p-${p.id}-stop" data-bind="places.${p.id}.stop" value="${esc(p.stop)}" placeholder="z. B. Winterthur"></label>
@@ -1251,6 +1253,13 @@ const ACT={
   delMember:b=>{G().members.splice(+b.dataset.i,1);save();render()},
   addPlace:()=>{const g=G();const p=newPlace();g.places.push(p);save();render();const el=document.getElementById(`p-${p.id}-name`);if(el)el.focus()},
   delPlace:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G();g.places=g.places.filter(p=>p.id!==b.dataset.id);delete drafts[b.dataset.id];save();render()},
+  /* 08.12.2026 (René): Reihenfolge der Orte ändern. Die Fahrt zu einem Ort wandert mit – sie passt danach meist nicht mehr;
+     der Plan-Check zeigt das («passt nicht»), die Kinder löschen sie bei «Fahrten» und tragen sie neu ein. */
+  movePlace:b=>{const g=G(),i=g.places.findIndex(p=>p.id===b.dataset.id),j=i+(+b.dataset.v);if(i<0||j<0||j>=g.places.length)return;
+    const hatteFahrten=g.places.some(p=>p.anreise.length)||g.rueckreise.length>0;
+    [g.places[i],g.places[j]]=[g.places[j],g.places[i]];g.updated=Date.now();save();render();
+    const el=document.getElementById("place-"+b.dataset.id);if(el)el.scrollIntoView({block:"center"});
+    toast(hatteFahrten?"Reihenfolge geändert. Kontrolliert danach eure Fahrten!":"Reihenfolge geändert")},
   karte:b=>{const p=G().places.find(p=>p.id===b.dataset.id);if(!p)return;
     /* Google Maps nur zum Anschauen und für Fusswege – Verbindungen kommen aus dem ZVV-Fahrplan (07.12.2026) */
     const q=[p.name.trim(),p.stop.trim()].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(", ");
