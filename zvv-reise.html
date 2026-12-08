@@ -144,6 +144,9 @@ details.box[open] summary{margin-bottom:10px}
 .segrow{display:grid;grid-template-columns:4.6em 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:var(--bg)}
 .segrow .t{font-family:var(--f-mono);font-weight:700;font-variant-numeric:tabular-nums}
 .segrow .mid{min-width:0;overflow-wrap:break-word}
+.segbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.segedit{display:grid;gap:8px;padding:12px;border:2px solid var(--blue);border-radius:10px;background:var(--paper)}
+.segedit .segform{border:0;padding:0}
 .line-badge{font-family:var(--f-mono);font-weight:700;font-size:.78rem;background:var(--blue);color:var(--on-blue);border-radius:6px;padding:1px 7px;margin-right:6px;white-space:nowrap}
 .um{font-size:.85rem;padding:2px 12px 2px calc(4.6em + 22px);color:var(--muted)}
 .um.mid{color:var(--mid);font-weight:700} .um.bad{color:var(--bad);font-weight:700}
@@ -468,7 +471,8 @@ function checkPlan(g){const I=[];const add=(lvl,step,text)=>{if(!I.some(x=>x.tex
     if(v&&n)add("mid","verbindungen",`${nm} passt nicht: Sie geht von ${q(s0.from)} nach ${q(sn.to)}, ihr müsst aber von ${q(l.fromStop)} nach ${q(l.toStop)}.`+frage);
     else if(v)add("mid","verbindungen",`${nm} startet in ${q(s0.from)}, ihr seid dann aber in ${q(l.fromStop)}.`+frage);
     else if(n)add("mid","verbindungen",`${nm} endet in ${q(sn.to)}, euer Ziel ist aber ${q(l.toStop)}.`+frage)});
-  {const E=DR[g.id]||{};L.forEach(l=>{if(draftOffen(E[l.key]))add("bad","verbindungen",`${l.place?"Fahrt nach "+q(l.toName):"Rückfahrt"}: Im Formular steht noch etwas, das nicht eingetragen ist. Tippt auf «eintragen» oder löscht es.`)})}
+  {const E=DR[g.id]||{};L.forEach(l=>{if(draftOffen(E[l.key]))add("bad","verbindungen",`${l.place?"Fahrt nach "+q(l.toName):"Rückfahrt"}: Im Formular steht noch etwas, das nicht eingetragen ist. Tippt auf «eintragen» oder löscht es.`);
+    const X=E[l.key+"_e"];if(X&&editGeaendert(X,l.segs.find(s=>s.id===X.id)))add("mid","verbindungen",`${l.place?"Fahrt nach "+q(l.toName):"Rückfahrt"}: Eine Änderung ist noch nicht gespeichert. Tippt auf «Speichern» oder «Abbrechen».`)})}
   const first=legDep(L[0]);
   if(first&&mins(first)<mins(CONFIG.fruehesteAbfahrt))add("bad","verbindungen",`Eure erste Fahrt startet um ${uhr(first)}. Ihr könnt aber frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`);
   g.places.forEach((p,i)=>{const a=legArr(L[i]),d=legDep(L[i+1]);if(!a||!d)return;const st=mins(d)-mins(a);const nm=q(pLabel(p,i));
@@ -857,7 +861,23 @@ function umHtml(s,nx){const gap=mins(nx.dep)-mins(s.arr);if(!isFinite(gap))retur
   return `<div class="um ${c}">Umsteigen: ${gap<0?"Der Anschluss ist schon weg!":dauer(gap)+" Zeit"}${c==="mid"?" (knapp)":""}</div>`}
 /* Fahrten (07.12.2026, René): Nach «Fahrt eintragen» verschwindet das Formular – die Fahrt steht mit ✓ da.
    Umsteigen = weiteres Teilstück über «+ Umsteigen». Ganze Fahrt oder einzelne Teilstücke löschen (mit Rückfrage). */
-function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.key,has=l.segs.length>0,offen=!has||!!FORM_OFFEN[k]||draftOffen(d);
+/* 08.12.2026 (René): Einzelne Fahrten bearbeiten. «Ändern» öffnet das Teilstück als Formular an seiner Stelle.
+   Was dort getippt wird, liegt bis «Speichern» als Entwurf «<Fahrt>_e» auf dem Tablet (geht auch beim Neuladen nicht verloren). */
+function editOf(l){const E=drafts[l.key+"_e"];return E&&l.segs.some(s=>s.id===E.id)?E:null}
+const editGeaendert=(E,s)=>!!E&&!!s&&["dep","line","from","to","arr","pl"].some(f=>String(E[f]||"").trim()!==String(s[f]||"").trim());
+function editHtml(k,E,s){const e=k+"_e";
+  return `<div class="segedit" aria-label="Teilstück ändern"><p class="small"><b>Teilstück ändern:</b> Korrigiert, was nicht stimmt, und tippt auf «Speichern».</p>
+   <div class="segform">
+     <label class="f">Ab<input type="time" id="e-${k}-dep" data-draft="${e}.dep" value="${esc(E.dep)}"></label>
+     <label class="f">Linie<input type="text" id="e-${k}-line" data-draft="${e}.line" value="${esc(E.line)}" placeholder="S8, Tram 10…"></label>
+     <label class="f">Von<input type="text" id="e-${k}-from" data-draft="${e}.from" value="${esc(E.from)}"></label>
+     <label class="f">Nach<input type="text" id="e-${k}-to" data-draft="${e}.to" value="${esc(E.to)}"></label>
+     <label class="f">An<input type="time" id="e-${k}-arr" data-draft="${e}.arr" value="${esc(E.arr)}"></label>
+     <label class="f">Gleis/Kante<input type="text" id="e-${k}-pl" data-draft="${e}.pl" value="${esc(E.pl)}" placeholder="Gleis 3"></label>
+   </div>
+   <p class="small" id="msg-${e}" style="color:var(--mid)">${editGeaendert(E,s)?"Noch nicht gespeichert! Tippt auf «Speichern».":""}</p>
+   <div class="row"><button class="btn small" data-act="saveSeg" data-leg="${k}">Speichern</button><button class="btn ghost small" data-act="editZu" data-leg="${k}">Abbrechen</button></div></div>`}
+function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.key,has=l.segs.length>0,offen=!has||!!FORM_OFFEN[k]||draftOffen(d),E=has?editOf(l):null;
   const titel=l.place?"Fahrt "+(i+1):"Rückfahrt";
   const intro=i===0?`Ihr könnt frühestens um ${uhr(CONFIG.fruehesteAbfahrt)} losfahren.`:(sug?`Ihr kommt um ${esc(uhr(legArr(L[i-1])))} an und wollt ${dauer(+g.places[i-1].bleiben)} bleiben. Sucht eine Verbindung ab etwa <b>${uhr(sug)}</b>.`:"Tragt zuerst die Fahrt davor ein.");
   let stay="";if(l.place&&legArr(l)&&legDep(L[i+1])){const st=mins(legDep(L[i+1]))-mins(legArr(l));stay=`<div class="stay"><b>${esc(l.toName)}</b><span>${esc(legArr(l))}–${esc(legDep(L[i+1]))}</span><span class="tag">${st>=0?dur(st):"?"}</span>${l.place.art?`<span class="tag">${ART[l.place.art]}</span>`:""}${l.place.mittag?'<span class="tag">Zmittag</span>':""}</div>`}
@@ -865,7 +885,7 @@ function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.k
    <div class="leg-title"><span class="n">${titel}</span><h3>${esc(l.fromName)} → ${esc(l.toName)}</h3><span class="pill ${has?"ok":"mid"}">${has?"eingetragen":"noch offen"}</span></div>
    ${offen?`<p class="small">${has?`Ihr steigt um: Tragt jetzt das nächste Teilstück ein (ab ${esc(l.segs[l.segs.length-1].to||"?")}).`:intro}</p>
    ${(l.toStop&&l.fromStop)?`<div><a class="btn ghost small" href="${esc(zvvUrl(l.fromStop,l.toStop,g.date,sug))}" target="_blank" rel="noopener">Verbindungen im ZVV-Fahrplan anzeigen ↗</a></div>`:`<p class="note mid small">Für die Suche fehlt die Haltestelle. Tragt sie unter «Orte» ein.</p>`}`:""}
-   ${has?`<div class="segs">${l.segs.map((s,j)=>`<div class="segrow"><span class="t">${esc(s.dep)}</span><span class="mid">${s.line?`<span class="line-badge">${esc(s.line)}</span>`:""}${esc(s.from)} → ${esc(s.to)}<span class="small muted"> · an ${esc(s.arr)}${s.pl?" · "+esc(s.pl):""}</span></span>${l.segs.length>1?`<button class="btn small danger" data-act="delSeg" data-leg="${k}" data-id="${esc(s.id)}" title="Nur dieses Teilstück löschen">Löschen</button>`:"<span></span>"}</div>${l.segs[j+1]?umHtml(s,l.segs[j+1]):""}`).join("")}</div>`:""}
+   ${has?`<div class="segs">${l.segs.map((s,j)=>(E&&E.id===s.id?editHtml(k,E,s):`<div class="segrow"><span class="t">${esc(s.dep)}</span><span class="mid">${s.line?`<span class="line-badge">${esc(s.line)}</span>`:""}${esc(s.from)} → ${esc(s.to)}<span class="small muted"> · an ${esc(s.arr)}${s.pl?" · "+esc(s.pl):""}</span></span>${E?"<span></span>":`<span class="segbtns"><button class="btn small ghost" data-act="editSeg" data-leg="${k}" data-id="${esc(s.id)}" title="Zeit, Linie, Haltestelle oder Gleis korrigieren">Ändern</button>${l.segs.length>1?`<button class="btn small danger" data-act="delSeg" data-leg="${k}" data-id="${esc(s.id)}" title="Nur dieses Teilstück löschen">Löschen</button>`:""}</span>`}</div>`)+(l.segs[j+1]?umHtml(s,l.segs[j+1]):"")).join("")}</div>`:""}
    ${offen?`<div class="segform" aria-label="${has?"Nächstes Teilstück":titel} eintragen">
      <label class="f">Ab<input type="time" id="d-${k}-dep" data-draft="${k}.dep" value="${esc(d.dep)}"></label>
      <label class="f">Linie<input type="text" id="d-${k}-line" data-draft="${k}.line" value="${esc(d.line)}" placeholder="S8, Tram 10…"></label>
@@ -876,7 +896,7 @@ function legHtml(g,L,i){const l=L[i],d=draftFor(g,l),sug=suggestDep(g,L,i),k=l.k
    </div>
    <p class="small" id="msg-${k}" style="color:var(--mid)">${draftOffen(d)?"Noch nicht eingetragen! Tippt unten auf «eintragen», sonst geht es verloren.":""}</p>
    <div class="row"><button class="btn small" data-act="addSeg" data-leg="${k}">${has?"Teilstück eintragen":titel+" eintragen"}</button>${has?`<button class="btn ghost small" data-act="formZu" data-leg="${k}">Abbrechen</button>`:""}</div>`
-   :`<div class="row"><button class="btn ghost small" data-act="formAuf" data-leg="${k}">+ Umsteigen: weiteres Teilstück</button><span style="flex:1"></span><button class="btn small danger" data-act="delLeg" data-leg="${k}">${titel} löschen</button></div>`}
+   :E?"":`<div class="row"><button class="btn ghost small" data-act="formAuf" data-leg="${k}">+ Umsteigen: weiteres Teilstück</button><span style="flex:1"></span><button class="btn small danger" data-act="delLeg" data-leg="${k}">${titel} löschen</button></div>`}
   </div>${stay}`}
 PANES.verbindungen=g=>{const L=legsOf(g);
   return `<section class="panel">
@@ -885,6 +905,7 @@ PANES.verbindungen=g=>{const L=legsOf(g);
     <li><span class="t">1</span><span>Tippt auf <b>«Verbindungen im ZVV-Fahrplan anzeigen»</b>. Start, Ziel, Datum und Zeit sind schon ausgefüllt.</span></li>
     <li><span class="t">2</span><span>Prüft oben im ZVV-Fahrplan, ob bei «Von» und «Nach» die richtigen Haltestellen stehen. Wenn nicht, ändert sie dort.</span></li>
     <li><span class="t">3</span><span>Wählt eine Verbindung und tragt sie bei der <b>richtigen Fahrt</b> ein (Fahrt 1 = Schule → erster Ort). Müsst ihr umsteigen, tippt ihr danach auf «+ Umsteigen» und tragt das nächste Teilstück ein.</span></li>
+    <li><span class="t">4</span><span>Habt ihr euch vertippt oder wollt ihr eine andere Verbindung? Tippt beim Teilstück auf <b>«Ändern»</b>.</span></li>
   </ol>
   ${g.places.length?L.map((l,i)=>legHtml(g,L,i)).join(""):`<p class="note mid">Wählt zuerst eure Orte.</p><div><button class="btn" data-act="step" data-v="orte">Zu den Orten</button></div>`}
   <div id="live">${LIVE.verbindungen(g)}</div>
@@ -1252,7 +1273,7 @@ const ACT={
   addMember:()=>{G().members.push({gz:"",name:"",role:""});save();render()},
   delMember:b=>{G().members.splice(+b.dataset.i,1);save();render()},
   addPlace:()=>{const g=G();const p=newPlace();g.places.push(p);save();render();const el=document.getElementById(`p-${p.id}-name`);if(el)el.focus()},
-  delPlace:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G();g.places=g.places.filter(p=>p.id!==b.dataset.id);delete drafts[b.dataset.id];save();render()},
+  delPlace:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G();g.places=g.places.filter(p=>p.id!==b.dataset.id);delete drafts[b.dataset.id];delete drafts[b.dataset.id+"_e"];save();render()},
   /* 08.12.2026 (René): Reihenfolge der Orte ändern. Die Fahrt zu einem Ort wandert mit – sie passt danach meist nicht mehr;
      der Plan-Check zeigt das («passt nicht»), die Kinder löschen sie bei «Fahrten» und tragen sie neu ein. */
   movePlace:b=>{const g=G(),i=g.places.findIndex(p=>p.id===b.dataset.id),j=i+(+b.dataset.v);if(i<0||j<0||j>=g.places.length)return;
@@ -1270,9 +1291,21 @@ const ACT={
     if(!d.dep||!d.arr||!(d.from||"").trim()||!(d.to||"").trim()){if(msg)msg.textContent="Bitte Ab, Von, Nach und An ausfüllen.";return}
     if(mins(d.arr)<mins(d.dep)){if(msg)msg.textContent="Die Ankunft liegt vor der Abfahrt. Bitte prüfen.";return}
     const mehr=arr.length>0;arr.push(normSeg(Object.assign({id:uid()},d)));drafts[k]={dep:"",line:"",from:d.to,to:"",arr:"",pl:""};FORM_OFFEN[k]=false;g.updated=Date.now();save();render();toast(mehr?"Teilstück eingetragen":"Fahrt eingetragen")},
+  editSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const s=arr.find(x=>x.id===b.dataset.id);if(!s)return;
+    drafts[k+"_e"]={id:s.id,dep:s.dep,line:s.line,from:s.from,to:s.to,arr:s.arr,pl:s.pl};render();
+    const el=document.getElementById(`e-${k}-dep`);if(el){el.closest(".segedit").scrollIntoView({block:"center"});el.focus({preventScroll:true})}},
+  saveSeg:b=>{const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;const E=drafts[k+"_e"];const i=E?arr.findIndex(s=>s.id===E.id):-1;
+    if(i<0){delete drafts[k+"_e"];render();return}
+    const msg=$("#msg-"+k+"_e");if(msg)msg.style.color="var(--bad)";
+    if(!E.dep||!E.arr||!(E.from||"").trim()||!(E.to||"").trim()){if(msg)msg.textContent="Bitte Ab, Von, Nach und An ausfüllen.";return}
+    if(mins(E.arr)<mins(E.dep)){if(msg)msg.textContent="Die Ankunft liegt vor der Abfahrt. Bitte prüfen.";return}
+    const war=editGeaendert(E,arr[i]);arr[i]=normSeg(E);delete drafts[k+"_e"];
+    if(!draftOffen(drafts[k]))delete drafts[k];
+    if(war)g.updated=Date.now();save();render();toast(war?"Änderung gespeichert":"Nichts geändert")},
+  editZu:b=>{delete drafts[b.dataset.leg+"_e"];render()},
   formAuf:b=>{FORM_OFFEN[b.dataset.leg]=true;render();const el=document.getElementById(`d-${b.dataset.leg}-dep`);if(el)el.focus({preventScroll:true})},
   formZu:b=>{FORM_OFFEN[b.dataset.leg]=false;render()},
-  delLeg:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;arr.splice(0);delete drafts[k];FORM_OFFEN[k]=false;g.updated=Date.now();save();render();toast("Fahrt gelöscht")},
+  delLeg:b=>{if(!armed(b,"Wirklich löschen?"))return;const g=G(),k=b.dataset.leg,arr=segArray(g,k);if(!arr)return;arr.splice(0);delete drafts[k];delete drafts[k+"_e"];FORM_OFFEN[k]=false;g.updated=Date.now();save();render();toast("Fahrt gelöscht")},
   delSeg:b=>{if(!armed(b,"Sicher?"))return;const g=G(),arr=segArray(g,b.dataset.leg);if(!arr)return;const i=arr.findIndex(s=>s.id===b.dataset.id);if(i>=0)arr.splice(i,1);delete drafts[b.dataset.leg];save();render()},
   trTab:b=>{trTab=b.dataset.v;render()},
   trAns:b=>{const set=b.dataset.set,qi=+b.dataset.q,oi=+b.dataset.o;const qs=set==="b"?TR.bq:set==="a"?TR.aq:TR.nq,ans=set==="b"?TR.ba:set==="a"?TR.aa:TR.na;if(ans[qi]!==undefined)return;ans[qi]=qs[qi].opts[oi];render()},
@@ -1308,7 +1341,9 @@ app.addEventListener("input",e=>{const el=e.target;
   if(el.dataset.bind&&G()){setPath(G(),el.dataset.bind,valOf(el));G().updated=Date.now();save();if(!isFull(el))liveSoon()}
   else if(el.dataset.tbind){setPath(TS,el.dataset.tbind,valOf(el));tsave()}
   else if(el.dataset.draft){const [k,f]=el.dataset.draft.split(".");const d=drafts[k]||{};d[f]=el.value;drafts[k]=d;
-    const m=$("#msg-"+k);if(m){m.style.color="var(--mid)";m.textContent=draftOffen(d)?"Noch nicht eingetragen! Tippt unten auf «eintragen», sonst geht es verloren.":""}}
+    const m=$("#msg-"+k);if(m){m.style.color="var(--mid)";
+      if(k.endsWith("_e")){const arr=segArray(G(),k.slice(0,-2))||[];m.textContent=editGeaendert(d,arr.find(s=>s.id===d.id))?"Noch nicht gespeichert! Tippt auf «Speichern».":""}
+      else m.textContent=draftOffen(d)?"Noch nicht eingetragen! Tippt unten auf «eintragen», sonst geht es verloren.":""}}
   else if(el.dataset.ch&&TR.ch){TR.ch.ans[el.dataset.ch]=el.value}
   else if(el.dataset.ap&&TR.ap){TR.ap.ans[el.dataset.ap]=el.value}});
 app.addEventListener("change",e=>{const el=e.target;
