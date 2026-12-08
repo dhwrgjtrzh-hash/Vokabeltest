@@ -1,0 +1,177 @@
+{
+ "von": "Herrn Amro",
+ "standText": "Di 8.12., 16 Uhr",
+ "gruppen": [
+  {
+   "id": "dwtf7w29",
+   "name": "Die Legenden",
+   "alias": [
+    "Die Legenden😎😎",
+    "Meme-Mafia"
+   ],
+   "text": "Super, eure Verbindungen stimmen! Jetzt geht es noch darum, dass auf eurem Plan jedes Umsteigen einzeln steht. So verwechselt ihr am Reisetag nichts.",
+   "punkte": [
+    {
+     "id": "0812-f1",
+     "t": "**Fahrt 1** in drei Teilstücke aufteilen (mit «+ Umsteigen»): 08:35 **Bus 61** Richtung Mühlacker, Saatlenstrasse → Zürich, Sternen Oerlikon (an 08:38) · 08:42 **Tram 14** Richtung Triemli, Sternen Oerlikon → Zürich, Bahnhofquai/HB (an 08:56) · 09:04 **S10** ab Gleis 22 Richtung Uetliberg, Zürich HB → Uetliberg (an 09:25). Achtung: Um 08:34 fährt an der Saatlenstrasse ein Bus 62 in die falsche Richtung."
+    },
+    {
+     "id": "0812-f2",
+     "t": "**Fahrt 2** aufteilen: 10:05 **S10** Uetliberg → Zürich HB (kommt auf Gleis 22 an) · 10:34 **IR 75** ab **Gleis 4** (nicht 34!) → Zürich Flughafen (an 10:44)."
+    },
+    {
+     "id": "0812-f3",
+     "t": "**Fahrt 3** aufteilen: 12:17 **Tram 12** Zürich Flughafen, Bahnhof → Glattbrugg, Bahnhof (an 12:23) · 12:27 **S15** ab Gleis 2 → Zürich Stadelhofen (an 12:41). Von Stadelhofen geht ihr zu Fuss zum Weihnachtsmarkt am Bellevue (etwa 7 Minuten)."
+    },
+    {
+     "id": "0812-f4",
+     "t": "**Fahrt 4** aufteilen: 13:50 **S12** ab Gleis 3 Richtung Wil SG, Zürich Stadelhofen → Stettbach (an 13:55) · 14:03 **Tram 12** Stettbach, Bahnhof → Wallisellen, Glatt (an 14:09). Geht spätestens um 13:43 beim Weihnachtsmarkt los."
+    },
+    {
+     "id": "0812-r",
+     "t": "**Rückfahrt**: Der Bus 787 fährt um 14:56 an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C** (nicht dort, wo das Tram hält). Tragt die Kante ein."
+    },
+    {
+     "id": "0812-ri",
+     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+    },
+    {
+     "id": "0812-sp",
+     "t": "Schreibt die Haltestellen richtig: **Saatlenstrasse**, **Glattzentrum**, **Genossenschaftsstrasse**."
+    }
+   ]
+  },
+  {
+   "id": "hgqg7l28",
+   "name": "Kings and Queen",
+   "alias": [],
+   "text": "Ihr habt spannende Orte gewählt. Euer Plan ist aber noch nicht fertig und an ein paar Stellen falsch.",
+   "punkte": [
+    {
+     "id": "0812-f1",
+     "t": "**Fahrt 1** fängt in Oerlikon an. Zuerst müsst ihr aber von der Saatlenstrasse nach Oerlikon, zum Beispiel um 08:40 mit dem **Bus 62** Richtung Waidhof bis Zürich Oerlikon, Bahnhof (an 08:45). Tragt das als erstes Teilstück ein."
+    },
+    {
+     "id": "0812-pt",
+     "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
+    },
+    {
+     "id": "0812-f3",
+     "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Sucht eine Verbindung von **Zürich Hardbrücke nach Zürich Oerlikon**."
+    },
+    {
+     "id": "0812-f4",
+     "t": "**Fahrt 4** startet in Stadelhofen, ihr seid dann aber in Oerlikon. Sucht eine Verbindung von **Zürich Oerlikon nach «Zürich, Burgwies»** (Haltestelle beim Trammuseum)."
+    },
+    {
+     "id": "0812-tm",
+     "t": "**Trammuseum**: Am Montag offen von 13 bis 18 Uhr. Eintritt CHF 7 pro Kind. Fragt vorher Herrn Amro."
+    },
+    {
+     "id": "0812-o5",
+     "t": "**Ort 5 (Bahnhofstrasse)** passt nicht mehr in die Zeit: Nach dem Trammuseum bleibt nur noch Zeit für die Rückfahrt. Löscht Ort 5 (oder lasst dafür das Trammuseum weg)."
+    },
+    {
+     "id": "0812-r",
+     "t": "Die **Rückfahrt** zur Schule fehlt noch. Tragt sie ein, wenn eure Orte feststehen."
+    },
+    {
+     "id": "0812-ri",
+     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+    },
+    {
+     "id": "0812-sp",
+     "t": "Schreibt die Haltestellen richtig: **Bahnhof Oerlikon**, **Burgwies**."
+    }
+   ]
+  },
+  {
+   "id": "atcxlql1",
+   "name": "The Chikenwings",
+   "alias": [
+    "Schwamis"
+   ],
+   "text": "Gut, dass ihr den Plan umgestellt habt! Jetzt fehlen noch zwei Fahrten.",
+   "punkte": [
+    {
+     "id": "0812-f1",
+     "t": "**Fahrt 1**: Der Bus 781 bringt euch nur bis Oerlikon. Von dort braucht ihr noch einen Zug zum **Flughafen**. Tragt ihn als zweites Teilstück ein (mit Gleis und Richtung)."
+    },
+    {
+     "id": "0812-li",
+     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
+    },
+    {
+     "id": "0812-r",
+     "t": "Die **Rückfahrt** stimmt nicht mehr: Sie startet in Oerlikon Ost, ihr seid aber in Kilchberg. So geht es: zu Fuss oder um 14:18 mit dem **Bus 163** zum Bahnhof **Kilchberg ZH** · 14:25 **S24** ab **Gleis 2** Richtung Thayngen bis Zürich Oerlikon (an 14:51) · 15:01 **Bus 781** bis Genossenschaftsstrasse (an 15:06). In Oerlikon unbedingt aussteigen!"
+    },
+    {
+     "id": "0812-ri",
+     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+    }
+   ]
+  },
+  {
+   "id": "c5277hyn",
+   "name": "Pizzzzzzzzzzzza",
+   "alias": [],
+   "text": "Toll, ihr habt schon viel verbessert: Die S7 um 10:21 und die Abfahrt am Bahnhof Wallisellen stimmen jetzt.",
+   "punkte": [
+    {
+     "id": "0812-f1",
+     "t": "**Fahrt 1**: Schreibt «Bus 781» ins Feld **Linie**. Das Feld «Gleis/Kante» bleibt leer."
+    },
+    {
+     "id": "0812-pt",
+     "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
+    },
+    {
+     "id": "0812-f3",
+     "t": "**Fahrt 3**: Bei der S8 um 10:30 in Oerlikon fehlt das Gleis: **Gleis 2**."
+    },
+    {
+     "id": "0812-r",
+     "t": "**Rückfahrt** aufteilen: 14:25 **S24** ab Gleis 2 Richtung Thayngen, Kilchberg ZH → Zürich Oerlikon (an 14:51) · 15:01 **Bus 781** Zürich Oerlikon, Bahnhof → Genossenschaftsstrasse (an 15:06). Die S24 fährt nicht bis zur Schule: In Oerlikon unbedingt aussteigen!"
+    },
+    {
+     "id": "0812-li",
+     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
+    },
+    {
+     "id": "0812-ri",
+     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+    }
+   ]
+  },
+  {
+   "id": "y72bd38o",
+   "name": "Crazy Girls",
+   "alias": [
+    "Crazy Girls🎀"
+   ],
+   "text": "Sehr gut verbessert: Gleis 1 bei der S8 und der Bus 165 Richtung Bürkliplatz stimmen jetzt.",
+   "punkte": [
+    {
+     "id": "0812-f4",
+     "t": "**Fahrt 4**: Die S8 fährt bis **Kilchberg ZH** (an **12:18**), nicht bis zur Lindt-Fabrik. Ändert «Nach» und «An». Von dort geht ihr zu Fuss zum Lindt Home of Chocolate."
+    },
+    {
+     "id": "0812-f5",
+     "t": "**Fahrt 5** geht einfacher: Ab Bürkliplatz um 14:12 mit dem **Tram 11** direkt bis Zürich, Bahnhofstrasse/HB (an 14:18)."
+    },
+    {
+     "id": "0812-r",
+     "t": "**Rückfahrt**: Die S14 fährt ab **Gleis 34**. Das Umsteigen in Oerlikon ist knapp (an 14:47, Bus um 14:51). Verpasst ihr den Bus, nehmt den nächsten **Bus 781 um 15:01** (an 15:06)."
+    },
+    {
+     "id": "0812-li",
+     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
+    },
+    {
+     "id": "0812-ri",
+     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+    }
+   ]
+  }
+ ]
+}
