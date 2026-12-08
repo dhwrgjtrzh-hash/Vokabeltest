@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Di 8.12., 16 Uhr",
+ "standText": "Di 8.12., 17 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -17,7 +17,7 @@
     },
     {
      "id": "0812-f2",
-     "t": "**Fahrt 2** aufteilen: 10:05 **S10** Uetliberg → Zürich HB (kommt auf Gleis 22 an) · 10:34 **IR 75** ab **Gleis 4** (nicht 34!) → Zürich Flughafen (an 10:44)."
+     "t": "**Fahrt 2** aufteilen: 10:05 **S10** Uetliberg → Zürich HB (an 10:27, Gleis 22) · 10:34 **IR 75** ab **Gleis 4** (nicht 34!) → Zürich Flughafen (an 10:44)."
     },
     {
      "id": "0812-f3",
@@ -45,11 +45,11 @@
    "id": "hgqg7l28",
    "name": "Kings and Queen",
    "alias": [],
-   "text": "Ihr habt spannende Orte gewählt. Euer Plan ist aber noch nicht fertig und an ein paar Stellen falsch.",
+   "text": "Ihr habt spannende Orte gewählt, und die S16 um 08:54 sowie Fahrt 2 stimmen. Euer Plan ist aber noch nicht fertig und an ein paar Stellen falsch.",
    "punkte": [
     {
      "id": "0812-f1",
-     "t": "**Fahrt 1** fängt in Oerlikon an. Zuerst müsst ihr aber von der Saatlenstrasse nach Oerlikon, zum Beispiel um 08:40 mit dem **Bus 62** Richtung Waidhof bis Zürich Oerlikon, Bahnhof (an 08:45). Tragt das als erstes Teilstück ein."
+     "t": "**Fahrt 1** fängt in Oerlikon an. Zuerst müsst ihr aber von der Saatlenstrasse nach Oerlikon, zum Beispiel um 08:40 mit dem **Bus 62** Richtung Waidhof bis Zürich Oerlikon, Bahnhof (an 08:45). Tragt das als erstes Teilstück ein. Danach kommt eure S16 um 08:54 ab Gleis 8."
     },
     {
      "id": "0812-pt",
@@ -57,11 +57,11 @@
     },
     {
      "id": "0812-f3",
-     "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Sucht eine Verbindung von **Zürich Hardbrücke nach Zürich Oerlikon**."
+     "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Richtig ist zum Beispiel: 11:21 **S7** ab **Gleis 3** Richtung Winterthur, Zürich Hardbrücke → Zürich Oerlikon (an 11:26)."
     },
     {
      "id": "0812-f4",
-     "t": "**Fahrt 4** startet in Stadelhofen, ihr seid dann aber in Oerlikon. Sucht eine Verbindung von **Zürich Oerlikon nach «Zürich, Burgwies»** (Haltestelle beim Trammuseum)."
+     "t": "**Fahrt 4** startet in Stadelhofen, ihr seid dann aber in Oerlikon. So geht es: 13:06 **S16** ab **Gleis 6** Richtung Herrliberg-Feldmeilen, Zürich Oerlikon → Zürich Stadelhofen (an 13:17) · zu Fuss zur Tramhaltestelle · 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» beim Trammuseum (an 13:27). Achtung: Um 13:22 fährt an Kante A ein Tram 4 in die andere Richtung."
     },
     {
      "id": "0812-tm",
@@ -91,11 +91,11 @@
    "alias": [
     "Schwamis"
    ],
-   "text": "Gut, dass ihr den Plan umgestellt habt! Jetzt fehlen noch zwei Fahrten.",
+   "text": "Gut, dass ihr den Plan umgestellt habt! Fahrt 2 (S2 um 10:06) und Fahrt 3 (S24 und Bus 165) stimmen. Jetzt fehlen noch zwei Teile.",
    "punkte": [
     {
      "id": "0812-f1",
-     "t": "**Fahrt 1**: Der Bus 781 bringt euch nur bis Oerlikon. Von dort braucht ihr noch einen Zug zum **Flughafen**. Tragt ihn als zweites Teilstück ein (mit Gleis und Richtung)."
+     "t": "**Fahrt 1**: Der Bus 781 bringt euch nur bis Oerlikon. Von dort braucht ihr noch einen Zug zum **Flughafen**. Zum Beispiel: 08:49 **S2** ab **Gleis 5** Richtung Zürich Flughafen (an 08:54). Tragt ihn als zweites Teilstück ein."
     },
     {
      "id": "0812-li",
@@ -157,7 +157,7 @@
     },
     {
      "id": "0812-f5",
-     "t": "**Fahrt 5** geht einfacher: Ab Bürkliplatz um 14:12 mit dem **Tram 11** direkt bis Zürich, Bahnhofstrasse/HB (an 14:18)."
+     "t": "**Fahrt 5**: Euer Weg mit Tram 9 und Tram 13 stimmt, ist aber kompliziert. Einfacher: ab Bürkliplatz um 14:12 **Tram 11** Richtung Auzelg direkt bis Zürich, Bahnhofstrasse/HB (an 14:18). Achtung: Um 14:16 fährt dort ein Tram 11 in die andere Richtung."
     },
     {
      "id": "0812-r",
