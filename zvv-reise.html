@@ -379,7 +379,7 @@ const IDEAS=[
   ["Bülach","Bülach","Kleine Altstadt, Bahnhof mit vielen S-Bahnen."],
   ["Eglisau","Eglisau","Städtchen am Rhein, viel draussen."],
   ["Wädenswil","Wädenswil","Am Zürichsee, Hafen und Altstadt."],
-  ["Uetliberg","Uetliberg","Aussicht, nur draussen und kalt. Bis 12.12.2026 fährt die S10 nur ab Zürich Selnau."],
+  ["Uetliberg","Uetliberg","Aussicht, nur draussen und kalt. Die S10 fährt ab Zürich HB, Gleis 22 (unterirdisch)."],
   ["Zoo Zürich","Zürich, Zoo","Kostet Eintritt, vorher mit der Lehrperson klären."]
 ];
 const ART={draussen:"draussen",drinnen:"drinnen",beides:"drinnen und draussen"};
@@ -487,7 +487,7 @@ function checkPlan(g){const I=[];const add=(lvl,step,text)=>{if(!I.some(x=>x.tex
   const aehnlich=(a,b)=>{const A=wort(a),B=wort(b);return !A.length||!B.length||A.some(w=>B.some(v=>v.includes(w)||w.includes(v)))};
   L.forEach(l=>{if(!l.segs.length)return;const nm=l.place?`Die Fahrt nach ${q(l.toName)}`:"Die Rückfahrt zur Schule";
     const s0=l.segs[0],sn=l.segs[l.segs.length-1];
-    const v=l.fromStop&&s0.from&&!aehnlich(s0.from,l.fromStop),n=l.toStop&&sn.to&&!aehnlich(sn.to,l.toStop),frage=" Habt ihr sie bei der richtigen Fahrt eingetragen?";
+    const v=l.fromStop&&s0.from&&!aehnlich(s0.from,l.fromStop)&&!(L[0]===l&&/schul/i.test(s0.from)),n=l.toStop&&sn.to&&!aehnlich(sn.to,l.toStop),frage=" Habt ihr sie bei der richtigen Fahrt eingetragen?";
     if(v&&n)add("mid","verbindungen",`${nm} passt nicht: Sie geht von ${q(s0.from)} nach ${q(sn.to)}, ihr müsst aber von ${q(l.fromStop)} nach ${q(l.toStop)}.`+frage);
     else if(v)add("mid","verbindungen",`${nm} startet in ${q(s0.from)}, ihr seid dann aber in ${q(l.fromStop)}.`+frage);
     else if(n)add("mid","verbindungen",`${nm} endet in ${q(sn.to)}, euer Ziel ist aber ${q(l.toStop)}.`+frage)});
