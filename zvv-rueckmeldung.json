@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Di 8.12., 17 Uhr",
+ "standText": "Mi 9.12., 12 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -45,11 +45,15 @@
    "id": "hgqg7l28",
    "name": "Kings and Queen",
    "alias": [],
-   "text": "Ihr habt spannende Orte gewählt, und die S16 um 08:54 sowie Fahrt 2 stimmen. Euer Plan ist aber noch nicht fertig und an ein paar Stellen falsch.",
+   "text": "Ihr habt weitergearbeitet, super! Fahrt 2 stimmt. Ein paar Sachen sind aber noch falsch oder fehlen.",
    "punkte": [
     {
      "id": "0812-f1",
      "t": "**Fahrt 1** fängt in Oerlikon an. Zuerst müsst ihr aber von der Saatlenstrasse nach Oerlikon, zum Beispiel um 08:40 mit dem **Bus 62** Richtung Waidhof bis Zürich Oerlikon, Bahnhof (an 08:45). Tragt das als erstes Teilstück ein. Danach kommt eure S16 um 08:54 ab Gleis 8."
+    },
+    {
+     "id": "0912-ri12",
+     "t": "**Fahrt 2**: Beim Tram 12 stimmt die Richtung nicht. Es fährt Richtung **Stettbach, Bahnhof**, nicht Richtung Flughafen."
     },
     {
      "id": "0812-pt",
@@ -60,27 +64,27 @@
      "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Richtig ist zum Beispiel: 11:21 **S7** ab **Gleis 3** Richtung Winterthur, Zürich Hardbrücke → Zürich Oerlikon (an 11:26)."
     },
     {
-     "id": "0812-f4",
-     "t": "**Fahrt 4** startet in Stadelhofen, ihr seid dann aber in Oerlikon. So geht es: 13:06 **S16** ab **Gleis 6** Richtung Herrliberg-Feldmeilen, Zürich Oerlikon → Zürich Stadelhofen (an 13:17) · zu Fuss zur Tramhaltestelle · 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» beim Trammuseum (an 13:27). Achtung: Um 13:22 fährt an Kante A ein Tram 4 in die andere Richtung."
+     "id": "0912-f4",
+     "t": "**Fahrt 4** in zwei Teilstücke aufteilen, und die Zeit stimmt noch nicht: 13:06 **S16** ab **Gleis 6** Richtung Herrliberg-Feldmeilen, Zürich Oerlikon → Zürich Stadelhofen (an 13:17) · zu Fuss zur Tramhaltestelle · 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» (an 13:27). Achtung: Um 13:09 fährt in Oerlikon eine S6 nach Baden, die fährt in die falsche Richtung."
     },
     {
      "id": "0812-tm",
      "t": "**Trammuseum**: Am Montag offen von 13 bis 18 Uhr. Eintritt CHF 7 pro Kind. Fragt vorher Herrn Amro."
     },
     {
-     "id": "0812-o5",
-     "t": "**Ort 5 (Bahnhofstrasse)** passt nicht mehr in die Zeit: Nach dem Trammuseum bleibt nur noch Zeit für die Rückfahrt. Löscht Ort 5 (oder lasst dafür das Trammuseum weg)."
+     "id": "0912-o5",
+     "t": "**Ort 5 (Bahnhofstrasse)** geht nicht mehr: Ihr wärt erst um 14:48 dort und wolltet 90 Minuten bleiben. Löscht Ort 5 (dann ist auch Fahrt 5 weg) und fahrt vom Trammuseum direkt zurück."
     },
     {
-     "id": "0812-r",
-     "t": "Die **Rückfahrt** zur Schule fehlt noch. Tragt sie ein, wenn eure Orte feststehen."
+     "id": "0912-r",
+     "t": "**Rückfahrt** vom Trammuseum: 14:30 **Tram 4** Richtung Altstetten, Bahnhof Nord bis Zürich Stadelhofen, Bahnhof (an 14:37) · zu Fuss zum Bahnhof · 14:45 **S7** ab **Gleis 1** Richtung Winterthur bis Zürich Oerlikon (an 14:56) · 15:01 **Bus 781** bis Genossenschaftsstrasse (an 15:06)."
     },
     {
      "id": "0812-ri",
      "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
     },
     {
-     "id": "0812-sp",
+     "id": "0912-sp",
      "t": "Schreibt die Haltestellen richtig: **Bahnhof Oerlikon**, **Burgwies**."
     }
    ]
@@ -91,19 +95,11 @@
    "alias": [
     "Schwamis"
    ],
-   "text": "Gut, dass ihr den Plan umgestellt habt! Fahrt 2 (S2 um 10:06) und Fahrt 3 (S24 und Bus 165) stimmen. Jetzt fehlen noch zwei Teile.",
+   "text": "Super weitergearbeitet! Fahrt 1 mit dem IC 1, Fahrt 2 und die Fahrt ins Glatt stimmen jetzt, auch eure Richtungen.",
    "punkte": [
     {
-     "id": "0812-f1",
-     "t": "**Fahrt 1**: Der Bus 781 bringt euch nur bis Oerlikon. Von dort braucht ihr noch einen Zug zum **Flughafen**. Zum Beispiel: 08:49 **S2** ab **Gleis 5** Richtung Zürich Flughafen (an 08:54). Tragt ihn als zweites Teilstück ein."
-    },
-    {
-     "id": "0812-li",
-     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
-    },
-    {
-     "id": "0812-r",
-     "t": "Die **Rückfahrt** stimmt nicht mehr: Sie startet in Oerlikon Ost, ihr seid aber in Kilchberg. So geht es: zu Fuss oder um 14:18 mit dem **Bus 163** zum Bahnhof **Kilchberg ZH** · 14:25 **S24** ab **Gleis 2** Richtung Thayngen bis Zürich Oerlikon (an 14:51) · 15:01 **Bus 781** bis Genossenschaftsstrasse (an 15:06). In Oerlikon unbedingt aussteigen!"
+     "id": "0912-r",
+     "t": "**Rückfahrt**: Ihr habt **16:41** eingetragen, dann wärt ihr erst um 16:49 zurück. Meint ihr **14:41**? Um 14:41 fährt der **Bus 787** an der **Bushaltestelle** «Wallisellen, Glatt», **Kante C**, Richtung Zürich Oerlikon, Bahnhof. Er ist um 14:48 an der Genossenschaftsstrasse. Achtung: Die Bushaltestelle ist nicht dort, wo das Tram hält."
     },
     {
      "id": "0812-ri",
@@ -115,7 +111,7 @@
    "id": "c5277hyn",
    "name": "Pizzzzzzzzzzzza",
    "alias": [],
-   "text": "Toll, ihr habt schon viel verbessert: Die S7 um 10:21 und die Abfahrt am Bahnhof Wallisellen stimmen jetzt.",
+   "text": "Ihr habt euch für das Läderach Atelier entschieden. Die S8 von Wallisellen zum HB stimmt (12:26, Gleis 4).",
    "punkte": [
     {
      "id": "0812-f1",
@@ -130,12 +126,12 @@
      "t": "**Fahrt 3**: Bei der S8 um 10:30 in Oerlikon fehlt das Gleis: **Gleis 2**."
     },
     {
-     "id": "0812-r",
-     "t": "**Rückfahrt** aufteilen: 14:25 **S24** ab Gleis 2 Richtung Thayngen, Kilchberg ZH → Zürich Oerlikon (an 14:51) · 15:01 **Bus 781** Zürich Oerlikon, Bahnhof → Genossenschaftsstrasse (an 15:06). Die S24 fährt nicht bis zur Schule: In Oerlikon unbedingt aussteigen!"
+     "id": "0912-r",
+     "t": "Die **Rückfahrt** stimmt nicht mehr: Sie startet noch in Kilchberg, ihr seid aber beim HB. So geht es: 14:42 **S14** ab **Gleis 34** Richtung Hinwil bis Zürich Oerlikon (an 14:47) · 14:51 **Bus 781** bis Genossenschaftsstrasse (an 14:56). Das Umsteigen ist knapp. Verpasst ihr den Bus, nehmt den Bus 781 um 15:01 (an 15:06)."
     },
     {
-     "id": "0812-li",
-     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
+     "id": "0912-la",
+     "t": "**Läderach Walk-in Atelier** (Bahnhofstrasse 106, montags 9 bis 20 Uhr): Schokolade dekorieren kostet ab CHF 19.90 pro Person, man bucht vorher online, und es kann Wartezeiten geben. Fragt vorher Herrn Amro."
     },
     {
      "id": "0812-ri",
