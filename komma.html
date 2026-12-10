@@ -185,7 +185,7 @@ details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 
   <header class="lp-kopf">
     <a class="lp-zurueck" href="./#deutsch">‹ Lernportal</a>
     <div class="lp-logo">,</div>
-    <h1 class="lp-titel"><small>Deutsch · Beta-Test</small>Kommatrainer</h1>
+    <h1 class="lp-titel"><small>Deutsch</small>Kommatrainer</h1>
     <div class="lp-rechts"></div>
   </header>
   <main id="app"></main>
@@ -545,7 +545,7 @@ function pruefeText(zeitUm){
 }
 
 /* ===== Beta-Test: Hinweis beim Öffnen und auf der Startseite ===== */
-const BETA_LEISTE = `<div class="beta"><span>🧪</span><span><b>Beta-Test:</b> Dieser Trainer ist neu. Wenn dir eine Aufgabe komisch vorkommt, sag es deiner Lehrperson.</span></div>`;
+const BETA_LEISTE = "";   // Beta-Test beendet (10.12.2026)
 function betaHinweis(){
   const h = document.createElement("div"); h.className = "beta-hinter"; h.setAttribute("role", "dialog"); h.setAttribute("aria-modal", "true");
   h.innerHTML = `<div class="beta-karte"><div class="gross">🧪</div><h2>Achtung: Beta-Test</h2>
@@ -555,7 +555,7 @@ function betaHinweis(){
   document.body.appendChild(h);
   const ok = h.querySelector("#betaOk"); ok.onclick = () => h.remove(); ok.focus();
 }
-if(!VORSCHAU) betaHinweis();
+/* Beta-Hinweis beim Öffnen seit 10.12.2026 aus: if(!VORSCHAU) betaHinweis(); */
 
 /* ===== Los ===== */
 if(window.LP) LP.start({rechts: document.querySelector(".lp-kopf .lp-rechts")});
