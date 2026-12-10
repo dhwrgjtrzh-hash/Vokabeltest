@@ -160,7 +160,7 @@ td.dots{white-space:nowrap;text-align:right}
   <header class="lp-kopf">
     <a class="lp-zurueck" href="./#englisch">‹ Lernportal</a>
     <div class="lp-logo">ABC</div>
-    <h1 class="lp-titel"><small>Englisch · Young World 4</small>Vokabeln Unit 2</h1>
+    <h1 class="lp-titel" id="lpTitel"><small>Englisch · Young World 4</small>Vokabeln Unit 2</h1>
     <div class="lp-rechts"><button class="iconbtn" id="soundBtn" type="button" aria-pressed="true">🔊 Ton an</button></div>
   </header>
 
@@ -207,61 +207,18 @@ td.dots{white-space:nowrap;text-align:right}
 </div>
 
 <script src="lp-ergebnisse.js"></script>
+<script src="englisch-vokabeln.js"></script>
 <script>
-const WORDS = [
-  // Tierfakten
-  {en:"life expectancy", de:"Lebenserwartung", g:"f"},
-  {en:"breeding", de:"Fortpflanzung", g:"f"},
-  {en:"social behaviour", de:"Sozialverhalten", g:"f", alt:["social behavior"]},
-  {en:"size", de:"Grösse", g:"f"},
-  {en:"body feature", de:"Körpermerkmal", g:"f"},
-  {en:"habitat", de:"Lebensraum", g:"f"},
-  {en:"female", de:"Weibchen", g:"f"},
-  {en:"male", de:"Männchen", g:"f"},
-  {en:"weight", de:"Gewicht", g:"f"},
-  {en:"enemy", de:"Feind", g:"f", note:"Mehrzahl: enemies"},
-  {en:"poisonous", de:"giftig", g:"f"},
-  {en:"danger", de:"Gefahr", g:"f"},
-  {en:"migration", de:"Wanderung, Zug (der Tiere)", g:"f"},
-  // Tiere
-  {en:"jellyfish", de:"Qualle", g:"t"},
-  {en:"eagle", de:"Adler", g:"t"},
-  {en:"ape", de:"(Menschen-)Affe", g:"t"},
-  {en:"beetle", de:"Käfer", g:"t"},
-  {en:"marmot", de:"Murmeltier", g:"t"},
-  {en:"shark", de:"Hai", g:"t"},
-  {en:"stork", de:"Storch", g:"t"},
-  {en:"turtle", de:"(See-)Schildkröte", g:"t"},
-  {en:"whale", de:"Wal", g:"t"},
-  // Verben & Ausdrücke
-  {en:"newborn", de:"neugeboren", g:"f"},
-  {en:"survive", de:"überleben", g:"v"},
-  {en:"feed on", de:"sich ernähren von", g:"v", note:"Vergangenheit: fed on"},
-  {en:"protect from", de:"(be)schützen vor", g:"v"},
-  {en:"lay eggs", de:"Eier legen", g:"v", note:"Vergangenheit: laid eggs"},
-  {en:"give birth", de:"zur Welt bringen", g:"v", note:"Vergangenheit: gave birth"},
-  {en:"care for", de:"sich kümmern um", g:"v"},
-  {en:"move", de:"(sich) bewegen", g:"v"},
-  {en:"breathe", de:"atmen", g:"v"},
-  {en:"attack", de:"Angriff", g:"f"},
-  {en:"spend", de:"verbringen (Zeit)", g:"v", note:"Vergangenheit: spent"},
-  {en:"breed", de:"sich fortpflanzen", g:"v", note:"Vergangenheit: bred"},
-  {en:"die of hunger", de:"an Hunger sterben", g:"v"},
-  {en:"return", de:"zurückkehren", g:"v"},
-  {en:"mate", de:"sich paaren", g:"v"},
-  {en:"build a nest", de:"ein Nest bauen", g:"v", note:"Vergangenheit: built a nest"},
-  {en:"collect", de:"sammeln", g:"v"},
-  {en:"weigh", de:"wiegen", g:"v"},
-];
+/* Wörter aus englisch-vokabeln.js – welche Unit, sagt die Adresse: tierwoerter.html?unit=1 … ?unit=5 (ohne Angabe: Unit 2) */
+const UNIT = (()=>{ const u = +(new URLSearchParams(location.search).get("unit")||2); return window.EN_VOKABELN && window.EN_VOKABELN[u] ? u : 2; })();
+const DATEN = window.EN_VOKABELN[UNIT];
+const WORDS = DATEN.woerter.map(w=>Object.assign({}, w));
 WORDS.forEach((w,i)=>w.id=i);
 
-const SETS = [
-  {id:"all", name:"Alle", filter:()=>true},
-  {id:"f", name:"Tierfakten", filter:w=>w.g==="f"},
-  {id:"t", name:"Tiere", filter:w=>w.g==="t"},
-  {id:"v", name:"Verben & Ausdrücke", filter:w=>w.g==="v"},
-];
-const GROUPNAME = {f:"Tierfakten", t:"Tier", v:"Verb / Ausdruck"};
+const SETS = [{id:"all", name:"Alle", filter:()=>true}].concat(DATEN.gruppen.map(([id,name])=>({id, name, filter:w=>w.g===id})));
+const GROUPNAME = Object.fromEntries(DATEN.gruppen.map(([id,,tag])=>[id, tag]));
+document.title = `Vokabeln Unit ${UNIT}`;
+document.getElementById("lpTitel").lastChild.textContent = `Vokabeln Unit ${UNIT}`;
 
 const STAGES = [
   {id:1, name:"Auswählen", desc:"Tippe auf das richtige englische Wort. Vier stehen zur Wahl."},
@@ -274,25 +231,9 @@ STAGES.forEach((s,i)=>s.n=i+1);
 const stageById = id=>STAGES.find(s=>s.id===id);
 
 /* Stufe «Fehler finden»: typische Schreibfehler (je genau ein Fehler) */
-const TYPO = {
-  "life expectancy":"life expectansy", "breeding":"breading", "social behaviour":"social behavoiur", "size":"sice",
-  "body feature":"body feeture", "habitat":"habbitat", "female":"femaile", "male":"mahle", "weight":"wieght",
-  "enemy":"enimy", "poisonous":"poisenous", "danger":"dainger", "migration":"migrazion", "jellyfish":"jellyfisch",
-  "eagle":"eagel", "ape":"abe", "beetle":"beatle", "marmot":"murmot", "shark":"schark", "stork":"storck",
-  "turtle":"turtel", "whale":"wahle", "newborn":"newborne", "survive":"servive", "feed on":"fead on",
-  "protect from":"protekt from", "lay eggs":"ley eggs", "give birth":"give bierth", "care for":"kare for",
-  "move":"muve", "breathe":"braethe", "attack":"atteck", "spend":"spand", "breed":"brede",
-  "die of hunger":"die of hungar", "return":"retourn", "mate":"maite", "build a nest":"biuld a nest",
-  "collect":"kollect", "weigh":"wiegh",
-};
+const TYPO = DATEN.typo || {};
 /* Stufe «Fehler finden»: Wörter, die man leicht verwechselt */
-const CONFUSE = {
-  "breeding":"breed", "breed":"breeding", "weight":"weigh", "weigh":"weight", "female":"male", "male":"female",
-  "size":"weight", "feed on":"care for", "care for":"protect from", "protect from":"care for", "eagle":"stork",
-  "stork":"eagle", "shark":"whale", "whale":"shark", "jellyfish":"turtle", "turtle":"jellyfish",
-  "lay eggs":"give birth", "give birth":"lay eggs", "die of hunger":"survive", "survive":"die of hunger",
-  "habitat":"migration", "migration":"habitat", "danger":"enemy", "enemy":"danger", "mate":"breed", "return":"move",
-};
+const CONFUSE = DATEN.confuse || {};
 function typoPositions(wrong, right){
   const pos=[];
   if(wrong.length===right.length){ for(let i=0;i<wrong.length;i++) if(wrong[i]!==right[i]) pos.push(i); }
@@ -302,9 +243,11 @@ function typoPositions(wrong, right){
 const ROUND = 10;
 
 /* ---------- storage (optional, per browser) ---------- */
-const KEY = "yw4u2-v1";
+/* Lernstand pro Unit (Unit 2 behält den bisherigen Speicher «yw4u2-v1») */
+const KEY = `yw4u${UNIT}-v1`;
 let store = {mastery:{}, best:{}, set:"all", sound:true};
 try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s) store = Object.assign(store, s); }catch(e){}
+if(!SETS.some(x=>x.id===store.set)) store.set = "all";
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} }
 function mastery(id){ const m=(store.mastery[id]||[]).slice(); while(m.length<5) m.push(0); return m; }
 function setMastered(id, stage){ const m = mastery(id).slice(); m[stage-1]=1; store.mastery[id]=m; }
@@ -730,7 +673,7 @@ function finish(){
   const stars = ratio>=.9?3: ratio>=.7?2: ratio>=.5?1:0;
   const b = store.best[store.set] || (store.best[store.set]={});
   b[G.stage] = Math.max(b[G.stage]||0, stars); save();
-  if(window.LP) LP.runde("Tierwörter", `Stufe ${stageById(G.stage).n} · ${stageById(G.stage).name}`, G.words.map(w=>({
+  if(window.LP) LP.runde("Tierwörter", `Unit ${UNIT} · Stufe ${stageById(G.stage).n} · ${stageById(G.stage).name}`, G.words.map(w=>({
     frage: G.fr[w.id] || w.de, antwort: G.ans[w.id] ?? "", loesung: G.lsg[w.id] || w.en,
     punkte: G.right.has(w.id) && !G.wrong.has(w.id) ? 1 : 0, thema: GROUPNAME[w.g], t: G.zeit[w.id] })));
   const msgs = ["Weiter üben – das wird!","Guter Anfang!","Stark!","Super, fast alles auf Anhieb!"];

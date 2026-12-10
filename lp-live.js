@@ -70,6 +70,8 @@
   const ORDNER = { "/Wagenrennen/":"NMG · Wagenrennen durch Rom" };   // Seiten ausserhalb des Portal-Ordners
   const FAECHER = { mathe:"Mathe", deutsch:"Deutsch", englisch:"Englisch", franzoesisch:"Französisch", nmg:"NMG", mi:"Medien und Informatik" };
   function seite(){
+    /* Vokabeln: eine Seite für Unit 1–5 (?unit=N, ohne Angabe Unit 2) – seit 10.12.2026 */
+    if (DATEI === "tierwoerter.html") return "Englisch · Vokabeln Unit " + ((location.search.match(/[?&]unit=([1-5])/) || [])[1] || "2");
     if (SEITEN[DATEI]) return SEITEN[DATEI];
     for (const o in ORDNER) if (location.pathname.startsWith(o)) return ORDNER[o];
     const fach = FAECHER[(location.hash || "").slice(1)];
