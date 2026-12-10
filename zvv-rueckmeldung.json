@@ -26,38 +26,6 @@
    ]
   },
   {
-   "id": "hgqg7l28",
-   "name": "Kings and Queen",
-   "alias": [],
-   "text": "Super, ihr habt viel verbessert! Fahrt 2, Fahrt 3 und die Aufteilung von Fahrt 4 stimmen jetzt, und Ort 5 ist weg.",
-   "punkte": [
-    {
-     "id": "1012-f1",
-     "t": "**Fahrt 1**: Euer Tram 10 um 08:38 fährt an der Haltestelle «Bahnhof Oerlikon Ost» ab. Nach dem Bus bleiben nur 3 Minuten, um dorthin zu laufen. Einfacher: 08:30 **Bus 62** Richtung Waidhof bis **Zürich, Sternen Oerlikon** (an 08:34) · 08:36 **Tram 10** Richtung **Zürich Flughafen, Fracht** bis Zürich Flughafen, Bahnhof (an 08:50). Achtung: Um 08:38 fährt dort ein Tram 10 in die andere Richtung. Beim Tram bleibt das Feld «Gleis/Kante» leer."
-    },
-    {
-     "id": "0812-pt",
-     "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
-    },
-    {
-     "id": "1012b-f4",
-     "t": "**Fahrt 4**: Fast richtig! Die S16 fährt ab **Gleis 6** (nicht Gleis 7). Beim Tram 4 schreibt ins Feld «Gleis/Kante»: **Kante D**."
-    },
-    {
-     "id": "0812-tm",
-     "t": "**Trammuseum**: Am Montag offen von 13 bis 18 Uhr. Eintritt CHF 7 pro Kind. Fragt vorher Herrn Amro."
-    },
-    {
-     "id": "1012-r",
-     "t": "**Rückfahrt**: Beim Tram 4 um 14:30 stimmt «Nach» nicht: Es fährt bis **Zürich Stadelhofen, Bahnhof** (an 14:37). Die S7 um 14:45 ab Gleis 1 stimmt. Es fehlt noch das letzte Teilstück: 15:01 **Bus 781** Richtung Glattbrugg, Giebeleichstrasse, Zürich Oerlikon, Bahnhof → Genossenschaftsstrasse (an 15:06)."
-    },
-    {
-     "id": "1012-sp",
-     "t": "Schreibt die Haltestellen richtig: **Oerlikon** (nicht Oelirkon), **Burgwies** (beim Trammuseum steht noch «Burkwies»), **Genossenschaftsstrasse**."
-    }
-   ]
-  },
-  {
    "id": "atcxlql1",
    "name": "The Chikenwings",
    "alias": [
