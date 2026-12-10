@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Do 10.12., 10:30 Uhr",
+ "standText": "Do 10.12., 12 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -29,47 +29,31 @@
    "id": "hgqg7l28",
    "name": "Kings and Queen",
    "alias": [],
-   "text": "Ihr habt an Fahrt 1 weitergearbeitet. Es fehlen aber noch einige Sachen. Arbeitet die Punkte von oben nach unten ab.",
+   "text": "Super, ihr habt viel verbessert! Fahrt 2, Fahrt 3 und die Aufteilung von Fahrt 4 stimmen jetzt, und Ort 5 ist weg.",
    "punkte": [
     {
      "id": "1012-f1",
      "t": "**Fahrt 1**: Euer Tram 10 um 08:38 fährt an der Haltestelle «Bahnhof Oerlikon Ost» ab. Nach dem Bus bleiben nur 3 Minuten, um dorthin zu laufen. Einfacher: 08:30 **Bus 62** Richtung Waidhof bis **Zürich, Sternen Oerlikon** (an 08:34) · 08:36 **Tram 10** Richtung **Zürich Flughafen, Fracht** bis Zürich Flughafen, Bahnhof (an 08:50). Achtung: Um 08:38 fährt dort ein Tram 10 in die andere Richtung. Beim Tram bleibt das Feld «Gleis/Kante» leer."
     },
     {
-     "id": "0912-ri12",
-     "t": "**Fahrt 2**: Beim Tram 12 stimmt die Richtung nicht. Es fährt Richtung **Stettbach, Bahnhof**, nicht Richtung Flughafen."
-    },
-    {
      "id": "0812-pt",
      "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
     },
     {
-     "id": "0812-f3",
-     "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Richtig ist zum Beispiel: 11:21 **S7** ab **Gleis 3** Richtung Winterthur, Zürich Hardbrücke → Zürich Oerlikon (an 11:26)."
-    },
-    {
-     "id": "1012-f4",
-     "t": "**Fahrt 4** stimmt noch nicht: Die S16 fährt um **13:06** ab **Gleis 6** Richtung Herrliberg-Feldmeilen und nur bis Zürich Stadelhofen (an 13:17). Dann kommt ein zweites Teilstück: 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» beim Trammuseum (an 13:27). Achtung: Um 13:09 fährt in Oerlikon eine S6 nach Baden, die fährt in die falsche Richtung."
+     "id": "1012b-f4",
+     "t": "**Fahrt 4**: Fast richtig! Die S16 fährt ab **Gleis 6** (nicht Gleis 7). Beim Tram 4 schreibt ins Feld «Gleis/Kante»: **Kante D**."
     },
     {
      "id": "0812-tm",
      "t": "**Trammuseum**: Am Montag offen von 13 bis 18 Uhr. Eintritt CHF 7 pro Kind. Fragt vorher Herrn Amro."
     },
     {
-     "id": "0912-o5",
-     "t": "**Ort 5 (Bahnhofstrasse)** geht nicht mehr: Ihr wärt erst um 14:48 dort und wolltet 90 Minuten bleiben. Löscht Ort 5 (dann ist auch Fahrt 5 weg) und fahrt vom Trammuseum direkt zurück."
+     "id": "1012-r",
+     "t": "**Rückfahrt**: Beim Tram 4 um 14:30 stimmt «Nach» nicht: Es fährt bis **Zürich Stadelhofen, Bahnhof** (an 14:37). Die S7 um 14:45 ab Gleis 1 stimmt. Es fehlt noch das letzte Teilstück: 15:01 **Bus 781** Richtung Glattbrugg, Giebeleichstrasse, Zürich Oerlikon, Bahnhof → Genossenschaftsstrasse (an 15:06)."
     },
     {
-     "id": "0912-r",
-     "t": "**Rückfahrt** vom Trammuseum: 14:30 **Tram 4** Richtung Altstetten, Bahnhof Nord bis Zürich Stadelhofen, Bahnhof (an 14:37) · zu Fuss zum Bahnhof · 14:45 **S7** ab **Gleis 1** Richtung Winterthur bis Zürich Oerlikon (an 14:56) · 15:01 **Bus 781** bis Genossenschaftsstrasse (an 15:06)."
-    },
-    {
-     "id": "0812-ri",
-     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
-    },
-    {
-     "id": "0912-sp",
-     "t": "Schreibt die Haltestellen richtig: **Bahnhof Oerlikon**, **Burgwies**."
+     "id": "1012-sp",
+     "t": "Schreibt die Haltestellen richtig: **Oerlikon** (nicht Oelirkon), **Burgwies** (beim Trammuseum steht noch «Burkwies»), **Genossenschaftsstrasse**."
     }
    ]
   },
@@ -95,15 +79,15 @@
    "id": "c5277hyn",
    "name": "Pizzzzzzzzzzzza",
    "alias": [],
-   "text": "Gut gemacht: Die Linie beim Bus, das Gleis bei der S8 und der Fussweg ins Glatt stimmen jetzt.",
+   "text": "Gut gemacht: Linie und Richtung beim Bus 781, das Gleis bei der S8 und der Fussweg ins Glatt stimmen jetzt.",
    "punkte": [
-    {
-     "id": "1012-f1",
-     "t": "**Fahrt 1**: Tragt beim Bus 781 die Richtung ein: **Zürich Oerlikon, Bahnhof**. Achtung: Um 08:28 fährt an der Genossenschaftsstrasse ein Bus 781 in die andere Richtung (nach Glattbrugg)."
-    },
     {
      "id": "0812-pt",
      "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
+    },
+    {
+     "id": "1012-ri",
+     "t": "Bei drei Zügen fehlt noch die **Richtung**: S7 um 10:21 Richtung **Winterthur**, S8 um 10:30 Richtung **Winterthur**, S8 um 12:26 Richtung **Pfäffikon SZ**."
     },
     {
      "id": "1012-r",
@@ -112,10 +96,6 @@
     {
      "id": "0912-la",
      "t": "**Läderach Walk-in Atelier** (Bahnhofstrasse 106, montags 9 bis 20 Uhr): Schokolade dekorieren kostet ab CHF 19.90 pro Person, man bucht vorher online, und es kann Wartezeiten geben. Fragt vorher Herrn Amro."
-    },
-    {
-     "id": "0812-ri",
-     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
     }
    ]
   },
@@ -125,19 +105,15 @@
    "alias": [
     "Crazy Girls🎀"
    ],
-   "text": "Gut verbessert: Die S8 fährt jetzt richtig bis Kilchberg ZH, und eure Richtungen stimmen.",
+   "text": "Ihr habt euren Plan umgestellt: Statt ins Schokoladenmuseum geht ihr jetzt an den Flughafen. Alle eure Fahrten stimmen, auch die Richtungen. Super!",
    "punkte": [
     {
-     "id": "1012-r",
-     "t": "Ihr habt den Weihnachtsmarkt am HB gestrichen. Darum stimmt eure **Rückfahrt** nicht mehr: Sie startet am HB, ihr seid aber in Kilchberg. So geht es: zu Fuss zum Bahnhof **Kilchberg ZH** (etwa 10 Minuten, als Fussweg eintragen) · 14:10 **S8** ab **Gleis 2** Richtung Winterthur bis Zürich Oerlikon (an 14:29) · 14:34 **Bus 787** Richtung Brüttisellen bis Genossenschaftsstrasse (an 14:38). Achtung: Um 14:18 fährt in Kilchberg eine S8 auf Gleis 1 in die andere Richtung."
+     "id": "1012b-k",
+     "t": "Tragt bei den Bussen an den grossen Haltestellen die **Kante** ein: Der Bus 787 um 10:11 im Glatt fährt ab **Kante C**, der Bus 768 um 14:05 am Flughafen ab **Kante K**."
     },
     {
-     "id": "0812-li",
-     "t": "**Lindt Home of Chocolate**: Eintritt CHF 10 pro Kind, das Ticket mit Zeitfenster kauft man am besten vorher online. Fragt vorher Herrn Amro."
-    },
-    {
-     "id": "0812-ri",
-     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+     "id": "1012b-r",
+     "t": "**Rückfahrt**: An der Haltestelle «Zürich, Bahnhof Oerlikon Ost» fährt um 14:35 ein Bus 781 in die andere Richtung. Nehmt den Bus 781 um **14:32** Richtung Glattbrugg, Giebeleichstrasse."
     }
    ]
   }
