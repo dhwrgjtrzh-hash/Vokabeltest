@@ -384,3 +384,25 @@ details.help table.schr{font-size:1rem}
   .zettel tr.tot td{border-top-color:#6e6447}
   table.schr td.op{color:#f2b27a}
 }
+
+/* Pause bis morgen (seit 10.12.2026): nach 3 Fehlern hintereinander bei den einfachen Aufgaben.
+   Bewusst ruhig graublau – nicht rot, gelb oder grün (die Farben gehören den Lernzielen). */
+.pause{border-top:8px solid #6b7fa8}
+.pausekopf{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pausezeichen{width:52px;height:52px;border-radius:16px;background:#e9eef8;display:grid;place-items:center;font-size:1.7rem;flex:none}
+.pausekopf h2{font-size:1.45rem;margin:0}
+.pausekopf p{margin:2px 0 0;color:var(--mute);font-size:.95rem}
+.pause .warum{margin:0 0 14px;line-height:1.45}
+.pauseweg{background:#f4f6fb;border-radius:16px;padding:12px 16px 4px;margin-bottom:16px}
+.pauseweg h3{margin:0 0 6px;font-size:1rem}
+.pauseweg ol{margin:0;padding-left:1.3em}
+.pauseweg li{margin:0 0 10px;line-height:1.4}
+.pauseweg .seiten{display:inline-block;margin-top:3px;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:.95rem}
+.pause .actions{display:flex}
+.pause .actions .btn{text-decoration:none;display:inline-flex;align-items:center}
+@media (max-width:560px){ .pausekopf h2{font-size:1.2rem} .pausezeichen{width:44px;height:44px;font-size:1.4rem} .pauseweg{padding:10px 12px 2px} .pauseweg .seiten{font-size:.85rem} .pause .actions .btn{flex:1;justify-content:center} }
+@media (prefers-color-scheme: dark){
+  .pause{border-top-color:#7d8fb8}
+  .pausezeichen{background:#26314a}
+  .pauseweg{background:#141c2c}
+}

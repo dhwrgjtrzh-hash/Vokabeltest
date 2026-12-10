@@ -212,6 +212,8 @@ body.fach-offen header .klasse{display:none}
 .u-balken i.ok{background:#2fa35c} .u-balken i.dran{background:var(--c)} .u-balken i.no{background:#e0614f}
 .u-nochmal{color:#c0392b; font-weight:700}
 .u-weiter{color:#b35c00; font-weight:700}
+.u-pause{color:#4f6290; font-weight:700}
+@media (prefers-color-scheme: dark){ .u-pause{color:#a9b8dd} }
 .u-balken i.halb{background:#f0a020}
 /* Grundanforderungen gelb, erweiterte Anforderungen grün (wie im Matheplan) */
 .u-balken .u-gr{display:inline-flex; gap:3px; padding:3px; border-radius:6px}
@@ -515,7 +517,13 @@ function planLage(p, st){
   const offen = z.filter(x => x.n === 0 && !x.done);
   return { z, geschafft, begonnen, rot, nochmal, sicherer, dran, offen, last: st && st.last };
 }
+/* Pause bis morgen (seit 10.12.2026, gleich wie in mathe-trainer.js): nach 3 Fehlern hintereinander bei den einfachen
+   Aufgaben sind die Trainer der Mathepläne bis zum nächsten Tag zu (Einmaleins und Gymi-Training bleiben offen). */
+const PAUSE_U = 'Mathe-Pause';
+function heuteTag(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const pauseHeute = st => !!(st && st.tag === heuteTag());
 function matheUebenHtml(gz, staende){
+  const pause = pauseHeute(staende[PAUSE_U]);
   const lagen = PLAENE().map(p => ({ p, l: planLage(p, staende[p.plan]) }));
   /* kurze Statuszeile in jeder Trainer-Zeile */
   const status = {};
@@ -529,7 +537,8 @@ function matheUebenHtml(gz, staende){
     const balken = `<span class="u-balken" aria-hidden="true"><span class="u-gr grund">${grund.map(seg).join('')}</span>${erw.length ? `<span class="u-gr erw">${erw.map(seg).join('')}</span>` : ''}</span>`;
     /* Solange die Grundanforderungen nicht alle bearbeitet sind: wie weit die Hausaufgabe ist.
        Danach: was noch nicht sitzt (rot/orange) – bearbeitet ist bearbeitet, auch mit Fehlern. */
-    const text = !l.begonnen.length && !gs ? `<span class="u-leise">Noch nicht geübt</span>`
+    const text = pause ? `<span class="u-pause">⏸️ Pause bis morgen – übe im Matheplan im Buch und Heft</span>`
+      : !l.begonnen.length && !gs ? `<span class="u-leise">Noch nicht geübt</span>`
       : erlG < grund.length ? `<span>${erlG} von ${grund.length} Grundanforderungen bearbeitet${gsG ? ` · ${gsG} geschafft ⭐` : ''}</span>`
       : gsG < grund.length && ueben ? `<span class="${l.nochmal.includes(ueben) ? 'u-nochmal' : 'u-weiter'}">✓ Grundanforderungen bearbeitet · nochmals üben: ${esc(ueben.titel)}</span>`
       : gsG < grund.length ? `<span>✓ Grundanforderungen bearbeitet · ${gsG} von ${grund.length} geschafft</span>`
@@ -594,12 +603,14 @@ async function matheUeben(){
   const gz = meineZahl();
   if (!gz) return;   // ohne Glückszahl nichts anzeigen – die Kinder geben sie im Trainer ein
   const lokal = {}; PLAENE().forEach(p => { lokal[p.plan] = lokalerStand(p.plan, gz); });
+  lokal[PAUSE_U] = lokalerStand(PAUSE_U, gz);
   matheUebenZeigen(gz, lokal);
   /* Stand aus der Tabelle holen (falls auf einem anderen Gerät geübt wurde) – der neuere gilt */
-  const server = await Promise.all(PLAENE().map(p => serverStand(p.plan, gz)));
+  const namen = PLAENE().map(p => p.plan).concat(PAUSE_U);
+  const server = await Promise.all(namen.map(n => serverStand(n, gz)));
   if (!document.getElementById('ueben')) return;
   let neuer = false;
-  PLAENE().forEach((p, i) => { const s = server[i], l = lokal[p.plan]; if (s && (!l || (s.t || 0) > (l.t || 0))) { lokal[p.plan] = s; neuer = true; } });
+  namen.forEach((n, i) => { const s = server[i], l = lokal[n]; if (s && (!l || (s.t || 0) > (l.t || 0))) { lokal[n] = s; neuer = true; } });
   if (neuer) matheUebenZeigen(gz, lokal);
 }
 

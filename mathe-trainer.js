@@ -28,6 +28,10 @@
    - «Ich komme nicht weiter» (nach einer Rückfrage): Lösung anschauen, zählt als falsch. «Weiter» geht erst nach
      2 Minuten – damit die Kinder den Lösungsweg anschauen statt durchzuklicken (bleibt auch nach Neuladen).
      (Bis 18.11.2026: drei Stufen mit je 5 Punkten – das waren zu viele Aufgaben pro Matheplan.)
+   - Pause bis morgen (seit 10.12.2026): 3 Fehler hintereinander bei den einfachen Aufgaben (Aufwärmen oder
+     Stufe 1 · Einstieg, auch «Ich komme nicht weiter») → alle Mathe-Trainer zu den Matheplänen machen Pause bis zum
+     nächsten Tag; das Kind soll zuerst im Matheplan im Buch und Arbeitsheft üben. Einmaleins und Gymi-Training
+     bleiben offen. Gespeichert über die Glückszahl (Lernstand «Mathe-Pause»), gilt also auf allen Geräten.
    - Lernstand auf allen Geräten (über die Glückszahl), Resultate in die Tabelle
      «Übungen – Resultate» (gleiches Google-Skript wie bisher)
 
@@ -221,7 +225,7 @@ function lzkGesperrt(t, id){
 
 function home(){
   pill.hidden = true;
-  if(gz){ if(STAND.brauche(UEBUNG, gz)) app.innerHTML = `<div class="card"><p class="sub" style="margin:0">Einen Moment …</p></div>`; return STAND.holen(UEBUNG, gz, pkey(), ()=>{ loadP(); startAuto(); }); }
+  if(gz){ if(STAND.brauche(UEBUNG, gz) || STAND.brauche(PAUSE_U, gz)) app.innerHTML = `<div class="card"><p class="sub" style="margin:0">Einen Moment …</p></div>`; return standHolen(()=>{ loadP(); startAuto(); }); }
   app.innerHTML = `<div class="card start">
     <h2>Deine Glückszahl</h2>
     <p class="sub">Schreib deine Glückszahl hin, nicht deinen Namen. Nimm immer dieselbe Zahl, dann machst du dort weiter, wo du aufgehört hast.</p>
@@ -237,7 +241,7 @@ function home(){
     const v = inp.value.replace(/\D/g,"").slice(0,2);
     if(!v){ inp.classList.add("no"); inp.focus(); return; }
     if(!gzGueltig(v)){ inp.classList.add("no"); document.getElementById("gzfehler").hidden = false; inp.select(); return; }
-    gzFrage(String(+v), z => { gz = z; store.set("uebung.gz", gz); if(!store.get("rs.gz")) store.set("rs.gz", gz); STAND.holen(UEBUNG, gz, pkey(), ()=>{ loadP(); startAuto(); }); }, home);
+    gzFrage(String(+v), z => { gz = z; store.set("uebung.gz", gz); if(!store.get("rs.gz")) store.set("rs.gz", gz); standHolen(()=>{ loadP(); startAuto(); }); }, home);
   };
   inp.addEventListener("input", ()=>{ const v = inp.value.replace(/\D/g,"").slice(0,2); if(inp.value!==v) inp.value = v; inp.classList.remove("no"); document.getElementById("gzfehler").hidden = true; });
   inp.addEventListener("keydown", e=>{ if(e.key==="Enter"){ e.preventDefault(); los(); } });
@@ -261,6 +265,7 @@ function gzFrage(z, ja, nein){
 }
 function startAuto(){
   const sp = sperreLesen(); if(sp) return sperreKarte(sp, startAuto);
+  const pa = pauseLesen(); if(pa) return pauseKarte(pa);
   /* Kommt das Kind über «… üben» aus dem Lernportal, startet genau dieses Lernziel (nur einmal) */
   const zp = new URLSearchParams(location.search).get("ziel");
   if(zp && GOAL[zp] && !startAuto.ziel){ startAuto.ziel = true; try{ history.replaceState(null, "", location.pathname + location.hash); }catch(e){} return startGoal(zp); }
@@ -425,6 +430,50 @@ function sperreKarte(x, dann){
   knopf.onclick = () => { if(!knopf.disabled) dann(); };
 }
 
+/* ===== Pause bis morgen (seit 10.12.2026) =====
+   Nach 3 Fehlern hintereinander bei den einfachen Aufgaben ist in allen Mathe-Trainern zu den Matheplänen Pause bis zum
+   nächsten Tag. Das Kind soll zuerst im Matheplan im Buch und Arbeitsheft üben. Einmaleins und Gymi-Training bleiben offen.
+   Gespeichert pro Glückszahl auf dem Gerät und im Lernstand «Mathe-Pause» (so gilt die Pause auf allen Geräten). */
+const PAUSE_FEHLER = 3;
+const PAUSE_U = "Mathe-Pause";
+const PAUSE_FREI = ["Einmaleins", "Gymi-Training"];
+const pauseHier = () => !PAUSE_FREI.includes(UEBUNG);
+const pkeyPause = () => "uebung.p."+PAUSE_U+"."+gz;
+function heute(d){ d = d || new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function pauseLesen(){
+  if(!gz || !pauseHier()) return null;
+  try{ const x = JSON.parse(store.get(pkeyPause())||"null"); if(x && x.tag === heute()) return x; }catch(e){}
+  return null;
+}
+function pauseSetzen(g){
+  const x = {tag:heute(), t:Date.now(), plan:UEBUNG, ziel:g.title, buch:g.tb ? buchText(g.tb) : ""};
+  const txt = JSON.stringify(x); store.set(pkeyPause(), txt);
+  STAND.senden(PAUSE_U, gz, txt, x.t, true);
+}
+/* Lernstand dieses Trainers und die Pause zusammen holen (beides kurz, gleichzeitig) */
+function standHolen(fertig){
+  let offen = 2; const eins = () => { if(--offen === 0) fertig(); };
+  STAND.holen(UEBUNG, gz, pkey(), eins);
+  if(pauseHier()) STAND.holen(PAUSE_U, gz, pkeyPause(), eins); else eins();
+}
+function pauseKarte(x){
+  pill.hidden = false; pill.textContent = `Nr. ${gz}`;
+  const morgen = new Date(); morgen.setDate(morgen.getDate()+1);
+  const tag = morgen.toLocaleDateString("de-CH", {weekday:"long"});
+  const plan = x.plan && x.plan !== UEBUNG ? ` (Matheplan «${esc(x.plan)}»)` : "";
+  app.innerHTML = `<div class="card pause">
+    <div class="pausekopf"><div class="pausezeichen">📚</div>
+      <div><h2>Pause bis morgen</h2><p>Hier geht es morgen, am ${esc(tag)}, weiter.</p></div></div>
+    <p class="warum">Die einfachen Aufgaben zu <b>«${esc(x.ziel||"")}»</b>${plan} haben mehrmals hintereinander nicht geklappt. Das ist nicht schlimm. Aber am Bildschirm kommst du so im Moment nicht weiter.</p>
+    <div class="pauseweg"><h3>So geht es weiter</h3><ol>
+      <li>Übe zuerst im <b>Matheplan</b> im Buch und im Arbeitsheft${x.buch ? `:<br><span class="seiten">📖 ${esc(x.buch)}</span>` : "."}</li>
+      <li>Wenn du nicht weiterkommst: Frag nach.</li>
+      <li>Morgen kannst du hier wieder üben. Deine Punkte bleiben gespeichert.</li>
+    </ol></div>
+    <div class="actions"><a class="btn" href="./#mathe">‹ Zurück ins Lernportal</a></div>
+  </div>`;
+}
+
 const FAKTOR = {h:3600, min:60, s:1};
 function check(choice, btn){
   if(S.done) return;
@@ -487,6 +536,11 @@ function finish(ok, given, extra){
   const c=document.getElementById("check"); if(c) c.hidden=true;
   const nw=document.getElementById("nw"); if(nw) nw.hidden=true;
   if(!t.aw){ s.n++; if(ok) s.ok++; }                         // Aufwärm-Aufgaben zählen nicht für «% richtig»
+  /* Pause bis morgen: Fehler hintereinander bei den einfachen Aufgaben (Aufwärmen, Einstieg) */
+  const leicht = t.aw || (t.lv===1 && !t.probe && !s.done);
+  let pauseJetzt = false;
+  if(ok) s.lf = 0;
+  else if(leicht && pauseHier()){ s.lf = (s.lf||0) + 1; if(s.lf >= PAUSE_FEHLER){ s.lf = 0; pauseJetzt = true; } }
   const wirdRot = !t.aw && rot(g.id);                         // diese Antwort macht das Lernziel rot → Aufwärmen
   let toast = "", awFertig = false;
   if(t.aw){
@@ -541,6 +595,10 @@ function finish(ok, given, extra){
     s.aw = {n:0, r:0, f:0}; S.hilfeOffen = false;
     toast = (toast ? toast+"<br>" : "") + `🔴 Das ist noch schwierig. Jetzt kommen ein paar <b>ganz einfache Aufgaben zum Aufwärmen</b>.`;
   }
+  if(pauseJetzt){
+    pauseSetzen(g);
+    toast = `⏸️ Die einfachen Aufgaben haben jetzt ${PAUSE_FEHLER}-mal hintereinander nicht geklappt. Schau dir die Lösung noch an. Danach machst du eine <b>Pause bis morgen</b> und übst im Matheplan im Buch und Heft.`;
+  }
   saveP();
   const entry = {nr:S.nr, thema:g.title, stufe:t.lv, frage:t.text, antworten:[given], loesung:t.show, punkte:ok?1:0, test:false, t:Date.now()};
   S.log.push(entry); S.pending.push(entry); savePending();
@@ -571,6 +629,7 @@ function nextGoal(from){
 function wiederAufnehmen(id){ const s = gs(id); if(s.bearbeitet && !s.done) s.nb = 0; }
 function go(){
   if(S.sperreBis && Date.now() < S.sperreBis) return;   // 2 Minuten für den Lösungsweg
+  const pa = pauseLesen(); if(pa){ sendPending(); return pauseKarte(pa); }
   if(S.goalDone || S.weiter){
     const nx = S.weiter || nextGoal(S.goal);
     S.goalDone = false; S.weiter = null;
@@ -644,7 +703,7 @@ const STAND = (()=>{
   function jetzt(keep){ clearTimeout(timer); if(offen){ const o = offen; offen = null; senden(o.uebung, o.g, o.text, o.t, keep); } }
   document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="hidden") jetzt(true); });
   window.addEventListener("pagehide", ()=>jetzt(true));
-  return {brauche, holen, merken, jetzt};
+  return {brauche, holen, merken, jetzt, senden};
 })();
 
 /* ===== Start ===== */
