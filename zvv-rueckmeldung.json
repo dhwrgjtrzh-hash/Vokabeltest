@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Do 10.12., 8 Uhr",
+ "standText": "Do 10.12., 10:30 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -9,31 +9,15 @@
     "Die Legenden😎😎",
     "Meme-Mafia"
    ],
-   "text": "Super, eure Verbindungen stimmen! Jetzt geht es noch darum, dass auf eurem Plan jedes Umsteigen einzeln steht. So verwechselt ihr am Reisetag nichts.",
+   "text": "Toll gemacht! Alle Fahrten sind jetzt richtig in Teilstücke aufgeteilt, mit Gleis und Richtung. Es fehlen nur noch Kleinigkeiten.",
    "punkte": [
     {
-     "id": "0812-f1",
-     "t": "**Fahrt 1** in drei Teilstücke aufteilen (mit «+ Umsteigen»): 08:35 **Bus 61** Richtung Mühlacker, Saatlenstrasse → Zürich, Sternen Oerlikon (an 08:38) · 08:42 **Tram 14** Richtung Triemli, Sternen Oerlikon → Zürich, Bahnhofquai/HB (an 08:56) · 09:04 **S10** ab Gleis 22 Richtung Uetliberg, Zürich HB → Uetliberg (an 09:25). Achtung: Um 08:34 fährt an der Saatlenstrasse ein Bus 62 in die falsche Richtung."
-    },
-    {
-     "id": "0812-f2",
-     "t": "**Fahrt 2** aufteilen: 10:05 **S10** Uetliberg → Zürich HB (an 10:27, Gleis 22) · 10:34 **IR 75** ab **Gleis 4** (nicht 34!) → Zürich Flughafen (an 10:44)."
-    },
-    {
-     "id": "0812-f3",
-     "t": "**Fahrt 3** aufteilen: 12:17 **Tram 12** Zürich Flughafen, Bahnhof → Glattbrugg, Bahnhof (an 12:23) · 12:27 **S15** ab Gleis 2 → Zürich Stadelhofen (an 12:41). Von Stadelhofen geht ihr zu Fuss zum Weihnachtsmarkt am Bellevue (etwa 7 Minuten)."
-    },
-    {
-     "id": "0812-f4",
-     "t": "**Fahrt 4** aufteilen: 13:50 **S12** ab Gleis 3 Richtung Wil SG, Zürich Stadelhofen → Stettbach (an 13:55) · 14:03 **Tram 12** Stettbach, Bahnhof → Wallisellen, Glatt (an 14:09). Geht spätestens um 13:43 beim Weihnachtsmarkt los."
+     "id": "1012-f1",
+     "t": "**Fahrt 1**: Beim Bus 61 steht im Feld «Gleis/Kante» noch «Gleis 22→Gleis 1». Das gehört nicht zum Bus: Löscht es, das Feld bleibt leer. Beim Tram 14 heisst die Richtung **Triemli**."
     },
     {
      "id": "0812-r",
      "t": "**Rückfahrt**: Der Bus 787 fährt um 14:56 an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C** (nicht dort, wo das Tram hält). Tragt die Kante ein."
-    },
-    {
-     "id": "0812-ri",
-     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
     },
     {
      "id": "0812-sp",
@@ -45,11 +29,11 @@
    "id": "hgqg7l28",
    "name": "Kings and Queen",
    "alias": [],
-   "text": "Ihr habt weitergearbeitet, super! Fahrt 2 stimmt. Ein paar Sachen sind aber noch falsch oder fehlen.",
+   "text": "Ihr habt an Fahrt 1 weitergearbeitet. Es fehlen aber noch einige Sachen. Arbeitet die Punkte von oben nach unten ab.",
    "punkte": [
     {
-     "id": "0812-f1",
-     "t": "**Fahrt 1** fängt in Oerlikon an. Zuerst müsst ihr aber von der Saatlenstrasse nach Oerlikon, zum Beispiel um 08:40 mit dem **Bus 62** Richtung Waidhof bis Zürich Oerlikon, Bahnhof (an 08:45). Tragt das als erstes Teilstück ein. Danach kommt eure S16 um 08:54 ab Gleis 8."
+     "id": "1012-f1",
+     "t": "**Fahrt 1**: Euer Tram 10 um 08:38 fährt an der Haltestelle «Bahnhof Oerlikon Ost» ab. Nach dem Bus bleiben nur 3 Minuten, um dorthin zu laufen. Einfacher: 08:30 **Bus 62** Richtung Waidhof bis **Zürich, Sternen Oerlikon** (an 08:34) · 08:36 **Tram 10** Richtung **Zürich Flughafen, Fracht** bis Zürich Flughafen, Bahnhof (an 08:50). Achtung: Um 08:38 fährt dort ein Tram 10 in die andere Richtung. Beim Tram bleibt das Feld «Gleis/Kante» leer."
     },
     {
      "id": "0912-ri12",
@@ -64,8 +48,8 @@
      "t": "**Fahrt 3** geht in die falsche Richtung: Die S6 nach Tiefenbrunnen fährt weg von Oerlikon. Richtig ist zum Beispiel: 11:21 **S7** ab **Gleis 3** Richtung Winterthur, Zürich Hardbrücke → Zürich Oerlikon (an 11:26)."
     },
     {
-     "id": "0912-f4",
-     "t": "**Fahrt 4** in zwei Teilstücke aufteilen, und die Zeit stimmt noch nicht: 13:06 **S16** ab **Gleis 6** Richtung Herrliberg-Feldmeilen, Zürich Oerlikon → Zürich Stadelhofen (an 13:17) · zu Fuss zur Tramhaltestelle · 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» (an 13:27). Achtung: Um 13:09 fährt in Oerlikon eine S6 nach Baden, die fährt in die falsche Richtung."
+     "id": "1012-f4",
+     "t": "**Fahrt 4** stimmt noch nicht: Die S16 fährt um **13:06** ab **Gleis 6** Richtung Herrliberg-Feldmeilen und nur bis Zürich Stadelhofen (an 13:17). Dann kommt ein zweites Teilstück: 13:21 **Tram 4** ab **Kante D** Richtung Rehalp bis «Zürich, Burgwies» beim Trammuseum (an 13:27). Achtung: Um 13:09 fährt in Oerlikon eine S6 nach Baden, die fährt in die falsche Richtung."
     },
     {
      "id": "0812-tm",
@@ -95,15 +79,15 @@
    "alias": [
     "Schwamis"
    ],
-   "text": "Super weitergearbeitet! Fahrt 1 mit dem IC 1, Fahrt 2 und die Fahrt ins Glatt stimmen jetzt, auch eure Richtungen.",
+   "text": "Fast fertig! Eure Fahrten stimmen, und fast überall habt ihr Gleis und Richtung eingetragen.",
    "punkte": [
     {
-     "id": "0912-r",
-     "t": "**Rückfahrt**: Ihr habt **16:41** eingetragen, dann wärt ihr erst um 16:49 zurück. Meint ihr **14:41**? Um 14:41 fährt der **Bus 787** an der **Bushaltestelle** «Wallisellen, Glatt», **Kante C**, Richtung Zürich Oerlikon, Bahnhof. Er ist um 14:48 an der Genossenschaftsstrasse. Achtung: Die Bushaltestelle ist nicht dort, wo das Tram hält."
+     "id": "1012-f1",
+     "t": "**Fahrt 1**: Beim Bus 781 stimmt die Richtung nicht. Er fährt Richtung **Zürich Oerlikon, Bahnhof**. Achtung: Um 08:28 fährt an der Genossenschaftsstrasse ein Bus 781 Richtung Glattbrugg, Giebeleichstrasse. Der fährt in die falsche Richtung!"
     },
     {
-     "id": "0812-ri",
-     "t": "Tragt bei **jedem** Teilstück die **Richtung** ein (neues Feld «Richtung»). Das ist die Endstation, sie steht im ZVV-Fahrplan bei der Verbindung. Bei Zügen gehört auch das **Gleis** dazu."
+     "id": "1012-r",
+     "t": "**Rückfahrt**: Der Bus 787 fährt um **14:41** (nicht 14:43) an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C**, und ist um **14:48** an der Genossenschaftsstrasse. Tragt auch die Kante ein. Achtung: Die Bushaltestelle ist nicht dort, wo das Tram hält."
     }
    ]
   },
@@ -111,23 +95,19 @@
    "id": "c5277hyn",
    "name": "Pizzzzzzzzzzzza",
    "alias": [],
-   "text": "Ihr habt euch für das Läderach Atelier entschieden. Die S8 von Wallisellen zum HB stimmt (12:26, Gleis 4).",
+   "text": "Gut gemacht: Die Linie beim Bus, das Gleis bei der S8 und der Fussweg ins Glatt stimmen jetzt.",
    "punkte": [
     {
-     "id": "0812-f1",
-     "t": "**Fahrt 1**: Schreibt «Bus 781» ins Feld **Linie**. Das Feld «Gleis/Kante» bleibt leer."
+     "id": "1012-f1",
+     "t": "**Fahrt 1**: Tragt beim Bus 781 die Richtung ein: **Zürich Oerlikon, Bahnhof**. Achtung: Um 08:28 fährt an der Genossenschaftsstrasse ein Bus 781 in die andere Richtung (nach Glattbrugg)."
     },
     {
      "id": "0812-pt",
      "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
     },
     {
-     "id": "0812-f3",
-     "t": "**Fahrt 3**: Bei der S8 um 10:30 in Oerlikon fehlt das Gleis: **Gleis 2**."
-    },
-    {
-     "id": "0912-r",
-     "t": "Die **Rückfahrt** stimmt nicht mehr: Sie startet noch in Kilchberg, ihr seid aber beim HB. So geht es: 14:42 **S14** ab **Gleis 34** Richtung Hinwil bis Zürich Oerlikon (an 14:47) · 14:51 **Bus 781** bis Genossenschaftsstrasse (an 14:56). Das Umsteigen ist knapp. Verpasst ihr den Bus, nehmt den Bus 781 um 15:01 (an 15:06)."
+     "id": "1012-r",
+     "t": "**Rückfahrt** in zwei Teilstücke aufteilen: 14:42 **S14** ab **Gleis 34** Richtung Hinwil, Zürich HB → Zürich Oerlikon (an 14:47) · 14:51 **Bus 781** Richtung Glattbrugg, Giebeleichstrasse bis Genossenschaftsstrasse (an 14:56). Die Linie «24» um 14:25 war die S24 ab Kilchberg, die passt nicht mehr. Das Umsteigen in Oerlikon ist knapp. Verpasst ihr den Bus, nehmt den Bus 781 um 15:01 (an 15:06)."
     },
     {
      "id": "0912-la",
@@ -145,19 +125,11 @@
    "alias": [
     "Crazy Girls🎀"
    ],
-   "text": "Sehr gut verbessert: Gleis 1 bei der S8 und der Bus 165 Richtung Bürkliplatz stimmen jetzt.",
+   "text": "Gut verbessert: Die S8 fährt jetzt richtig bis Kilchberg ZH, und eure Richtungen stimmen.",
    "punkte": [
     {
-     "id": "0812-f4",
-     "t": "**Fahrt 4**: Die S8 fährt bis **Kilchberg ZH** (an **12:18**), nicht bis zur Lindt-Fabrik. Ändert «Nach» und «An». Von dort geht ihr zu Fuss zum Lindt Home of Chocolate."
-    },
-    {
-     "id": "1012-f5",
-     "t": "**Fahrt 5**: Euer Weg mit Tram 9 und Tram 13 stimmt, ist aber kompliziert. Einfacher: ab Bürkliplatz um 14:12 **Tram 11** Richtung Auzelg direkt bis Zürich, Bahnhofstrasse/HB (an 14:18). Achtung: Um 14:16 fährt dort ein Tram 11 in die andere Richtung. Bleibt ihr bei eurem Weg, dann nehmt das Tram 9 **Richtung Heuried** (um 14:11 fährt auch eines Richtung Hirzenbach) und das Tram 13 **Richtung Frankental**."
-    },
-    {
-     "id": "0812-r",
-     "t": "**Rückfahrt**: Die S14 fährt ab **Gleis 34**. Das Umsteigen in Oerlikon ist knapp (an 14:47, Bus um 14:51). Verpasst ihr den Bus, nehmt den nächsten **Bus 781 um 15:01** (an 15:06)."
+     "id": "1012-r",
+     "t": "Ihr habt den Weihnachtsmarkt am HB gestrichen. Darum stimmt eure **Rückfahrt** nicht mehr: Sie startet am HB, ihr seid aber in Kilchberg. So geht es: zu Fuss zum Bahnhof **Kilchberg ZH** (etwa 10 Minuten, als Fussweg eintragen) · 14:10 **S8** ab **Gleis 2** Richtung Winterthur bis Zürich Oerlikon (an 14:29) · 14:34 **Bus 787** Richtung Brüttisellen bis Genossenschaftsstrasse (an 14:38). Achtung: Um 14:18 fährt in Kilchberg eine S8 auf Gleis 1 in die andere Richtung."
     },
     {
      "id": "0812-li",
