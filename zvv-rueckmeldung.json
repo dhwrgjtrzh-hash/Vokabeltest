@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Mi 9.12., 12 Uhr",
+ "standText": "Do 10.12., 8 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -152,8 +152,8 @@
      "t": "**Fahrt 4**: Die S8 fährt bis **Kilchberg ZH** (an **12:18**), nicht bis zur Lindt-Fabrik. Ändert «Nach» und «An». Von dort geht ihr zu Fuss zum Lindt Home of Chocolate."
     },
     {
-     "id": "0812-f5",
-     "t": "**Fahrt 5**: Euer Weg mit Tram 9 und Tram 13 stimmt, ist aber kompliziert. Einfacher: ab Bürkliplatz um 14:12 **Tram 11** Richtung Auzelg direkt bis Zürich, Bahnhofstrasse/HB (an 14:18). Achtung: Um 14:16 fährt dort ein Tram 11 in die andere Richtung."
+     "id": "1012-f5",
+     "t": "**Fahrt 5**: Euer Weg mit Tram 9 und Tram 13 stimmt, ist aber kompliziert. Einfacher: ab Bürkliplatz um 14:12 **Tram 11** Richtung Auzelg direkt bis Zürich, Bahnhofstrasse/HB (an 14:18). Achtung: Um 14:16 fährt dort ein Tram 11 in die andere Richtung. Bleibt ihr bei eurem Weg, dann nehmt das Tram 9 **Richtung Heuried** (um 14:11 fährt auch eines Richtung Hirzenbach) und das Tram 13 **Richtung Frankental**."
     },
     {
      "id": "0812-r",
