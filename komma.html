@@ -35,6 +35,9 @@ button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 .aktionen{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
 .beta{display:flex;gap:8px;align-items:flex-start;background:var(--mark);color:var(--mark-ink);border-radius:12px;padding:7px 12px;margin-bottom:12px;font-size:.9rem;line-height:1.35}
 .beta b{white-space:nowrap}
+/* Niveau-Hinweis oben auf der Startseite (10.12.2026) */
+.niveau{display:flex;gap:8px;align-items:flex-start;background:var(--gymi-soft);color:var(--gymi-ink);border:2px solid var(--gymi);border-radius:12px;padding:8px 12px;margin-bottom:12px;font-size:.92rem;line-height:1.4}
+.niveau.mittel{background:var(--soft);color:var(--ink);border-color:var(--akzent)}
 .beta-hinter,.modal-hinter{position:fixed;inset:0;z-index:10000;background:rgba(15,21,34,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .beta-karte,.modal{background:var(--karte);color:var(--ink);border-radius:20px;padding:22px;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto}
 .beta-karte{text-align:center;max-width:440px}
@@ -185,7 +188,7 @@ details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 
   <header class="lp-kopf">
     <a class="lp-zurueck" href="./#deutsch">‹ Lernportal</a>
     <div class="lp-logo">,</div>
-    <h1 class="lp-titel"><small>Deutsch</small>Kommatrainer</h1>
+    <h1 class="lp-titel"><small>Deutsch · Gymi- und Oberstufen-Niveau</small>Kommatrainer</h1>
     <div class="lp-rechts"></div>
   </header>
   <main id="app"></main>
@@ -199,7 +202,27 @@ const UEBUNG = "Kommas";
 const VORSCHAU = /[?&]vorschau/.test(location.search);   // zum Ausprobieren: keine Glückszahl, nichts wird gesendet
 const PRO_RUNDE = 8, BESTANDEN = 6;                       // geschafft ab 6 von 8 richtig
 const TEXT_GESCHAFFT = 80;                                // Gymi-Text geschafft ab 80 %
-const K = window.KOMMA, {REGELN, THEMEN, TEXTE} = K;
+const K = window.KOMMA, {TEXTE} = K;
+/* «Kommas» im Regeltraining der Rechtschreibung (komma.html?mittel, seit 10.12.2026): nur die Kommaregeln, die nach
+   Lehrplan 21 bis Ende Mittelstufe dazugehören (Aufzählung, übersichtliche Teilsätze, direkte Rede, Anrede/Ausruf).
+   Ohne ?mittel: der ganze Kommatrainer auf Gymi- und Oberstufen-Niveau. Der Lernstand ist derselbe. */
+const MITTEL = /[?&]mittel/.test(location.search);
+const MITTEL_STUFEN = {aufzaehlung:2, nebensatz:1, einschub:1, rede:2};
+const MITTEL_REGELN = ["az", "gg", "hs", "ns", "an", "au", "dr"];
+const MITTEL_WEG = /sowohl|Steht er in der Mitte|Zwei Nebensätze|Beisatz|Nachtrag|Beinamen|In der Rede selbst/;
+const REGELN = MITTEL ? Object.fromEntries(MITTEL_REGELN.map(r => [r, K.REGELN[r]])) : K.REGELN;
+const THEMEN = MITTEL ? K.THEMEN.filter(t => MITTEL_STUFEN[t.id]).map(t => Object.assign({}, t, {
+    name: t.id === "einschub" ? "Anrede, Ja und Nein" : t.name,
+    stufen: t.stufen.slice(0, MITTEL_STUFEN[t.id]),
+    hilfe: t.hilfe.filter(h => !MITTEL_WEG.test(h)).concat(t.id === "einschub" ? ["Kein Komma, wenn man nur <b>über</b> jemanden spricht: <i>Lea kommt heute.</i>"] : [])
+  })) : K.THEMEN;
+/* «Warum?»-Antworten im Mittel-Modus nur aus den Regeln, die hier vorkommen */
+function mittelOptionen(r){ return K.mische([r].concat(K.mische(MITTEL_REGELN.filter(k => k !== r)).slice(0, 3))); }
+if(MITTEL){
+  document.title = "Kommas – Rechtschreibung";
+  const z = document.querySelector(".lp-zurueck"); z.href = "rechtschreibung.html"; z.textContent = "‹ Rechtschreibung";
+  document.querySelector(".lp-titel").innerHTML = "<small>Deutsch · Rechtschreibung</small>Kommas";
+}
 const app = document.getElementById("app");
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -247,7 +270,7 @@ function start(){
 function zeigen(){
   ladeP(); stopUhr(); R = null;
   const id = (location.hash || "").slice(1);
-  if(id === "texte") texteSeite(); else if(thema(id)) themaSeite(thema(id)); else startseite();
+  if(id === "texte" && !MITTEL) texteSeite(); else if(thema(id)) themaSeite(thema(id)); else startseite();
 }
 window.addEventListener("hashchange", () => { if(!R || confirm("Möchtest du abbrechen?")) zeigen(); });
 
@@ -255,18 +278,19 @@ function startseite(){
   window.scrollTo(0, 0);
   const nTexte = TEXTE.filter(t => ((P.tx[t.id] || {}).best || 0) >= TEXT_GESCHAFFT).length;
   const begTexte = TEXTE.some(t => P.tx[t.id]);
-  app.innerHTML = BETA_LEISTE + `<div class="kopfzeile"><p class="frage-oben">Was möchtest du üben?</p><button class="btn zweit klein" id="regeln">📋 Regeln</button></div>
+  app.innerHTML = (MITTEL ? `<div class="niveau mittel"><span>✏️</span><span>Hier übst du die wichtigsten Kommaregeln: Aufzählungen, Nebensätze, Anrede und direkte Rede.</span></div>`
+      : `<div class="niveau"><span>🎓</span><span><b>Gymi- und Oberstufen-Niveau:</b> Dieses Kommatraining ist schwierig. Die wichtigsten Kommaregeln übst du in der Rechtschreibung unter «Regeltraining» › «Kommas».</span></div>`) + `<div class="kopfzeile"><p class="frage-oben">Was möchtest du üben?</p><button class="btn zweit klein" id="regeln">📋 Regeln</button></div>
     <div class="themen">${THEMEN.map(t => {
-      const st = [1,2,3].map(s => { const x = stufeStand(t.id, s); return x && x.best >= BESTANDEN ? "gut" : x ? "halb" : ""; });
-      const n = st.filter(x => x === "gut").length, beg = st.some(Boolean);
-      const text = n === 3 ? "Alles geschafft 🏆" : !beg ? "Noch nicht geübt" : `${n} von 3 Stufen geschafft`;
+      const st = t.stufen.map((_, i) => { const x = stufeStand(t.id, i + 1); return x && x.best >= BESTANDEN ? "gut" : x ? "halb" : ""; });
+      const n = st.filter(x => x === "gut").length, beg = st.some(Boolean), m = t.stufen.length;
+      const text = n === m ? "Alles geschafft 🏆" : !beg ? "Noch nicht geübt" : `${n} von ${m} Stufe${m === 1 ? "" : "n"} geschafft`;
       return `<button class="thema" style="--c:${t.farbe}" data-id="${t.id}"><span class="kopf"><span class="zeichen">${esc(t.zeichen)}</span><span class="name">${esc(t.name)}</span></span>
         <span class="punkte" aria-hidden="true">${st.map(c => `<i class="${c}"></i>`).join("")}</span><span class="stand">${text}</span></button>`;
-    }).join("")}
+    }).join("")}${MITTEL ? "" : `
       <button class="thema gymi" style="--c:var(--gymi)" data-id="texte"><span class="kopf"><span class="zeichen">Gymi</span><span class="name">Gymi-Texte</span></span>
-        <span class="stand">${nTexte === TEXTE.length ? "Alle Texte geschafft 🏆" : begTexte ? `${nTexte} von ${TEXTE.length} Texten geschafft` : "Ganze Texte, auch mit Zeit"}</span></button>
+        <span class="stand">${nTexte === TEXTE.length ? "Alle Texte geschafft 🏆" : begTexte ? `${nTexte} von ${TEXTE.length} Texten geschafft` : "Ganze Texte, auch mit Zeit"}</span></button>`}
     </div>
-    <p class="fuer-gymi">Kommas auf Gymi-Niveau: für alle, die sich auf die Gymiprüfung vorbereiten – und für alle, die Kommas sicher setzen wollen.</p>`;
+    ${MITTEL ? "" : `<p class="fuer-gymi">Kommas auf Gymi- und Oberstufen-Niveau: für alle, die sich auf die Gymiprüfung vorbereiten – und für alle, die Kommas ganz sicher setzen wollen.</p>`}`;
   app.querySelectorAll(".thema").forEach(b => b.onclick = () => { location.hash = b.dataset.id; });
   $("#regeln").onclick = regelFenster;
 }
@@ -365,7 +389,9 @@ const legende = `<div class="legende"><span><i class="g">,</i> richtig</span><sp
 /* ===== Runde ===== */
 let R = null;
 function starteRunde(t, s){
-  R = {t, s, i:0, aufgaben:K.runde(t.id, s), log:[], start:Date.now()};
+  const aufgaben = K.runde(t.id, s);
+  if(MITTEL) aufgaben.forEach(a => { if(a.typ === "warum") a.optionen = mittelOptionen(a.p.kommas[a.ziel].r); });
+  R = {t, s, i:0, aufgaben, log:[], start:Date.now()};
   zeigeAufgabe();
 }
 const AUFTRAG = {
@@ -440,7 +466,7 @@ function baueWarum(a, E){
 /* ===== Ende der Runde ===== */
 function abschluss(){
   const t = R.t, s = R.s, r = R.log.filter(l => l && l.punkte).length, n = R.aufgaben.length;
-  if(window.LP) LP.runde(UEBUNG, `${t.name} · Stufe ${s}`, R.log.filter(Boolean), {bereich:t.id, stufe:s, start:R.start});
+  if(window.LP) LP.runde(UEBUNG, `${t.name} · Stufe ${s}`, R.log.filter(Boolean), {bereich:t.id, stufe:s, start:R.start, mittel:MITTEL});
   const th = P.th[t.id] || (P.th[t.id] = {});
   const x = th[s] || (th[s] = {best:0, n:0, ok:0, tot:0});
   const vorher = x.best;
@@ -448,10 +474,10 @@ function abschluss(){
   speichereP();
   const geschafftJetzt = r >= BESTANDEN;
   let txt;
-  if(geschafftJetzt && vorher < BESTANDEN) txt = s < 3 ? `🎉 Stufe ${s} geschafft! Jetzt ist Stufe ${s + 1} offen: ${t.stufen[s].titel}.` : `🏆 Du hast alle Stufen von «${t.name}» geschafft!`;
+  if(geschafftJetzt && vorher < BESTANDEN) txt = s < t.stufen.length ? `🎉 Stufe ${s} geschafft! Jetzt ist Stufe ${s + 1} offen: ${t.stufen[s].titel}.` : `🏆 Du hast alle Stufen von «${t.name}» geschafft!`;
   else if(geschafftJetzt) txt = "Wieder geschafft – sehr gut!";
   else txt = `Für «geschafft» brauchst du ${BESTANDEN} von ${n}. Schau dir die Hilfe nochmals an und probier es gleich wieder – die Sätze sind jedes Mal anders.`;
-  const naechste = geschafftJetzt && s < 3;
+  const naechste = geschafftJetzt && s < t.stufen.length;
   R = null;
   app.innerHTML = `<div class="karte ergebnis"><h2>${geschafftJetzt ? "Geschafft!" : "Noch nicht ganz"}</h2><div class="gross">${r} / ${n}</div>
     <div class="meldung ${geschafftJetzt ? "gut" : "nein"}" style="text-align:left">${esc(txt)}</div>

@@ -85,12 +85,8 @@ details.mine summary::-webkit-details-marker{display:none}
 .topic{--c:#2f5bea;display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:2px solid var(--line);border-left:8px solid var(--c);border-radius:16px;padding:12px 14px;cursor:pointer}
 .topic b{display:block;font-size:.98rem;margin-bottom:2px}
 .topic span span{display:block;color:var(--mute);font-size:.82rem}
-/* Kommatrainer im Regeltraining (10.12.2026): türkis wie das Gymi-Training im Lernportal, mit Hinweis «eher schwierig» */
-body:not(.eingebettet) .topics .topic.komma, .topic.komma{grid-column:1/-1;align-items:center;text-decoration:none;color:#062b24;background:linear-gradient(135deg,#9af2da 0%,#2fb39a 100%);border-color:#23a088;border-left-color:#23a088}
-.topic.komma .k-ico{flex:none;width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.75);color:#0f6a5a;display:grid;place-items:center;font-weight:800;font-size:.95rem}
-.topic.komma b{color:#062b24}
-.topic.komma span span{color:#0b3d33}
-.topic.komma .k-schwer{display:inline-block;margin-left:6px;vertical-align:2px;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#062b24;color:#9af2da}
+/* «Kommas» im Regeltraining (10.12.2026): gleich wie die anderen Regeln, führt zum Kommatrainer mit den einfacheren Regeln (komma.html?mittel) */
+a.topic{text-decoration:none;color:inherit}
 
 /* Knöpfe & Eingaben */
 .btn{font-weight:700;border:0;border-radius:14px;padding:14px 26px;background:var(--accent);color:#fff;cursor:pointer;min-height:54px;font-size:1.05rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -1413,6 +1409,13 @@ function meinStand(){
     ${schwach.length?`<p class="sub" style="margin-top:12px">Darauf solltest du besonders achten: <b>${schwach.map(c=>esc(CATS[c].kurz)).join("</b> und <b>")}</b>. In deinen Etappen bekommst du dazu extra Aufgaben. Im Regeltraining kannst du es zusätzlich gezielt üben.</p>`:""}
   </details>`;
 }
+/* Stand im Kommatrainer (einfachere Regeln, gleiche Glückszahl): wie viele der 6 Stufen geschafft sind */
+function kommaStand(){
+  let p = null; try{ p = JSON.parse(store.get("komma.p." + gz) || "null"); }catch(e){}
+  const th = p && p.th; if(!th) return null;
+  const st = [["aufzaehlung",1],["aufzaehlung",2],["nebensatz",1],["einschub",1],["rede",1],["rede",2]].map(([t,s]) => (th[t]||{})[s]);
+  return st.some(Boolean) ? st.filter(x => x && x.best >= 6).length : null;
+}
 function regelWahl(){
   const st = P.stat;
   app.innerHTML = `<div class="card">
@@ -1421,7 +1424,7 @@ function regelWahl(){
     <p class="sub">Wähle eine Regel. Du bekommst Wörter oder Sätze, in denen genau diese Regel wichtig ist.</p>
     <div class="topics">${CAT_ORDER.map(c=>{ const x=st[c], p = x&&x.n>=5 ? Math.round((1-x.f/x.n)*100) : null;
       return `<button class="topic" data-c="${c}" style="--c:${CATS[c].farbe}"><span><b>${esc(CATS[c].name)}</b><span>${p===null?"noch wenig geübt":`zuletzt ${p}% richtig`}</span></span></button>`; }).join("")}
-      <a class="topic komma" href="komma.html"><span class="k-ico">a, b</span><span><b>Kommas<span class="k-schwer">eher schwierig</span></b><span>Im Kommatrainer übst du, wo ein Komma hingehört. Das ist eher schwierig – probier es, wenn die anderen Regeln gut klappen.</span></span></a></div>
+      ${(()=>{ const k = kommaStand(); return `<a class="topic komma" href="komma.html?mittel" style="--c:#c2255c"><span><b>Kommas</b><span>${k===null?"noch wenig geübt":`${k} von 6 Stufen geschafft`}</span></span></a>`; })()}</div>
     <div class="actions"><button class="btn ghost" id="zur">Zurück</button></div>
   </div>`;
   app.querySelectorAll(".topic[data-c]").forEach(b=>b.onclick=()=>regelIntro(b.dataset.c));
