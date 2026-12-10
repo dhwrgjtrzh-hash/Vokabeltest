@@ -449,6 +449,9 @@ function pauseSetzen(g){
   const x = {tag:heute(), t:Date.now(), plan:UEBUNG, ziel:g.title, buch:g.tb ? buchText(g.tb) : ""};
   const txt = JSON.stringify(x); store.set(pkeyPause(), txt);
   STAND.senden(PAUSE_U, gz, txt, x.t, true);
+  /* Meldung für die Station: eine eigene Zeile «Mathe-Pause» in «Übungen – Resultate» (seit 10.12.2026) */
+  if(ENDPOINT){ const q = queue(); q.push({typ:"uebung-runde", v:2, id:Date.now().toString(36)+Math.random().toString(36).slice(2,10), uebung:PAUSE_U, glueckszahl:gz,
+    thema:g.title, datum:new Date().toISOString(), punkte:0, max:0, plan:UEBUNG, tag:x.tag, buch:x.buch, aufgaben:[]}); store.set(QKEY, JSON.stringify(q.slice(-60))); flush(); }
 }
 /* Lernstand dieses Trainers und die Pause zusammen holen (beides kurz, gleichzeitig) */
 function standHolen(fertig){
