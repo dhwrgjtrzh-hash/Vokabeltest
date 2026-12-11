@@ -429,6 +429,7 @@ const PART_GENAU = [
   ["und","konj"],["oder","konj"],["aber","konj"],["weil","konj"],["dass","konj"],["wenn","konj"],
   ["heute","andere"],["hier","andere"],["nicht","andere"],["dort","andere"],["leider","andere"],["jetzt","andere"]
 ];
+const PRAEP_BSP = {auf:"auf dem Tisch", mit:"mit dem Velo", unter:"unter dem Bett", für:"für die Mutter", ohne:"ohne die Jacke", neben:"neben dem Haus", hinter:"hinter dem Baum"};
 const PART_GRUPPE = {praep:"Präposition (vor Nomen: auf dem Tisch)", konj:"Konjunktion (verbindet: und, weil)", andere:"andere Partikel (heute, hier, nicht)"};
 /* Gross am Satzanfang – Nomen oder Partikel? */
 const GROSS_ANFANG = [
@@ -526,6 +527,50 @@ const FRAGE = {wer:"Wer oder was?", wen:"Wen oder was?", wem:"Wem?", wann:"Wann?
 const satzAus = segs => gross1(segs.map(x => x.t).join(" ")) + ".";
 
 /* =====================================================================
+   WARUM? – kurze Begründung für ein Wort im Satz (11.12.2026)
+   Wird gezeigt, wenn ein Kind ein Wort falsch bestimmt hat: nicht nur «ist ein Nomen», sondern auch warum –
+   passend zum Satz (z. B. «Davor steht ein Begleiter: das Lachen»).
+   ===================================================================== */
+const NAMEN = ["Lena","Tim","Mia","Max","Bern","Bello"];
+const ARTIKEL = ["der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines"];
+const BEGLEITER = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|(mein|dein|sein|ihr|unser|eur|dies|jed|welch|all|kein)(e|er|es|en|em)?)$/i;   // nicht: er, sie, es …
+const HERKUNFT = {lachen:"vom Verb «lachen»", spielen:"vom Verb «spielen»", kleine:"vom Adjektiv «klein»"};   // Nomen aus Verb/Adjektiv in den Sätzen
+const verbVon = t => { const l = t.toLowerCase(); return ZV.concat(HILFS).find(v => v.inf === l || v.pr.includes(l) || v.pt.includes(l) || v.pp === l); };
+const adjVon = t => { const l = t.toLowerCase();
+  return ADJ.find(a => [a[0], a[1]].some(f => l === f || ["e","en","er","es","em"].some(e => l === (f.endsWith("e") ? f + e.slice(1) : f + e)))); };
+function wortGrund(s, i){
+  const w = s[i], t = w.t, l = t.toLowerCase();
+  // Begleiter davor (dazwischen dürfen Adjektive stehen): «die kleine Katze»
+  let j = i - 1; while(j >= 0 && s[j].wa === "A") j--;
+  const b = j >= 0 && s[j].wa === "P" && BEGLEITER.test(s[j].t) ? j : -1;
+  const gruppe = b >= 0 ? s.slice(b, i + 1).map(x => x.t).join(" ") : "";
+  const gr = gruppe.charAt(0).toLowerCase() + gruppe.slice(1);
+  if(w.wa === "N"){
+    if(NAMEN.includes(t)) return "Es ist ein Name. Namen sind Nomen.";
+    if(w.knack && HERKUNFT[l]) return `Es kommt ${HERKUNFT[l]}. ${b >= 0 ? `Mit dem Begleiter davor («${gr}») wird es zum Nomen.` : "Mit einem Begleiter davor wird es zum Nomen."}`;
+    if(b >= 0) return `Davor steht ein Begleiter: «${gr}».`;
+    return "Man kann einen Begleiter davorsetzen (der, die, das).";
+  }
+  if(w.wa === "V"){
+    const v = verbVon(t);
+    return v ? `Konjugationsprobe: ich ${v.pr[0]}, du ${v.pr[1]}, er ${v.pr[2]}.` : "Man kann es konjugieren (ich …, du …, er …).";
+  }
+  if(w.wa === "A"){
+    const a = adjVon(t), vgl = a ? `${a[0]} – ${a[1]} – am ${a[2]}` : "… -er, am … -sten";
+    return (w.knack ? "Es steht beim Verb und sagt, wie etwas ist oder geschieht. " : "") + `Vergleichsprobe: ${vgl}.`;
+  }
+  if(w.wa === "P"){
+    if(/^(wer|wen|wem|wessen|was|welche[rsmn]?)$/.test(l)) return "Fragewörter wie wer, wen, wem und was sind Pronomen. Sie stehen in der Pronomenliste.";
+    if(ARTIKEL.includes(l)) return "Es ist ein Begleiter. Auch Begleiter gehören zu den Pronomen.";
+    if(BEGLEITER.test(t) && s[i + 1] && !s[i + 1].p && (s[i + 1].wa === "N" || s[i + 1].wa === "A")) return "Es begleitet ein Nomen. Es steht in der Pronomenliste.";
+    return "Es steht in der Pronomenliste.";
+  }
+  if(/^(wo|wann|warum|wie|wohin|woher)$/.test(l)) return "Fragewörter wie wo, wann, warum und wie kann man nicht verändern. Sie sind Partikeln.";
+  if(i === 0 && w.knack) return "Es steht nur gross, weil es am Satzanfang steht. Man kann es nicht verändern.";
+  return "Man kann es nicht verändern.";
+}
+
+/* =====================================================================
    AUFGABEN-GENERATOREN
    Jede Funktion liefert eine Aufgabe:
    {typ, frage, thema, …} – typ: wahl | tap | multi | eingabe | bauen | zerlegen | weg | pinsel
@@ -540,7 +585,7 @@ function tapWortart(wa, opt){
   else if(!opt.alle) kandidaten = kandidaten.filter(s => !hatKnack(s));
   const s = nimm(kandidaten);
   return {typ:"tap", thema:WA_MZ[wa] + " finden", frage:`Tippe alle ${WA_MZ[wa]} an.`, gross: wa === "N",
-    woerter: s.map(w => w.p ? {t:w.t, p:true} : {t:w.t, z:w.wa === wa, info:WA[w.wa]}), wa,
+    woerter: s.map((w, i) => w.p ? {t:w.t, p:true} : {t:w.t, z:w.wa === wa, info:WA[w.wa], grund:wortGrund(s, i), knack:w.knack}), wa,
     erkl: WARUM[wa]};
 }
 
@@ -559,7 +604,7 @@ function kreiselWort(opt){
   const richtig = opt.drei && !"NVA".includes(w.wa) ? "keine der drei" : WA[w.wa];
   return {typ:"wahl", thema: opt.drei ? "Kreisel (3 Wortarten)" : "Kreisel", frage:`Welche Wortart ist das markierte Wort?`,
     satz: s.map((x, i) => ({t:x.t, p:x.p, mark:i === wi})), optionen, richtig, wort:w.t, wa:w.wa, drei:!!opt.drei,
-    erkl: kreiselErkl(w.t, w.wa, opt.drei), kreisel:true};
+    erkl: kreiselErkl(w.t, w.wa, opt.drei) + (w.knack ? ` ${wortGrund(s, wi)}` : ""), kreisel:true};
 }
 const KREISEL_FRAGEN = [
   {k:"ver", f:"Kann man das Wort verändern?"},
@@ -600,7 +645,7 @@ function kreiselDurchspielen(){
 function pinsel(){
   const s = nimm(SAETZE.filter(s => hatKnack(s) && s.filter(w => !w.p).length <= 8));
   return {typ:"pinsel", thema:"Ganzer Satz", frage:"Bestimme jedes Wort: Wähle zuerst eine Wortart und tippe dann die passenden Wörter an.",
-    woerter: s.map(w => w.p ? {t:w.t, p:true} : {t:w.t, wa:w.wa})};
+    woerter: s.map((w, i) => w.p ? {t:w.t, p:true} : {t:w.t, wa:w.wa, grund:wortGrund(s, i), knack:w.knack})};
 }
 
 /* ---- Nomen ---- */
@@ -838,7 +883,9 @@ G.keinePartikel = () => { const p = mische(PARTIKELN).slice(0, 3), k = nimm(KEIN
 G.verbinden = () => { const [v, n, l, o] = nimm(VERBINDEN); return {typ:"wahl", thema:"Partikeln einsetzen", frage:"Welche Partikel passt?", zeile:`${v}___${n}`, optionen:mische(o), richtig:l,
   erkl:`${v}${l}${n}${l === "dass" ? " – «dass» mit ss verbindet zwei Sätze. «das» wäre ein Pronomen." : ""}`}; };
 G.partGenau = () => { const [w, g] = nimm(PART_GENAU); return {typ:"wahl", thema:"Partikeln genauer", frage:`Was für eine Partikel ist «${w}»?`, optionen:Object.values(PART_GRUPPE), richtig:PART_GRUPPE[g], lang:true,
-  erkl:`«${w}»: ${PART_GRUPPE[g]}.`}; };
+  erkl: g === "praep" ? `«${w}» steht vor einem Nomen (zum Beispiel «${PRAEP_BSP[w] || w + " …"}») – darum ist es eine Präposition.`
+      : g === "konj" ? `«${w}» verbindet Wörter oder Sätze – darum ist es eine Konjunktion.`
+      : `«${w}» steht nicht vor einem Nomen und verbindet nichts – darum ist es eine andere Partikel.`}; };
 G.grossAnfang = () => { const [v, w, n, wa] = nimm(GROSS_ANFANG); return {typ:"wahl", thema:"Partikel am Satzanfang", frage:`Ist «${w}» hier ein Nomen oder eine Partikel?`, zeileHtml:true,
   zeile:`${esc(v)}<mark>${esc(w)}</mark>${esc(n)}`, optionen:["Nomen","Partikel"], richtig:WA[wa],
   erkl: wa === "N" ? `Mit Begleiter («${(v.trim() || "der").toLowerCase()} ${w}») ist es ein Nomen.` : `«${w}» steht nur gross, weil es am Satzanfang steht. Man kann es nicht verändern – es ist eine Partikel.`}; };
@@ -1099,5 +1146,5 @@ function runde(themaId, stufe, n){
   return out;
 }
 
-window.GRAMMATIK = {THEMEN, G, runde, PRONOMENLISTE, WA, KREISEL_FRAGEN, SAETZE, SG, VERBEN, ADJ, MORPH, satzText, kreiselWeg, ZV, HILFS, PERS_Z};
+window.GRAMMATIK = {THEMEN, G, runde, PRONOMENLISTE, WA, KREISEL_FRAGEN, SAETZE, SG, VERBEN, ADJ, MORPH, satzText, kreiselWeg, ZV, HILFS, PERS_Z, wortGrund};
 })();

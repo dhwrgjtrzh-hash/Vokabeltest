@@ -1602,18 +1602,80 @@ function nachsilbe(w){
   const ok = {ung:["","en"], heit:["","en"], keit:["","en"], nis:["","se"], schaft:["","en"]}[m[2]];
   return ok.includes(m[3]||"") ? m[2] : "";
 }
-function gkTipp(ziel, antwort, satzanfang){
+function gkTipp(ziel, antwort, satzanfang, k){
   const zielGross = /^[A-ZÄÖÜ]/.test(ziel), antwortGross = /^[A-ZÄÖÜ]/.test(antwort||"");
   if(zielGross && satzanfang) return ["Satzanfang", CATS.GK.satzanfang];
   const ns = zielGross && nachsilbe(ziel);
   if(ns && !antwortGross) return ["Nomen schreibt man gross", `«${ziel}» ist ein Nomen. Das verrät dir schon die Nachsilbe -${ns}: Wörter mit -ung, -heit, -keit, -nis oder -schaft sind Nomen. Probe: Du kannst «der», «die», «das» oder «ein» davorsetzen. Nomen schreibt man immer gross.`];
+  const begl = zielGross && !antwortGross ? begleiterVor(ziel, k, t=>BEGLEITER_RS.test(t) || !!ZUSAMMEN[t]) : null;
+  if(begl) return ["Nomen schreibt man gross", `«${ziel}» ist ein Nomen: Davor steht ${ZUSAMMEN[begl.wort] ? `«${begl.wort}» – das heisst «${ZUSAMMEN[begl.wort]}»` : `der Begleiter «${begl.wort}»`} (${begl.gruppe}). Nomen schreibt man immer gross.`];
   if(zielGross && !antwortGross) return ["Nomen schreibt man gross", `«${ziel}» ist ein Nomen. Probe: Du kannst «der», «die», «das» oder «ein» davorsetzen. Nomen schreibt man immer gross.`];
   if(!zielGross && antwortGross) return ["Kein Nomen – darum klein", `«${ziel}» ist kein Nomen. Probe: «der», «die» oder «das» passt nicht davor. Gross schreibt man nur Nomen und das erste Wort im Satz.`];
   return ["Gross- und Kleinschreibung", "Schau jeden Buchstaben an: Nur der erste Buchstabe eines Nomens oder am Satzanfang ist gross, alle anderen sind klein."];
 }
-function regelBoxen(bereiche, ziel, antwort, satzanfang){
+/* ===== Warum falsch? Erklärung passend zum Fehler und zum Satz (11.12.2026) =====
+   kontext: {satz, pos} – der Satz, in dem das Wort steht, und seine Stelle darin (falls bekannt) */
+function satzUmgebung(ziel, k){
+  if(!k || !k.satz) return null;
+  const toks = satzTokens(k.satz).map(ohneDach), z = ziel.toLowerCase();
+  let i = Number.isInteger(k.pos) && toks[k.pos] && toks[k.pos].toLowerCase() === z ? k.pos : toks.findIndex(t=>t.toLowerCase()===z);
+  return i >= 0 ? {toks, i} : null;
+}
+/* Begleiter vor einem Nomen (dazwischen darf ein klein geschriebenes Wort stehen: «die kleine Katze») */
+const BEGLEITER_RS = /^(der|die|das|den|dem|des|ein|eine|einen|einem|einer|eines|(mein|dein|sein|ihr|unser|eur|dies|jed|kein)(e|er|es|en|em)?)$/i;
+const ZUSAMMEN = {beim:"bei dem", zum:"zu dem", zur:"zu der", vom:"von dem", im:"in dem", am:"an dem", ins:"in das"};
+function begleiterVor(ziel, k, erlaubt){
+  const u = satzUmgebung(ziel, k); if(!u || u.i < 1) return null;
+  const {toks, i} = u;
+  for(const j of [i-1, i-2]){
+    if(j < 0) break;
+    const t = toks[j].toLowerCase();
+    if(erlaubt(t)) return {wort:t, gruppe: [t].concat(toks.slice(j+1, i+1)).join(" ")};
+    if(!/^[a-zäöü]+$/.test(toks[j])) break;   // nur über ein klein geschriebenes Wort (z. B. ein Adjektiv) hinweg
+  }
+  return null;
+}
+/* Verben und Adjektive als Nomen: Signalwort aus dem Satz nennen */
+const NG_SIGNALE = ["das","dem","den","des","ein","beim","zum","vom","im","am","ins","etwas","viel","nichts","alles","wenig","allerlei"];
+const NG_ADJ_SIGNALE = ["etwas","viel","nichts","alles","wenig","allerlei"];
+function ngTipp(ziel, k){
+  const sig = begleiterVor(ziel, k, t=>NG_SIGNALE.includes(t));
+  const L = ziel.toLowerCase();
+  const adj = (sig && NG_ADJ_SIGNALE.includes(sig.wort)) || (/(e|es|ste)$/.test(L) && !/(en|ern|eln)$/.test(L));
+  const art = adj ? "Adjektiv" : "Verb";
+  if(sig) return [`${art} als Nomen – darum gross`,
+    `«${sig.wort}»${ZUSAMMEN[sig.wort] ? ` (heisst «${ZUSAMMEN[sig.wort]}»)` : ""} vor «${sig.gruppe.split(" ").slice(1).join(" ")}» ist ein Signalwort: Hier wird das ${art} zum Nomen. Darum schreibt man «${ziel}» gross.`];
+  if(!adj) return ["Verb als Nomen – darum gross", `Hier ist «${ziel}» ein Nomen. Probe: Du kannst «das» davorsetzen – «das ${ziel}». Darum schreibt man es gross.`];
+  return [CATS.NG.name, CATS.NG.tipp];
+}
+/* Gleiche Mitlaute, ck/tz, ie: den kurzen oder langen Selbstlaut im Wort nennen */
+function stelleTipp(c, ziel, res){
+  const st = res && res.stellen && res.stellen.find(s=>s.c===c && s.f);
+  if(!st) return null;
+  const L = ziel.toLowerCase(), v = L[st.s-1], teil = L.slice(st.s, st.e);
+  const kurz = isVok(v) && !isVok(L[st.s-2]);
+  if(c==="DK" && kurz) return [CATS.DK.name, `Hör auf das «${v}» vor «${teil}»: Es ist kurz. Nach einem kurzen Selbstlaut folgen meistens zwei gleiche Mitlaute. Darum schreibt man «${ziel}» mit «${teil}».`];
+  if(c==="CK" && kurz) return [CATS.CK.name, `Hör auf das «${v}» vor «${teil}»: Es ist kurz. Darum schreibt man «${teil}» – nicht nur «${teil[1]}».`];
+  if(c==="IE") return [CATS.IE.name, `In «${ziel}» ist das i lang. Ein langes i schreibt man meistens «ie».`];
+  return null;
+}
+function regelText(c, ziel, antwort, satzanfang, res, k){
+  if(c==="GK") return gkTipp(ziel, antwort, satzanfang, k);
+  if(c==="NG") return ngTipp(ziel, k);
+  if(c==="DS"){
+    if(ziel.toLowerCase()==="dass") return [CATS.DS.name, "Probe: Setz «dieses» oder «welches» ein – das passt hier nicht. Darum schreibst du «dass» mit ss. «dass» verbindet zwei Satzteile."];
+    if(ziel.toLowerCase()==="das") return [CATS.DS.name, "Probe: Hier kannst du «dieses» oder «welches» einsetzen. Darum schreibst du «das» mit einem s."];
+  }
+  if(c==="SO" && res){
+    if(res.fehlt || !antwort) return [CATS.SO.name, "Dieses Wort fehlt. Lies nach dem Schreiben alles nochmals Wort für Wort durch."];
+    if(res.luecken && res.luecken.length && res.markA && !res.markA.size) return [CATS.SO.name, `Hier hast du ${res.luecken.length===1 ? "einen Buchstaben" : "Buchstaben"} vergessen – schau die markierte Stelle an. Sprich das Wort beim Schreiben langsam in Silben mit.`];
+    return [CATS.SO.name, "Hier stimmt ein Buchstabe nicht – schau die markierten Stellen an und vergleiche Buchstabe für Buchstabe. Sprich das Wort beim Schreiben langsam in Silben mit."];
+  }
+  return stelleTipp(c, ziel, res) || [CATS[c].name, CATS[c].tipp];
+}
+function regelBoxen(bereiche, ziel, antwort, satzanfang, res, kontext){
   return bereiche.map(c=>{
-    const [titel, text] = c==="GK" ? gkTipp(ziel, antwort, satzanfang) : [CATS[c].name, CATS[c].tipp];
+    const [titel, text] = regelText(c, ziel, antwort, satzanfang, res, kontext);
     return `<div class="rule" style="--c:${CATS[c].farbe}"><h3>${esc(titel)}</h3><p>${esc(text)}</p></div>`;
   }).join("");
 }
@@ -1634,7 +1696,7 @@ function satzKorrektur(it, falsche){
   document.querySelectorAll(".task > .hint").forEach(h=>h.hidden = true);
   const regeln = () => { const gesehen = new Set(); return falsche.map(f=>{ const bereiche = f.a ? fehlerBereiche(f.res) : ["SO"];
     return bereiche.filter(c=>{ const k = c+"|"+(c==="GK"?rein(f.z):""); if(gesehen.has(k)) return false; gesehen.add(k); return true; })
-      .map(c=>regelBoxen([c], rein(f.z), f.a, !!f.erstes)).join(""); }).join(""); };
+      .map(c=>regelBoxen([c], rein(f.z), f.a, !!f.erstes, f.res, {satz:it.w, pos:f.res && f.res.idx})).join(""); }).join(""); };
   const merken = (paare, nochmals) => {
     const V = satzVergleich(it, paare);
     fb.innerHTML = `<div class="explain">${nochmals ? `<div class="again" style="margin-bottom:10px">Noch nicht ganz – schau nochmals genau hin.</div>` : `<h3>Fast! Schau genau hin:</h3>`}
@@ -1719,7 +1781,7 @@ function korrektur(it, falsche){
         ${hinweis||(it.typ==="W" ? `<h3 class="fix-titel">Nicht ganz richtig – schau genau hin</h3>` : "")}
         ${hinweis ? "" : f.a ? `<p class="lab">Du hast geschrieben:</p><p class="wort falsch">${zeigeMarkiert(f.a, res.markA, "x")}</p>` : `<p class="lab">Dieses Wort fehlt:</p>`}
         <p class="lab">Richtig ist:${nr}</p><p class="wort richtig">${zeigeMarkiert(ziel, res.markT, "y")}</p>
-        ${regelBoxen(bereiche, ziel, f.a, !!f.erstes)}
+        ${regelBoxen(bereiche, ziel, f.a, !!f.erstes, res, {satz:it.typ==="S" ? it.w : it.x, pos: Number.isInteger(res.idx) ? res.idx : f.luecke ? lueckenPos(it) : it.pos})}
         <p class="sub" style="margin:12px 0 8px">Präg dir das Wort gut ein. Dann deckst du es zu und schreibst es aus dem Kopf.</p>
         <div class="actions"><button class="btn" id="gemerkt">Ich habe es mir gemerkt</button>${HOEREN?`<button class="btn ghost" id="hoer">🔊</button>`:""}</div>
       </div>`;

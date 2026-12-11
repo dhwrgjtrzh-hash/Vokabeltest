@@ -339,9 +339,9 @@ function pruefKnopf(fn){ $("#aktionen").innerHTML = `<button class="btn" id="pru
 function fehlt(txt){ $("#meldung").innerHTML = `<p class="fehltext">${esc(txt)}</p>`; const f = $("#aufgabe"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); }
 const LOB = ["Richtig!", "Genau!", "Super!", "Stimmt!", "Bravo!"];
 /* Ergebnis einer Aufgabe zeigen und merken */
-function fertig(a, ok, antwort, loesung, zusatzHtml){
+function fertig(a, ok, antwort, loesung, zusatzHtml, ohneErkl){
   if(R.fertig) return; R.fertig = true;
-  const erkl = a.erkl ? `<div class="zus">${esc(a.erkl)}</div>` : "";
+  const erkl = a.erkl && !ohneErkl ? `<div class="zus">${esc(a.erkl)}</div>` : "";
   $("#meldung").innerHTML = `<div class="meldung ${ok ? "gut" : "nein"}">${ok ? LOB[Math.floor(Math.random() * LOB.length)] : "Nicht ganz."}${zusatzHtml || ""}${ok && a.typ !== "eingabe" ? "" : erkl}</div>`;
   R.log[R.i] = {frage: logFrage(a), antwort:String(antwort), loesung:String(loesung), punkte: ok ? 1 : 0, thema:a.thema, t:Date.now()};
   $("#aktionen").innerHTML = `<button class="btn" id="weiter">${R.i < R.aufgaben.length - 1 ? "Weiter →" : "Fertig →"}</button>`;
@@ -395,15 +395,20 @@ function baueTap(a, E){
       if(w.z && gew.has(i)) b.classList.add("ok");
       else if(gew.has(i)){ b.classList.add("falsch"); falsch.push(w); }
       else if(w.z){ b.classList.add("fehlt"); fehlend.push(w); } });
-    let zus = "";
+    let zus = "", mitGrund = false;
     if(!ok){
       const z = [];
-      falsch.forEach(w => z.push(`<li>«${esc(w.t)}» ${a.segmente ? "– " + esc(w.info) : "ist " + (w.info === "kein Verbteil" || w.info === "keine Personalform" ? esc(w.info) : esc(artikel(w.info)))}.</li>`));
-      if(fehlend.length) z.push(`<li>Gefehlt hat: ${fehlend.map(w => `«${esc(w.t)}»`).join(", ")} (grün gestrichelt).</li>`);
+      // Warum? Höchstens drei Begründungen (Knacknüsse zuerst), damit die Rückmeldung kurz bleibt
+      const gruende = new Set(falsch.concat(fehlend).filter(w => w.grund).sort((x, y) => (y.knack ? 1 : 0) - (x.knack ? 1 : 0)).slice(0, 3));
+      mitGrund = gruende.size > 0;
+      falsch.forEach(w => z.push(`<li>«${esc(w.t)}» ${a.segmente ? "– " + esc(w.info) : "ist " + (w.info === "kein Verbteil" || w.info === "keine Personalform" ? esc(w.info) : esc(artikel(w.info)))}.${gruende.has(w) ? " " + esc(w.grund) : ""}</li>`));
+      fehlend.filter(w => gruende.has(w)).forEach(w => z.push(`<li>Gefehlt hat «${esc(w.t)}» – ${esc(artikel(w.info))}. ${esc(w.grund)}</li>`));
+      const rest = fehlend.filter(w => !gruende.has(w));
+      if(rest.length) z.push(`<li>${gruende.size && fehlend.length > rest.length ? "Auch gefehlt" : "Gefehlt"} hat: ${rest.map(w => `«${esc(w.t)}»`).join(", ")} (grün gestrichelt).</li>`);
       zus = `<ul>${z.join("")}</ul>`;
     }
     const txt = s => s.map(w => w.t).join(" | ");
-    fertig(a, ok, txt([...gew].sort((x, y) => x - y).map(i => a.woerter[i])), txt(ziele.map(i => a.woerter[i])), zus);
+    fertig(a, ok, txt([...gew].sort((x, y) => x - y).map(i => a.woerter[i])), txt(ziele.map(i => a.woerter[i])), zus, mitGrund && !!a.wa);   // allgemeine Wortart-Regel weglassen, wenn die Wörter schon begründet sind
   });
 }
 const artikel = wa => ({"Nomen":"ein Nomen","Verb":"ein Verb","Adjektiv":"ein Adjektiv","Pronomen":"ein Pronomen","Partikel":"eine Partikel","Personalform":"die Personalform","weiterer Verbteil":"ein weiterer Verbteil","Partizip":"das Partizip","Grundform":"die Grundform","Präsens":"im Präsens"})[wa] || wa;
@@ -442,7 +447,51 @@ function vergleiche(eingabe, loesungen, ziel = {}){
     if(begl && ziel.art && !ziel.art.includes(begl)) return {ok:false, hinweis:`Der Begleiter stimmt nicht: Es heisst «${ziel.art[0]} ${l}».`};
     return r;
   }
-  return {ok:false};
+  return {ok:false, hinweis: warumFalsch(e, loesungen[0])};
+}
+/* Warum ist die eingetippte Antwort falsch? Möglichst genau zum Fehler (11.12.2026). Leer, wenn nichts sicher passt –
+   dann stehen nur die richtige Lösung und die Regel da. */
+const HILFSFORMEN = {
+  haben:{pr:["habe","hast","hat","haben","habt"], pt:["hatte","hattest","hatten","hattet"]},
+  sein:{pr:["bin","bist","ist","sind","seid"], pt:["war","warst","waren","wart"]},
+  werden:{pr:["werde","wirst","wird","werden","werdet"], pt:["wurde","wurdest","wurden","wurdet"]}
+};
+const hilfsform = w => { for(const [inf, f] of Object.entries(HILFSFORMEN)) for(const z of ["pr","pt"]) if(f[z].includes(w)) return {inf, z}; return null; };
+const grundVokal = s => s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u");
+function warumFalsch(eingabe, loesung){
+  const a = String(eingabe || "").toLowerCase(), b = String(loesung || "").toLowerCase();
+  if(!a || !b || a.includes(" ") || b.includes(" ")) return "";
+  // haben / sein / werden
+  const ha = hilfsform(a), hb = hilfsform(b);
+  if(ha && hb){
+    if(ha.inf !== hb.inf && hb.inf !== "werden" && ha.inf !== "werden") return `Hier braucht es «${hb.inf}», nicht «${ha.inf}»: «${loesung}».`;
+    if(ha.inf === hb.inf && ha.z !== hb.z) return `Hier braucht es die ${hb.z === "pt" ? "Vergangenheitsform" : "Gegenwartsform"} «${loesung}».`;
+    if(ha.inf === hb.inf) return `Die Form muss zur Person passen: «${loesung}».`;
+    return "";
+  }
+  // ä, ö, ü vergessen (oder zu viel)
+  const ga = grundVokal(a), gb = grundVokal(b);
+  if(ga === gb){
+    for(let i = 0; i < b.length; i++) if(a[i] !== b[i]) return /[äöü]/.test(b[i]) ? `Hier braucht es ein «${b[i]}» statt «${a[i]}».` : `Hier gehört ein «${b[i]}» hin, nicht «${a[i]}».`;
+  }
+  // Anfang stimmt, aber das Ende nicht (ein vergessenes ä, ö, ü wird zusätzlich genannt: Glas → Gläser)
+  let p = 0; while(p < ga.length && p < gb.length && ga[p] === gb[p]) p++;
+  let uml = ""; for(let i = 0; i < p; i++) if(a[i] !== b[i]){ uml = /[äöü]/.test(b[i]) ? `Hier braucht es ein «${b[i]}». ` : `Hier gehört ein «${b[i]}» hin, nicht «${a[i]}». `; break; }
+  const ra = a.slice(p), rb = b.slice(p);
+  if(p >= 3 && ra.length <= 3 && rb.length <= 4){
+    if(!ra) return `${uml}Am Schluss fehlt noch «${rb}».`;
+    if(!rb) return `${uml}Am Schluss ist «${ra}» zu viel.`;
+    if(rb.slice(1) === ra) return `${uml}Hier fehlt ein «${rb[0]}».`;
+    if(ra.slice(1) === rb) return `${uml}Hier ist ein «${ra[0]}» zu viel.`;
+    if(ra.length === rb.length && [...ra].sort().join("") === [...rb].sort().join("")) return `${uml}Hier sind Buchstaben vertauscht: «${rb}», nicht «${ra}».`;
+    return `${uml}Am Schluss muss «${rb}» stehen, nicht «${ra}».`;
+  }
+  // Ende stimmt, aber der Anfang nicht (z. B. «ge» zu viel oder vergessen)
+  let q = 0; while(q < a.length && q < b.length && a[a.length - 1 - q] === b[b.length - 1 - q]) q++;
+  const va = a.slice(0, a.length - q), vb = b.slice(0, b.length - q);
+  if(q >= 3 && !vb && va.length <= 3) return `Am Anfang ist «${va}» zu viel.${va === "ge" && /^(be|er|ver|ent|zer)/.test(b) ? " Verben mit be-, er-, ver- am Anfang bekommen kein «ge»." : ""}`;
+  if(q >= 3 && !va && vb.length <= 3) return `Am Anfang fehlt «${vb}».`;
+  return "";
 }
 function baueEingabe(a, E){
   let n = 0;
@@ -453,6 +502,8 @@ function baueEingabe(a, E){
     if(felder.some(f => !norm(f.value))) return fehlt(felder.length > 1 ? "Fülle zuerst alle Lücken aus." : "Schreib zuerst eine Antwort.");
     const ziele = a.teile.filter(t => typeof t !== "string");
     const erg = felder.map((f, i) => vergleiche(f.value, ziele[i].l, ziele[i]));
+    // Mehrere Lücken: beim Tipp sagen, zu welchem Wort er gehört
+    if(felder.length > 1) erg.forEach((r, i) => { if(!r.ok && r.hinweis) r.hinweis = `«${ziele[i].l[0]}»: ${r.hinweis}`; });
     const ok = erg.every(r => r.ok);
     felder.forEach((f, i) => { f.readOnly = true; f.classList.add(erg[i].ok ? "ok" : "falsch"); });
     const hinweise = erg.filter(r => r.hinweis).map(r => r.hinweis);
@@ -553,7 +604,9 @@ function bauePinsel(a, E){
     const ok = !falsch.length;
     E.querySelectorAll(".wort").forEach(b => { const i = +b.dataset.i; b.classList.add(zu[i] === a.woerter[i].wa ? "ok" : "falsch"); });
     E.querySelectorAll(".farbe").forEach(b => b.disabled = true);
-    const zus = ok ? "" : `<ul>${falsch.map(i => `<li>«${esc(a.woerter[i].t)}» ist ${artikel(WA[a.woerter[i].wa])}, nicht ${artikel(WA[zu[i]])}.</li>`).join("")}</ul>`;
+    // Warum? Bei höchstens drei Wörtern eine Begründung (Knacknüsse zuerst)
+    const mitGrund = new Set(falsch.filter(i => a.woerter[i].grund).sort((x, y) => (a.woerter[y].knack ? 1 : 0) - (a.woerter[x].knack ? 1 : 0)).slice(0, 3));
+    const zus = ok ? "" : `<ul>${falsch.map(i => `<li>«${esc(a.woerter[i].t)}» ist ${artikel(WA[a.woerter[i].wa])}, nicht ${artikel(WA[zu[i]])}.${mitGrund.has(i) ? " " + esc(a.woerter[i].grund) : ""}</li>`).join("")}</ul>`;
     fertig(a, ok, idx.map(i => a.woerter[i].t + ":" + zu[i]).join(" "), idx.map(i => a.woerter[i].t + ":" + a.woerter[i].wa).join(" "), zus);
   });
 }
