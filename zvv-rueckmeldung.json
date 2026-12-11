@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Fr 11.12., 11 Uhr",
+ "standText": "Fr 11.12., 11.45 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -42,8 +42,8 @@
      "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
     },
     {
-     "id": "1112b-r",
-     "t": "**Rückfahrt**: Noch zwei Kleinigkeiten: Der IC 1 ist schon um **14:42** in Oerlikon (nicht 15:06). Beim Bus 787 fehlt die Richtung: **Brüttisellen, Ob. Wangenstr.**"
+     "id": "1112c-r",
+     "t": "**Rückfahrt**: Beim Bus 787 um 14:49 stimmt die Richtung nicht. Er fährt Richtung **Brüttisellen, Ob. Wangenstr.** Richtung Glattbrugg, Giebeleichstrasse fährt der Bus 781."
     },
     {
      "id": "0912-la",
