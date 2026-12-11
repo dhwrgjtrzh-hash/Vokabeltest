@@ -268,7 +268,62 @@ const laden = g => post({typ:"stand-laden", uebung:UEBUNG, glueckszahl:g}).then(
 const zustand = () => JSON.stringify(ROWS.filter(r=>r.w.trim() || r.x.trim()).map(r=>[r.w.trim(), r.x.trim()]));
 const geaendert = () => AKTUELL && zustand() !== GESPEICHERT;
 
+/* ---------- Tippfehler-Warnung (11.12.2026) ----------
+   Häufige Tippfehler erkennen: zwei Buchstaben vertauscht (nächsetn), ein Buchstabe doppelt getippt, Nachbartaste.
+   Gemeldet wird nur, wenn das Wort nicht in der Wortliste steht, es aber ein bekanntes Wort mit genau so einem
+   Tippfehler gibt. Das ist nur ein Hinweis – gespeichert werden kann trotzdem (Namen, seltene Wörter). */
+let WL = null;
+const TF_CACHE = new Map();
+fetch("woerter-de.txt?v=1").then(r => r.ok ? r.text() : "").then(t => {
+  const L = t.split("\n").map(z => z.trim()).filter(z => z && z[0] !== "#");
+  if (!L.length) return;
+  WL = new Map(L.map((w, i) => [w, i]));
+  if (AKTUELL && TAB === "liste" && $("#liste") && !$("#liste").contains(document.activeElement)) { zeichne(); status(); }
+}).catch(() => {});
+const TASTEN = ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"];
+const TASTE = {}; TASTEN.forEach((z, r) => [...z].forEach((c, i) => TASTE[c] = [r, i]));
+const nachbarn = c => { const p = TASTE[c]; if (!p) return []; return Object.keys(TASTE).filter(d => d !== c && Math.abs(TASTE[d][0] - p[0]) <= 1 && Math.abs(TASTE[d][1] - p[1]) <= 1); };
+function bekannt(w){
+  if (WL.has(w)) return true;
+  // zusammengesetzte Wörter: Fahrrad|ständer, Geburtstag|s|kuchen
+  for (let i = 3; i <= w.length - 3; i++) {
+    const a = w.slice(0, i), b = w.slice(i);
+    if (WL.has(b) && (WL.has(a) || ["s","n","e","en"].some(f => a.endsWith(f) && WL.has(a.slice(0, -f.length))))) return true;
+  }
+  return false;
+}
+function vertipptVon(w){
+  if (TF_CACHE.has(w)) return TF_CACHE.get(w);
+  let best = null;
+  const nimm = (k, sicher) => { const r = WL.get(k); if (r !== undefined && r < 30000 && (!best || r < best.r || (sicher && !best.sicher))) best = {k, r, sicher}; };
+  if (!bekannt(w)) {
+    for (let i = 0; i < w.length - 1; i++) nimm(w.slice(0, i) + w[i+1] + w[i] + w.slice(i+2), true);        // vertauscht
+    for (let i = 1; i < w.length; i++) if (w[i] === w[i-1]) nimm(w.slice(0, i) + w.slice(i+1), true);        // doppelt getippt
+    if (!best) for (let i = 0; i < w.length; i++) nachbarn(w[i]).forEach(c => nimm(w.slice(0, i) + c + w.slice(i+1), false));   // Nachbartaste
+  }
+  TF_CACHE.set(w, best);
+  return best;
+}
+function tippfehler(text){
+  if (!WL) return [];
+  const out = [], gesehen = new Set();
+  (String(text).match(/[A-Za-zÄÖÜäöüß]+/g) || []).forEach(t => {
+    const w = t.toLowerCase().replace(/ß/g, "ss");
+    if (w.length < 4 || gesehen.has(w)) return; gesehen.add(w);
+    const f = vertipptVon(w);
+    if (f) out.push({t, v: f.sicher ? (/^[A-ZÄÖÜ]/.test(t) ? f.k.charAt(0).toUpperCase() + f.k.slice(1) : f.k) : ""});
+  });
+  return out;
+}
 function pruefeReihe(r, alle){
+  const p = pruefeReihe0(r, alle);
+  if (p.leer || p.rot) return p;
+  const tf = tippfehler(r.w + " " + r.x);
+  if (!tf.length) return p;
+  const txt = "Tippfehler? " + tf.map(f => f.v ? `«${f.t}» – meinst du «${f.v}»?` : `«${f.t}» bitte prüfen.`).join(" ");
+  return Object.assign({}, p, {hw: p.hw ? p.hw + " " + txt : txt, tf: true});
+}
+function pruefeReihe0(r, alle){
   const w = r.w.trim().replace(/\s+/g," "), x = r.x.trim().replace(/\s+/g," ");
   if (!w && !x) return {hw:"", ok:false, leer:true};
   if (!w) return {hw:"Das Wort fehlt.", rot:true, ok:false};
@@ -369,8 +424,10 @@ function zuSpeichern(){
 function status(){
   const n = zuSpeichern().length, rot = ROWS.filter(r=>pruefeReihe(r, ROWS).rot).length, L = LISTEN[AKTUELL];
   const b = $("#speichern");
-  if (geaendert()) { $("#status").innerHTML = `<b>${n} ${n===1?"Wort":"Wörter"}</b> · noch nicht gespeichert${rot?` · <span class="fehler">${rot===1?"Eine Zeile ist":rot+" Zeilen sind"} rot markiert – bitte zuerst korrigieren</span>`:""}`; b.disabled = rot > 0; b.textContent = "Speichern"; }
-  else { $("#status").innerHTML = L ? `<span class="ok">✓ gespeichert</span> · ${L.woerter.length} ${L.woerter.length===1?"Wort":"Wörter"} · ${new Date(L.t).toLocaleDateString("de-CH")}` : `${esc(anzeige(AKTUELL))}: noch keine Lernwörter`; b.disabled = true; b.textContent = "Speichern"; }
+  const tf = ROWS.filter(r=>pruefeReihe(r, ROWS).tf).length;
+  const tfTxt = tf ? ` · <span style="color:var(--warn)">${tf===1?"Ein möglicher Tippfehler":tf+" mögliche Tippfehler"} – bitte prüfen</span>` : "";
+  if (geaendert()) { $("#status").innerHTML = `<b>${n} ${n===1?"Wort":"Wörter"}</b> · noch nicht gespeichert${tfTxt}${rot?` · <span class="fehler">${rot===1?"Eine Zeile ist":rot+" Zeilen sind"} rot markiert – bitte zuerst korrigieren</span>`:""}`; b.disabled = rot > 0; b.textContent = "Speichern"; }
+  else { $("#status").innerHTML = L ? `<span class="ok">✓ gespeichert</span> · ${L.woerter.length} ${L.woerter.length===1?"Wort":"Wörter"} · ${new Date(L.t).toLocaleDateString("de-CH")}${tfTxt}` : `${esc(anzeige(AKTUELL))}: noch keine Lernwörter`; b.disabled = true; b.textContent = "Speichern"; }
 }
 $("#speichern").onclick = async () => {
   const g = AKTUELL, t = Date.now(), woerter = zuSpeichern(), b = $("#speichern");
