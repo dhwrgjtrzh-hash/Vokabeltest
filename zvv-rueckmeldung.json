@@ -9,19 +9,11 @@
     "Die Legenden😎😎",
     "Meme-Mafia"
    ],
-   "text": "Toll gemacht! Das falsche Gleis beim Bus 61 ist gelöscht. Es fehlen nur noch Kleinigkeiten.",
+   "text": "Super, eure Fahrten stimmen jetzt, und auch die Haltestellen sind richtig geschrieben!",
    "punkte": [
-    {
-     "id": "0812-r",
-     "t": "**Rückfahrt**: Der Bus 787 fährt um 14:56 an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C** (nicht dort, wo das Tram hält). Tragt die Kante ein."
-    },
     {
      "id": "1012c-geld",
      "t": "**Geld**: Wollt ihr am Flughafen auf die Zuschauerterrasse (Zuschauerterrasse B, täglich 10 bis 17 Uhr offen, Eintritt CHF 2 pro Kind)? Dann fragt vorher Herrn Amro. Für das Restaurant und die Snacks am Weihnachtsmarkt braucht ihr eigenes Geld."
-    },
-    {
-     "id": "0812-sp",
-     "t": "Schreibt die Haltestellen richtig: **Saatlenstrasse**, **Glattzentrum**, **Genossenschaftsstrasse**."
     }
    ]
   },
@@ -31,12 +23,8 @@
    "alias": [
     "Schwamis"
    ],
-   "text": "Super, die Richtung beim Bus 781 und die Zeit der Rückfahrt stimmen jetzt! Es fehlt nur noch wenig.",
+   "text": "Super, eure Fahrten stimmen jetzt alle!",
    "punkte": [
-    {
-     "id": "1112-r",
-     "t": "**Rückfahrt**: Tragt beim Bus 787 um 14:41 noch die **Kante C** ein. Achtung: Die Bushaltestelle «Wallisellen, Glatt» ist nicht dort, wo das Tram hält."
-    },
     {
      "id": "1012c-ter",
      "t": "**Flughafen**: Die Zuschauerterrasse ist erst ab **10 Uhr** offen, ihr seid aber von 08:49 bis 10:06 dort. Überlegt, wo ihr die Flugzeuge sonst anschauen könnt, oder fragt Herrn Amro."
@@ -47,19 +35,15 @@
    "id": "c5277hyn",
    "name": "Pizzzzzzzzzzzza",
    "alias": [],
-   "text": "Gut gemacht: Linie und Richtung beim Bus 781, das Gleis bei der S8 und der Fussweg ins Glatt stimmen. Der IC 1 um 14:37 ab Gleis 33 ist eine gute Wahl für die Rückfahrt.",
+   "text": "Gut gemacht: Bei allen Zügen steht jetzt die Richtung, und die Rückfahrt mit IC 1 und Bus 787 passt.",
    "punkte": [
     {
      "id": "0812-pt",
      "t": "**Prime Tower**: Hinauffahren geht am Montagmorgen nicht. Oben gibt es nur das Restaurant «Clouds», und das öffnet frühestens um 11 Uhr. Schaut den Turm von unten an oder wählt einen anderen Ort."
     },
     {
-     "id": "1012-ri",
-     "t": "Bei drei Zügen fehlt noch die **Richtung**: S7 um 10:21 Richtung **Winterthur**, S8 um 10:30 Richtung **Winterthur**, S8 um 12:26 Richtung **Pfäffikon SZ**."
-    },
-    {
-     "id": "1112-r",
-     "t": "**Rückfahrt**: Der IC 1 um 14:37 fährt Richtung **St. Gallen** und ist schon um **14:42** in Oerlikon (nicht 15:06). Tragt die Richtung und die richtige Zeit ein. Dann fehlt noch ein zweites Teilstück: **Bus 781** um **14:51** Richtung **Glattbrugg, Giebeleichstrasse**, von «Zürich Oerlikon, Bahnhof» bis Genossenschaftsstrasse (an 14:56)."
+     "id": "1112b-r",
+     "t": "**Rückfahrt**: Noch zwei Kleinigkeiten: Der IC 1 ist schon um **14:42** in Oerlikon (nicht 15:06). Beim Bus 787 fehlt die Richtung: **Brüttisellen, Ob. Wangenstr.**"
     },
     {
      "id": "0912-la",
@@ -75,10 +59,6 @@
    ],
    "text": "Ihr habt euren Plan umgestellt: Statt ins Schokoladenmuseum geht ihr jetzt an den Flughafen. Alle eure Fahrten stimmen, auch die Richtungen. Super!",
    "punkte": [
-    {
-     "id": "1012b-k",
-     "t": "Tragt bei den Bussen an den grossen Haltestellen die **Kante** ein: Der Bus 787 um 10:11 im Glatt fährt ab **Kante C**, der Bus 768 um 14:05 am Flughafen ab **Kante K**."
-    },
     {
      "id": "1012b-r",
      "t": "**Rückfahrt**: An der Haltestelle «Zürich, Bahnhof Oerlikon Ost» fährt um 14:35 ein Bus 781 in die andere Richtung. Nehmt den Bus 781 um **14:32** Richtung Glattbrugg, Giebeleichstrasse."
