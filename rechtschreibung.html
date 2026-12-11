@@ -273,8 +273,6 @@ body.eingebettet header{display:none}
 .gzfrage .gzknoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (prefers-color-scheme: dark){.gzfrage .gzfair{background:#3a3014;color:#f3dfa2}.gzfehler{color:#ff8a80}}
 /* Während der Stand geladen wird: Startseite sichtbar, Knöpfe kurz gesperrt */
-.card.laedt button:not(#gzneu):not(#ton2){pointer-events:none;opacity:.5}
-.laedt-hinweis{font-size:14px;font-weight:700;color:var(--muted,#5f6b85);margin:-4px 0 10px}
 </style>
 <link rel="stylesheet" href="lernportal.css">
 </head>
@@ -1074,18 +1072,19 @@ const STAND = (()=>{
   const post = (body, keep) => fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body), keepalive:!!keep}).then(r=>r.json());
   function senden(uebung, g, text, t, keep){ if(!ENDPOINT || !g || !text) return; post({typ:"stand-speichern", uebung, glueckszahl:g, t, stand:text}, keep).catch(()=>{}); }
   function brauche(uebung, g){ return !!(ENDPOINT && g && !geholt[uebung+"|"+g]); }
+  /* Läuft im Hintergrund (die Startseite wartet nicht darauf). «fertig(neu)»: neu = true, wenn der Server
+     einen neueren Stand hatte als dieses Gerät beim Öffnen (z. B. weil das Kind zuletzt an einem anderen Gerät geübt hat). */
   function holen(uebung, g, key, fertig){
-    if(!brauche(uebung, g)){ fertig(); return; }
+    if(!brauche(uebung, g)){ fertig(false); return; }
     geholt[uebung+"|"+g] = true;
-    let erledigt = false; const weiter = ()=>{ if(!erledigt){ erledigt = true; fertig(); } };
-    setTimeout(weiter, 4000);
+    let t0 = 0; try{ t0 = (JSON.parse(store.get(key)||"null")||{}).t || 0; }catch(e){}
+    let neu = false;
     post({typ:"stand-laden", uebung, glueckszahl:g}).then(d=>{
-      if(erledigt) return;
       let text = store.get(key), lokal = null; try{ lokal = JSON.parse(text||"null"); }catch(e){}
       const tl = (lokal && lokal.t) || 0, tr = (d && d.ok && d.stand) ? (Number(d.t)||0) : -1;
-      if(tr > tl) store.set(key, d.stand);
+      if(tr > t0){ store.set(key, d.stand); neu = true; }
       else if(lokal && tl >= tr && !(d && d.stand === text)) senden(uebung, g, text, tl || Date.now());
-    }).catch(()=>{}).finally(weiter);
+    }).catch(()=>{}).finally(()=>fertig(neu));
   }
   function merken(uebung, g, text, t){ if(!ENDPOINT || !g) return; offen = {uebung, g, text, t}; clearTimeout(timer); timer = setTimeout(()=>jetzt(false), 5000); }
   function jetzt(keep){ clearTimeout(timer); if(offen){ const o = offen; offen = null; senden(o.uebung, o.g, o.text, o.t, keep); } }
@@ -1105,7 +1104,6 @@ function holeLernwoerter(g, weiter){
   lwGeholt[g] = true;
   if(!ENDPOINT){ weiter(null); return; }
   let fertig = false, text = null; const w = ()=>{ if(!fertig){ fertig = true; weiter(text); } };
-  setTimeout(w, 4000);
   fetch(ENDPOINT, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({typ:"stand-laden", uebung:LW_UEBUNG, glueckszahl:g})})
     .then(r=>r.json()).then(d=>{ if(d && d.ok && d.stand) text = d.stand; }).catch(()=>{}).finally(w);
 }
@@ -1244,25 +1242,40 @@ function starteSB(){
 
 /* ===== Ansicht: Start ===== */
 const app = $("app"), pill = $("pill");
-/* Lernstand und Lernwörter vom Server holen – beide gleichzeitig und ohne die Startseite zu blockieren:
-   Die Startseite erscheint sofort mit dem Stand auf diesem Gerät; die Knöpfe sind kurz gesperrt (höchstens 4 Sekunden),
-   danach wird die Startseite mit dem aktuellen Stand neu gezeichnet. */
+/* Lernstand und Lernwörter vom Server holen – beide gleichzeitig und im Hintergrund (11.12.2026):
+   Die Startseite erscheint sofort mit dem Stand auf diesem Gerät, und die Knöpfe gehen sofort.
+   Kommt vom Server ein neuerer Stand (Kind hat an einem anderen Gerät geübt), wird er übernommen:
+   auf der Startseite wird neu gezeichnet; wurde schon eine Runde gestartet, aber noch nichts beantwortet,
+   geht es zurück zur Startseite (mit Hinweis), damit nichts doppelt geübt wird. */
 const laedt = new Set();
+let lwWartend = null;   // Lernwörter, die während einer Runde ankamen – kommen nach der Runde dazu
 function ladeVomServer(){
   if(!gz || laedt.has(gz)) return;
   const brauchtStand = STAND.brauche("Rechtschreibung", gz), brauchtLw = !lwGeholt[gz];
   if(!brauchtStand && !brauchtLw) return;
   const fuer = gz; laedt.add(fuer);
-  let offen = (brauchtStand?1:0) + (brauchtLw?1:0), lwText = null;
+  let offen = (brauchtStand?1:0) + (brauchtLw?1:0), lwText = null, neu = false;
   // Erst wenn beides da ist: zuerst gilt der Lernstand, dann kommen die Lernwörter dazu
   // (sonst würde ein älterer Stand auf diesem Gerät den neueren vom Server überschreiben)
   const fertig = () => { if(--offen > 0) return; laedt.delete(fuer);
-    if(lwText && fuer === gz) lernwoerterUebernehmen(lwText);
-    if(fuer === gz && app.querySelector("[data-start]")) home(); };
-  if(brauchtStand) STAND.holen("Rechtschreibung", gz, pkey(), fertig);
+    if(fuer !== gz) return;
+    if(neu && S){
+      if(!S.log.some(Boolean)){   // Runde gestartet, aber noch nichts beantwortet: mit dem neueren Stand neu beginnen
+        if(S.i === 0) loescheS(S.art);
+        S = null; stille();
+        befehlHinweis = "Dein Stand von einem anderen Gerät ist jetzt geladen. Wähle nochmals, was du üben möchtest.";
+        if(lwText) lernwoerterUebernehmen(lwText);
+        return home();
+      }
+      ladeP();   // Runde läuft schon: weiter mit dem neueren Stand
+    }
+    if(lwText){ if(S) lwWartend = {g:fuer, text:lwText}; else lernwoerterUebernehmen(lwText); }
+    if(!S){ ladeP(); if(app.querySelector("[data-start]")) home(); } };
+  if(brauchtStand) STAND.holen("Rechtschreibung", gz, pkey(), n => { neu = n; fertig(); });
   if(brauchtLw) holeLernwoerter(gz, t => { lwText = t; fertig(); });
 }
 function home(){
+  if(lwWartend && !S){ const x = lwWartend; lwWartend = null; if(x.g === gz) lernwoerterUebernehmen(x.text); }
   ladeVomServer();
   $("wrap").classList.remove("wide");
   stille();
@@ -1305,9 +1318,7 @@ function home(){
       </div>
       ${meinStand()}`;
   }
-  const wartet = laedt.has(gz);
-  app.innerHTML = `<div class="card${wartet?" laedt":""}" data-start>
-    ${wartet?`<div class="laedt-hinweis" role="status">⏳ Dein Stand wird geladen …</div>`:""}
+  app.innerHTML = `<div class="card" data-start>
     <div class="who">
       <span class="gzchip">Glückszahl <b>${esc(gz)}</b></span>
       <button class="btn ghost small" id="ton2">🔊 Ton testen</button>

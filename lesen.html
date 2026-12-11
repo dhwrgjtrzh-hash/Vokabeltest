@@ -165,15 +165,21 @@ const geholt = {};
 function holeStand(weiter){
   if(VORSCHAU || geholt[gz] || !window.LP || !window.LP.endpoint){ weiter(); return; }
   geholt[gz] = true;
-  let fertig = false; const w = () => { if(!fertig){ fertig = true; weiter(); } };
-  setTimeout(w, 4000);
-  post({typ:"stand-laden", uebung:UEBUNG, glueckszahl:gz}).then(d => {
-    if(fertig) return;
+  /* Sofort zeigen (Stand auf diesem Gerät) – der Stand vom Server kommt im Hintergrund dazu (11.12.2026, vorher bis 4 Sek. leere Seite).
+     Hatte der Server einen neueren Stand (anderes Gerät), wird er übernommen. */
+  const fuer = gz, lokal0 = (() => { try{ return JSON.parse(store.get(pkey()) || "null"); }catch(e){ return null; } })();
+  const t0 = (lokal0 && lokal0.t) || 0;
+  weiter();
+  post({typ:"stand-laden", uebung:UEBUNG, glueckszahl:fuer}).then(d => {
+    if(fuer !== gz) return;
     const lokal = (() => { try{ return JSON.parse(store.get(pkey()) || "null"); }catch(e){ return null; } })();
     const tl = (lokal && lokal.t) || 0, tr = (d && d.ok && d.stand) ? (Number(d.t) || 0) : -1;
-    if(tr > tl) store.set(pkey(), d.stand);
+    if(tr > t0){
+      store.set(pkey(), d.stand);
+      if(S && S.log.some(Boolean)) ladeP(); else weiter();   // Runde mit Antworten: weiter mit dem neueren Stand, sonst zurück zur Startseite
+    }
     else if(lokal && tl > 0) post({typ:"stand-speichern", uebung:UEBUNG, glueckszahl:gz, t:tl, stand:JSON.stringify(lokal)}).catch(()=>{});
-  }).catch(()=>{}).finally(w);
+  }).catch(()=>{});
 }
 
 /* ===== Start ===== */
