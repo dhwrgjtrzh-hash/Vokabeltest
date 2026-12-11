@@ -512,8 +512,8 @@ function checkPlan(g){const I=[];const add=(lvl,step,text)=>{if(!I.some(x=>x.tex
   if(g.places.length&&!mp.length)add("bad","orte","Der Zmittag fehlt. Setzt bei einem Ort den Haken «Hier essen wir Zmittag».");
   mp.forEach(({p,i})=>{const a=legArr(L[i]),d=legDep(L[i+1]);if(!a||!d)return;
     const ov=Math.min(mins(d),mins(CONFIG.mittagBis))-Math.max(mins(a),mins(CONFIG.mittagVon));const nm=q(pLabel(p,i));
-    if(ov<=0)add("mid","orte",`Ihr wollt am Ort ${nm} Zmittag essen. Dort seid ihr aber von ${a} bis ${uhr(d)}, also nicht über Mittag. Wählt für den Zmittag einen Ort, an dem ihr zwischen ${CONFIG.mittagVon} und ${uhr(CONFIG.mittagBis)} mindestens 30 Minuten seid.`);
-    else if(ov<30)add("mid","orte",`Ihr wollt am Ort ${nm} Zmittag essen. Zwischen ${CONFIG.mittagVon} und ${uhr(CONFIG.mittagBis)} seid ihr dort aber nur ${dauer(ov)}. Plant mindestens 30 Minuten für den Zmittag ein.`)});
+    if(ov<=0)add("mid","orte",`Ihr wollt am Ort ${nm} Zmittag essen. Dort seid ihr aber von ${a} bis ${uhr(d)}, also nicht über Mittag. Wählt für den Zmittag einen Ort, an dem ihr zwischen ${CONFIG.mittagVon} und ${uhr(CONFIG.mittagBis)} seid.`)});
+  /* 11.12.2026 (René): Keine Meldung mehr, wenn die Gruppe über Mittag weniger als 30 Minuten am Zmittag-Ort ist. */
   /* 07.12.2026 (René): Eine Rückkehr nach der Treffzeit ist kein Fehler mehr – keine Prüfung der Rückkehrzeit. */
   if(!g.zvvOk)add("mid","kontrolle","Prüft in der ZVV-Ortsliste, ob alle Orte im ZVV-Gebiet liegen, und setzt den Haken.");
   if(!PACK.every((_,i)=>g.pack[i]))add("mid","kontrolle","Hakt die Packliste ganz ab.");
@@ -1160,7 +1160,7 @@ const STAMPS=[["geprueft","Plan geprüft"],["los","Losgeschickt"],["anruf1","Anr
 const CHECKLIST=()=>`<ul class="stack small" style="padding-left:1.2em">
     <li>Erste Abfahrt nicht vor ${CONFIG.fruehesteAbfahrt}.</li><li>Umsteigezeit: unter ${CONFIG.minUmsteigen} Min. orange, Anschluss unmöglich rot.</li>
     <li>Draussen länger als ${CONFIG.maxDraussen} Min. am Stück: orange, ab ${CONFIG.maxDraussen+60} Min. rot.</li>
-    <li>Zmittag eingeplant, mindestens 30 Min. zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis}.</li>
+    <li>Zmittag eingeplant an einem Ort, an dem die Gruppe zwischen ${CONFIG.mittagVon} und ${CONFIG.mittagBis} ist.</li>
     <li>Ob die Orte im ZVV-Gebiet liegen, kann das Tool nicht prüfen. Die Kinder bestätigen es mit der ZVV-Ortsliste, du kontrollierst es.</li></ul>`;
 const kidTask=(lines)=>`<div class="task"><span class="lbl">Auftrag für die Kinder</span>${lines.map(l=>`<span class="tline">${l}</span>`).join("")}</div>`;
 
