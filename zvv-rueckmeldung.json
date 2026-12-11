@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Fr 11.12., 9.40 Uhr",
+ "standText": "Fr 11.12., 9.50 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -11,10 +11,6 @@
    ],
    "text": "Toll gemacht! Das falsche Gleis beim Bus 61 ist gelöscht. Es fehlen nur noch Kleinigkeiten.",
    "punkte": [
-    {
-     "id": "1112-f1",
-     "t": "**Fahrt 1**: Beim Tram 14 heisst die Richtung **Triemli** (nicht Triemliplatz)."
-    },
     {
      "id": "0812-r",
      "t": "**Rückfahrt**: Der Bus 787 fährt um 14:56 an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C** (nicht dort, wo das Tram hält). Tragt die Kante ein."
