@@ -1,6 +1,6 @@
 {
  "von": "Herrn Amro",
- "standText": "Do 10.12., 13 Uhr",
+ "standText": "Fr 11.12., 9.40 Uhr",
  "gruppen": [
   {
    "id": "dwtf7w29",
@@ -9,11 +9,11 @@
     "Die Legenden😎😎",
     "Meme-Mafia"
    ],
-   "text": "Toll gemacht! Alle Fahrten sind jetzt richtig in Teilstücke aufgeteilt, mit Gleis und Richtung. Es fehlen nur noch Kleinigkeiten.",
+   "text": "Toll gemacht! Das falsche Gleis beim Bus 61 ist gelöscht. Es fehlen nur noch Kleinigkeiten.",
    "punkte": [
     {
-     "id": "1012-f1",
-     "t": "**Fahrt 1**: Beim Bus 61 steht im Feld «Gleis/Kante» noch «Gleis 22→Gleis 1». Das gehört nicht zum Bus: Löscht es, das Feld bleibt leer. Beim Tram 14 heisst die Richtung **Triemli**."
+     "id": "1112-f1",
+     "t": "**Fahrt 1**: Beim Tram 14 heisst die Richtung **Triemli** (nicht Triemliplatz)."
     },
     {
      "id": "0812-r",
@@ -35,15 +35,11 @@
    "alias": [
     "Schwamis"
    ],
-   "text": "Fast fertig! Eure Fahrten stimmen, und fast überall habt ihr Gleis und Richtung eingetragen.",
+   "text": "Super, die Richtung beim Bus 781 und die Zeit der Rückfahrt stimmen jetzt! Es fehlt nur noch wenig.",
    "punkte": [
     {
-     "id": "1012-f1",
-     "t": "**Fahrt 1**: Beim Bus 781 stimmt die Richtung nicht. Er fährt Richtung **Zürich Oerlikon, Bahnhof**. Achtung: Um 08:28 fährt an der Genossenschaftsstrasse ein Bus 781 Richtung Glattbrugg, Giebeleichstrasse. Der fährt in die falsche Richtung!"
-    },
-    {
-     "id": "1012-r",
-     "t": "**Rückfahrt**: Der Bus 787 fährt um **14:41** (nicht 14:43) an der **Bushaltestelle** «Wallisellen, Glatt» ab, **Kante C**, und ist um **14:48** an der Genossenschaftsstrasse. Tragt auch die Kante ein. Achtung: Die Bushaltestelle ist nicht dort, wo das Tram hält."
+     "id": "1112-r",
+     "t": "**Rückfahrt**: Tragt beim Bus 787 um 14:41 noch die **Kante C** ein. Achtung: Die Bushaltestelle «Wallisellen, Glatt» ist nicht dort, wo das Tram hält."
     },
     {
      "id": "1012c-ter",
@@ -55,7 +51,7 @@
    "id": "c5277hyn",
    "name": "Pizzzzzzzzzzzza",
    "alias": [],
-   "text": "Gut gemacht: Linie und Richtung beim Bus 781, das Gleis bei der S8 und der Fussweg ins Glatt stimmen jetzt.",
+   "text": "Gut gemacht: Linie und Richtung beim Bus 781, das Gleis bei der S8 und der Fussweg ins Glatt stimmen. Der IC 1 um 14:37 ab Gleis 33 ist eine gute Wahl für die Rückfahrt.",
    "punkte": [
     {
      "id": "0812-pt",
@@ -66,8 +62,8 @@
      "t": "Bei drei Zügen fehlt noch die **Richtung**: S7 um 10:21 Richtung **Winterthur**, S8 um 10:30 Richtung **Winterthur**, S8 um 12:26 Richtung **Pfäffikon SZ**."
     },
     {
-     "id": "1012-r",
-     "t": "**Rückfahrt** in zwei Teilstücke aufteilen: 14:42 **S14** ab **Gleis 34** Richtung Hinwil, Zürich HB → Zürich Oerlikon (an 14:47) · 14:51 **Bus 781** Richtung Glattbrugg, Giebeleichstrasse bis Genossenschaftsstrasse (an 14:56). Die Linie «24» um 14:25 war die S24 ab Kilchberg, die passt nicht mehr. Das Umsteigen in Oerlikon ist knapp. Verpasst ihr den Bus, nehmt den Bus 781 um 15:01 (an 15:06)."
+     "id": "1112-r",
+     "t": "**Rückfahrt**: Der IC 1 um 14:37 fährt Richtung **St. Gallen** und ist schon um **14:42** in Oerlikon (nicht 15:06). Tragt die Richtung und die richtige Zeit ein. Dann fehlt noch ein zweites Teilstück: **Bus 781** um **14:51** Richtung **Glattbrugg, Giebeleichstrasse**, von «Zürich Oerlikon, Bahnhof» bis Genossenschaftsstrasse (an 14:56)."
     },
     {
      "id": "0912-la",
