@@ -84,6 +84,76 @@
   ]
  },
  {
+  "datei": "audio/hv/h1-hallenbad.mp3",
+  "sprache": "de",
+  "titel": "Durchsage im Hallenbad",
+  "teile": [
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Liebe Badegäste. Um vierzehn Uhr dreissig beginnt im grossen Becken das Wellenbad. Es dauert zwanzig Minuten. Kinder unter acht Jahren dürfen nur zusammen mit einer erwachsenen Person ins Wellenbad.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Die Rutschbahn ist heute leider geschlossen, weil sie repariert wird. Ab Montag ist sie wieder offen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "In der Garderobe wurde eine blaue Badetasche mit einer Schwimmbrille gefunden. Sie kann an der Kasse abgeholt werden.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Bitte beachten Sie: Das Hallenbad schliesst heute schon um achtzehn Uhr. Vielen Dank und viel Spass beim Baden!",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
+  "datei": "audio/hv/h1-igel.mp3",
+  "sprache": "de",
+  "titel": "Der Igel",
+  "teile": [
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Im Herbst sieht man am Abend manchmal einen Igel durch den Garten laufen. Ein Igel hat sechs- bis achttausend Stacheln. Wenn er Angst hat, rollt er sich zu einer stacheligen Kugel zusammen. So kann ihn kaum ein Feind packen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Igel fressen vor allem Käfer, Regenwürmer und Schnecken. Milch dürfen Igel nicht trinken. Davon bekommen sie Bauchweh. Wenn du einem Igel helfen willst, stell ihm eine flache Schale mit Wasser hin.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Von November bis März halten Igel Winterschlaf. Sie schlafen in einem Nest aus Blättern, zum Beispiel unter einer Hecke oder in einem Laubhaufen. Ihr Herz schlägt dann ganz langsam.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Darum ein Tipp: Lass im Herbst in einer Ecke im Garten einen Haufen Blätter liegen. Vielleicht zieht dort ein Igel ein.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
   "datei": "audio/hv/h2-schulreise.mp3",
   "sprache": "de",
   "titel": "Die Schulreise",
@@ -329,6 +399,188 @@
   ]
  },
  {
+  "datei": "audio/hv/h2-velo.mp3",
+  "sprache": "de",
+  "titel": "Im Veloladen",
+  "teile": [
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Hallo! Wie kann ich dir helfen?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Hallo. Mein Velo macht seit einer Woche komische Geräusche. Und die Bremse vorne funktioniert fast nicht mehr. Nächsten Mittwoch habe ich die Veloprüfung.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Zeig mal her. … Aha. Die Kette ist ganz trocken, die muss man ölen. Das geht schnell. Aber die Bremsklötze vorne sind völlig abgefahren. Die muss ich ersetzen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Wie viel kostet das?",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Die Bremsklötze kosten fünfzehn Franken. Das Ölen mache ich gratis. Aber schau mal hier: Dein Licht hinten fehlt. Ohne Rücklicht darfst du an der Veloprüfung nicht mitfahren.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Oh nein. Das ist letzte Woche abgebrochen. Mein Bruder ist mit seinem Velo dagegengefahren.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Ein neues Rücklicht kostet zwanzig Franken. Zusammen macht das fünfunddreissig Franken.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Ich habe aber nur dreissig Franken dabei. Das ist mein ganzes Taschengeld.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Dann machen wir es so: Heute mache ich die Bremse und die Kette. Das Rücklicht kannst du am Samstag mit deinen Eltern holen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Okay. Wann ist das Velo fertig?",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Komm morgen nach der Schule vorbei, so um vier Uhr. Dann ist alles bereit.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Super, danke! Und eigentlich muss mein Bruder das Rücklicht bezahlen, oder?",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Hm, das müsst ihr zu Hause besprechen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
+  "datei": "audio/hv/h2-wasser.mp3",
+  "sprache": "de",
+  "titel": "Woher kommt unser Trinkwasser?",
+  "teile": [
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Willkommen bei «Wissen am Mittag». Wir drehen den Wasserhahn auf – und schon kommt sauberes Wasser. Aber woher kommt es eigentlich? Das frage ich Frau Bühler von der Wasserversorgung. Frau Bühler, woher kommt das Trinkwasser in Zürich?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Das meiste, etwa siebzig Prozent, kommt aus dem Zürichsee. Der Rest ist Grundwasser und Quellwasser. Das Quellwasser kommt aus den Hügeln rund um die Stadt.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Wasser aus dem See? Kann man das einfach so trinken?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Nein, nicht direkt. Wir pumpen das Wasser aus etwa dreissig Metern Tiefe herauf. Dort ist es sauberer und das ganze Jahr kühl. Dann wird es in mehreren Schritten gereinigt, zum Beispiel mit Sandfiltern und mit Kohle. Erst danach kommt es in die Leitungen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Wie viel Wasser braucht eine Person pro Tag?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Im Haushalt etwa hundertvierzig Liter. Zum Trinken und Kochen brauchen wir davon nur wenige Liter. Am meisten Wasser brauchen wir für die Toilette, zum Duschen und für die Waschmaschine.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Haben Sie einen Tipp zum Wassersparen?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Lieber kurz duschen als baden. In eine Badewanne passen etwa hundertfünfzig Liter. Wer fünf Minuten duscht, braucht nur etwa halb so viel. Und beim Zähneputzen: Wasserhahn zu!",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Aber muss man in der Schweiz überhaupt Wasser sparen? Wir haben doch so viele Seen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Das stimmt, bei uns gibt es viel Wasser. Aber das Pumpen und das Reinigen brauchen viel Energie. Darum lohnt es sich trotzdem.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Vielen Dank, Frau Bühler.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
   "datei": "audio/hv/h3-klassenrat.mp3",
   "sprache": "de",
   "titel": "Streit um den Pausenplatz",
@@ -567,6 +819,174 @@
   ]
  },
  {
+  "datei": "audio/hv/h3-plakat.mp3",
+  "sprache": "de",
+  "titel": "Die vergessenen Bilder",
+  "teile": [
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "So, wie weit seid ihr mit eurem Plakat über die Fledermäuse? Am Freitag stellt ihr es der Klasse vor.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Also, ich habe die Texte geschrieben. Leon wollte heute die Bilder mitbringen. Leon?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Ähm … die habe ich vergessen.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Super. Genau wie letzte Woche mit dem Leim.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Ja, ja. Du musst nicht gleich so tun.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Leon, du wirkst heute müde. Ist alles in Ordnung?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Nicht wirklich. Meine Grossmutter ist am Samstag gestürzt und musste ins Spital. Wir waren das ganze Wochenende bei ihr. Ich habe einfach nicht mehr an die Bilder gedacht.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Oh … das wusste ich nicht. Geht es ihr wieder besser?",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Ein bisschen. Sie hat sich das Handgelenk gebrochen. Am Donnerstag darf sie nach Hause.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Tut mir leid wegen vorhin. Weisst du was? Ich drucke heute Abend die Bilder aus. Mein Vater hat einen Drucker.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Echt? Danke. Dann zeichne ich dafür die Karte, wo die Fledermäuse im Winter schlafen. Zeichnen kann ich gut.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-ConradNeural",
+    "text": "Das klingt nach einem guten Plan. Und Leon: Wenn du Hilfe brauchst, sag es einfach.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KillianNeural",
+    "text": "Mach ich.",
+    "tempo": "-3%",
+    "hoehe": "+6%",
+    "pause": 0
+   }
+  ]
+ },
+ {
+  "datei": "audio/hv/h3-theater.mp3",
+  "sprache": "de",
+  "titel": "Nur die Erzählerin?",
+  "teile": [
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Heute hängt Herr Weber die Liste mit den Rollen an die Tür. Samira hat sich die Rolle der Königin gewünscht. Den Text der Königin hat sie zu Hause schon geübt. Sie schaut auf die Liste. Königin: Jana. Erzählerin: Samira.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Ach so. Die Erzählerin. Ist doch auch okay.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Sie lächelt, aber sie dreht sich schnell weg. Am Abend sitzt Samira am Küchentisch und stochert in ihrem Teller herum.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Du hast ja kaum etwas gegessen. Und vom Theater hast du heute noch gar nichts erzählt. Sonst redest du von nichts anderem.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Es gibt nichts zu erzählen. Jana ist die Königin. Ich bin nur die Erzählerin.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Nur die Erzählerin? Weisst du, was eine Erzählerin macht? Sie steht die ganze Zeit auf der Bühne. Ohne sie versteht niemand, wie die Geschichte zusammenhängt.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-GiselaNeural",
+    "text": "Hm. Das hat Herr Weber auch gesagt. Er braucht jemanden, der laut und deutlich spricht und nicht nervös wird.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-SeraphinaMultilingualNeural",
+    "text": "Na also. Er hat dich nicht vergessen. Er hat dich ausgesucht.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "de-DE-KatjaNeural",
+    "text": "Samira sagt eine Weile nichts. Dann holt sie ihr Theaterheft aus dem Schulsack und beginnt, ihren neuen Text mit einem Leuchtstift anzumalen.",
+    "tempo": "-3%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
   "datei": "audio/en/eh1-breakfast.mp3",
   "sprache": "en",
   "titel": "Our breakfast survey",
@@ -770,6 +1190,41 @@
    {
     "stimme": "en-GB-RyanNeural",
     "text": "Finally, put them in the fridge for thirty minutes. Then they're ready. Enjoy!",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
+  "datei": "audio/en/eh1-giraffe.mp3",
+  "sprache": "en",
+  "titel": "The tallest animal",
+  "teile": [
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Hi, I'm Hannah, and today I'm talking about giraffes. Giraffes are the tallest animals in the world. A male giraffe can be five and a half metres tall. That's taller than a double-decker bus!",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Giraffes live in Africa. They eat leaves from tall trees. Their tongue is very long, about fifty centimetres, and it's almost black.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Giraffes don't need to drink much water, because they get a lot of water from the leaves. And they sleep very little: only about two hours a day, and often standing up.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 700
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "A baby giraffe is already about two metres tall when it's born. After only one hour, it can stand up and walk. I think giraffes are amazing!",
     "tempo": "-10%",
     "hoehe": "+0%",
     "pause": 0
@@ -1323,6 +1778,104 @@
   ]
  },
  {
+  "datei": "audio/en/eh2-hostel.mp3",
+  "sprache": "en",
+  "titel": "At the youth hostel",
+  "teile": [
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Good afternoon and welcome to the youth hostel! Are you the school group from Manchester?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-ThomasNeural",
+    "text": "Yes, that's us. I'm Mr Davies, the teacher. We're twenty-two students and two teachers.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Lovely. You have five rooms on the second floor. The girls are in rooms twenty-one and twenty-two, the boys are in rooms twenty-three and twenty-four, and the teachers are in room twenty-five.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Excuse me, is there Wi-Fi?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Yes, but only in the lounge downstairs, not in the rooms. The password is on the wall next to the door.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Oh no. Only in the lounge?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-ThomasNeural",
+    "text": "That's fine, Kim. We're here for the mountains, not for our phones!",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Breakfast is from seven to nine in the dining room. Dinner is at half past six. If you go on a long hike, you can order a lunch packet here the evening before. It costs eight francs.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-ThomasNeural",
+    "text": "Great. We're going up to the glacier tomorrow, so we need twenty-four lunch packets, please.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "No problem. And please remember: it's quiet time from ten o'clock at night. Other guests want to sleep too.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Can we play table tennis?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Of course. The tables are in the games room. You can get the bats and balls here at reception.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-ThomasNeural",
+    "text": "Thank you very much.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
   "datei": "audio/en/eh3-canteen.mp3",
   "sprache": "en",
   "titel": "Food in the bin",
@@ -1708,6 +2261,104 @@
    {
     "stimme": "en-GB-SoniaNeural",
     "text": "Thank you, Ruth.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 0
+   }
+  ]
+ },
+ {
+  "datei": "audio/en/eh3-birthdaycake.mp3",
+  "sprache": "en",
+  "titel": "Strawberries in December?",
+  "teile": [
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Mum, look! Strawberries! Can we buy some for my birthday cake on Saturday?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Strawberries? In December? Let me see … They're from Spain. Hmm.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "So? They look really nice. And they're on special offer.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Ruby, think about it. Strawberries don't grow outside in Switzerland in winter. These came all the way from Spain by truck. That's more than fifteen hundred kilometres.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "But Grandma always says strawberries are healthy.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "They are. But in June we can buy them from the farm near Grandma's house. They taste much better, and they don't travel so far.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "June is six months away! My birthday is on Saturday!",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "I know, I know. What about a different cake? Apples are in season now. They grow here.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "An apple cake? For my birthday? Hmm … Lucy had an apple cake at her party, and it was really boring.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Okay. What about a chocolate cake with pears on top? Pears are in season too.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Chocolate? Now we're talking! Can I decorate it myself?",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-LibbyNeural",
+    "text": "Of course. And in June we'll make a strawberry cake together. Just because.",
+    "tempo": "-10%",
+    "hoehe": "+0%",
+    "pause": 450
+   },
+   {
+    "stimme": "en-GB-MaisieNeural",
+    "text": "Deal!",
     "tempo": "-10%",
     "hoehe": "+0%",
     "pause": 0

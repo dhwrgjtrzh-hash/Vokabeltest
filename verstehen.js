@@ -28,6 +28,10 @@ const C = window.VERSTEHEN;
 const HOEREN = C.modus === "hoeren", EN = C.sprache === "en", UNITS = C.aufbau === "units";
 const VORSCHAU = /[?&]vorschau/.test(location.search);   // zum Ausprobieren: alle Texte offen, nichts wird gesendet
 const MAX = C.maxHoeren || 2;
+/* Fragen pro Runde (11.12.2026): Hat ein Text mehr Fragen, kommt in jeder Runde eine Auswahl –
+   zuerst Fragen, die das Kind noch nicht hatte, und möglichst aus verschiedenen Bereichen. */
+const PRO_RUNDE = C.proRunde || 0;
+const anzahlFragen = t => PRO_RUNDE && t.fragen.length > PRO_RUNDE ? PRO_RUNDE : t.fragen.length;
 const BESTANDEN = 0.8, SB_GRENZE = 0.75;
 const app = document.getElementById("app");
 const $ = s => document.querySelector(s);
@@ -127,7 +131,7 @@ function home(){
   app.innerHTML = `${betaBand()}<div class="karte">
       <div class="stufe-kopf"><div class="stufe-nr">${st}</div><div><h2>Stufe ${st}: ${esc(C.stufen[st])}</h2><p class="leise" style="margin:0">${esc(C.stufenText[st])}</p></div></div>
       <div class="punkte">${liste.map(t => `<i class="${(P.texte[t.id]||{}).best >= BESTANDEN ? "gut" : ""}"></i>`).join("")}<span class="leise" style="font-size:.9rem;margin-left:6px">${geschafft} von ${liste.length} Texten geschafft</span></div>
-      <div class="texte">${liste.map(textKarte).join("")}</div>
+      <div class="texte${liste.length > 4 ? " kompakt" : ""}">${liste.map(textKarte).join("")}</div>
       ${naechste ? `<p class="leise" style="margin:14px 0 0;font-size:.95rem">${esc(naechste)}</p>` : ""}
     </div>
     ${frueher.length ? `<details class="mehr"><summary>Texte früherer Stufen nochmals ${HOEREN ? "hören" : "lesen"}</summary><div class="texte">${frueher.flatMap(s => texteDerStufe(s)).map(textKarte).join("")}</div></details>` : ""}
@@ -138,7 +142,7 @@ function home(){
 function textKarte(t){
   const x = P.texte[t.id];
   const stat = !x ? `<span class="status">neu</span>` : x.best >= BESTANDEN ? `<span class="status gut">✓ ${Math.round(x.best*100)} %</span>` : `<span class="status">${Math.round(x.best*100)} %</span>`;
-  return `<button class="textkarte" data-id="${t.id}"><b>${esc(t.titel)}</b>${stat}<span class="meta">${esc(t.art)}${t.thema ? " · " + esc(t.thema) : ""} · ${t.fragen.length} Fragen</span></button>`;
+  return `<button class="textkarte" data-id="${t.id}"><b>${esc(t.titel)}</b>${stat}<span class="meta">${esc(t.art)}${t.thema ? `<span class="thema"> · ${esc(t.thema)}</span>` : ""} · ${anzahlFragen(t)} Fragen</span></button>`;
 }
 function homeUnits(){
   const k = KLASSEN ? (KLASSEN[P.klasse] ? P.klasse : KL_NRN[0]) : 0;
@@ -179,9 +183,25 @@ function starteSB(){
 }
 function starteText(t, sb){
   stoppeTon();
-  S = {t, sb:!!sb, i:-1, log:[], start:Date.now(), lesezeit:0, fragen:t.fragen.map(q => vorbereiten(q)), hoerzahl:0, gehoert:false, frei:false, langsam:false, langsamGenutzt:false};
+  S = {t, sb:!!sb, i:-1, log:[], start:Date.now(), lesezeit:0, fragen:waehleFragen(t, sb).map(q => vorbereiten(q)), hoerzahl:0, gehoert:false, frei:false, langsam:false, langsamGenutzt:false};
+  S.wahl = S_wahl;
   if(HOEREN){ ladeTon(t); zeigeVor(); } else zeigeText();
 }
+function waehleFragen(t, sb){
+  const n = anzahlFragen(t);
+  if(sb || n === t.fragen.length){ S_wahl = null; return t.fragen; }
+  const x = P.texte[t.id] || {}, zuletzt = x.zq || {}, runde = x.n || 0;
+  // Fragen, die lange nicht (oder nie) kamen, zuerst – mit etwas Zufall, damit sich die Runden mischen
+  const wert = i => (i in zuletzt ? zuletzt[i] : -2) + Math.random() * 1.5;
+  const idx = t.fragen.map((_, i) => [i, wert(i)]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+  const wahl = [], arten = new Set();
+  idx.slice(0, n + 2).forEach(i => { if(wahl.length < n && !arten.has(t.fragen[i].art)){ wahl.push(i); arten.add(t.fragen[i].art); } });
+  idx.forEach(i => { if(wahl.length < n && !wahl.includes(i)) wahl.push(i); });
+  wahl.sort((a, b) => a - b);                                          // Reihenfolge wie im Text
+  S_wahl = {wahl, runde};
+  return wahl.map(i => t.fragen[i]);
+}
+let S_wahl = null;
 function vorbereiten(q){
   const x = Object.assign({}, q);
   if(q.typ === "mc" || q.typ === "beleg") x.optionen = mische([q.richtig].concat(q.falsch));
@@ -511,6 +531,7 @@ function abschluss(){
   }
   const x = P.texte[t.id] || (P.texte[t.id] = {best:0, n:0});
   x.n++; x.last = q; x.best = Math.max(x.best, q); x.t = Date.now(); if(x.erst == null) x.erst = q;
+  if(S.wahl){ x.zq = x.zq || {}; S.wahl.wahl.forEach(i => x.zq[i] = x.n); }   // in welcher Runde kam welche Frage zuletzt
   let aufstieg = "";
   if(!UNITS && !VORSCHAU){
     const st = P.stufe, alle = texteDerStufe(st);
@@ -522,7 +543,7 @@ function abschluss(){
   speichereP();
   const titel = q >= BESTANDEN ? (vorher >= BESTANDEN ? "Wieder geschafft!" : "Text geschafft!") : "Noch nicht ganz";
   const txt = q >= BESTANDEN ? (HOEREN ? "Sehr gut zugehört." : "Sehr gut gelesen.")
-    : `Für «geschafft» brauchst du ${Math.round(BESTANDEN*100)} %. ${HOEREN ? "Hör den Text unten nochmals an und lies mit." : "Lies den Text später nochmals."} Später kannst du es wieder versuchen – die Fragen kommen dann in anderer Reihenfolge.`;
+    : `Für «geschafft» brauchst du ${Math.round(BESTANDEN*100)} %. ${HOEREN ? "Hör den Text unten nochmals an und lies mit." : "Lies den Text später nochmals."} Später kannst du es wieder versuchen – ${anzahlFragen(t) < t.fragen.length ? "dann kommen zum Teil andere Fragen" : "die Fragen kommen dann in anderer Reihenfolge"}.`;
   app.innerHTML = `<div class="karte ergebnis"><h2>${titel}</h2><div class="gross">${r} / ${n}</div><p>${esc(txt)}</p>
     ${aufstieg ? `<div class="meldung gut" style="text-align:left">${esc(aufstieg)}</div>` : ""}
     <div class="aktionen" style="justify-content:center"><button class="btn" id="w">Zur Übersicht</button></div>${mitlesenHtml(t)}</div>`;
