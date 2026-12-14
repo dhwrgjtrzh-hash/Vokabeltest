@@ -1411,7 +1411,7 @@ app.addEventListener("change",e=>{const el=e.target;
   else if(el.dataset.ch&&TR.ch){TR.ch.ans[el.dataset.ch]=el.value}});
 
 setInterval(()=>{document.querySelectorAll("[data-clock]").forEach(el=>el.textContent=nowStr());
-  if(mode==="kids"&&view==="group"&&G()){const g=G();const ns=$("#nowslot");if(ns)ns.innerHTML=nowHtml(g);const tl=$("#tlslot");if(tl)tl.innerHTML=tlHtml(g,statusAt(g,nowMin()).where)}},20000);
+  if(mode==="kids"&&view==="group"&&G()){const g=G();const bs=$("#boardslot");if(bs){const bh=boardHtml(g);if(bs.innerHTML!==bh)bs.innerHTML=bh}/* 14.12.2026: «Nächste» auf der Tafel lief nicht mit */const ns=$("#nowslot");if(ns)ns.innerHTML=nowHtml(g);const tl=$("#tlslot");if(tl)tl.innerHTML=tlHtml(g,statusAt(g,nowMin()).where)}},20000);
 
 if(S.current&&S.groups[S.current]){view="group";step=firstOpen(G())}
 render();rmLaden();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rmLaden()});
