@@ -135,7 +135,7 @@ PP.PIKTOGRAMME = [
    AUFTRÄGE
    Jede Etappe hat Grundaufträge (für alle) und ⭐ Profi-Aufträge (freiwillig, für alle, die schon mehr können).
    Ein Auftrag hakt sich von selbst ab, sobald er erledigt ist (Prüfung: test).
-   wo = was «Zeig mir wo» aufleuchten lässt: 'reiter:knopf', 'platz:titel' (Feld auf der Folie),
+   wo = was «Zeig mir wo» aufleuchten lässt: 'reiter:knopf', 'platz:titel' (Feld auf der Folie; titel = Folie 1, titel2 = eine spätere Folie),
         'folienliste' oder 'auswahl' (das ausgewählte Ding).
    ===================================================================== */
 PP.ETAPPEN = [
@@ -156,7 +156,7 @@ PP.ETAPPEN = [
       wo:'start:neueFolie', test:H => H.folien.length >= 2 },
     { id:'titel2', text:'Schreibe einen Titel auf die neue Folie.',
       wie:'Tippe auf «Titel durch Klicken hinzufügen».',
-      wo:'platz:titel', test:H => H.irgendeinText(f => f > 0, 'titel') },
+      wo:'platz:titel2', test:H => H.irgendeinText(f => f > 0, 'titel') },
     { id:'stichworte', text:'Schreibe drei Stichworte in das grosse Feld.',
       wie:'Drücke nach jedem Stichwort die Eingabetaste ↵. Stichworte sind kurz – nur ein paar Wörter, keine langen Sätze.',
       wo:'platz:inhalt', test:H => H.elemente(e => /^inhalt/.test(e.rolle || '') && H.absaetze(e) >= 3).length > 0 },

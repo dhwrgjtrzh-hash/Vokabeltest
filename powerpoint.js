@@ -25,7 +25,7 @@
   /* ---------- Zustand ---------- */
   let pres = null, flags = {}, erledigt = new Set();
   const ui = { folie:0, auswahl:null, bearbeiten:null, reiter:'start', etappe:0, auftrag:null, anleitung:true, ansicht:'auftraege',
-               willkommen:true, s:0.6, ox:0, oy:0, fokus:'folie', range:null, wartendesZeigen:null, tippNr:0 };
+               willkommen:true, s:0.6, ox:0, oy:0, fokus:'folie', range:null, tippNr:0 };
   const verlauf = { zurueck:[], vor:[] };
   let ablage = null;
 
@@ -292,7 +292,6 @@
     $$('.pp-reiter').forEach(b => b.classList.toggle('an', b.dataset.reiter === ui.reiter));
     $('#band').innerHTML = bandHTML();
     zustandFormat();
-    if (ui.wartendesZeigen && ui.wartendesZeigen.split(':')[0] === ui.reiter){ const w = ui.wartendesZeigen; ui.wartendesZeigen = null; versteckeHinweis(); setTimeout(() => leuchte(woElement(w)), 60); }
   }
   /* Knöpfe F/K/U leuchten, wenn der markierte Text so formatiert ist */
   function zustandFormat(){
@@ -1076,46 +1075,89 @@
     clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => h.classList.remove('an'), dauer || 3500);
   }
   function versteckeHinweis(){ clearTimeout(hinweisUhr); const h = $('#hinweis'); if (h) h.classList.remove('an'); }
+  /* Jedes Element hat seine eigene Uhr – sonst löscht ein früheres «Zeig mir wo» das Leuchten zu früh */
+  const zeigUhren = new WeakMap();
   function leuchte(el){
     if (!el) return;
+    clearTimeout(zeigUhren.get(el));
     el.classList.remove('pp-zeig'); void el.offsetWidth; el.classList.add('pp-zeig');
-    setTimeout(() => el.classList.remove('pp-zeig'), 4200);
+    zeigUhren.set(el, setTimeout(() => el.classList.remove('pp-zeig'), 4200));
+    machePlatz(el);
+  }
+  /* Liegt das Ziel unter der Anleitung (kleiner Bildschirm), wird die Anleitung kurz durchsichtig */
+  let durchUhr = null;
+  function machePlatz(el){
+    const a = $('#anleitung');
+    if (!a || !ui.anleitung || getComputedStyle(a).position !== 'absolute') return;
+    const r = el.getBoundingClientRect(), q = a.getBoundingClientRect();
+    if (r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom) return;
+    a.classList.add('durch');
+    clearTimeout(durchUhr); durchUhr = setTimeout(() => a.classList.remove('durch'), 3500);
   }
   function woElement(wo){
     if (!wo) return null;
     if (wo === 'folienliste') return $('#liste');
     if (wo === 'rueckgaengig') return $('[data-cmd="rueckgaengig"]');
     if (wo === 'datei') return $('.pp-reiter[data-reiter="datei"]');
-    if (wo === 'auswahl') return $('#auswahl .pp-sel') || $('#folie .pp-el.bild, #folie .pp-el.picto') || $('#rahmen');
-    if (wo.startsWith('platz:')){ const r = wo.slice(6); const el = folie().els.find(e => e.rolle === r) || folie().els.find(e => e.rolle && e.rolle.startsWith(r)); return el ? elDom(el.id) : null; }
     const [reiter, cmd] = wo.split(':');
     return $(`#band [data-wo="${wo}"]`) || $(`#band [data-cmd="${cmd}"]`);
   }
-  function zeigeWo(wo){
-    if (!wo) return;
-    if (wo.startsWith('platz:')){
-      const el = woElement(wo);
-      if (el){ leuchte(el); return; }
-      const r = wo.slice(6);
-      const nr = pres.folien.findIndex(f => f.els.some(e => e.rolle === r));
-      if (r === 'titel' && nr >= 0 && ui.folie === 0 && pres.folien.length > 1){ zeigeFolie(1); setTimeout(() => leuchte(woElement(wo)), 60); return; }
-      hinweis(r === 'inhalt' ? 'Auf dieser Folie gibt es kein Textfeld für Stichworte. Füge eine neue Folie mit «Titel und Inhalt» ein.' : 'Auf dieser Folie gibt es dieses Feld nicht. Wähle links eine andere Folie.', 5000);
+  function oeffneReiter(reiter){
+    if (ui.reiter === reiter) return null;
+    ui.reiter = reiter; renderBand(); renderAuswahl(); speichern();
+    return $(`.pp-reiter[data-reiter="${reiter}"]`);
+  }
+  /* Knopf im Menüband zeigen: Reiter öffnen (und kurz mitleuchten lassen), dann den Knopf */
+  function zeigeKnopf(wo, text){
+    const tab = oeffneReiter(wo.split(':')[0]);
+    const el = woElement(wo);
+    if (tab) leuchte(tab);
+    if (el) leuchte(el);
+    const aus = el && (el.matches(':disabled') || el.classList.contains('aus') || el.querySelector('select:disabled'));
+    if (text) hinweis(text, 5000);
+    else if (aus) hinweis(/^animationen/.test(wo) ? 'Tippe zuerst auf der Folie auf ein Bild oder einen Text – dann geht das.' : 'Tippe zuerst auf der Folie auf einen Text – dann geht das.', 5000);
+    else if (tab) hinweis(`Ich habe oben «${tab.textContent}» geöffnet. Der Knopf blinkt.`, 4500);
+    else versteckeHinweis();
+  }
+  /* Feld auf einer Folie zeigen – wenn nötig zuerst zur passenden Folie wechseln */
+  function zeigePlatz(art){
+    const r = art.replace(/2$/, '');
+    const feld = f => f.els.find(e => e.rolle === r) || f.els.find(e => e.rolle && e.rolle.startsWith(r));
+    const passt = i => !!feld(pres.folien[i]) && (art === 'titel' ? i === 0 : art === 'titel2' ? i > 0 : true);
+    let nr = passt(ui.folie) ? ui.folie : pres.folien.findIndex((f, i) => passt(i));
+    if (nr < 0){
+      if (art === 'titel2' || r === 'inhalt') zeigeKnopf('start:neueFolieMenu', 'Dafür brauchst du eine neue Folie mit «Titel und Inhalt». Tippe auf den blinkenden Knopf.');
+      else zeigeKnopf('start:layout', 'Diese Folie hat kein solches Feld. Wähle ein anderes Layout.');
       return;
     }
-    if (wo === 'datei'){ leuchte(woElement(wo)); return; }
-    if (wo.includes(':') && !wo.startsWith('platz')){
-      const reiter = wo.split(':')[0];
-      if (ui.reiter !== reiter){
-        const tab = $(`.pp-reiter[data-reiter="${reiter}"]`);
-        leuchte(tab);
-        ui.wartendesZeigen = wo;
-        hinweis(`Tippe oben auf «${tab ? tab.textContent : reiter}».`);
-        return;
-      }
-    }
-    const el = woElement(wo);
-    if (el) leuchte(el);
-    if (wo === 'auswahl' && !aktEl()) hinweis('Tippe auf der Folie auf das Bild.');
+    if (nr !== ui.folie){ beendeBearbeiten(); zeigeFolie(nr); hinweis(`Hier, auf Folie ${nr + 1}.`, 3000); }
+    else versteckeHinweis();
+    const el = feld(pres.folien[nr]);
+    setTimeout(() => leuchte(elDom(el.id)), 60);
+  }
+  /* Bild auf der Folie zeigen (zum Verschieben und Grösse ändern) */
+  function zeigeBild(){
+    const istBild = e => e.typ === 'bild' || e.typ === 'picto' || e.typ === 'form';
+    const a = aktEl();
+    if (a && istBild(a)){ versteckeHinweis(); leuchte($('#auswahl .pp-sel')); return; }
+    let nr = folie().els.some(istBild) ? ui.folie : pres.folien.findIndex(f => f.els.some(istBild));
+    if (nr < 0){ zeigeKnopf('einfuegen:bilder', 'Füge zuerst ein Bild ein. Der Knopf blinkt.'); return; }
+    const gewechselt = nr !== ui.folie;
+    if (gewechselt){ beendeBearbeiten(); zeigeFolie(nr); }
+    const el = pres.folien[nr].els.find(istBild);
+    hinweis((gewechselt ? `Hier, auf Folie ${nr + 1}: ` : '') + 'Tippe auf das Bild. Dann erscheinen die Punkte zum Ziehen.', 4500);
+    setTimeout(() => leuchte(elDom(el.id)), 60);
+  }
+  function zeigeWo(wo){
+    if (!wo) return;
+    schliesseMenue();
+    /* Die Datei-Ansicht verdeckt alles andere */
+    if (wo !== 'datei' && $('.pp-datei')){ $('.pp-datei').remove(); if (ui.reiter === 'datei') ui.reiter = 'start'; renderBand(); }
+    if (wo.startsWith('platz:')) return zeigePlatz(wo.slice(6));
+    if (wo === 'auswahl') return zeigeBild();
+    if (wo.includes(':')) return zeigeKnopf(wo);
+    versteckeHinweis();
+    leuchte(woElement(wo));
   }
 
   /* ---------- Anleitung (rechts) ---------- */
