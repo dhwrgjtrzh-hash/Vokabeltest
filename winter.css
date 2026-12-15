@@ -1,0 +1,66 @@
+/* =====================================================================
+   Lernportal 6b – Winter-Look (15.12.2026)
+
+   Nur auf der Portal-Seite (index.html), nicht in den Trainern – dort soll nichts ablenken.
+   - Hintergrund: Winterhimmel mit Schneehügeln unten (hinter allem, nie über Text oder Knöpfen)
+   - leiser Schneefall hinter dem Inhalt (winter.js; bei «Bewegung reduzieren» ohne Bewegung)
+   - Schneehauben auf dem Logo, Schneeflocke neben «Lernportal», etwas Schnee auf den Fächer-Kacheln
+   Mathe-Farben, Fachfarben, Schrift und Abstände bleiben genau gleich.
+
+   Ein- und ausschalten: siehe winter.js (Datum WINTER_BIS). Ganz entfernen: in index.html die
+   beiden Zeilen mit «winter.css» und «winter.js» löschen.
+   Alle Regeln gelten nur, solange winter.js die Klasse «winter» an <html> setzt.
+   ===================================================================== */
+
+html.winter{
+  --w-himmel:linear-gradient(180deg, #d3e5f6 0%, #e3eefa 42%, #f1f6fc 100%);
+  --w-huegel-hinten:#e4eef9; --w-huegel-vorne:#ffffff; --w-huegel-rand:rgba(70,110,160,.16);
+  --w-kappe:#ffffff; --w-kappe-rand:rgba(40,70,110,.22);
+  --w-flocke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234d8fd1' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 12L12 2.5M12 5.8l-2.1-2.1M12 5.8l2.1-2.1M12 12L3.8 7.3M6.6 8.9l-2.9.8M6.6 8.9l-.8-2.9M12 12L3.8 16.8M6.6 15.1l-.8 2.9M6.6 15.1l-2.9-.8M12 12L12 21.5M12 18.2l2.1 2.1M12 18.2l-2.1 2.1M12 12L20.2 16.8M17.4 15.1l2.9-.8M17.4 15.1l.8 2.9M12 12L20.2 7.2M17.4 8.9l.8-2.9M17.4 8.9l2.9.8'/%3E%3C/svg%3E");
+  --w-schnee:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 14C10 5 28 3 48 7C66 1 92 2 108 7C128 1 158 2 174 7C188 3 198 8 200 14C190 17 180 13 164 16C140 19 120 14 100 17C80 20 60 15 40 17C20 19 8 18 0 14Z'/%3E%3C/svg%3E");
+  --w-schnee-schatten:drop-shadow(0 1.5px 1px rgba(60,95,140,.28));
+  background:#e3eefa;
+}
+@media (prefers-color-scheme: dark){
+  html.winter:not([data-theme="light"]){
+    --w-himmel:linear-gradient(180deg, #0a1322 0%, #111d33 50%, #172742 100%);
+    --w-huegel-hinten:#1b2a45; --w-huegel-vorne:#24375a; --w-huegel-rand:rgba(200,220,255,.18);
+    --w-kappe:#eef4fc; --w-kappe-rand:rgba(0,0,0,.25);
+    --w-flocke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239cc8f5' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 12L12 2.5M12 5.8l-2.1-2.1M12 5.8l2.1-2.1M12 12L3.8 7.3M6.6 8.9l-2.9.8M6.6 8.9l-.8-2.9M12 12L3.8 16.8M6.6 15.1l-.8 2.9M6.6 15.1l-2.9-.8M12 12L12 21.5M12 18.2l2.1 2.1M12 18.2l-2.1 2.1M12 12L20.2 16.8M17.4 15.1l2.9-.8M17.4 15.1l.8 2.9M12 12L20.2 7.2M17.4 8.9l.8-2.9M17.4 8.9l2.9.8'/%3E%3C/svg%3E");
+    --w-schnee:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23e6eef9' d='M0 14C10 5 28 3 48 7C66 1 92 2 108 7C128 1 158 2 174 7C188 3 198 8 200 14C190 17 180 13 164 16C140 19 120 14 100 17C80 20 60 15 40 17C20 19 8 18 0 14Z'/%3E%3C/svg%3E");
+    --w-schnee-schatten:drop-shadow(0 1.5px 1px rgba(0,0,0,.35));
+    background:#111d33;
+  }
+}
+html.winter[data-theme="dark"]{
+  --w-himmel:linear-gradient(180deg, #0a1322 0%, #111d33 50%, #172742 100%);
+  --w-huegel-hinten:#1b2a45; --w-huegel-vorne:#24375a; --w-huegel-rand:rgba(200,220,255,.18);
+  --w-kappe:#eef4fc; --w-kappe-rand:rgba(0,0,0,.25);
+  --w-flocke:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239cc8f5' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 12L12 2.5M12 5.8l-2.1-2.1M12 5.8l2.1-2.1M12 12L3.8 7.3M6.6 8.9l-2.9.8M6.6 8.9l-.8-2.9M12 12L3.8 16.8M6.6 15.1l-.8 2.9M6.6 15.1l-2.9-.8M12 12L12 21.5M12 18.2l2.1 2.1M12 18.2l-2.1 2.1M12 12L20.2 16.8M17.4 15.1l2.9-.8M17.4 15.1l.8 2.9M12 12L20.2 7.2M17.4 8.9l.8-2.9M17.4 8.9l2.9.8'/%3E%3C/svg%3E");
+  --w-schnee:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none'%3E%3Cpath fill='%23e6eef9' d='M0 14C10 5 28 3 48 7C66 1 92 2 108 7C128 1 158 2 174 7C188 3 198 8 200 14C190 17 180 13 164 16C140 19 120 14 100 17C80 20 60 15 40 17C20 19 8 18 0 14Z'/%3E%3C/svg%3E");
+  --w-schnee-schatten:drop-shadow(0 1.5px 1px rgba(0,0,0,.35));
+  background:#111d33;
+}
+
+/* Der Seitenhintergrund kommt vom Winterhimmel (die Karten behalten ihre Farbe) */
+html.winter body{background:transparent}
+
+/* ---------- Himmel, Hügel und Schneefall: fest hinter dem Inhalt, nie anklickbar ---------- */
+.winter-himmel, .winter-schnee{position:fixed; inset:0; pointer-events:none}
+.winter-himmel{z-index:-2; background:var(--w-himmel)}
+.winter-huegel{position:absolute; left:0; right:0; bottom:0; width:100%; height:clamp(70px, 14vh, 150px); display:block}
+.winter-huegel .hinten{fill:var(--w-huegel-hinten)}
+.winter-huegel .vorne{fill:var(--w-huegel-vorne); stroke:var(--w-huegel-rand); stroke-width:1.5; vector-effect:non-scaling-stroke}
+.winter-schnee{z-index:-1; width:100%; height:100%}
+
+/* ---------- Kopf: Schneehauben auf dem Logo und eine Schneeflocke neben «Lernportal» ---------- */
+.winter-kappen path{fill:var(--w-kappe); stroke:var(--w-kappe-rand); stroke-width:.6}
+html.winter header h1::after{content:""; display:inline-block; width:.6em; height:.6em; margin-left:.28em; vertical-align:.06em;
+  background:var(--w-flocke) center/contain no-repeat}
+
+/* ---------- Etwas Schnee auf den Fächer-Kacheln der Startseite ---------- */
+html.winter .fach{position:relative}
+html.winter .fach::before{content:""; position:absolute; left:18px; right:18px; top:-9px; height:17px;
+  background:var(--w-schnee) center/100% 100% no-repeat; filter:var(--w-schnee-schatten); pointer-events:none}
+
+@media print{ .winter-himmel, .winter-schnee{display:none} html.winter header h1::after, html.winter .fach::before{display:none} }

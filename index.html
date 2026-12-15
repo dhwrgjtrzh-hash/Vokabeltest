@@ -130,6 +130,9 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer .pfeil{width:40px; height:40px; border-radius:50%; background:var(--c); color:var(--surface); display:grid; place-items:center}
 .trainer .pfeil svg{width:20px; height:20px}
 footer{font-size:13px; color:var(--muted); text-align:center}
+/* Hinweis, wer das Portal gemacht hat (15.12.2026): klein und ruhig, nur auf der Startseite (in den Fächern fehlt der Platz) */
+footer .gemacht{display:block; margin-top:6px; font-size:12.5px; opacity:.9}
+body.fach-offen footer .gemacht{display:none}
 /* Kompakte Fachseite (17.11.2026): alle Trainer sollen ohne Scrollen sichtbar sein */
 body.fach-offen .wrap{padding-block:14px 40px; gap:14px}
 body.fach-offen header .logo{width:34px; height:34px}
@@ -329,6 +332,9 @@ body.fach-offen header .klasse{display:none}
 @media (max-width:560px){ .v-unit .v-text{display:none} .v-unit{align-items:center; padding:10px 6px} .vokabeln .v-kopf{font-size:20px} }
 @media (prefers-reduced-motion: reduce){ .v-unit{transition:none} .v-unit:hover{transform:none} }
 </style>
+<!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
+<link rel="stylesheet" href="winter.css?v=1">
+<script src="winter.js?v=1"></script>
 </head>
 <body>
 
@@ -348,7 +354,8 @@ body.fach-offen header .klasse{display:none}
 
   <main id="app"></main>
 
-  <footer>Tipp: Speichere diese Seite als Lesezeichen – dann hast du alle Trainer an einem Ort.</footer>
+  <footer>Tipp: Speichere diese Seite als Lesezeichen – dann hast du alle Trainer an einem Ort.
+    <span class="gemacht">Dieses Lernportal hat deine Lehrperson gestaltet und mit Hilfe von Claude, einer KI, gebaut.</span></footer>
 </div>
 
 <script src="mathe-lernziele.js"></script>
