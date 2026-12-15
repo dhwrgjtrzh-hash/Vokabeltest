@@ -10,7 +10,8 @@
    In den Trainern (Seiten mit <html data-fach>, nur winter.js, ohne winter.css): nur wenige, kleine
    Flocken ganz im Hintergrund – sonst bleibt alles gleich (Wunsch René 15.12.: dort, wo die Kinder
    lernen, nur im Hintergrund). Nicht, wenn der Trainer eingebettet ist (z. B. in der Deutsch-Station).
-   - Wer am Gerät «Bewegung reduzieren» eingeschaltet hat, sieht den Schnee ohne Bewegung.
+   - Schnee und Kinder bewegen sich auch, wenn am Gerät «Bewegung reduzieren» / «Animationen aus» eingestellt ist
+     (Wunsch René 15.12.2026: auf den Schulgeräten der Kinder stand sonst alles still).
    - Der Schneefall läuft nur, solange die Seite sichtbar ist (spart Akku).
 
    EIN/AUS: Der Winter-Look erscheint bis und mit WINTER_BIS und verschwindet danach von selbst.
@@ -68,7 +69,6 @@
     cv.setAttribute('aria-hidden', 'true');
     var ctx = cv.getContext('2d');
     if (!ctx) return cv;
-    var mqRuhig = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
     var mqDunkel = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
     var flocken = [], w = 0, h = 0, punkt = null, stern = null, letzte = 0, laeuft = false;
 
@@ -415,13 +415,12 @@
     }
     function start(){
       groesse(); machSprites();
-      if (mqRuhig && mqRuhig.matches){ laeuft = false; zeichnen(0); return; }   // ohne Bewegung: stehender Schnee
       if (!laeuft){ laeuft = true; letzte = performance.now(); requestAnimationFrame(schritt); }
     }
     var warte = 0;
     window.addEventListener('resize', function(){ clearTimeout(warte); warte = setTimeout(function(){ groesse(); if (!laeuft) zeichnen(0); }, 120); });
     function beobachte(mq){ if (!mq) return; var fn = function(){ start(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
-    beobachte(mqRuhig); beobachte(mqDunkel);
+    beobachte(mqDunkel);
     cv._start = start;
     return cv;
   }
