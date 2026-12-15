@@ -1,11 +1,12 @@
 // Hintergrundmusik für den Spaziergang: eigenes Orchesterstück (audio/rom-musik.mp3), läuft in Schleife.
-// Startet schon auf der Startseite. Lässt der Browser das nicht zu, beginnt sie beim ersten Tippen oder Klicken.
+// Standardmässig an (15.12.2026, René), startet schon auf der Startseite. Lässt der Browser das nicht zu,
+// beginnt sie beim ersten Tippen oder Klicken. Im Kolosseum wird sie leiser (romMusik.ducken).
 (function () {
-  var an = true, audio = null, fade = null, ZIEL = 0.6, spielt = false;
-  try { an = localStorage.getItem('rom320-musik') !== 'aus'; } catch (e) {}
+  var an = true, audio = null, fade = null, ZIEL = 0.6, spielt = false, duck = 1;
+  try { an = localStorage.getItem('rom320-musik2') !== 'aus'; } catch (e) {}
   function knoepfe() { return document.querySelectorAll('.musikKnopf'); }
   function knopf() {
-    var aktiv = an && spielt, k = knoepfe();
+    var aktiv = an, k = knoepfe();
     for (var i = 0; i < k.length; i++) {
       k[i].classList.toggle('aus', !aktiv); k[i].setAttribute('aria-pressed', aktiv ? 'true' : 'false');
       k[i].title = aktiv ? 'Musik ausschalten' : 'Musik einschalten';
@@ -25,10 +26,10 @@
       audio.addEventListener('pause', function () { spielt = false; knopf(); });
     }
     if (!audio.src) audio.src = 'audio/rom-musik.mp3';
-    if (!audio.paused && spielt) { blende(ZIEL, 1500); return; }
+    if (!audio.paused && spielt) { blende(ZIEL * duck, 1500); return; }
     var p = audio.play();
-    if (p && p.then) p.then(function () { blende(ZIEL, 2500); }, function () { spielt = false; knopf(); });
-    else blende(ZIEL, 2500);
+    if (p && p.then) p.then(function () { blende(ZIEL * duck, 2500); }, function () { spielt = false; knopf(); });
+    else blende(ZIEL * duck, 2500);
   }
   function stopp() { if (audio) blende(0, 600, function () { audio.pause(); }); }
   // Erste Berührung irgendwo auf der Seite: Musik starten, falls der Browser sie vorher blockiert hat
@@ -39,6 +40,10 @@
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) {
     window.addEventListener(t, freischalten, { capture: true, passive: true });
   });
+  window.romMusik = {
+    an: function () { return an; },
+    ducken: function (f) { if (Math.abs(f - duck) < 0.01) return; duck = f; if (audio && spielt && an) blende(ZIEL * duck, 900); }
+  };
   // Sofort versuchen (Startseite)
   if (an) start();
   document.addEventListener('DOMContentLoaded', function () {
@@ -49,7 +54,7 @@
     for (var i = 0; i < k.length; i++) k[i].addEventListener('click', function () {
       // Ist die Musik eingeschaltet, aber noch still (Browser hat blockiert), startet der Knopf sie
       if (an && !spielt) { start(); return; }
-      an = !an; try { localStorage.setItem('rom320-musik', an ? 'an' : 'aus'); } catch (e) {}
+      an = !an; try { localStorage.setItem('rom320-musik2', an ? 'an' : 'aus'); } catch (e) {}
       an ? start() : stopp(); knopf();
     });
     document.addEventListener('visibilitychange', function () { if (!audio) return; if (document.hidden) stopp(); else if (an) start(); });

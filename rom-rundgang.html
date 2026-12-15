@@ -79,6 +79,34 @@ body.touch .only-desk{display:none!important}
 #qzMsg{min-height:24px;margin:6px 0 10px;font-weight:700;font-size:17px}
 #qzMsg.ok{color:#2f6b2a}#qzMsg.no{color:#a1301f}
 .qacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+/* Aufträge selbst starten (15.12.2026) */
+#quest{pointer-events:auto;cursor:pointer}
+#quest:hover{border-color:#ffd27a}
+#aufBox{position:fixed;inset:0;z-index:36;display:grid;place-items:center;background:rgba(20,10,6,.55);padding:12px}
+#aufBox .qcard{width:min(560px,100%);max-height:calc(100% - 8px);overflow:auto;padding:18px 20px}
+#aufBox[data-was="leute"] .qcard{width:min(720px,100%)}
+.aufHint{margin:-6px 0 12px;font-size:15.5px;line-height:1.4}
+.aufWahl{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;margin:0 0 10px;padding:12px 16px;border-radius:14px;border:2px solid #d9c9a8;background:#fffaf0;line-height:1.3}
+.aufWahl b{font:700 18px Cinzel,serif;color:var(--red)}
+.aufWahl span{font-size:15px;margin:2px 0 4px}
+.aufWahl i{font-style:normal;font-size:14px;font-weight:700;color:#7a5a20}
+.aufWahl.aktiv{border-color:var(--gold);background:#fff3d6}
+.schichten{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 14px}
+.schicht{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:#fffaf0;border:2px solid #e4d6b8;border-radius:12px;padding:6px 4px 8px;line-height:1.2}
+.schicht img{height:150px;width:auto;max-width:100%;object-fit:contain}
+.schicht b{font:700 14px Cinzel,serif;color:var(--red);margin:4px 0 2px}
+.schicht span{font-size:12.5px}
+.schicht.ok{border-color:#2f6b2a;background:#e9f4e4}
+.schicht.ok::after{content:"✓";position:absolute;top:4px;right:6px;width:24px;height:24px;border-radius:50%;background:#2f6b2a;color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+.bauListe{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin:0 0 14px}
+.bauListe .bau{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;padding:8px 12px;border-radius:10px;border:2px solid #d9c9a8;background:#fffaf0;font-weight:700;font-size:15px;min-height:42px}
+.bauListe .bau i{font-style:normal;color:#a0792a;font-size:18px}
+.bauListe .bau.ok{background:#e9f4e4;border-color:#2f6b2a;color:#2f4a2a}
+.bauListe .bau.ok i{color:#2f6b2a}
+.bauListe .bau.ziel{border-color:var(--gold);background:#fff3d6}
+@media (max-width:700px){.schichten{grid-template-columns:repeat(3,1fr)}.schicht img{height:84px}}
+@media (max-height:560px){.schicht img{height:96px}.aufHint{font-size:14px}}
+@media (max-width:420px){.bauListe .bau{font-size:13.5px;padding:6px 9px;min-height:38px}.aufWahl{padding:9px 12px}.aufWahl span{font-size:14px}#aufBox .qcard{padding:14px 14px}.schicht span{font-size:11.5px}.aufHint{font-size:14px;margin-bottom:8px}}
 
 
 #prompt{position:fixed;z-index:12;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--red);color:var(--cream);border:2px solid rgba(255,230,180,.55);border-radius:16px;padding:9px 16px 9px 10px;box-shadow:0 8px 26px rgba(0,0,0,.35);animation:pop .35s ease}
@@ -177,7 +205,7 @@ body.touch #prompt{left:auto;right:max(14px,env(safe-area-inset-right));transfor
 <div id="start" hidden><a class="lp-back" href="./#nmg">‹ Lernportal</a><button id="musikStart" class="musikKnopf" aria-label="Musik ein oder aus" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/><path class="x" d="M3 3l18 18" stroke="#e1aa3d" stroke-width="2.6"/></svg></button><div class="card">
   <h1>Spaziergang durch Rom</h1>
   <p class="sub">Rund ums Kolosseum im Jahr 320 n. Chr.</p>
-  <p>Oben bekommst du Aufträge, und ein goldener Pfeil zeigt dir den Weg. Lies die Infotafeln, sprich mit den Menschen in Rom und beantworte die Fragen. Schaffst du alle 22 Aufträge? Dein Stand wird gespeichert.</p>
+  <p>Lauf frei herum, lies die Infotafeln und sprich mit den Menschen in Rom. Oben kannst du jederzeit einen Auftrag starten: Finde alle Gesellschaftsschichten oder entdecke die wichtigsten Bauwerke. Dein Stand wird gespeichert.</p>
   <button id="go" class="go">Losgehen</button>
   <div class="keys only-desk"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>&nbsp;oder Pfeiltasten: laufen</span><span>Maus ziehen: umschauen</span><span><kbd>Shift</kbd>&nbsp;rennen</span><span><kbd>E</kbd>&nbsp;Tafel lesen, ansprechen</span></div>
   <div class="keys only-touch"><span>Joystick links: laufen (ganz nach aussen = rennen)</span><span>Rechts wischen: umschauen</span></div>
@@ -215,7 +243,9 @@ body.touch #prompt{left:auto;right:max(14px,env(safe-area-inset-right));transfor
 <div id="joy" hidden><div id="knob"></div></div>
 <div id="toast" role="status"></div>
 
-<div id="quiz" hidden><div class="qcard" role="dialog" aria-modal="true"><div class="qk">Frage zum Auftrag</div><h2 id="qzQ"></h2><div id="qzA"></div><p id="qzMsg"></p><div class="qacts"><button id="qzBack" class="ghost">Nochmals lesen</button><button id="qzNext" class="go small" hidden>Nächster Auftrag</button></div></div></div>
+<div id="quiz" hidden><div class="qcard" role="dialog" aria-modal="true"><div class="qk" id="qzK">Frage</div><h2 id="qzQ"></h2><div id="qzA"></div><p id="qzMsg"></p><div class="qacts"><button id="qzBack" class="ghost">Nochmals lesen</button><button id="qzNext" class="go small" hidden>Nächster Auftrag</button></div></div></div>
+
+<div id="aufBox" hidden><div class="qcard" role="dialog" aria-modal="true" id="aufInhalt"></div></div>
 
 <div id="help" hidden><div class="hcard">
   <h2>So geht's</h2>
@@ -229,8 +259,8 @@ body.touch #prompt{left:auto;right:max(14px,env(safe-area-inset-right));transfor
     <li><b>Umschauen:</b> mit dem Finger auf dem Bild wischen</li>
     <li><b>Infotafel lesen oder jemanden ansprechen:</b> auf den roten Hinweis tippen</li>
   </ul>
-  <p>Die Karte oben rechts zeigt dich als roten Pfeil. Goldene Punkte sind Infotafeln, die du noch nicht gelesen hast. Blaue Punkte sind Menschen. Der rote Kreis zeigt dein nächstes Ziel. Ins Kolosseum kommst du durch die beiden grossen Tore an den schmalen Enden (im Osten und im Westen).</p>
-  <div class="qacts" style="justify-content:space-between"><button id="resetBtn" class="ghost">Rundgang neu beginnen</button><button id="helpClose" class="go small">Alles klar</button></div>
+  <p>Die Karte oben rechts zeigt dich als roten Pfeil. Goldene Punkte sind Infotafeln, die du noch nicht gelesen hast. Blaue Punkte sind Menschen. Der rote Kreis zeigt dein Ziel. Tippe oben auf die Leiste, um einen Auftrag zu starten. Ins Kolosseum kommst du durch die beiden grossen Tore an den schmalen Enden (im Osten und im Westen). Zum Forum geht es auf der Strasse nach Westen, zum Circus Maximus nach Süden.</p>
+  <div class="qacts" style="justify-content:space-between"><button id="resetBtn" class="ghost">Alles neu beginnen</button><button id="helpClose" class="go small">Alles klar</button></div>
 </div></div>
 
 <script>
