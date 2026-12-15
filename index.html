@@ -427,7 +427,7 @@ const FAECHER = [
            { name:'Vocabulaire Unité 1', text:'Orte, Fragewörter und Präpositionen aus Unité 1.', zeichen:'é', url:BASIS+'franzoesisch.html', chips:['Vokabeln'] }
          ]}, */
   { id:'nmg', name:'NMG',
-    tipp:'Den Römer-Trainer kannst du <b>so oft du willst</b> wiederholen. Beim <b>Spaziergang durch Rom</b> wird dein Stand gespeichert. Für das <b>Wagenrennen</b> brauchst du den Code von deiner Lehrperson. Die <b>ZVV-Reise</b> macht ihr in eurer Reisegruppe am Tablet.',
+    tipp:'Den Römer-Trainer kannst du <b>so oft du willst</b> wiederholen. Beim <b>Spaziergang durch Rom</b> wird dein Stand gespeichert. Für das <b>Wagenrennen</b> brauchst du den Code von deiner Lehrperson.',
     trainer:[
       { name:'Römer-Trainer', text:'Zu jedem Kapitel im Dossier eine Übung, dazu vier Repetitionen.', zeichen:'XII', url:BASIS+'roemer.html', chips:['Die Römer'] },
       /* Spaziergang durch Rom (14.12.2026): 3D-Rundgang ums Kolosseum, 320 n. Chr., seit 15.12. mit Forum und Circus Maximus, Aufträge selbst starten (Gesellschaftsschichten, Bauwerke), Stand bleibt auf dem Gerät.
@@ -439,7 +439,9 @@ const FAECHER = [
       /* ZVV-Reise (27.11.2026): Training Fahrplan lesen + Reiseplanung der Reisegruppen. Seit 05.12.2026 eigene Seite zvv-reise.html
          (vorher Artefakt auf claude.ai): Die Pläne gehen automatisch an «Übungen – Resultate» (ohne Namen), Station › Reiter «ZVV-Pläne».
          Seit 04.12.2026 abgesetzt mit blauem Rand: gehört zu NMG, aber nicht zum Thema Römer. */
-      { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'zvv-reise.html', chips:['Reisegruppe'], stil:'zvv', abstand:true }
+      /* Seit 15.12.2026 archiviert (Reisetag war am 14.12.): nicht mehr im Portal, die Seite zvv-reise.html bleibt unverändert im Repository.
+         Zum Wiedereinblenden versteckt:true entfernen und im NMG-Tipp oben den Satz «Die ZVV-Reise macht ihr in eurer Reisegruppe am Tablet.» wieder einsetzen. */
+      { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'zvv-reise.html', chips:['Reisegruppe'], stil:'zvv', abstand:true, versteckt:true }
     ]},
   { id:'mi', name:'Medien und Informatik',
     tipp:'In der <b>KI-Lernwerkstatt</b> übst du, so oft du willst. Den <b>KI-Test</b> machst du nur einmal: Gib am Anfang deine Glückszahl ein und lies jede Aufgabe genau.',
