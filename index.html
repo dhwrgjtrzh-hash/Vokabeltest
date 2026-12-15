@@ -130,17 +130,12 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer .pfeil{width:40px; height:40px; border-radius:50%; background:var(--c); color:var(--surface); display:grid; place-items:center}
 .trainer .pfeil svg{width:20px; height:20px}
 footer{font-size:13px; color:var(--muted); text-align:center}
-/* Hinweis, wer das Portal gemacht hat (15.12.2026): oben rechts im Kopf, klein und ruhig, nur auf der Startseite.
-   Handy: kürzer («Mit Hilfe von Claude (KI) gebaut»), damit der Kopf nicht höher wird. */
-header .gemacht{margin:0 0 0 auto; align-self:center; text-align:right; font-size:12.5px; line-height:1.4; color:var(--muted)}
-header .gemacht b{color:var(--ink); font-weight:700}
-header .gemacht .kurz{display:none}
+/* Hinweis, wer das Portal gemacht hat (15.12.2026, Wortlaut und Orange von René): oben rechts im Kopf, nur auf der Startseite. */
+header .gemacht{margin:0 0 0 auto; align-self:center; text-align:right; font-size:13px; line-height:1.4; font-weight:700; color:#a64b00}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) header .gemacht{color:#ffab5c} }
+:root[data-theme="dark"] header .gemacht{color:#ffab5c}
 body.fach-offen header .gemacht{display:none}
-@media (max-width:560px){
-  header .gemacht{font-size:12px; line-height:1.3; max-width:108px}
-  header .gemacht .lang{display:none}
-  header .gemacht .kurz{display:inline}
-}
+@media (max-width:560px){ header .gemacht{font-size:12px; line-height:1.3; max-width:112px} }
 /* Kompakte Fachseite (17.11.2026): alle Trainer sollen ohne Scrollen sichtbar sein */
 body.fach-offen .wrap{padding-block:14px 40px; gap:14px}
 body.fach-offen header .logo{width:34px; height:34px}
@@ -342,7 +337,7 @@ body.fach-offen header .klasse{display:none}
 </style>
 <!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
 <link rel="stylesheet" href="winter.css?v=2">
-<script src="winter.js?v=1"></script>
+<script src="winter.js?v=2"></script>
 </head>
 <body>
 
@@ -358,7 +353,7 @@ body.fach-offen header .klasse{display:none}
       <p class="klasse">Klasse 6b</p>
       <h1>Lernportal</h1>
     </div>
-    <p class="gemacht"><span class="lang">Gestaltet von deiner Lehrperson,<br>gebaut mit Hilfe von <b>Claude (KI)</b></span><span class="kurz">Mit Hilfe von <b>Claude (KI)</b> gebaut</span></p>
+    <p class="gemacht">Gestaltet von Herrn&nbsp;Amro,<br>gebaut von Claude&nbsp;AI</p>
   </header>
 
   <main id="app"></main>
