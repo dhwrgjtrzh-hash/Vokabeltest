@@ -125,16 +125,22 @@
     }
 
     /* ---------- Kinder mit Schneeballschlacht auf der Schneedecke (nur Portal, Wunsch René 15.12.2026) ----------
-       Zwei Kinder auf dem vorderen Schneehügel, jedes in seiner Hälfte. In jeder Runde rennen beide an einen neuen
-       Platz, dann holt eines Schnee, holt aus und wirft; das andere hüpft kurz, wenn es getroffen wird. Danach wirft
-       das andere zurück. Gezeichnet auf derselben Fläche wie der Schnee, also ebenfalls HINTER dem Inhalt. */
+       Zwei Kinder auf dem vorderen Schneehügel, jedes in seiner Hälfte. Jede Runde läuft etwas anders ab (für dieselbe
+       Runde immer gleich, so braucht es keinen gespeicherten Zustand): Beide rennen an einen neuen Platz – mal zur Mitte,
+       mal nach aussen, manchmal mit einem Sprung. Dann wirft eines (normal, aus dem Sprung oder schnell aus dem Lauf).
+       Das andere wird getroffen (hüpft oder fällt um) oder weicht aus (ducken, hochspringen, zur Seite hechten).
+       Danach wird manchmal gejubelt. Gezeichnet auf derselben Fläche wie der Schnee, also ebenfalls HINTER dem Inhalt. */
     var LOOKS = [
       { haut:'#f1c7a1', jacke:'#e0533d', muetze:'#f6c343', schal:'#2f6fd6' },
       { haut:'#8d5a3b', jacke:'#2f6fd6', muetze:'#e45a8b', schal:'#f6c343' }
     ];
-    var paar = null, boden = null, ks = 1, RUNDE = 4, LAUF = 1.3, WURF = 2.2, AUSWEICH = [1.35, 2.25];
+    var paar = null, boden = null, ks = 1, RUNDE = 4.4, LAUF = 1.2, PI = Math.PI;
     function glatt(u){ u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-    function zufall(n, k){ var x = Math.sin(n * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+    function zufall(n, k){                                                // gleichmässige «Zufallszahl» 0 … 1 für Runde n
+      var h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35);
+      h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    }
     function kinderLayout(){
       paar = null; boden = null;
       var pfad = document.querySelector('.winter-huegel .vorne'), svg = pfad && pfad.ownerSVGElement;
@@ -161,12 +167,38 @@
       paar = [ { look: LOOKS[0], von: mitte - spiel, bis: mitte - Math.max(50, spiel * .28) },
                { look: LOOKS[1], von: mitte + Math.max(50, spiel * .28), bis: mitte + spiel } ];
     }
-    /* Plätze eines Kindes (immer gleich für dieselbe Runde – so braucht es keinen gespeicherten Zustand), 0 … 1 in seiner Hälfte:
-       zu Beginn der Runde rennen beide an einen neuen Platz; das Kind, das gleich beworfen wird, rennt danach noch einmal weg. */
-    function band(n, i){ var r = zufall(n, i + 1); return ((n + i) % 2 === 0) ? .05 + .3 * r : .65 + .3 * r; }   // abwechselnd vorne und hinten
-    function platz1(n, i){ return band(n, i); }
-    function platz2(n, i){ var b = band(n, i), r = zufall(n + .5, i + 3); return b < .5 ? .5 + .25 * r : .25 + .25 * r; }
-    function ende0(n, i){ return (((n % 2) + 2) % 2 === i) ? platz1(n, i) : platz2(n, i); }   // wer wirft, bleibt am 1. Platz
+    /* Ablauf einer Runde: wer wirft (nie mehr als zweimal hintereinander dasselbe Kind), wie geworfen wird, wie das andere reagiert */
+    function plan(n){
+      var erst = zufall(Math.floor(n / 2), 7) < .5 ? 0 : 1, iW = (((n % 2) + 2) % 2 === 0) ? erst : 1 - erst;
+      var r = zufall(n, 8), werfen = r < .45 ? 'normal' : r < .72 ? 'sprung' : 'schnell';
+      r = zufall(n, 9);
+      var reakt = r < .27 ? 'treffer' : r < .42 ? 'umfallen' : r < .6 ? 'ducken' : r < .76 ? 'springen' : 'hechten';
+      return { iW: iW, iZ: 1 - iW, werfen: werfen, reakt: reakt, wurf: LAUF + (werfen === 'schnell' ? .25 : .9),
+               weg: werfen !== 'schnell' && zufall(n, 10) < .5,           // vor dem Wurf noch einmal wegrennen
+               jubel: zufall(n, 11) < .75, hupf: [zufall(n, 20) < .3, zufall(n, 21) < .3] };
+    }
+    /* Plätze eines Kindes, 0 … 1 in seiner Hälfte (vorne, Mitte oder hinten – meist ein anderer Bereich als vorher) */
+    function bereich(n, i){ return Math.floor(zufall(n, i + 1) * 3); }
+    function platz1(n, i){
+      var b = bereich(n, i); if (b === bereich(n - 1, i)) b = (b + 1 + (zufall(n, i + 17) < .5 ? 1 : 0)) % 3;
+      return (b + .15 + .7 * zufall(n, i + 11)) / 3;
+    }
+    function platz2(n, i){
+      var p = platz1(n, i), o = (.25 + .2 * zufall(n, i + 13)) * (zufall(n, i + 15) < .5 ? -1 : 1);
+      if (p + o < 0 || p + o > 1) o = -o;
+      return p + o;
+    }
+    function standZ(n, P){ return P.weg ? platz2(n, P.iZ) : platz1(n, P.iZ); }
+    function hechtWeite(i){ return 40 * ks / Math.max(40, paar[i].bis - paar[i].von); }
+    function ende0(n, i){                                                  // wo das Kind am Ende der Runde steht
+      var P = plan(n);
+      if (i === P.iW) return platz1(n, i);
+      var s = standZ(n, P);
+      if (P.reakt !== 'hechten') return s;
+      var d = (zufall(n, 12) < .6) === (i === 0) ? -1 : 1, f = hechtWeite(i);   // meist vom anderen Kind weg
+      if (s + d * f < 0 || s + d * f > 1) d = -d;
+      return Math.max(0, Math.min(1, s + d * f));
+    }
     function px(i, f){ var K = paar[i]; return K.von + f * (K.bis - K.von); }
     function rr(x, y, b, h, r){
       ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + b - r, y); ctx.quadraticCurveTo(x + b, y, x + b, y + r);
@@ -177,6 +209,7 @@
     function hand(x, y, dir, a){
       return { x: x + ks * (dir * 1 - dir * Math.sin(a) * 10), y: y + ks * (-29 + Math.cos(a) * 10) };
     }
+    function winkel(a){ a = (a + PI) % (2 * PI); if (a < 0) a += 2 * PI; return a - PI; }
     function kind(x, y, look, dir, pose, dpr){
       var c = pose.hocke || 0, lk = look, a = pose.arm == null ? .3 : pose.arm, lauf = pose.lauf;
       var hopp = (pose.hopp || 0) + (lauf != null ? Math.abs(Math.sin(lauf)) * 2 : 0);
@@ -201,11 +234,19 @@
       });
       ctx.fillStyle = '#2b3040';
       fuesse.forEach(function(f){ ctx.beginPath(); ctx.ellipse(f[0] + dir * 1.4, f[1], 3.6, 2.3, 0, 0, 6.283); ctx.fill(); });
-      /* hintere Hand: schwingt beim Rennen mit */
-      var sx = dir * 1 + vor, sy = oben + 4, b2 = lauf != null ? -.2 - Math.sin(lauf) * .9 : -.45;
+      /* Arme: beim Rennen schwingen sie mit; beim Jubeln (oder Hechten) gehen beide hoch, beim Ducken über den Kopf */
+      var b2 = lauf != null ? -.2 - Math.sin(lauf) * .9 : -.45;
+      if (lauf != null) a = .2 + Math.sin(lauf) * .9;
+      var j = pose.jubel || 0, dk = pose.deck || 0, wv = pose.welle || 0;
+      if (j || dk){
+        a = winkel(a); b2 = winkel(b2);
+        a = a + ((-PI + .6 + wv) * j + (-2.55) * dk - a * (j + dk));
+        b2 = b2 + ((-PI - .6 - wv) * j + (-2.85) * dk - b2 * (j + dk));
+      }
+      var sx = dir * 1 + vor, sy = oben + 4, al = 9 + 5 * j;               // hochgestreckte Arme etwas länger, damit man sie sieht
       ctx.strokeStyle = lk.jacke; ctx.lineWidth = 4.2;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dir * Math.sin(b2) * 9, sy + Math.cos(b2) * 9); ctx.stroke();
-      ctx.fillStyle = lk.schal; ctx.beginPath(); ctx.arc(sx - dir * Math.sin(b2) * 10, sy + Math.cos(b2) * 10, 2.1, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dir * Math.sin(b2) * al, sy + Math.cos(b2) * al); ctx.stroke();
+      ctx.fillStyle = lk.schal; ctx.beginPath(); ctx.arc(sx - dir * Math.sin(b2) * (al + 1), sy + Math.cos(b2) * (al + 1), 2.1, 0, 6.283); ctx.fill();
       /* Jacke */
       ctx.fillStyle = lk.jacke; rr(-7 + vor, oben, 14, huefte - oben + 3, 5); ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(-7 + vor, huefte - 1, 14, 2.2);
@@ -221,14 +262,13 @@
       ctx.fillStyle = '#1b2433'; ctx.beginPath(); ctx.arc(hx + dir * 3, hy - .3, 1, 0, 6.283); ctx.fill();
       ctx.fillStyle = 'rgba(230,90,90,.35)'; ctx.beginPath(); ctx.arc(hx + dir * 2.2, hy + 2.6, 1.6, 0, 6.283); ctx.fill();
       /* Mütze mit Bommel */
-      ctx.fillStyle = lk.muetze; ctx.beginPath(); ctx.arc(hx, hy - 1.2, 7, Math.PI, 0); ctx.fill();
+      ctx.fillStyle = lk.muetze; ctx.beginPath(); ctx.arc(hx, hy - 1.2, 7, PI, 0); ctx.fill();
       ctx.fillStyle = '#f4f7fc'; rr(hx - 7.4, hy - 2.4, 14.8, 3, 1.5); ctx.fill();
       ctx.beginPath(); ctx.arc(hx - dir * 1.5 - (lauf != null ? dir : 0), hy - 9.4, 2.6, 0, 6.283); ctx.fill();
       /* Wurfhand (vorne) */
-      if (lauf != null) a = .2 + Math.sin(lauf) * .9;
-      var hxw = sx - dir * Math.sin(a) * 10, hyw = sy + Math.cos(a) * 10;
+      var hxw = sx - dir * Math.sin(a) * (al + 1), hyw = sy + Math.cos(a) * (al + 1);
       ctx.strokeStyle = lk.jacke; ctx.lineWidth = 4.4;
-      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dir * Math.sin(a) * 9, sy + Math.cos(a) * 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - dir * Math.sin(a) * al, sy + Math.cos(a) * al); ctx.stroke();
       ctx.fillStyle = lk.schal; ctx.beginPath(); ctx.arc(hxw, hyw, 2.2, 0, 6.283); ctx.fill();
       if (pose.ball) schneeball(hxw + dir * 1.5, hyw - 1.5, 2.8);
     }
@@ -236,51 +276,99 @@
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
       if (!dunkel()){ ctx.strokeStyle = 'rgba(80,110,155,.55)'; ctx.lineWidth = .9; ctx.stroke(); }
     }
+    function staub(x, y, s, oben){                                           // Schneestaub (Treffer oder Aufprall im Schnee)
+      ctx.fillStyle = 'rgba(255,255,255,' + (1 - s) + ')';
+      for (var m = 0; m < 7; m++){
+        var wi = oben ? PI + (m + .5) / 7 * PI : m / 7 * 6.283 + .4, d = (3 + s * 11) * ks;
+        ctx.beginPath(); ctx.arc(x + Math.cos(wi) * d, y + Math.sin(wi) * d * .8 + (oben ? s * s * 8 * ks : 0), (1.6 - s) * ks + .4, 0, 6.283); ctx.fill();
+      }
+    }
+    function jubeln(p, s, t){                                               // zwei Freudensprünge mit Armen hoch
+      p.jubel = Math.min(1, s * 5, (1 - s) * 5); p.welle = Math.sin(t * 16) * .25;
+      p.hopp = (p.hopp || 0) + Math.abs(Math.sin(2 * PI * s)) * 5;
+    }
     function kinderZeichnen(t, dpr){
       if (!paar || !boden) return;
-      var n = Math.floor(t / RUNDE), u = t - n * RUNDE;
-      var iW = ((n % 2) + 2) % 2, iZ = 1 - iW;                                      // wer wirft in dieser Runde
-      /* Plätze: beide rennen zu Beginn der Runde vom alten an den neuen Platz */
-      var x = [], laeuft = [], richtung = [];
+      var n = Math.floor(t / RUNDE), u = t - n * RUNDE, P = plan(n), iW = P.iW, iZ = P.iZ, s, d;
+      var pose = [{ dir: 1, hopp: 0 }, { dir: -1, hopp: 0 }], x = [];
+      /* 1. beide rennen vom alten an den neuen Platz (manchmal mit einem Sprung unterwegs) */
       for (var i = 0; i < 2; i++){
-        var a0 = px(i, ende0(n - 1, i)), a1 = px(i, platz1(n, i)), x0 = a0, x1 = a1, g = glatt(u / LAUF), rennt = u < LAUF;
-        if (i === iZ && u >= AUSWEICH[0]){                                // ausweichen: noch einmal wegrennen
-          x0 = a1; x1 = px(i, platz2(n, i)); g = glatt((u - AUSWEICH[0]) / (AUSWEICH[1] - AUSWEICH[0])); rennt = u < AUSWEICH[1];
-        } else if (u >= LAUF){ x0 = x1 = a1; }
-        x[i] = x0 + (x1 - x0) * g;
-        laeuft[i] = rennt && Math.abs(x1 - x0) > 4;
-        richtung[i] = laeuft[i] ? (x1 > x0 ? 1 : -1) : (i === 0 ? 1 : -1);   // beim Rennen in Laufrichtung, sonst zum anderen Kind
-      }
-      var xW = x[iW], xZ = x[iZ], yW = boden(xW), yZ = boden(xZ), dW = richtung[iW], dZ = richtung[iZ];
-      var dist = Math.abs(xZ - xW), FLUG = .55 + dist / 1400, treffen = WURF + FLUG;
-      /* Werfer nach dem Rennen: Schnee holen – ausholen – werfen – Arm locker */
-      var v = u - LAUF, hocke = 0, arm = .3, kipp = 0;
-      if (v >= 0){
-        if (v < .45){ hocke = Math.sin(Math.PI * v / .45); arm = .3 + hocke * .5; }
-        else if (v < .85){ arm = .5 + glatt((v - .45) / .4) * 1.9; kipp = .12 * glatt((v - .45) / .4); }
-        else if (v < 1.0){ arm = 2.4 + glatt((v - .85) / .15) * 1.9; kipp = .12 - .22 * glatt((v - .85) / .15); }
-        else if (v < 1.45){ arm = 4.3 + glatt((v - 1.0) / .45) * (6.583 - 4.3); kipp = -.1 * (1 - glatt((v - 1.0) / .45)); }
-      }
-      var q2 = (u - treffen) / .45, hopp = 0, kippZ = 0;
-      if (q2 >= 0 && q2 < 1){ hopp = Math.sin(Math.PI * q2) * 5; kippZ = .25 * Math.sin(Math.PI * q2); }
-      var rennPhase = function(i){ return laeuft[i] ? t * 13 + i * 1.3 : null; };
-      kind(xZ, yZ, paar[iZ].look, dZ, { arm: .3, hopp: hopp + (laeuft[iZ] ? 0 : Math.sin(t * 2.1) * .4), kipp: kippZ, lauf: rennPhase(iZ) }, dpr);
-      kind(xW, yW, paar[iW].look, dW, { hocke: hocke, arm: arm, kipp: kipp, ball: v >= .4 && u < WURF, lauf: rennPhase(iW) }, dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      /* Schneeball im Flug */
-      var ziel = { x: xZ, y: yZ - 26 * ks };
-      if (u >= WURF && u < treffen){
-        var q = (u - WURF) / FLUG, h0 = hand(xW, yW, dW, 3.35);
-        var hoch = 26 * ks + Math.abs(ziel.x - h0.x) * .13;
-        schneeball(h0.x + (ziel.x - h0.x) * q, h0.y + (ziel.y - h0.y) * q - Math.sin(Math.PI * q) * hoch, 3.2 * ks);
-      }
-      /* Schneestaub beim Treffer */
-      if (q2 >= 0 && q2 < 1){
-        ctx.fillStyle = 'rgba(255,255,255,' + (1 - q2) + ')';
-        for (var m = 0; m < 7; m++){
-          var wi = m / 7 * 6.283 + .4, d = (3 + q2 * 11) * ks;
-          ctx.beginPath(); ctx.arc(ziel.x + Math.cos(wi) * d, ziel.y + Math.sin(wi) * d * .8, (1.6 - q2) * ks + .4, 0, 6.283); ctx.fill();
+        var a0 = px(i, ende0(n - 1, i)), a1 = px(i, platz1(n, i));
+        x[i] = a0 + (a1 - a0) * glatt(u / LAUF);
+        if (u < LAUF && Math.abs(a1 - a0) > 4){
+          pose[i].lauf = t * 13 + i * 1.3; pose[i].dir = a1 > a0 ? 1 : -1;
+          s = (u / LAUF - .3) / .38;
+          if (P.hupf[i] && Math.abs(a1 - a0) > 45 && s > 0 && s < 1){ pose[i].hopp = Math.sin(PI * s) * 11; pose[i].lauf = PI / 2; }
         }
+      }
+      var W = pose[iW], Z = pose[iZ], xS = px(iZ, standZ(n, P));
+      /* 2. das beworfene Kind rennt manchmal vorher noch einmal weg */
+      if (P.weg && u >= LAUF + .05){
+        var b0 = px(iZ, platz1(n, iZ));
+        x[iZ] = b0 + (xS - b0) * glatt((u - LAUF - .05) / .65);
+        if (u < LAUF + .7){ Z.lauf = t * 13 + 2; Z.dir = xS > b0 ? 1 : -1; }
+      }
+      /* 3. Werfen: normal (Schnee holen, ausholen, werfen), aus dem Sprung oder schnell gleich nach dem Rennen */
+      var v = u - LAUF, xW = x[iW], yW = boden(xW), dW = W.dir;
+      if (v >= 0){
+        if (P.werfen === 'schnell'){
+          if (v < .15){ s = glatt(v / .15); W.arm = .3 + s * 2.1; W.kipp = .12 * s; }
+          else if (v < .32){ s = glatt((v - .15) / .17); W.arm = 2.4 + s * 1.9; W.kipp = .12 - .22 * s; }
+          else if (v < .75){ s = glatt((v - .32) / .43); W.arm = 4.3 + s * (6.583 - 4.3); W.kipp = -.1 * (1 - s); }
+        } else {
+          if (v < .45){ W.hocke = Math.sin(PI * v / .45); W.arm = .3 + W.hocke * .5; }
+          else if (v < .85){ s = glatt((v - .45) / .4); W.arm = .5 + s * 1.9; W.kipp = .12 * s; }
+          else if (v < 1.0){ s = glatt((v - .85) / .15); W.arm = 2.4 + s * 1.9; W.kipp = .12 - .22 * s; }
+          else if (v < 1.45){ s = glatt((v - 1.0) / .45); W.arm = 4.3 + s * (6.583 - 4.3); W.kipp = -.1 * (1 - s); }
+          if (P.werfen === 'sprung'){
+            if (v >= .45 && v < .6) W.hocke = .6 * Math.sin(PI * (v - .45) / .15);
+            else if (v >= .6 && v < 1.2) W.hopp = Math.sin(PI * (v - .6) / .6) * 14;
+          }
+        }
+      }
+      W.ball = u < P.wurf && (P.werfen === 'schnell' || v >= .4);
+      /* 4. das andere Kind: getroffen (hüpfen oder umfallen) oder ausweichen (ducken, hochspringen, hechten) */
+      var dist = Math.abs(xS - xW), FLUG = .5 + dist / 1600, tr = P.wurf + FLUG, q = u - tr;
+      var trifft = P.reakt === 'treffer' || P.reakt === 'umfallen', yS = boden(xS);
+      if (P.reakt === 'treffer' && q >= 0 && q < .45){ s = q / .45; Z.hopp += Math.sin(PI * s) * 5; Z.kipp = .25 * Math.sin(PI * s); }
+      if (P.reakt === 'umfallen' && q >= 0 && q < 1.2){
+        if (q < .3){ s = glatt(q / .3); Z.kipp = 1.4 * s; Z.hopp += Math.sin(PI * q / .3) * 4; Z.jubel = .7 * s; }
+        else if (q < .8){ Z.kipp = 1.4; Z.hopp += 2.5; Z.lauf = t * 10; Z.jubel = .7; }          // liegt im Schnee und strampelt
+        else { s = glatt((q - .8) / .4); Z.kipp = 1.4 * (1 - s); Z.hocke = Math.sin(PI * s) * .8; Z.hopp += 2.5 * (1 - s); }
+      }
+      if (P.reakt === 'ducken'){ d = u - tr + .4; if (d >= 0 && d < .65){ Z.hocke = Math.min(1, d / .15, (.65 - d) / .2); Z.deck = Z.hocke; Z.kipp = -.3 * Z.hocke; } }
+      if (P.reakt === 'springen'){ d = (u - tr + .3) / .6; if (d >= 0 && d < 1){ Z.hopp += Math.sin(PI * d) * 22; Z.hocke = .5 * Math.sin(PI * d); Z.jubel = Math.sin(PI * d); } }
+      if (P.reakt === 'hechten'){
+        var xE = px(iZ, ende0(n, iZ)), hd = xE === xS ? (iZ === 0 ? -1 : 1) : (xE > xS ? 1 : -1);
+        d = u - tr + .38;
+        if (d >= 0 && d < .45){ s = glatt(d / .45); x[iZ] = xS + (xE - xS) * .35 * s; Z.kipp = -1.35 * s; Z.hopp += Math.sin(PI * d / .45) * 7; Z.dir = hd; Z.jubel = s; }
+        else if (d >= .45 && d < .93){ x[iZ] = xS + (xE - xS) * .35; Z.kipp = -1.35; Z.hopp += 2.5; Z.dir = hd; Z.jubel = 1; }
+        else if (d >= .93 && d < 1.33){ s = glatt((d - .93) / .4); x[iZ] = xS + (xE - xS) * (.35 + .65 * s); Z.kipp = -1.35 * (1 - s); Z.hocke = Math.sin(PI * s) * .8; Z.hopp += 2.5 * (1 - s); Z.dir = hd; Z.jubel = 1 - s; }
+        else if (d >= 1.33) x[iZ] = xE;
+      }
+      /* 5. Freude: wer getroffen hat – oder wer ausgewichen ist */
+      if (P.jubel){
+        d = trifft ? q - .1 : q - (P.reakt === 'hechten' ? 1.0 : .35);
+        if (d >= 0 && d < .9 && tr + (trifft ? .1 : P.reakt === 'hechten' ? 1.0 : .35) + .9 <= RUNDE) jubeln(trifft ? W : Z, d / .9, t);
+      }
+      if (Z.lauf == null && !Z.hopp && !Z.kipp && !Z.hocke) Z.hopp = Math.sin(t * 2.1) * .4;   // wartet und wippt leicht
+      var xZ = x[iZ], yZ = boden(xZ);
+      kind(xZ, yZ, paar[iZ].look, Z.dir, Z, dpr);
+      kind(xW, yW, paar[iW].look, dW, W, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      /* Schneeball im Flug: trifft – oder fliegt über, unter oder an der leeren Stelle vorbei und landet dahinter im Schnee */
+      var hoehe = P.reakt === 'ducken' ? 50 : P.reakt === 'springen' ? 9 : 26;
+      var ziel = { x: xS, y: yS - hoehe * ks }, sg = xS > xW ? 1 : -1;
+      var lx = xS + sg * 36 * ks, land = { x: lx, y: boden(lx) - 2 * ks };
+      if (u >= P.wurf && u < tr){
+        var g = (u - P.wurf) / FLUG, h0 = hand(xW, yW - (P.werfen === 'sprung' ? 14 : 0) * ks, dW, 3.35);
+        var hoch = 26 * ks + Math.abs(ziel.x - h0.x) * .13;
+        schneeball(h0.x + (ziel.x - h0.x) * g, h0.y + (ziel.y - h0.y) * g - Math.sin(PI * g) * hoch, 3.2 * ks);
+      }
+      if (trifft){ if (q >= 0 && q < .45) staub(ziel.x, ziel.y, q / .45, false); }
+      else if (q >= 0){
+        if (q < .28){ s = q / .28; schneeball(ziel.x + (land.x - ziel.x) * s, ziel.y + (land.y - ziel.y) * s, 3.2 * ks); }
+        else if (q < .73) staub(land.x, land.y, (q - .28) / .45, true);
       }
     }
     function groesse(){
