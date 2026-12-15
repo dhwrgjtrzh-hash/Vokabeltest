@@ -130,12 +130,14 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer .pfeil{width:40px; height:40px; border-radius:50%; background:var(--c); color:var(--surface); display:grid; place-items:center}
 .trainer .pfeil svg{width:20px; height:20px}
 footer{font-size:13px; color:var(--muted); text-align:center}
-/* Hinweis, wer das Portal gemacht hat (15.12.2026, Wortlaut von René): oben rechts im Kopf, nur auf der Startseite.
+/* Hinweis, wer das Portal gemacht hat (15.12.2026, Wortlaut von René): oben rechts im Kopf, auf der Startseite und den Fachseiten.
    Nur «Claude AI» in Claudes Farbe (#d97757), der Rest in der normalen leisen Textfarbe. */
 header .gemacht{margin:0 0 0 auto; align-self:center; text-align:right; font-size:13px; line-height:1.4; color:var(--muted)}
 header .gemacht .claude{color:#d97757; font-weight:700}
-body.fach-offen header .gemacht{display:none}
-@media (max-width:560px){ header .gemacht{font-size:12px; line-height:1.3; max-width:112px} }
+/* Fachseiten (seit 15.12.2026 auch dort): kleiner, damit der kompakte Kopf nicht höher wird */
+body.fach-offen header .gemacht{font-size:12px; line-height:1.3; white-space:nowrap}
+@media (max-width:560px){ header .gemacht{font-size:12px; line-height:1.3; max-width:112px}
+  body.fach-offen header .gemacht{max-width:none; font-size:11px} }
 /* Kompakte Fachseite (17.11.2026): alle Trainer sollen ohne Scrollen sichtbar sein */
 body.fach-offen .wrap{padding-block:14px 40px; gap:14px}
 body.fach-offen header .logo{width:34px; height:34px}
@@ -353,7 +355,7 @@ body.fach-offen header .klasse{display:none}
       <p class="klasse">Klasse 6b</p>
       <h1>Lernportal</h1>
     </div>
-    <p class="gemacht">Gestaltet von Herrn&nbsp;Amro,<br>gebaut von <span class="claude">Claude&nbsp;AI</span></p>
+    <p class="gemacht">Gestaltet von Herrn&nbsp;Amro, <br>gebaut von <span class="claude">Claude&nbsp;AI</span></p>
   </header>
 
   <main id="app"></main>
