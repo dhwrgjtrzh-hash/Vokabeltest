@@ -6,7 +6,8 @@
   try { an = localStorage.getItem('rom320-musik2') !== 'aus'; } catch (e) {}
   function knoepfe() { return document.querySelectorAll('.musikKnopf'); }
   function knopf() {
-    var aktiv = an, k = knoepfe();
+    var aktiv = an, k = knoepfe(), h = document.getElementById('musikHinweis');
+    if (h) h.hidden = !(an && !spielt);
     for (var i = 0; i < k.length; i++) {
       k[i].classList.toggle('aus', !aktiv); k[i].setAttribute('aria-pressed', aktiv ? 'true' : 'false');
       k[i].title = aktiv ? 'Musik ausschalten' : 'Musik einschalten';
@@ -23,12 +24,12 @@
     if (!audio) {
       audio = new Audio(); audio.loop = true; audio.preload = 'auto'; audio.volume = 0;
       audio.addEventListener('playing', function () { spielt = true; knopf(); });
-      audio.addEventListener('pause', function () { spielt = false; knopf(); });
+      audio.addEventListener('pause', function () { spielt = !audio.paused; knopf(); });
     }
     if (!audio.src) audio.src = 'audio/rom-musik.mp3';
     if (!audio.paused && spielt) { blende(ZIEL * duck, 1500); return; }
     var p = audio.play();
-    if (p && p.then) p.then(function () { blende(ZIEL * duck, 2500); }, function () { spielt = false; knopf(); });
+    if (p && p.then) p.then(function () { spielt = true; knopf(); blende(ZIEL * duck, 2500); }, function () { spielt = !audio.paused; knopf(); });
     else blende(ZIEL * duck, 2500);
   }
   function stopp() { if (audio) blende(0, 600, function () { audio.pause(); }); }
@@ -37,7 +38,7 @@
     if (e && e.target && e.target.closest && e.target.closest('.musikKnopf')) return;
     if (an && !spielt) start();
   }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) {
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'keydown', 'touchstart', 'touchend'].forEach(function (t) {
     window.addEventListener(t, freischalten, { capture: true, passive: true });
   });
   window.romMusik = {
