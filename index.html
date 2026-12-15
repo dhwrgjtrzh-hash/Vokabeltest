@@ -444,8 +444,11 @@ const FAECHER = [
       { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'zvv-reise.html', chips:['Reisegruppe'], stil:'zvv', abstand:true, versteckt:true }
     ]},
   { id:'mi', name:'Medien und Informatik',
-    tipp:'In der <b>KI-Lernwerkstatt</b> übst du, so oft du willst. Den <b>KI-Test</b> machst du nur einmal: Gib am Anfang deine Glückszahl ein und lies jede Aufgabe genau.',
+    tipp:'Im <b>PowerPoint-Übungsraum</b> lernst du Schritt für Schritt, wie PowerPoint funktioniert. Am Schluss lädst du deine Präsentation herunter und arbeitest im echten PowerPoint weiter.',
     trainer:[
+      /* PowerPoint-Übungsraum (15.12.2026): vorbereitet, noch versteckt – zum Freischalten versteckt:true entfernen.
+         Er speichert nur auf dem Tablet, schickt keine Ergebnisse und fragt nicht nach der Glückszahl. */
+      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:'P', url:BASIS+'powerpoint.html', chips:['9 Etappen'], versteckt:true },
       /* KI-Lernwerkstatt und KI-Test am 04.12.2026 aus dem Portal genommen (versteckt:true) – zum Wiedereinblenden versteckt:true entfernen.
          Solange kein Trainer sichtbar ist, erscheint das Fach «Medien und Informatik» auch nicht auf der Startseite. */
       { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'], versteckt:true },

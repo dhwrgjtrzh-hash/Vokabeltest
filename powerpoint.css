@@ -1,0 +1,363 @@
+/* =====================================================================
+   PowerPoint-Übungsraum – Aussehen
+   Alles passt in ein Fenster (kein Scrollen): Kopfzeile des Lernportals, darunter das «PowerPoint»
+   mit Menüband, Folienübersicht, Folie und Anleitung. Das PowerPoint-Fenster bleibt hell wie das echte.
+   ===================================================================== */
+html, body{height:100%}
+html[data-trainer="powerpoint"] body{margin:0; overflow:hidden}
+html[data-trainer="powerpoint"] .wrap{height:100vh; height:100dvh; display:flex; flex-direction:column; box-sizing:border-box;
+  padding:8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px))}
+html[data-trainer="powerpoint"] .wrap > .lp-kopf{margin:0 0 8px; max-width:none; flex:none}
+html[data-trainer="powerpoint"] .lp-kopf .lp-logo{min-width:40px; height:40px; border-radius:11px; background:#c43e1c; font-size:1.25rem}
+html[data-trainer="powerpoint"] .lp-kopf .lp-titel{font-size:1.3rem}
+@media (max-height:640px){
+  html[data-trainer="powerpoint"] .wrap{padding-top:5px; padding-bottom:5px}
+  html[data-trainer="powerpoint"] .wrap > .lp-kopf{margin-bottom:5px}
+  html[data-trainer="powerpoint"] .lp-kopf .lp-logo{min-width:32px; height:32px; font-size:1rem}
+  html[data-trainer="powerpoint"] .lp-kopf .lp-titel{font-size:1.1rem}
+  html[data-trainer="powerpoint"] .lp-kopf .lp-titel small{display:none}
+  html[data-trainer="powerpoint"] .lp-kopf .lp-zurueck{padding:6px 11px 6px 9px}
+}
+
+/* ---------- Das PowerPoint-Fenster ---------- */
+.pp{--rot:#c43e1c; --rot-hell:#fdf0ec; --grau:#f3f2f1; --linie:#e1dfdd; --tinte:#252423; --leise:#605e5c;
+  --anl:#0e7490; --anl-hell:#e8f6f9;
+  flex:1; min-height:0; display:flex; flex-direction:column; position:relative; overflow:hidden;
+  background:var(--grau); border:1px solid #d2d0ce; border-radius:10px; color:var(--tinte); color-scheme:light;
+  font:13px/1.3 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+.pp button{font-family:inherit; color:inherit}
+.pp svg{flex:none}
+.pp-flex{flex:1}
+
+/* Reiter */
+.pp-reiterzeile{flex:none; display:flex; align-items:flex-end; gap:1px; padding:4px 8px 0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
+.pp-reiterzeile::-webkit-scrollbar{display:none}
+.pp-schnell{display:flex; gap:1px; margin:0 8px 3px 0; align-self:center}
+.pp-schnell button{width:30px; height:28px; border:0; background:transparent; border-radius:4px; color:#3b3a39; display:grid; place-items:center; cursor:pointer}
+.pp-schnell button svg{width:18px; height:18px}
+.pp-schnell button:hover{background:var(--linie)}
+.pp-reiter{border:0; background:transparent; padding:6px 10px 8px; font-size:13px; border-radius:4px 4px 0 0; position:relative; white-space:nowrap; cursor:pointer}
+.pp-reiter:hover{background:var(--linie)}
+.pp-reiter.an{font-weight:600; color:var(--rot)}
+.pp-reiter.an::after{content:""; position:absolute; left:10px; right:10px; bottom:1px; height:3px; border-radius:2px; background:var(--rot)}
+.pp-anl-auf{display:none; align-self:center; align-items:center; gap:5px; border:1.5px solid var(--anl); background:#fff; color:var(--anl) !important; border-radius:999px;
+  padding:4px 11px; margin:0 0 3px 8px; font:700 12.5px "Atkinson Hyperlegible", system-ui, sans-serif !important; cursor:pointer; white-space:nowrap}
+.pp-anl-auf svg{width:15px; height:15px}
+.pp.anl-zu .pp-anl-auf{display:inline-flex}
+
+/* Menüband */
+.pp-band{flex:none; display:flex; align-items:stretch; margin:0 6px; padding:4px 2px 2px; min-height:88px; box-sizing:border-box;
+  background:#fff; border:1px solid var(--linie); border-radius:8px; box-shadow:0 1px 2px rgba(0,0,0,.05);
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:thin}
+.b-gruppe{flex:none; display:flex; flex-direction:column; padding:0 6px; border-right:1px solid var(--linie)}
+.b-gruppe:last-child{border-right:0}
+.b-innen{flex:1; display:flex; align-items:flex-start; gap:2px}
+.b-name{font-size:11px; color:var(--leise); text-align:center; padding-top:1px; white-space:nowrap}
+.b-gross{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:52px; max-width:84px; padding:4px 5px; border:1px solid transparent; background:transparent;
+  border-radius:4px; font-size:12px; line-height:1.15; text-align:center; cursor:pointer}
+.b-gross svg{width:30px; height:30px}
+.b-gross span{display:block}
+.b-klein{display:inline-flex; align-items:center; gap:5px; height:28px; padding:0 6px; border:1px solid transparent; background:transparent; border-radius:4px;
+  font-size:12px; white-space:nowrap; cursor:pointer; position:relative}
+.b-klein svg{width:18px; height:18px}
+.b-klein.nur-icon{width:28px; padding:0; justify-content:center}
+.b-gross:hover, .b-klein:hover, .b-pfeil:hover, .b-unten:hover, .g-kachel:hover, .g-design:hover{background:var(--grau); border-color:var(--linie)}
+.b-klein.an{background:#e1dfdd; border-color:#c8c6c4}
+.b-stapel{display:flex; flex-direction:column; gap:2px}
+.b-zeilen{display:flex; flex-direction:column; gap:4px; padding-top:2px}
+.b-zeile{display:flex; align-items:center; gap:2px}
+.b-wahl{height:26px; border:1px solid #c8c6c4; border-radius:4px; background:#fff; font:inherit; font-size:12px; padding:0 2px 0 5px; color:var(--tinte)}
+.b-wahl:disabled{background:#f6f6f6; color:#a19f9d}
+.b-wahl.schrift{width:136px} .b-wahl.grad{width:54px} .b-wahl.start{width:142px}
+.t-icon{font:700 15px/1 "Segoe UI", Arial, sans-serif; display:inline-block}
+.t-icon.k{font-style:italic; font-weight:600} .t-icon.u{text-decoration:underline; font-weight:600}
+.t-icon sup{font-size:7px; margin-left:1px; vertical-align:6px}
+.b-farbe{display:inline-flex; align-items:stretch}
+.b-farbe .b-klein{padding-bottom:4px}
+.b-farbe.breit .b-klein{padding-right:4px}
+.farbbalken{position:absolute; left:6px; width:16px; bottom:3px; height:4px; border-radius:1px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.b-farbe.breit .farbbalken{left:7px}
+.b-pfeil{width:15px; border:1px solid transparent; background:transparent; border-radius:4px; font-size:9px; color:var(--leise); cursor:pointer; padding:0}
+.pfeil{font-style:normal; font-size:9px; color:var(--leise)}
+.b-geteilt{display:flex; flex-direction:column; align-items:stretch}
+.b-geteilt .oben{min-width:62px; padding:4px 6px 1px; border-radius:4px 4px 0 0}
+.b-unten{border:1px solid transparent; background:transparent; font-size:12px; padding:2px 5px 3px; border-radius:0 0 4px 4px; cursor:pointer; white-space:nowrap}
+.b-label{font-size:12px; color:#3b3a39; margin:0 4px 0 2px; white-space:nowrap}
+.b-galerie{display:flex; gap:3px; align-items:flex-start}
+.b-galerie.aus .g-kachel{opacity:.45}
+.b-leer{position:absolute; margin:0; font-size:11.5px; color:#a4262c; white-space:nowrap}
+.b-gruppe.weit .b-innen{position:relative; flex-direction:column; gap:0}
+.g-kachel{display:flex; flex-direction:column; align-items:center; gap:2px; width:64px; padding:3px 2px 2px; border:1px solid transparent; background:transparent;
+  border-radius:4px; font-size:11px; cursor:pointer}
+.g-kachel svg{width:30px; height:30px}
+.g-kachel.an, .g-design.an{border-color:var(--rot); background:var(--rot-hell)}
+.g-design{display:flex; flex-direction:column; align-items:center; gap:1px; border:1px solid transparent; background:transparent; padding:3px; border-radius:5px; cursor:pointer; font-size:11px}
+.g-mini{position:relative; width:76px; height:43px; border:1px solid #c8c6c4; overflow:hidden; display:grid; place-items:center; border-radius:2px}
+.g-mini i{position:absolute; display:block}
+.g-mini b{position:relative; font-size:18px; font-weight:400; line-height:1}
+.g-punkte{position:absolute; right:3px; bottom:3px; display:flex; gap:1px}
+.g-punkte i{position:static; width:6px; height:6px}
+
+/* Arbeitsfläche */
+.pp-arbeit{flex:1; min-height:0; display:flex; position:relative; margin-top:6px}
+.pp-liste{flex:none; width:150px; overflow-y:auto; overflow-x:hidden; padding:6px 6px 10px 2px; box-sizing:border-box; scrollbar-width:thin}
+.pp-liste.ziel-ende .pp-mini-zeile:last-child{box-shadow:0 5px 0 -2px var(--rot)}
+.pp-mini-zeile{display:flex; gap:5px; align-items:flex-start; margin-bottom:9px; cursor:pointer; touch-action:none; border-radius:3px}
+.pp-mini-zeile .nr{width:24px; flex:none; text-align:right; font-size:12px; color:#3b3a39; display:flex; flex-direction:column; align-items:flex-end; gap:2px}
+.pp-mini-zeile .nr .stern svg{width:11px; height:11px; color:#8a8886}
+.pp-mini{position:relative; flex:none; overflow:hidden; background:#fff; border:1px solid #c8c6c4; border-radius:2px; box-sizing:content-box}
+.pp-mini-zeile:hover .pp-mini{border-color:#8a8886}
+.pp-mini-zeile.an .pp-mini{outline:2.5px solid var(--rot); outline-offset:1px; border-color:transparent}
+.pp-mini-zeile.an .nr{color:var(--rot); font-weight:700}
+.pp-mini-zeile.zieht{opacity:.45}
+.pp-mini-zeile.ziel-vor{box-shadow:0 -5px 0 -2px var(--rot)}
+
+.pp-buehne{flex:1; min-width:0; position:relative; overflow:hidden; background:#e6e6e6; border-radius:6px 6px 0 0; touch-action:none}
+.pp-rahmen{position:absolute; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.22), 0 6px 18px rgba(0,0,0,.08)}
+.pp-auswahl{position:absolute; inset:0; pointer-events:none; z-index:4}
+
+/* ---------- Folie (960 × 540 Punkte, wird verkleinert) ---------- */
+.pp-folie{position:absolute; left:0; top:0; width:960px; height:540px; transform-origin:0 0; overflow:hidden; line-height:1.1; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased}
+.pp-deko{position:absolute}
+.pp-el{position:absolute; box-sizing:border-box}
+.pp-el.text{display:flex; flex-direction:column; justify-content:flex-start; padding:3.6px 7.2px; overflow-wrap:break-word}
+.pp-el.text.v-m{justify-content:center}
+.pp-el.text.v-b{justify-content:flex-end}
+.pp-el .tx{outline:none; white-space:pre-wrap; min-height:1.1em}
+.pp-el.absatz .tx > div + div{margin-top:10px}
+.pp-el.aufz .tx > div, .pp-el.aufz .prompt{position:relative; padding-left:18px}
+.pp-el.aufz .tx > div::before, .pp-el.aufz .prompt::before{content:"•"; position:absolute; left:0; font-family:Arial, sans-serif}
+.pp-folie:not(.edit) .pp-el.aufz .tx > div:has(> br:only-child)::before{content:none}
+.pp-el.bild img{display:block; width:100%; height:100%; object-fit:fill; pointer-events:none; -webkit-user-drag:none}
+.pp-el.picto svg, .pp-el.form svg{display:block; width:100%; height:100%; overflow:visible}
+.pp-el.picto text{font-family:"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif}
+.pp-folie.edit .pp-el{cursor:move}
+.pp-folie.edit .pp-el:not(.bearbeiten){touch-action:none}
+.pp-folie.edit .pp-el.text .tx{cursor:text}
+.pp-folie.edit .pp-el .tx[contenteditable="true"]{user-select:text; -webkit-user-select:text; cursor:text; caret-color:auto}
+.pp-folie.edit .pp-el.ph.leer{outline:1.5px dashed rgba(100,100,100,.6); outline-offset:-1px}
+.pp-folie.edit .pp-el.ph.leer .prompt{opacity:.55}
+.ph-icons{position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); display:flex; gap:14px}
+.ph-icons button{width:66px; height:66px; border-radius:12px; border:1.5px solid #c8c6c4; background:rgba(255,255,255,.9); color:#6b6b6b; display:grid; place-items:center; cursor:pointer; padding:0}
+.ph-icons button:hover{border-color:var(--rot); color:var(--rot)}
+.ph-icons svg{width:38px; height:38px}
+
+/* Auswahl, Griffe, Führungslinien, Animationsnummern */
+.pp-sel{position:absolute; box-sizing:border-box; outline:1px solid #5f5f5f}
+.pp-sel.bearb{outline:1px dashed #5f5f5f}
+.pp-griff{position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; box-sizing:border-box; border-radius:50%; background:#fff; border:1.2px solid #5f5f5f; pointer-events:auto; touch-action:none}
+.pp-griff::after{content:""; position:absolute; inset:-10px}
+.g-nw{left:0; top:0; cursor:nwse-resize} .g-n{left:50%; top:0; cursor:ns-resize} .g-ne{left:100%; top:0; cursor:nesw-resize} .g-e{left:100%; top:50%; cursor:ew-resize}
+.g-se{left:100%; top:100%; cursor:nwse-resize} .g-s{left:50%; top:100%; cursor:ns-resize} .g-sw{left:0; top:100%; cursor:nesw-resize} .g-w{left:0; top:50%; cursor:ew-resize}
+.pp-kante{position:absolute; pointer-events:auto; cursor:move; touch-action:none}
+.pp-kante.ko{left:6px; right:6px; top:-7px; height:9px} .pp-kante.ku{left:6px; right:6px; bottom:-7px; height:9px}
+.pp-kante.kl{top:6px; bottom:6px; left:-7px; width:9px} .pp-kante.kr{top:6px; bottom:6px; right:-7px; width:9px}
+.pp-fuehrung{position:absolute; border:0 dashed #d83b01}
+.pp-fuehrung.v{width:0; border-left-width:1px} .pp-fuehrung.h{height:0; border-top-width:1px}
+.pp-animnr{position:absolute; min-width:17px; height:17px; padding:0 3px; box-sizing:border-box; background:#e8e8e8; border:1px solid #7a7a7a; font-size:11px; line-height:15px; text-align:center; color:#333}
+
+/* Hinweis oben auf der Folie */
+.pp-hinweis{position:absolute; left:50%; top:10px; z-index:20; transform:translate(-50%, -8px); max-width:80%; padding:8px 14px; border-radius:8px;
+  background:#323130; color:#fff; font:14px/1.35 "Atkinson Hyperlegible", system-ui, sans-serif; text-align:center; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s}
+.pp-hinweis.an{opacity:1; transform:translate(-50%, 0)}
+
+/* «Zeig mir wo» */
+.pp-zeig{animation:ppZeig 1s ease-in-out 4}
+@keyframes ppZeig{0%, 100%{box-shadow:0 0 0 0 rgba(216,59,1,0)} 50%{box-shadow:0 0 0 4px rgba(216,59,1,.85), 0 0 18px 6px rgba(216,59,1,.35)}}
+
+/* Statusleiste */
+.pp-status{flex:none; display:flex; align-items:center; gap:14px; padding:3px 12px 4px; font-size:12px; color:#3b3a39; border-top:1px solid var(--linie); background:var(--grau); white-space:nowrap; overflow:hidden}
+.pp-status-hilfe{color:var(--anl); font-weight:600}
+#status-gesp{color:#127a3c}
+#status-gesp.warn{color:#a4262c; font-weight:700}
+
+/* ---------- Anleitung (rechts) ---------- */
+.pp-anleitung{flex:none; width:290px; box-sizing:border-box; display:flex; flex-direction:column; min-height:0; position:relative;
+  background:#fff; border-left:1px solid var(--linie); font-family:"Atkinson Hyperlegible", system-ui, sans-serif; color:#1b2433; user-select:text; -webkit-user-select:text}
+.pp.anl-zu .pp-anleitung{display:none}
+.anl-kopf{flex:none; display:flex; align-items:center; gap:6px; padding:8px 8px 6px 10px}
+.anl-umschalt{flex:1; display:flex; background:#eef1f5; border-radius:999px; padding:2px}
+.anl-umschalt button{flex:1; border:0; background:transparent; border-radius:999px; padding:5px 6px; font:700 13px "Atkinson Hyperlegible", system-ui, sans-serif; color:#5f6b85; cursor:pointer}
+.anl-umschalt button.an{background:#fff; color:var(--anl); box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.anl-zu{flex:none; width:28px; height:28px; border:0; background:transparent; border-radius:6px; color:#5f6b85; display:grid; place-items:center; cursor:pointer}
+.anl-zu svg{width:16px; height:16px}
+.anl-zu:hover{background:#eef1f5}
+.anl-etappen{flex:none; display:flex; gap:3px; padding:0 10px 8px}
+.anl-pille{flex:1; min-width:0; height:24px; padding:0; border-radius:999px; border:1.5px solid #d0d5dd; background:#fff; font:700 12px "Atkinson Hyperlegible", system-ui, sans-serif; color:#5f6b85; cursor:pointer}
+.anl-pille.fertig{background:#dcf5e4; border-color:#9bd8b0; color:#127a3c}
+.anl-pille.check{color:#b7791f}
+.anl-pille.an{background:var(--anl); border-color:var(--anl); color:#fff}
+.anl-inhalt{flex:1; min-height:0; overflow-y:auto; padding:0 12px 10px; scrollbar-width:thin}
+.anl-inhalt h3{margin:0 0 8px; font:600 1.15rem/1.15 "Fredoka", "Trebuchet MS", system-ui, sans-serif}
+.anl-inhalt h3 small{display:block; margin-bottom:2px; font:700 .68rem/1.3 "Atkinson Hyperlegible", system-ui, sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#5f6b85}
+.anl-liste{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:3px}
+.anl-a{display:flex; gap:8px; align-items:flex-start; padding:6px 8px; border-radius:10px; border:1.5px solid transparent; cursor:pointer; font-size:14px; line-height:1.3}
+.anl-a:hover{background:#f6f8fa}
+.anl-a .anl-mark{flex:none; width:20px; height:20px; margin-top:0; box-sizing:border-box; border-radius:50%; border:2px solid #c8ced9; display:grid; place-items:center; font-size:12px; line-height:1}
+.anl-a.profi .anl-mark{border:0}
+.anl-a.ok .anl-mark{background:#127a3c; border-color:#127a3c; color:#fff}
+.anl-mark svg{width:13px; height:13px}
+.anl-a.ok b{font-weight:400; color:#5f6b85}
+.anl-a.fokus{background:var(--anl-hell); border-color:#a5dbe6}
+.anl-text{min-width:0}
+.anl-text p{margin:4px 0 7px; font-size:13.5px; color:#2f3a4f}
+.anl-knoepfe{display:flex; gap:6px; flex-wrap:wrap}
+.anl-knoepfe button{display:inline-flex; align-items:center; gap:5px; padding:5px 11px; border:1.5px solid var(--anl); background:#fff; color:var(--anl); border-radius:999px; font:700 12.5px "Atkinson Hyperlegible", system-ui, sans-serif; cursor:pointer}
+.anl-knoepfe button svg{width:14px; height:14px}
+.anl-knoepfe button.haupt{background:var(--anl); color:#fff}
+.anl-profi-titel{margin:10px 0 3px 8px; font:700 11.5px "Atkinson Hyperlegible", system-ui, sans-serif; color:#b7791f; text-transform:uppercase; letter-spacing:.05em}
+.anl-tipp{margin:10px 0 0; padding:8px 10px; background:#fff8e6; border-radius:10px; font-size:13px; line-height:1.35; color:#5b4a1a}
+.anl-link{border:0; background:transparent; padding:0; color:var(--anl); font:700 12.5px "Atkinson Hyperlegible", system-ui, sans-serif; text-decoration:underline; cursor:pointer}
+.anl-fuss{display:flex; justify-content:space-between; margin-top:10px}
+.anl-fuss button{border:1.5px solid #d0d5dd; background:#fff; border-radius:999px; padding:6px 12px; font:700 13px "Atkinson Hyperlegible", system-ui, sans-serif; color:#1b2433; cursor:pointer}
+.anl-fuss button:hover{border-color:var(--anl)}
+.anl-banner{display:none; position:absolute; left:8px; right:8px; bottom:8px; z-index:3; flex-direction:column; align-items:flex-start; gap:5px; padding:10px 12px;
+  background:#127a3c; color:#fff; border-radius:12px; font-size:14px; box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.anl-banner.an{display:flex}
+.anl-banner button{border:0; background:#fff; color:#127a3c; border-radius:999px; padding:6px 12px; font:700 13px "Atkinson Hyperlegible", system-ui, sans-serif; cursor:pointer}
+.anl-lob{position:absolute; left:50%; bottom:14px; z-index:4; transform:translateX(-50%); padding:5px 12px; border-radius:999px; background:#127a3c; color:#fff; font-weight:700; font-size:13px; white-space:nowrap; opacity:0; pointer-events:none}
+.anl-lob.an{animation:ppLob 2.4s ease both}
+@keyframes ppLob{0%{opacity:0; transform:translate(-50%, 6px)} 12%, 78%{opacity:1; transform:translate(-50%, 0)} 100%{opacity:0}}
+.anl-check-stand{margin:-4px 0 8px; font-size:13px; color:#5f6b85}
+.anl-check{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:5px}
+.anl-check li{display:flex; gap:8px; align-items:flex-start; font-size:13.5px; line-height:1.3}
+.anl-check .anl-mark{flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:13px; box-sizing:border-box}
+.anl-check li.ok .anl-mark{background:#127a3c; color:#fff}
+.anl-check li.nein .anl-mark{background:#fde7c8; color:#9a5b00; border:1.5px solid #f0b45a}
+.anl-check li.ok b{font-weight:400}
+.anl-check p{margin:2px 0 0; color:#9a3412; font-size:13px}
+.anl-ns{border-bottom:1px solid #eef1f5}
+.anl-ns summary{padding:8px 2px; font-weight:700; font-size:14px; cursor:pointer}
+.anl-ns ul{list-style:none; margin:0 0 8px; padding:0 0 0 4px; display:flex; flex-direction:column; gap:7px}
+.anl-ns li{font-size:13.5px; line-height:1.3}
+.anl-ns li p{margin:2px 0 2px; color:#2f3a4f}
+
+/* ---------- Menüs und Dialoge ---------- */
+.pp-menue{position:absolute; z-index:50; min-width:170px; padding:6px; background:#fff; border:1px solid #c8c6c4; border-radius:6px; box-shadow:0 8px 26px rgba(0,0,0,.18)}
+.pp-menue hr{border:0; border-top:1px solid var(--linie); margin:4px 2px}
+.m-titel{margin:2px 4px 6px; font-size:12px; font-weight:600; color:#3b3a39}
+.m-zeile{display:flex; align-items:center; gap:9px; width:100%; padding:7px 10px; border:0; background:transparent; border-radius:4px; font-size:13px; text-align:left; cursor:pointer; white-space:nowrap}
+.m-zeile svg{width:18px; height:18px; color:#3b3a39}
+.m-zeile:hover, .m-layouts button:hover, .m-formen button:hover{background:var(--grau)}
+.m-layouts{display:grid; grid-template-columns:repeat(3, 96px); gap:6px}
+.m-layouts button{display:flex; flex-direction:column; align-items:center; gap:3px; padding:5px 3px; border:1px solid transparent; background:transparent; border-radius:4px; font-size:11px; line-height:1.15; text-align:center; cursor:pointer}
+.m-layouts button.an{border-color:var(--rot); background:var(--rot-hell)}
+.lay-ico{width:72px; height:42px}
+.m-farben{display:grid; grid-template-columns:repeat(10, 21px); gap:3px; margin:0 4px 8px}
+.m-farbe{width:21px; height:21px; padding:0; border:1px solid rgba(0,0,0,.22); border-radius:2px; cursor:pointer}
+.m-farbe:hover{outline:2px solid var(--rot); outline-offset:1px}
+.m-farbe-mini{width:16px; height:16px; border:1px solid rgba(0,0,0,.25); display:inline-block}
+.m-formen{display:grid; grid-template-columns:repeat(4, 46px); gap:4px}
+.m-formen button{height:40px; border:1px solid transparent; background:transparent; border-radius:4px; display:grid; place-items:center; cursor:pointer; padding:4px}
+.m-formen svg{width:32px; height:28px}
+
+.pp-dialog-hg{position:absolute; inset:0; z-index:60; display:grid; place-items:center; background:rgba(0,0,0,.28)}
+.pp-dialog{width:min(660px, 94%); max-height:94%; display:flex; flex-direction:column; overflow:hidden; background:#fff; border-radius:10px; box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.d-kopf{display:flex; align-items:center; gap:8px; padding:12px 12px 8px 16px; font-size:15px}
+.d-kopf b{flex:1; font-weight:600}
+.d-zu{width:30px; height:30px; border:0; background:transparent; border-radius:6px; display:grid; place-items:center; cursor:pointer}
+.d-zu svg{width:16px; height:16px}
+.d-zu:hover{background:var(--grau)}
+.d-innen{padding:0 16px 14px; overflow:auto}
+.d-text{margin:0 0 10px; font-size:14px; line-height:1.4}
+.d-fuss{display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px}
+.d-leise{margin-right:auto; font-size:12px; color:var(--leise)}
+.d-knopf{padding:8px 16px; border:1px solid #8a8886; background:#fff; border-radius:4px; font-size:13px; cursor:pointer}
+.d-knopf.haupt{background:var(--rot); border-color:var(--rot); color:#fff}
+.d-knopf.warn{background:#a4262c; border-color:#a4262c; color:#fff}
+.d-knopf:disabled{opacity:.45; cursor:default}
+.pk-wrap{display:flex; gap:10px; height:min(270px, 48vh)}
+.pk-kat{flex:none; width:150px; display:flex; flex-direction:column; gap:2px; overflow:auto}
+.pk-kat button{border:0; background:transparent; text-align:left; padding:7px 10px; border-radius:6px; font-size:13px; cursor:pointer}
+.pk-kat button.an{background:var(--rot-hell); color:var(--rot); font-weight:600}
+.pk-raster{flex:1; display:grid; grid-template-columns:repeat(auto-fill, minmax(46px, 1fr)); gap:4px; align-content:start; overflow:auto}
+.pk-raster button{height:46px; border:2px solid transparent; background:#f6f6f6; border-radius:8px; font-size:28px; line-height:1; cursor:pointer; padding:0;
+  font-family:"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif}
+.pk-raster button.an{border-color:var(--rot); background:var(--rot-hell)}
+.pp-dialog.willk{width:min(560px, 94%)}
+.d-willk{font:15px/1.45 "Atkinson Hyperlegible", system-ui, sans-serif; color:#1b2433}
+.d-willk p{margin:0 0 9px}
+.pp-dialog.willk .d-kopf b{font:600 1.25rem/1.2 "Fredoka", "Trebuchet MS", system-ui, sans-serif; color:#1b2433}
+.pp-dialog.willk .d-knopf.haupt{font:700 15px "Atkinson Hyperlegible", system-ui, sans-serif; padding:9px 20px; border-radius:999px; background:var(--anl); border-color:var(--anl)}
+
+/* Datei (wie «Backstage» im echten PowerPoint) */
+.pp-datei{position:absolute; inset:0; z-index:40; display:flex; background:#fff}
+.dd-nav{flex:none; width:170px; display:flex; flex-direction:column; padding:10px 0; background:var(--rot); color:#fff}
+.dd-nav button{display:flex; align-items:center; gap:8px; padding:10px 18px; border:0; background:transparent; color:#fff !important; font-size:14px; text-align:left; cursor:pointer}
+.dd-nav button:hover{background:rgba(255,255,255,.12)}
+.dd-nav button.an{background:rgba(255,255,255,.22); font-weight:600}
+.dd-zurueck{margin-bottom:10px}
+.dd-zurueck svg{width:28px; height:28px}
+.dd-inhalt{flex:1; overflow:auto; padding:20px 30px; font-size:14px; line-height:1.45; user-select:text; -webkit-user-select:text}
+.dd-inhalt h2{margin:0 0 10px; font:300 30px/1.1 "Segoe UI", system-ui, sans-serif}
+.dd-inhalt p{margin:0 0 10px; max-width:560px}
+.dd-inhalt .leise{color:var(--leise); font-size:13px}
+.d-gross{display:inline-flex; align-items:center; gap:10px; margin:4px 0 14px; padding:12px 18px; border:1px solid #c8c6c4; background:#faf9f8; border-radius:6px; font-size:15px; cursor:pointer}
+.d-gross:hover{border-color:var(--rot); background:var(--rot-hell)}
+.d-gross svg{width:28px; height:28px; color:var(--rot)}
+.d-gross:disabled{opacity:.6}
+.d-schritte{margin:0 0 12px; padding-left:22px; max-width:560px}
+.d-schritte li{margin-bottom:5px}
+
+/* ---------- Bildschirmpräsentation und Vorschau ---------- */
+.pp-show{position:fixed; inset:0; z-index:1000; display:grid; place-items:center; background:#000; cursor:none; user-select:none; -webkit-user-select:none; touch-action:none}
+.pp-show.steuer-an{cursor:default}
+.pp-show-buehne{position:relative; overflow:hidden}
+.pp-ebene{position:absolute; left:0; top:0; overflow:hidden}
+.pp-show-steuer{position:absolute; left:16px; bottom:14px; display:flex; align-items:center; gap:6px; opacity:0; transition:opacity .3s}
+.pp-show.steuer-an .pp-show-steuer{opacity:1}
+.pp-show-steuer button{width:42px; height:42px; border:0; border-radius:50%; background:rgba(60,60,60,.8); color:#fff; display:grid; place-items:center; cursor:pointer}
+.pp-show-steuer svg{width:20px; height:20px}
+.pp-show-nr{margin-left:8px; color:#bbb; font:13px "Segoe UI", system-ui, sans-serif}
+.pp-show-ende{position:absolute; left:0; right:0; top:16px; text-align:center; color:#ddd; font:15px "Segoe UI", system-ui, sans-serif}
+.pp-vorschau{position:absolute; z-index:8; overflow:hidden; background:#000}
+.pp-el.wartet{visibility:hidden}
+
+/* Animationen (Eingang) */
+.ani-verblassen{animation:ppEin .5s ease both}
+.ani-einfliegen{animation:ppFlieg .5s cubic-bezier(.2, .75, .3, 1) both}
+.ani-schweben{animation:ppSchweb 1s ease-out both}
+.ani-wischen{animation:ppWisch .5s linear both}
+.ani-zoom{animation:ppZoom .5s ease-out both}
+@keyframes ppEin{from{opacity:0} to{opacity:1}}
+@keyframes ppFlieg{from{transform:translateY(var(--dy, 540px))} to{transform:none}}
+@keyframes ppSchweb{from{opacity:0; transform:translateY(54px)} to{opacity:1; transform:none}}
+@keyframes ppWisch{from{clip-path:inset(100% 0 0 0)} to{clip-path:inset(0 0 0 0)}}
+@keyframes ppZoom{from{opacity:0; transform:scale(0)} to{opacity:1; transform:scale(1)}}
+
+/* Übergänge */
+.ue-verblassen-neu{animation:ppEin .75s ease both}
+.ue-schieben-neu{animation:ppVonUnten .75s ease both} .ue-schieben-alt{animation:ppNachOben .75s ease both}
+.ue-wischen-neu{animation:ppWischLinks .75s ease both}
+.ue-teilen-neu{animation:ppTeilen .75s ease both}
+.ue-aufdecken-alt{animation:ppNachLinks .75s ease both}
+.ue-bedecken-neu{animation:ppVonRechts .75s ease both}
+.ue-form-neu{animation:ppKreis .75s ease both}
+@keyframes ppVonUnten{from{transform:translateY(100%)} to{transform:none}}
+@keyframes ppNachOben{from{transform:none} to{transform:translateY(-100%)}}
+@keyframes ppWischLinks{from{clip-path:inset(0 0 0 100%)} to{clip-path:inset(0 0 0 0)}}
+@keyframes ppTeilen{from{clip-path:inset(0 50% 0 50%)} to{clip-path:inset(0 0 0 0)}}
+@keyframes ppNachLinks{from{transform:none} to{transform:translateX(-100%)}}
+@keyframes ppVonRechts{from{transform:translateX(100%)} to{transform:none}}
+@keyframes ppKreis{from{clip-path:circle(0% at 50% 50%)} to{clip-path:circle(75% at 50% 50%)}}
+@media (prefers-reduced-motion: reduce){ .pp-zeig{animation-iteration-count:1} }
+
+/* ---------- Kleinere Bildschirme ---------- */
+@media (max-width:1180px){ .pp-anleitung{width:262px} .pp-liste{width:124px} }
+@media (max-width:980px){
+  .pp-liste{width:98px}
+  .pp-anleitung{position:absolute; right:0; top:0; bottom:0; z-index:30; width:min(290px, 80%); box-shadow:-8px 0 24px rgba(0,0,0,.16)}
+  .pp-reiter{padding-left:7px; padding-right:7px}
+}
+@media (max-height:700px){
+  .pp-band{min-height:80px}
+  .b-gross svg{width:24px; height:24px}
+  .g-kachel svg{width:24px; height:24px}
+  .g-mini{height:38px; width:68px}
+}
+@media (max-height:580px){
+  .b-name{display:none}
+  .pp-band{min-height:66px}
+  .pp-status{display:none}
+}

@@ -19,6 +19,7 @@ html[data-fach="mathe"]       {--lp-akzent:#2f5bea; --lp-akzent-soft:#e8eeff}
 html[data-fach="deutsch"]     {--lp-akzent:#c2255c; --lp-akzent-soft:#fbe6ee}
 html[data-fach="englisch"]    {--lp-akzent:#0b8a78; --lp-akzent-soft:#dcf4ef}
 html[data-fach="franzoesisch"]{--lp-akzent:#5b46c9; --lp-akzent-soft:#ecebfa}
+html[data-fach="mi"]          {--lp-akzent:#0e7490; --lp-akzent-soft:#dff3f8}   /* Medien und Informatik (PowerPoint-Übungsraum) */
 
 @media (prefers-color-scheme: dark){
   html[data-fach]:not([data-theme="light"]){
@@ -31,6 +32,7 @@ html[data-fach="franzoesisch"]{--lp-akzent:#5b46c9; --lp-akzent-soft:#ecebfa}
   html[data-fach="deutsch"]:not([data-theme="light"])     {--lp-akzent:#d9467d; --lp-akzent-soft:#3e1d2b}
   html[data-fach="englisch"]:not([data-theme="light"])    {--lp-akzent:#11a08b; --lp-akzent-soft:#13372f}
   html[data-fach="franzoesisch"]:not([data-theme="light"]){--lp-akzent:#7a66e6; --lp-akzent-soft:#262343}
+  html[data-fach="mi"]:not([data-theme="light"])          {--lp-akzent:#1593b3; --lp-akzent-soft:#12333d}
 }
 
 /* ---------- Die Farbnamen der einzelnen Trainer auf die gemeinsamen Farben umlenken ---------- */
