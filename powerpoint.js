@@ -46,14 +46,41 @@
     try {
       const d = JSON.parse(localStorage.getItem(SPEICHER) || 'null');
       if (d && d.pres && Array.isArray(d.pres.folien) && d.pres.folien.length){
-        pres = d.pres; flags = d.flags || {};
-        Object.assign(ui, d.ui || {});
+        pres = repariere(d.pres); flags = (d.flags && typeof d.flags === 'object') ? d.flags : {};
+        const u = d.ui || {};
+        ['folie', 'etappe'].forEach(k => { if (Number.isFinite(u[k])) ui[k] = u[k]; });
+        if (REITER.some(r => r[0] === u.reiter && r[0] !== 'datei')) ui.reiter = u.reiter;
+        ['anleitung', 'willkommen'].forEach(k => { if (typeof u[k] === 'boolean') ui[k] = u[k]; });
+        if (u.ansicht === 'nachschlagen' || u.ansicht === 'auftraege') ui.ansicht = u.ansicht;
       }
-    } catch (e) {}
+    } catch (e) { pres = null; }
+    if (!Array.isArray(flags.erledigt)) flags.erledigt = [];
+    ui.etappe = Math.max(0, Math.min(ui.etappe || 0, P.ETAPPEN.length));
     if (!pres) pres = leerePraesentation();
     erledigt = new Set(flags.erledigt || []);
     ui.folie = Math.max(0, Math.min(ui.folie || 0, pres.folien.length - 1));
     ui.auswahl = null; ui.bearbeiten = null;
+  }
+  /* Gespeicherten Stand prüfen: Kaputtes weglassen, damit der Übungsraum sicher startet */
+  function repariere(p){
+    const zahl = (v, d, min, max) => Number.isFinite(+v) ? Math.max(min, Math.min(max, +v)) : d;
+    const folien = (Array.isArray(p.folien) ? p.folien : []).filter(f => f && typeof f === 'object').slice(0, 200).map(f => {
+      const layout = P.LAYOUTS[f.layout] ? f.layout : 'leer';
+      const els = (Array.isArray(f.els) ? f.els : []).filter(e => e && typeof e === 'object' && ['text', 'bild', 'picto', 'form'].includes(e.typ)).slice(0, 300).map(e => {
+        const n = Object.assign({}, e);
+        n.id = typeof e.id === 'string' && e.id ? e.id : neueId();
+        n.w = zahl(e.w, 200, 4, 4000); n.h = zahl(e.h, 60, 4, 4000);
+        n.x = zahl(e.x, 100, 20 - n.w, FW - 20); n.y = zahl(e.y, 100, 20 - n.h, FH - 20);    // immer noch ein Stück sichtbar
+        if (n.typ === 'text'){ n.html = typeof e.html === 'string' ? saeubern(e.html.slice(0, 200000)) : ''; n.gr = zahl(e.gr, 18, 1, 400); }
+        if (n.typ === 'bild' && !(typeof e.src === 'string' && /^data:image\//.test(e.src))) return null;
+        if (n.typ === 'picto' && typeof e.zeichen !== 'string') return null;
+        if (n.anim && !(typeof n.anim === 'object' && n.anim.art)) delete n.anim;
+        return n;
+      }).filter(Boolean);
+      return { id:typeof f.id === 'string' ? f.id : neueId(), layout, uebergang:typeof f.uebergang === 'string' ? f.uebergang : 'ohne', els };
+    });
+    if (!folien.length) return null;
+    return { v:1, design:P.DESIGNS.some(d => d.id === p.design) ? p.design : 'schlicht', folien };
   }
   let speicherUhr = null;
   function speichern(){ clearTimeout(speicherUhr); speicherUhr = setTimeout(schreiben, 350); }
@@ -666,33 +693,118 @@
     inp.onchange = () => {
       const datei = inp.files && inp.files[0];
       if (!datei) return;
-      if (!/^image\//.test(datei.type)){ hinweis('Das ist kein Bild.'); return; }
-      const url = URL.createObjectURL(datei);
-      const img = new Image();
-      img.onload = () => {
-        const max = 1000, v = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.naturalWidth * v)); c.height = Math.max(1, Math.round(img.naturalHeight * v));
-        const g = c.getContext('2d');
-        const png = datei.type === 'image/png' && c.width * c.height < 600 * 600;
-        if (!png){ g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
-        g.drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        const src = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8);
-        if (JSON.stringify(pres).length + src.length > SPEICHER_MAX - 50000){
-          hinweis('Im Übungsraum hat es keinen Platz mehr für noch ein Foto. Lösche ein Foto oder nimm ein Piktogramm.', 6000);
-          platzZiel = null; return;
-        }
-        const ziel = platzZiel && elVon(platzZiel);
-        const pos = platzFuer(c.width, c.height, ziel ? ziel : null);
-        const el = Object.assign({ id:neueId(), typ:'bild', src }, pos);
-        if (ziel) ersetzePlatz(ziel.id, el); else fuegeEin(el);
-        platzZiel = null;
-      };
-      img.onerror = () => { hinweis('Dieses Bild kann nicht geöffnet werden.'); URL.revokeObjectURL(url); };
-      img.src = url;
+      const ziel = platzZiel && elVon(platzZiel);
+      platzZiel = null;
+      bildAusBlob(datei, ziel);
     };
     inp.click();
+  }
+  /* Bild (Datei, Zwischenablage, hineingezogen) verkleinern und auf die Folie setzen */
+  function bildAusBlob(blob, ziel){
+    return new Promise(fertig => {
+      if (!blob || !/^image\//.test(blob.type || '')){ hinweis('Das ist kein Bild.'); fertig(false); return; }
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); fertig(bildAusImg(img, blob.type === 'image/png', ziel)); };
+      img.onerror = () => { URL.revokeObjectURL(url); hinweis('Dieses Bild kann nicht geöffnet werden.'); fertig(false); };
+      img.src = url;
+    });
+  }
+  function bildAusImg(img, png0, ziel){
+    if (!img.naturalWidth || !img.naturalHeight){ hinweis('Dieses Bild kann nicht geöffnet werden.'); return false; }
+    const max = 1000, v = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * v)); c.height = Math.max(1, Math.round(img.naturalHeight * v));
+    const g = c.getContext('2d');
+    const png = png0 && c.width * c.height < 600 * 600;
+    if (!png){ g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(img, 0, 0, c.width, c.height);
+    let src;
+    try { src = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8); } catch (e) { return false; }   // fremdes Bild ohne Erlaubnis
+    if (JSON.stringify(pres).length + src.length > SPEICHER_MAX - 50000){
+      hinweis('Im Übungsraum hat es keinen Platz mehr für noch ein Foto. Lösche ein Foto oder nimm ein Piktogramm.', 6000);
+      return false;
+    }
+    if (ziel && !elVon(ziel.id)) ziel = null;
+    const pos = platzFuer(c.width, c.height, ziel || null);
+    const el = Object.assign({ id:neueId(), typ:'bild', src }, pos);
+    if (ziel) ersetzePlatz(ziel.id, el); else fuegeEin(el);
+    return true;
+  }
+  /* Bild von einer Internetadresse – geht nur, wenn die Seite es erlaubt */
+  function bildAusUrl(src){
+    if (/^data:image\//i.test(src)) return fetch(src).then(r => r.blob()).then(b => bildAusBlob(b)).catch(() => false);
+    if (!/^https?:/i.test(src)) return Promise.resolve(false);
+    return new Promise(fertig => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => fertig(bildAusImg(img, false, null));
+      img.onerror = () => fertig(false);
+      img.src = src;
+      setTimeout(() => fertig(false), 8000);
+    });
+  }
+  const NICHT_EINFUEGBAR = 'Dieses Bild lässt sich so nicht einfügen. Mache auf dem Bild einen Rechtsklick (oder halte den Finger darauf) → «Bild kopieren». Dann hier Strg + V.';
+
+  /* ---------- Zwischenablage: Strg + C / Strg + X / Strg + V (auch Bilder aus dem Internet) ---------- */
+  const KOPIE_MARKE = 'data-pp-kopie';
+  function kopierEreignis(e, ausschneiden){
+    if (ui.bearbeiten || show.an || $('.pp-dialog-hg') || $('.pp-datei')) return;     // Text kopiert der Browser selbst
+    if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
+    const el = aktEl(); if (!el) return;
+    e.preventDefault();
+    try {
+      let html = `<span ${KOPIE_MARKE}="1"></span>`;
+      if (el.typ === 'bild') html += `<img src="${el.src}">`;
+      else if (el.typ === 'text') html += el.html;
+      e.clipboardData.setData('text/html', html);
+      e.clipboardData.setData('text/plain', el.typ === 'text' ? P.klartext(el.html) : ' ');
+    } catch (x) {}
+    kopiere(ausschneiden);
+  }
+  /* Inhalt der Zwischenablage einfügen: { bild:Blob|null, html, text } */
+  function einfuegenAus(z){
+    const text = z.text || '', html = z.html || '';
+    if (z.bild){ beendeBearbeiten(); bildAusBlob(z.bild); return true; }
+    if (html.includes(KOPIE_MARKE) && ablage){ beendeBearbeiten(); fuegeAblageEin(); return true; }
+    const m = html.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i) || (z.url ? [0, z.url] : null);
+    if (m && (!ui.bearbeiten || !text.trim()) && text.trim().length < 4){
+      beendeBearbeiten();
+      bildAusUrl(m[1].replace(/&amp;/g, '&')).then(ok => { if (!ok) hinweis(NICHT_EINFUEGBAR, 8000); });
+      return true;
+    }
+    if (ui.bearbeiten){ if (text) document.execCommand('insertText', false, text.slice(0, 5000)); return true; }
+    if (text.trim()){
+      const t = text.trim().slice(0, 2000);
+      const el = { id:neueId(), typ:'text', rolle:null, x:180, y:200, w:600, h:40, html:t.split(/\r?\n/).map(z => `<div>${esc(z) || '<br>'}</div>`).join(''), gr:18, std:18, ausr:'l', vert:'t', vert0:'t', aufz:false };
+      fuegeEin(el); setTimeout(() => passeHoeheFrei(el), 0);
+      return true;
+    }
+    if (ablage){ fuegeAblageEin(); return true; }
+    return false;
+  }
+  function ausZwischenablage(cd){
+    let bild = null;
+    for (const it of Array.from(cd.items || [])) if (it.kind === 'file' && /^image\//.test(it.type)){ bild = it.getAsFile(); if (bild) break; }
+    if (!bild) bild = Array.from(cd.files || []).find(f => /^image\//.test(f.type)) || null;
+    return { bild, html:cd.getData('text/html'), text:cd.getData('text/plain'), url:(cd.getData('text/uri-list') || '').split(/\r?\n/).find(z => z && !z.startsWith('#')) || '' };
+  }
+  /* Knopf «Einfügen» im Menüband: der Browser fragt evtl. einmal, ob er die Zwischenablage lesen darf */
+  async function einfuegenKnopf(){
+    if (navigator.clipboard && navigator.clipboard.read){
+      try {
+        const z = { bild:null, html:'', text:'' };
+        for (const it of await navigator.clipboard.read()){
+          const t = it.types.find(t => /^image\//.test(t));
+          if (t && !z.bild) z.bild = await it.getType(t);
+          if (it.types.includes('text/html') && !z.html) z.html = await (await it.getType('text/html')).text();
+          if (it.types.includes('text/plain') && !z.text) z.text = await (await it.getType('text/plain')).text();
+        }
+        if (einfuegenAus(z)) return;
+      } catch (e) {}
+    }
+    if (ablage && !ui.bearbeiten){ fuegeAblageEin(); return; }
+    hinweis('Drücke Strg + V auf der Tastatur, um einzufügen.', 5000);
   }
   function formEinfuegen(id){
     const quadrat = ['stern', 'herz', 'ellipse'].includes(id);
@@ -1327,9 +1439,9 @@
     switch (cmd){
       case 'rueckgaengig': rueckgaengig(); break;
       case 'wiederholen': wiederholen(); break;
-      case 'einfuegenAblage': fuegeAblageEin(); break;
-      case 'ausschneiden': if (ui.bearbeiten){ document.execCommand('cut'); } else kopiere(true); break;
-      case 'kopieren': if (ui.bearbeiten){ document.execCommand('copy'); hinweis('Kopiert.'); } else kopiere(false); break;
+      case 'einfuegenAblage': einfuegenKnopf(); break;
+      case 'ausschneiden': if (ui.bearbeiten){ document.execCommand('cut'); } else { ablage = null; let ok = false; try { ok = document.execCommand('cut'); } catch (e) {} if (!ok || !ablage) kopiere(true); } break;
+      case 'kopieren': if (ui.bearbeiten){ document.execCommand('copy'); hinweis('Kopiert.'); } else { ablage = null; let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (!ok || !ablage) kopiere(false); } break;
       case 'neueFolie': neueFolie(); break;
       case 'neueFolieMenu': layoutMenue(knopf.closest('.b-geteilt') || knopf, id => neueFolie(id), 'Neue Folie'); break;
       case 'layout': layoutMenue(knopf, id => layoutAendern(id), 'Layout'); break;
@@ -1589,9 +1701,6 @@
     if (strg && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); if (e.shiftKey) wiederholen(); else rueckgaengig(); return; }
     if (strg && (e.key === 'y' || e.key === 'Y')){ e.preventDefault(); wiederholen(); return; }
     const el = aktEl();
-    if (strg && el && (e.key === 'c' || e.key === 'C')){ e.preventDefault(); kopiere(false); return; }
-    if (strg && el && (e.key === 'x' || e.key === 'X')){ e.preventDefault(); kopiere(true); return; }
-    if (strg && (e.key === 'v' || e.key === 'V') && ablage){ e.preventDefault(); fuegeAblageEin(); return; }
     if ((e.key === 'Delete' || e.key === 'Backspace')){
       if (el){ e.preventDefault(); loescheEl(); }
       else if (ui.fokus === 'liste'){ e.preventDefault(); folieLoeschen(ui.folie); }
@@ -1673,8 +1782,22 @@
       el.html = tx.innerHTML;
       passeHoeheAn(el); miniSpaeter(); speichern(); spaeterPruefen();
     });
-    b.addEventListener('paste', e => { if (!ui.bearbeiten) return; e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); });
-    b.addEventListener('drop', e => { if (e.target.closest('.tx')) e.preventDefault(); });
+    document.addEventListener('copy', e => kopierEreignis(e, false));
+    document.addEventListener('cut', e => kopierEreignis(e, true));
+    document.addEventListener('paste', e => {
+      if (show.an || $('.pp-dialog-hg') || !e.clipboardData) return;
+      if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
+      e.preventDefault();
+      if (!einfuegenAus(ausZwischenablage(e.clipboardData))) hinweis('In der Zwischenablage ist nichts zum Einfügen.');
+    });
+    /* Bild hineinziehen (aus dem Explorer oder einem anderen Fenster) – sonst würde der Browser das Bild öffnen und den Übungsraum verlassen */
+    document.addEventListener('dragover', e => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'; });
+    document.addEventListener('drop', e => {
+      e.preventDefault();
+      if (show.an || $('.pp-dialog-hg') || !e.dataTransfer) return;
+      const z = ausZwischenablage(e.dataTransfer);
+      if (z.bild || /<img/i.test(z.html || '') || z.url) einfuegenAus(Object.assign(z, { text:'' }));
+    });
     const L = $('#liste');
     L.addEventListener('pointerdown', listeDown);
     L.addEventListener('pointermove', listeMove);
@@ -1692,11 +1815,39 @@
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && show.an) setTimeout(showMasse, 50); });
   }
 
-  laden();
-  aufbau();
-  alles();
-  if (ui.willkommen) willkommen();
-  pruefe();
+  const START_MARKE = SPEICHER + '.start';
+  function rettung(text, erklaerung){
+    const pp = $('#pp');
+    pp.innerHTML = `<div class="pp-rettung"><h2>${esc(text)}</h2>
+      <p>${esc(erklaerung || 'Versuche es nochmals. Wenn es nicht klappt, fängst du neu an – deine alten Folien sind dann weg.')}</p>
+      <div><button type="button" data-r="normal" class="haupt">Nochmals öffnen</button><button type="button" data-r="neu">Neu anfangen</button></div></div>`;
+    pp.onclick = e => {
+      const b = e.target.closest('[data-r]'); if (!b) return;
+      try {
+        localStorage.removeItem(START_MARKE);
+        if (b.dataset.r === 'neu') localStorage.removeItem(SPEICHER);
+      } catch (x) {}
+      location.replace(location.pathname);
+    };
+  }
+  let startHing = false;
+  try { startHing = !!localStorage.getItem(START_MARKE); localStorage.setItem(START_MARKE, String(Date.now())); } catch (e) {}
+  if (/[?&]neu\b/.test(location.search)) rettung('Möchtest du im Übungsraum neu anfangen?', 'Mit «Neu anfangen» werden deine jetzigen Folien gelöscht.');
+  else if (startHing) rettung('Der Übungsraum ist beim letzten Öffnen hängen geblieben.');
+  else {
+    try {
+      laden();
+      aufbau();
+      alles();
+      if (ui.willkommen) willkommen();
+      pruefe();
+    } catch (e) {
+      console.error(e);
+      rettung('Der Übungsraum konnte deine Folien nicht öffnen.');
+    }
+  }
+  /* Ging der Start gut, Marke wieder weg (bleibt sie stehen, hat der Start gehangen) */
+  setTimeout(() => { try { localStorage.removeItem(START_MARKE); } catch (e) {} }, 400);
 
   /* Für Tests (z. B. automatisches Prüfen der Seite) */
   window.__pp = { get pres(){ return pres; }, set pres(p){ pres = p; ui.folie = 0; ui.auswahl = null; alles(); }, ui, flags:() => flags, erledigt:() => [...erledigt], befehl, alles, waehle, starteBearbeiten, beendeBearbeiten, zeigeFolie, herunterladen, pruefungen, exportiere:() => P.exportiere(pres), starteShow, showWeiter, beendeShow, layoutAendern, neueFolie };
