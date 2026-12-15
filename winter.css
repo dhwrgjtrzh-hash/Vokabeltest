@@ -57,6 +57,8 @@ html.winter body{background:transparent}
 .winter-kappen path{fill:var(--w-kappe); stroke:var(--w-kappe-rand); stroke-width:.6}
 html.winter header h1::after{content:""; display:inline-block; width:.6em; height:.6em; margin-left:.28em; vertical-align:.06em;
   background:var(--w-flocke) center/contain no-repeat}
+/* sehr schmale Handys: keine Flocke, sonst rutscht sie unter «Lernportal» (die Schneehauben auf dem Logo bleiben) */
+@media (max-width:380px){ html.winter header h1::after{display:none} }
 
 /* ---------- Etwas Schnee auf den Fächer-Kacheln der Startseite ---------- */
 html.winter .fach{position:relative}
