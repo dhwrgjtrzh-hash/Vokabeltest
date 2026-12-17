@@ -134,8 +134,11 @@
       { haut:'#f1c7a1', haar:'#8a5a2b', jacke:'#d9503b', hose:'#2d3b5e', stiefel:'#4a3328', muetze:'#f2bd3a', schal:'#2f6fd6', hand:'#2f6fd6' },
       { haut:'#8d5a3b', haar:'#1f1816', jacke:'#2f6bd0', hose:'#3d4652', stiefel:'#2a2f3a', muetze:'#e0588a', schal:'#f2bd3a', hand:'#f2bd3a' }
     ];
-    var paar = null, boden = null, ks = 1, RUNDE = 4.4, LAUF = 1.2, PI = Math.PI, spuren = [], letzteSpur = [0, 0];
+    var paar = null, boden = null, ks = 1, ksB = 1, RUNDE = 4.4, LAUF = 1.2, PI = Math.PI, spuren = [], letzteSpur = [0, 0];
     var modus = null, ziel = null, kAlpha = 0, letztT = 0, letztePruefung = -9;
+    /* tief: Kinder spielen weiter vorne im Schnee, ganz unten im Fenster (unter dem Inhalt) · SPR: wie hoch sie springen (0 … 1)
+       decke: Unterkante des Inhalts über den Kindern – höher fliegt der Schneeball nicht */
+    var tief = false, SPR = 1, decke = -1e9, FUSS = 5;                       // FUSS: Abstand der Füsse vom unteren Rand
     function glatt(u){ u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
     function zufall(n, k){                                                // gleichmässige «Zufallszahl» 0 … 1 für Runde n
       var h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35);
@@ -158,18 +161,21 @@
         var xv = (xs - r.left) / r.width * 1200;
         for (var j = 1; j < pts.length; j++) if (pts[j].x >= xv){
           var a = pts[j - 1], b = pts[j], k = (xv - a.x) / ((b.x - a.x) || 1);
-          return r.top + (a.y + (b.y - a.y) * k) / 150 * r.height + 3 * ks;
+          return r.top + (a.y + (b.y - a.y) * k) / 150 * r.height + 3 * ksB;
         }
-        return r.top + pts[pts.length - 1].y / 150 * r.height + 3 * ks;
+        return r.top + pts[pts.length - 1].y / 150 * r.height + 3 * ksB;
       };
-      ks = Math.max(1, Math.min(1.5, r.height / 88));
+      ks = ksB = Math.max(1, Math.min(1.5, r.height / 88));
       modus = null; letztePruefung = -9;                                   // Platz neu prüfen (z. B. nach Drehen des Geräts)
     }
     /* Wo haben die Kinder Platz? (Wunsch René 17.12.2026: Kinder sollen nie vom Inhalt verdeckt werden)
-       Gesucht wird auf der Höhe der Kinder (Schneehügel bis Kopf, inkl. Sprung): Alles, was dort vom Inhalt sichtbar ist
+       Gesucht wird auf der Höhe der Kinder (Boden bis Kopf, inkl. Sprung): Alles, was dort vom Inhalt sichtbar ist
        (Text, Kacheln, Knöpfe, Rahmen), wird ausgespart. Jedes Kind bekommt in seiner Bildschirmhälfte den freien Bereich,
-       der am nächsten bei der Mitte liegt (wenn möglich wie bisher in der Mitte). Ist auf einer Seite kein Platz,
-       erscheinen keine Kinder – der Schnee fällt trotzdem. */
+       der am nächsten bei der Mitte liegt.
+       1. wie bisher auf dem Schneehügel (Kamm des vorderen Hügels)
+       2. ist dort die Mitte besetzt (z. B. Mathe mit «Das solltest du noch üben»): weiter vorne im Schnee, ganz unten
+          im Fenster, unter dem Inhalt (Wunsch René 17.12.2026) – wenn nötig mit kleineren Sprüngen oder etwas kleiner.
+       Gewählt wird, was näher bei der Mitte liegt. Ist nirgends Platz, erscheinen keine Kinder – der Schnee fällt trotzdem. */
     function sichtbar(el, cs){
       if (el.tagName === 'svg' || el.tagName === 'IMG') return true;
       if (cs.backgroundColor && cs.backgroundColor !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(cs.backgroundColor)) return true;
@@ -180,46 +186,70 @@
     }
     function platzSuchen(){
       var mitte = w / 2, spiel = Math.min(w * .44, 380), rand = Math.max(50, spiel * .28);
-      var oben = 1e9, unten = -1e9, x, i;
-      for (x = 16; x <= w - 16; x += 20){ oben = Math.min(oben, boden(x) - 66 * ks); unten = Math.max(unten, boden(x)); }
-      /* belegte Stücke auf dieser Höhe */
-      var belegt = [], wrap = document.querySelector('.wrap'), alle = wrap ? wrap.getElementsByTagName('*') : [];
+      var kamm = 1e9, kammUnten = -1e9, x, i;
+      for (x = 16; x <= w - 16; x += 20){ kamm = Math.min(kamm, boden(x)); kammUnten = Math.max(kammUnten, boden(x)); }
+      /* sichtbarer Inhalt im unteren Teil des Fensters */
+      var teile = [], wrap = document.querySelector('.wrap'), alle = wrap ? wrap.getElementsByTagName('*') : [];
+      var abY = Math.min(kamm - 66 * ksB, h - 80 * ksB);
       for (i = 0; i < alle.length; i++){
         var r = alle[i].getBoundingClientRect();
-        if (r.width < 1 || r.height < 1 || r.bottom < oben || r.top > unten) continue;
+        if (r.width < 1 || r.height < 1 || r.bottom < abY || r.top > h) continue;
         var cs = getComputedStyle(alle[i]);
         if (cs.visibility === 'hidden' || cs.opacity === '0' || !sichtbar(alle[i], cs)) continue;
-        belegt.push([r.left - 12 * ks, r.right + 12 * ks]);
+        teile.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
       }
-      function frei(von, bis){                                             // freie Stücke zwischen von und bis
-        var stuecke = [[von, bis]];
-        belegt.forEach(function(bl){
-          var neu = [];
-          stuecke.forEach(function(st){
-            if (bl[1] <= st[0] || bl[0] >= st[1]){ neu.push(st); return; }
-            if (bl[0] > st[0]) neu.push([st[0], bl[0]]);
-            if (bl[1] < st[1]) neu.push([bl[1], st[1]]);
+      function zonen(oben, unten, k){
+        var belegt = [];
+        teile.forEach(function(e){ if (e.b >= oben - 2 && e.t <= unten) belegt.push([e.l - 12 * k, e.r + 12 * k]); });
+        function frei(von, bis){                                           // freie Stücke zwischen von und bis
+          var stuecke = [[von, bis]];
+          belegt.forEach(function(bl){
+            var neu = [];
+            stuecke.forEach(function(st){
+              if (bl[1] <= st[0] || bl[0] >= st[1]){ neu.push(st); return; }
+              if (bl[0] > st[0]) neu.push([st[0], bl[0]]);
+              if (bl[1] < st[1]) neu.push([bl[1], st[1]]);
+            });
+            stuecke = neu;
           });
-          stuecke = neu;
-        });
-        return stuecke;
+          return stuecke;
+        }
+        function wahl(von, bis, wunschVon, wunschBis, links){
+          var f = frei(wunschVon, wunschBis);
+          if (f.length === 1 && f[0][0] === wunschVon && f[0][1] === wunschBis) return { von: wunschVon, bis: wunschBis };   // Mitte frei
+          var best = null;
+          frei(von, bis).forEach(function(st){
+            if (st[1] - st[0] < 70) return;
+            var d = links ? mitte - st[1] : st[0] - mitte;                 // Abstand zur Mitte
+            if (!best || d < best.d) best = { d: d, von: st[0], bis: st[1] };
+          });
+          if (!best) return null;
+          if (best.bis - best.von > 300){ if (links) best.von = best.bis - 300; else best.bis = best.von + 300; }
+          return { von: best.von, bis: best.bis };
+        }
+        var z0 = wahl(16, mitte - rand, mitte - spiel, mitte - rand, true), z1 = wahl(mitte + rand, w - 16, mitte + rand, mitte + spiel, false);
+        if (!z0 || !z1) return null;
+        return { z: [z0, z1], d: (mitte - rand - z0.bis) + (z1.von - mitte - rand) };
       }
-      function wahl(von, bis, wunschVon, wunschBis, links){
-        var f = frei(wunschVon, wunschBis);
-        if (f.length === 1 && f[0][0] === wunschVon && f[0][1] === wunschBis) return { von: wunschVon, bis: wunschBis };   // wie bisher
-        var best = null;
-        frei(von, bis).forEach(function(st){
-          if (st[1] - st[0] < 70) return;
-          var d = links ? mitte - st[1] : st[0] - mitte;                   // Abstand zur Mitte
-          if (!best || d < best.d) best = { d: d, von: st[0], bis: st[1] };
-        });
-        if (!best) return null;
-        if (best.bis - best.von > 300){ if (links) best.von = best.bis - 300; else best.bis = best.von + 300; }
-        return { von: best.von, bis: best.bis };
-      }
-      var z0 = wahl(16, mitte - rand, mitte - spiel, mitte - rand, true), z1 = wahl(mitte + rand, w - 16, mitte + rand, mitte + spiel, false);
-      if (!z0 || !z1) return { modus: 'aus', z: null };
-      return { modus: [z0.von, z0.bis, z1.von, z1.bis].map(function(v){ return Math.round(v / 24); }).join(','), z: [z0, z1] };
+      /* Möglichkeiten: auf dem Hügel – oder unten im Schnee (grosse, mittlere, kleine Sprünge; zuletzt etwas kleiner) */
+      var best = null, kand = [{ tief: false, k: ksB, hf: 1, extra: 0 }], kk;
+      [[1, 15], [.6, 25], [.35, 35]].forEach(function(c){ kand.push({ tief: true, k: ksB, hf: c[0], extra: c[1] }); });
+      for (kk = ksB * .92, i = 0; kk >= .78; kk -= .06, i++) kand.push({ tief: true, k: kk, hf: .25, extra: 45 + 5 * i });
+      kand.forEach(function(c){
+        if (best && best.d === 0) return;                                  // Mitte schon gefunden
+        var g = h - FUSS * c.k, res = c.tief ? zonen(g - (54 + 16 * c.hf) * c.k, g + 2 * c.k, c.k) : zonen(kamm - 66 * ksB, kammUnten, ksB);
+        if (!res) return;
+        var wert = res.d + c.extra;
+        if (!best || wert < best.wert) best = { wert: wert, d: res.d, z: res.z, c: c };
+      });
+      if (!best) return { modus: 'aus', z: null };
+      /* Unterkante des Inhalts zwischen den Kindern (für die Flughöhe des Schneeballs) */
+      var c = best.c, von = best.z[0].von, bis = best.z[1].bis, boden0 = c.tief ? h - FUSS * c.k : 1e9, dk = -1e9;
+      if (!c.tief) for (x = von; x <= bis; x += 16) boden0 = Math.min(boden0, boden(x));
+      teile.forEach(function(e){ if (e.r > von && e.l < bis && e.t < boden0 && e.b < boden0 - 24 * c.k) dk = Math.max(dk, e.b); });
+      return { modus: best.z.map(function(z){ return Math.round(z.von / 24) + ',' + Math.round(z.bis / 24); }).join(',') +
+                      (c.tief ? ' unten ' + Math.round(c.k * 20) + ',' + Math.round(c.hf * 10) : ''),
+               z: best.z, tief: c.tief, k: c.k, hf: c.hf, decke: dk };
     }
     /* Ablauf einer Runde: wer wirft (nie mehr als zweimal hintereinander dasselbe Kind), wie geworfen wird, wie das andere reagiert */
     function plan(n){
@@ -400,19 +430,21 @@
     }
     function jubeln(p, s, t){                                               // zwei Freudensprünge mit Armen hoch
       p.jubel = Math.min(1, s * 5, (1 - s) * 5); p.welle = Math.sin(t * 16) * .25;
-      p.hopp = (p.hopp || 0) + Math.abs(Math.sin(2 * PI * s)) * 5;
+      p.hopp = (p.hopp || 0) + Math.abs(Math.sin(2 * PI * s)) * 5 * Math.max(.6, SPR);
     }
     function kinderZeichnen(t, dpr){
       if (!boden) return;
+      function grund(x){ return tief ? h - FUSS * ks : boden(x); }   // Boden unter den Kindern
       /* Platz prüfen (alle 0,4 s, weil sich der Inhalt beim Scrollen oder Wechseln des Fachs verschiebt);
          bei einem Wechsel blenden die Kinder kurz aus und am neuen Ort wieder ein */
       var dtk = Math.max(0, Math.min(.2, t - letztT)); letztT = t;
-      if (t - letztePruefung > .4 || t < letztePruefung){ letztePruefung = t; ziel = platzSuchen(); }
+      if (t - letztePruefung > .4 || t < letztePruefung){ letztePruefung = t; ziel = platzSuchen(); if (ziel.modus === modus) decke = ziel.decke; }
       if (ziel && (modus !== ziel.modus)){
         kAlpha -= dtk * 4;
         if (kAlpha <= 0 || modus === null){
           kAlpha = 0; modus = ziel.modus; spuren = []; cv.setAttribute('data-kinder', modus);
           paar = ziel.z ? [ { look: LOOKS[0], von: ziel.z[0].von, bis: ziel.z[0].bis }, { look: LOOKS[1], von: ziel.z[1].von, bis: ziel.z[1].bis } ] : null;
+          if (ziel.z){ tief = ziel.tief; ks = ziel.k; SPR = ziel.hf; decke = ziel.decke; }
         }
       } else if (modus !== 'aus') kAlpha = Math.min(1, kAlpha + dtk * 3);
       if (!paar || modus === 'aus' || kAlpha <= 0) return;
@@ -426,7 +458,7 @@
         if (u < LAUF && Math.abs(a1 - a0) > 4){
           pose[i].lauf = t * 13 + i * 1.3; pose[i].dir = a1 > a0 ? 1 : -1;
           s = (u / LAUF - .3) / .38;
-          if (P.hupf[i] && Math.abs(a1 - a0) > 45 && s > 0 && s < 1){ pose[i].hopp = Math.sin(PI * s) * 11; pose[i].lauf = PI / 2; }
+          if (P.hupf[i] && Math.abs(a1 - a0) > 45 && s > 0 && s < 1){ pose[i].hopp = Math.sin(PI * s) * 11 * SPR; pose[i].lauf = PI / 2; }
         }
       }
       var W = pose[iW], Z = pose[iZ], xS = px(iZ, standZ(n, P));
@@ -437,7 +469,7 @@
         if (u < LAUF + .7){ Z.lauf = t * 13 + 2; Z.dir = xS > b0 ? 1 : -1; }
       }
       /* 3. Werfen: normal (Schnee holen, ausholen, werfen), aus dem Sprung oder schnell gleich nach dem Rennen */
-      var v = u - LAUF, xW = x[iW], yW = boden(xW), dW = W.dir;
+      var v = u - LAUF, xW = x[iW], yW = grund(xW), dW = W.dir;
       if (v >= 0){
         if (P.werfen === 'schnell'){
           if (v < .15){ s = glatt(v / .15); W.arm = .12 + s * 2.28; W.arm2 = -.12 - s * 1.1; W.kipp = .12 * s; W.schritt = .8 * s; }
@@ -450,14 +482,14 @@
           else if (v < 1.45){ s = glatt((v - 1.0) / .45); W.arm = 4.3 + s * (6.403 - 4.3); W.arm2 = .38 - s * .5; W.kipp = -.1 * (1 - s); W.schritt = 1 - s; }
           if (P.werfen === 'sprung'){
             if (v >= .45 && v < .6) W.hocke = .6 * Math.sin(PI * (v - .45) / .15);
-            else if (v >= .6 && v < 1.2) W.hopp = Math.sin(PI * (v - .6) / .6) * 14;
+            else if (v >= .6 && v < 1.2) W.hopp = Math.sin(PI * (v - .6) / .6) * 14 * SPR;
           }
         }
       }
       W.ball = u < P.wurf && (P.werfen === 'schnell' || v >= .4);
       /* 4. das andere Kind: getroffen (hüpfen oder umfallen) oder ausweichen (ducken, hochspringen, hechten) */
       var dist = Math.abs(xS - xW), FLUG = Math.min(1.05, .5 + dist / 1600), tr = P.wurf + FLUG, q = u - tr;
-      var trifft = P.reakt === 'treffer' || P.reakt === 'umfallen', yS = boden(xS);
+      var trifft = P.reakt === 'treffer' || P.reakt === 'umfallen', yS = grund(xS);
       if (P.reakt === 'treffer' && q >= 0 && q < .45){ s = q / .45; Z.hopp += Math.sin(PI * s) * 5; Z.kipp = .25 * Math.sin(PI * s); }
       if (P.reakt === 'umfallen' && q >= 0 && q < 1.2){
         if (q < .3){ s = glatt(q / .3); Z.kipp = 1.4 * s; Z.hopp += Math.sin(PI * q / .3) * 4; Z.jubel = .7 * s; }
@@ -465,7 +497,7 @@
         else { s = glatt((q - .8) / .4); Z.kipp = 1.4 * (1 - s); Z.hocke = Math.sin(PI * s) * .8; Z.hopp += 2.5 * (1 - s); }
       }
       if (P.reakt === 'ducken'){ d = u - tr + .4; if (d >= 0 && d < .65){ Z.hocke = Math.min(1, d / .15, (.65 - d) / .2); Z.deck = Z.hocke; Z.kipp = -.3 * Z.hocke; } }
-      if (P.reakt === 'springen'){ d = (u - tr + .3) / .6; if (d >= 0 && d < 1){ Z.hopp += Math.sin(PI * d) * 22; Z.hocke = .5 * Math.sin(PI * d); Z.jubel = Math.sin(PI * d); } }
+      if (P.reakt === 'springen'){ d = (u - tr + .3) / .6; if (d >= 0 && d < 1){ Z.hopp += Math.sin(PI * d) * 22 * SPR; Z.hocke = .5 * Math.sin(PI * d); Z.jubel = Math.sin(PI * d); } }
       if (P.reakt === 'hechten'){
         var xE = px(iZ, ende0(n, iZ)), hd = xE === xS ? (iZ === 0 ? -1 : 1) : (xE > xS ? 1 : -1);
         d = u - tr + .38;
@@ -480,7 +512,7 @@
         if (d >= 0 && d < .9 && tr + (trifft ? .1 : P.reakt === 'hechten' ? 1.0 : .35) + .9 <= RUNDE) jubeln(trifft ? W : Z, d / .9, t);
       }
       if (Z.lauf == null && !Z.hopp && !Z.kipp && !Z.hocke) Z.hopp = Math.sin(t * 2.1) * .4;   // wartet und wippt leicht
-      var xZ = x[iZ], yZ = boden(xZ);
+      var xZ = x[iZ], yZ = grund(xZ);
       /* Fussspuren im Schnee (verblassen nach ein paar Sekunden) */
       for (i = 0; i < 2; i++){
         if (pose[i].lauf != null && (pose[i].hopp || 0) < 1 && !pose[i].kipp && (t - letzteSpur[i] > .14 || t < letzteSpur[i])){
@@ -492,7 +524,7 @@
       spuren.forEach(function(p){
         var al = .3 * (1 - (t - p.t) / 3.5);
         ctx.fillStyle = dunkel() ? 'rgba(0,0,0,' + (al * 1.3) + ')' : 'rgba(95,130,180,' + al + ')';
-        ctx.beginPath(); ctx.ellipse(p.x, boden(p.x) - .3 * ks, 2.3 * ks, .85 * ks, 0, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(p.x, grund(p.x) - .3 * ks, 2.3 * ks, .85 * ks, 0, 0, 6.283); ctx.fill();
       });
       schatten(xZ, yZ, Z, Z.dir, dpr); schatten(xW, yW, W, dW, dpr);
       kind(xZ, yZ, paar[iZ].look, Z.dir, Z, dpr);
@@ -502,17 +534,17 @@
       if (P.reakt === 'umfallen' && q >= .22 && q < .6) staub(xZ - Z.dir * 16 * ks, yZ - 2 * ks, (q - .22) / .38, true);
       if (P.reakt === 'hechten'){ d = u - tr + .38; if (d >= .38 && d < .75) staub(x[iZ] + Z.dir * 22 * ks, yZ - 2 * ks, (d - .38) / .37, true); }
       /* Schneeball im Flug: trifft – oder fliegt über, unter oder an der leeren Stelle vorbei und landet dahinter im Schnee */
-      var hoehe = P.reakt === 'ducken' ? 50 : P.reakt === 'springen' ? 9 : 26;
-      var ziel = { x: xS, y: yS - hoehe * ks }, sg = xS > xW ? 1 : -1;
-      var lx = xS + sg * 36 * ks, land = { x: lx, y: boden(lx) - 2 * ks };
+      var hoehe = P.reakt === 'ducken' ? 50 : P.reakt === 'springen' ? 9 * SPR : 26;
+      var zp = { x: xS, y: Math.min(yS - 8 * ks, Math.max(yS - hoehe * ks, decke + 4 * ks)) }, sg = xS > xW ? 1 : -1;
+      var lx = xS + sg * 36 * ks, land = { x: lx, y: grund(lx) - 2 * ks };
       if (u >= P.wurf && u < tr){
-        var g = (u - P.wurf) / FLUG, h0 = hand(xW, yW - (P.werfen === 'sprung' ? 14 : 0) * ks, dW, 3.35);
-        var hoch = 26 * ks + Math.abs(ziel.x - h0.x) * .13;
-        schneeball(h0.x + (ziel.x - h0.x) * g, h0.y + (ziel.y - h0.y) * g - Math.sin(PI * g) * hoch, 3.2 * ks);
+        var g = (u - P.wurf) / FLUG, h0 = hand(xW, yW - (P.werfen === 'sprung' ? 14 * SPR : 0) * ks, dW, 3.35);
+        var hoch = Math.min(26 * ks + Math.abs(zp.x - h0.x) * .13, Math.max(0, (h0.y + zp.y) / 2 - decke - 5 * ks));   // nicht hinter den Inhalt
+        schneeball(h0.x + (zp.x - h0.x) * g, Math.max(decke + 4 * ks, h0.y + (zp.y - h0.y) * g - Math.sin(PI * g) * hoch), 3.2 * ks);
       }
-      if (trifft){ if (q >= 0 && q < .45) staub(ziel.x, ziel.y, q / .45, false); }
+      if (trifft){ if (q >= 0 && q < .45) staub(zp.x, zp.y, q / .45, false); }
       else if (q >= 0){
-        if (q < .28){ s = q / .28; schneeball(ziel.x + (land.x - ziel.x) * s, ziel.y + (land.y - ziel.y) * s, 3.2 * ks); }
+        if (q < .28){ s = q / .28; schneeball(zp.x + (land.x - zp.x) * s, zp.y + (land.y - zp.y) * s, 3.2 * ks); }
         else if (q < .73) staub(land.x, land.y, (q - .28) / .45, true);
       }
     }
