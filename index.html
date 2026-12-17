@@ -222,6 +222,17 @@ body.fach-offen header .klasse{display:none}
   .trainer{grid-template-columns:auto minmax(0,1fr); }
   .trainer .pfeil{display:none}
 }
+/* Handy: Fächer kompakt (Symbol links, Name daneben), zwei nebeneinander; ein einzelnes letztes Fach geht über die
+   ganze Breite. So passt die Startseite auch auf kleinen Handys ohne Scrollen (Wunsch René 17.12.2026). */
+@media (max-width:560px){
+  .fach{display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; row-gap:2px; align-items:center; padding:11px 11px}
+  .fach .ico{grid-row:1 / span 2; width:42px; height:42px; border-radius:12px}
+  .fach .ico svg{width:25px; height:25px}
+  .fach .name{align-self:end; font-size:clamp(17px, 5.3vw, 20px); line-height:1.05}
+  .fach .anz{align-self:start; font-size:13px}
+  .faecher .fach:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (max-width:345px){ .fach{column-gap:8px; padding:10px 9px} .fach .ico{width:36px; height:36px} .fach .ico svg{width:22px; height:22px} .fach .name{font-size:16px} }
 /* Mathe: Status in den Trainer-Zeilen und eingeklappte Tipps */
 .u-status{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:7px; font-size:14px}
 .u-status:empty{display:none}
@@ -353,7 +364,7 @@ body.fach-offen header .klasse{display:none}
   .plaene .u-status{font-size:12.5px} }
 </style>
 <!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
-<link rel="stylesheet" href="winter.css?v=3">
+<link rel="stylesheet" href="winter.css?v=4">
 <script src="winter.js?v=7"></script>
 </head>
 <body>
