@@ -135,6 +135,7 @@
       { haut:'#8d5a3b', haar:'#1f1816', jacke:'#2f6bd0', hose:'#3d4652', stiefel:'#2a2f3a', muetze:'#e0588a', schal:'#f2bd3a', hand:'#f2bd3a' }
     ];
     var paar = null, boden = null, ks = 1, RUNDE = 4.4, LAUF = 1.2, PI = Math.PI, spuren = [], letzteSpur = [0, 0];
+    var modus = null, ziel = null, kAlpha = 0, letztT = 0, letztePruefung = -9;
     function glatt(u){ u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
     function zufall(n, k){                                                // gleichmässige «Zufallszahl» 0 … 1 für Runde n
       var h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35);
@@ -162,10 +163,63 @@
         return r.top + pts[pts.length - 1].y / 150 * r.height + 3 * ks;
       };
       ks = Math.max(1, Math.min(1.5, r.height / 88));
-      /* jedes Kind rennt in seiner Hälfte herum; auf breiten Bildschirmen nicht zu weit auseinander */
-      var mitte = w / 2, spiel = Math.min(w * .44, 380);
-      paar = [ { look: LOOKS[0], von: mitte - spiel, bis: mitte - Math.max(50, spiel * .28) },
-               { look: LOOKS[1], von: mitte + Math.max(50, spiel * .28), bis: mitte + spiel } ];
+      modus = null; letztePruefung = -9;                                   // Platz neu prüfen (z. B. nach Drehen des Geräts)
+    }
+    /* Wo haben die Kinder Platz? (Wunsch René 17.12.2026: Kinder sollen nie vom Inhalt verdeckt werden)
+       Gesucht wird auf der Höhe der Kinder (Schneehügel bis Kopf, inkl. Sprung): Alles, was dort vom Inhalt sichtbar ist
+       (Text, Kacheln, Knöpfe, Rahmen), wird ausgespart. Jedes Kind bekommt in seiner Bildschirmhälfte den freien Bereich,
+       der am nächsten bei der Mitte liegt (wenn möglich wie bisher in der Mitte). Ist auf einer Seite kein Platz,
+       erscheinen keine Kinder – der Schnee fällt trotzdem. */
+    function sichtbar(el, cs){
+      if (el.tagName === 'svg' || el.tagName === 'IMG') return true;
+      if (cs.backgroundColor && cs.backgroundColor !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(cs.backgroundColor)) return true;
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
+      if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0) return true;
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true;
+      return false;
+    }
+    function platzSuchen(){
+      var mitte = w / 2, spiel = Math.min(w * .44, 380), rand = Math.max(50, spiel * .28);
+      var oben = 1e9, unten = -1e9, x, i;
+      for (x = 16; x <= w - 16; x += 20){ oben = Math.min(oben, boden(x) - 66 * ks); unten = Math.max(unten, boden(x)); }
+      /* belegte Stücke auf dieser Höhe */
+      var belegt = [], wrap = document.querySelector('.wrap'), alle = wrap ? wrap.getElementsByTagName('*') : [];
+      for (i = 0; i < alle.length; i++){
+        var r = alle[i].getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || r.bottom < oben || r.top > unten) continue;
+        var cs = getComputedStyle(alle[i]);
+        if (cs.visibility === 'hidden' || cs.opacity === '0' || !sichtbar(alle[i], cs)) continue;
+        belegt.push([r.left - 12 * ks, r.right + 12 * ks]);
+      }
+      function frei(von, bis){                                             // freie Stücke zwischen von und bis
+        var stuecke = [[von, bis]];
+        belegt.forEach(function(bl){
+          var neu = [];
+          stuecke.forEach(function(st){
+            if (bl[1] <= st[0] || bl[0] >= st[1]){ neu.push(st); return; }
+            if (bl[0] > st[0]) neu.push([st[0], bl[0]]);
+            if (bl[1] < st[1]) neu.push([bl[1], st[1]]);
+          });
+          stuecke = neu;
+        });
+        return stuecke;
+      }
+      function wahl(von, bis, wunschVon, wunschBis, links){
+        var f = frei(wunschVon, wunschBis);
+        if (f.length === 1 && f[0][0] === wunschVon && f[0][1] === wunschBis) return { von: wunschVon, bis: wunschBis };   // wie bisher
+        var best = null;
+        frei(von, bis).forEach(function(st){
+          if (st[1] - st[0] < 70) return;
+          var d = links ? mitte - st[1] : st[0] - mitte;                   // Abstand zur Mitte
+          if (!best || d < best.d) best = { d: d, von: st[0], bis: st[1] };
+        });
+        if (!best) return null;
+        if (best.bis - best.von > 300){ if (links) best.von = best.bis - 300; else best.bis = best.von + 300; }
+        return { von: best.von, bis: best.bis };
+      }
+      var z0 = wahl(16, mitte - rand, mitte - spiel, mitte - rand, true), z1 = wahl(mitte + rand, w - 16, mitte + rand, mitte + spiel, false);
+      if (!z0 || !z1) return { modus: 'aus', z: null };
+      return { modus: [z0.von, z0.bis, z1.von, z1.bis].map(function(v){ return Math.round(v / 24); }).join(','), z: [z0, z1] };
     }
     /* Ablauf einer Runde: wer wirft (nie mehr als zweimal hintereinander dasselbe Kind), wie geworfen wird, wie das andere reagiert */
     function plan(n){
@@ -349,7 +403,20 @@
       p.hopp = (p.hopp || 0) + Math.abs(Math.sin(2 * PI * s)) * 5;
     }
     function kinderZeichnen(t, dpr){
-      if (!paar || !boden) return;
+      if (!boden) return;
+      /* Platz prüfen (alle 0,4 s, weil sich der Inhalt beim Scrollen oder Wechseln des Fachs verschiebt);
+         bei einem Wechsel blenden die Kinder kurz aus und am neuen Ort wieder ein */
+      var dtk = Math.max(0, Math.min(.2, t - letztT)); letztT = t;
+      if (t - letztePruefung > .4 || t < letztePruefung){ letztePruefung = t; ziel = platzSuchen(); }
+      if (ziel && (modus !== ziel.modus)){
+        kAlpha -= dtk * 4;
+        if (kAlpha <= 0 || modus === null){
+          kAlpha = 0; modus = ziel.modus; spuren = []; cv.setAttribute('data-kinder', modus);
+          paar = ziel.z ? [ { look: LOOKS[0], von: ziel.z[0].von, bis: ziel.z[0].bis }, { look: LOOKS[1], von: ziel.z[1].von, bis: ziel.z[1].bis } ] : null;
+        }
+      } else if (modus !== 'aus') kAlpha = Math.min(1, kAlpha + dtk * 3);
+      if (!paar || modus === 'aus' || kAlpha <= 0) return;
+      ctx.globalAlpha = kAlpha;
       var n = Math.floor(t / RUNDE), u = t - n * RUNDE, P = plan(n), iW = P.iW, iZ = P.iZ, s, d;
       var pose = [{ dir: 1, hopp: 0 }, { dir: -1, hopp: 0 }], x = [];
       /* 1. beide rennen vom alten an den neuen Platz (manchmal mit einem Sprung unterwegs) */
@@ -389,7 +456,7 @@
       }
       W.ball = u < P.wurf && (P.werfen === 'schnell' || v >= .4);
       /* 4. das andere Kind: getroffen (hüpfen oder umfallen) oder ausweichen (ducken, hochspringen, hechten) */
-      var dist = Math.abs(xS - xW), FLUG = .5 + dist / 1600, tr = P.wurf + FLUG, q = u - tr;
+      var dist = Math.abs(xS - xW), FLUG = Math.min(1.05, .5 + dist / 1600), tr = P.wurf + FLUG, q = u - tr;
       var trifft = P.reakt === 'treffer' || P.reakt === 'umfallen', yS = boden(xS);
       if (P.reakt === 'treffer' && q >= 0 && q < .45){ s = q / .45; Z.hopp += Math.sin(PI * s) * 5; Z.kipp = .25 * Math.sin(PI * s); }
       if (P.reakt === 'umfallen' && q >= 0 && q < 1.2){
@@ -463,7 +530,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.globalAlpha = leise ? .9 : 1;
       var dpr = cv.width / (w || 1);
-      if (!leise && paar){ kinderZeichnen(t, dpr); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+      if (!leise && boden){ kinderZeichnen(t, dpr); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
       for (var i = 0; i < flocken.length; i++){
         var f = flocken[i];
         var x = f.x + Math.sin(t * f.f * 6.283 + f.p) * f.a;
