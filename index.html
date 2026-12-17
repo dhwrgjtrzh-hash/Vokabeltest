@@ -403,12 +403,16 @@ body.erkl-offen{overflow:hidden}
 .erkl-x{grid-area:x; margin:0; font-size:14.5px; line-height:1.38}
 .erkl-bsp{grid-area:b; background:var(--surface); border-radius:11px; padding:6px 10px; font-size:15px; line-height:1.45; white-space:nowrap; font-variant-numeric:tabular-nums}
 .erkl-bsp b{color:var(--c)}
-.schr{border-collapse:collapse; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:15px; line-height:1.4}
-.schr td{padding:0 1px; text-align:right}
-.schr td.op{padding-right:8px; text-align:left}
-.schr tr.strich td{border-bottom:2px solid currentColor}
-.schr .null{color:#c26a00; font-weight:700}
-@media (prefers-color-scheme: dark){ .schr .null{color:#f2b27a} }
+/* Schriftliche Verfahren kariert wie im Heft und im Lehrmittel: jede Ziffer in ein Häuschen, Punkt zwischen den Häuschen,
+   Strich unter dem Subtrahieren, Doppelstrich unter dem Resultat (aus mathe-erklaerungen.js, Funktion kar) */
+.kar{--karo:#d7deea; border-collapse:collapse; font-size:16px; line-height:1; font-variant-numeric:tabular-nums}
+.kar td{position:relative; width:1.3em; height:1.3em; padding:0; text-align:center; vertical-align:middle; border:1px solid var(--karo); white-space:nowrap}
+.kar td.u{border-bottom:2px solid var(--ink)}
+.kar td.uu{border-bottom:4px double var(--ink); font-weight:700; color:var(--c)}
+.kar td.null{color:#c26a00; font-weight:700}
+.kar .pkt{position:absolute; right:-.2em; bottom:.02em; font-weight:700; z-index:1}
+@media (prefers-color-scheme: dark){ .kar{--karo:rgba(255,255,255,.14)} .kar td.null{color:#f2b27a} }
+.erkl-bsp:has(.kar){padding:6px}
 .erkl-fuss{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:12px; font-size:14px; font-weight:700; color:var(--muted)}
 .erkl-ok{margin-left:auto; font:inherit; font-weight:700; font-size:16px; color:var(--surface); background:var(--c); border:0; border-radius:999px; padding:10px 20px; cursor:pointer}
 .erkl-ok:focus-visible, .erkl-zu:focus-visible{outline:3px solid var(--c); outline-offset:2px}
@@ -421,7 +425,7 @@ body.erkl-offen{overflow:hidden}
   .erkl-teil{padding:8px 10px 10px; gap:3px 10px}
   .erkl-t{font-size:17px}
   .erkl-x{font-size:13.5px; line-height:1.33}
-  .erkl-bsp, .schr{font-size:14px}
+  .erkl-bsp{font-size:14px} .kar{font-size:15px}
   .erkl-bsp{line-height:1.38; padding:5px 9px}
   .erkl-fuss{margin-top:10px; font-size:13px}
   .erkl-ok{padding:9px 18px; font-size:15px}
@@ -437,7 +441,7 @@ body.erkl-offen{overflow:hidden}
   .erkl-teil{padding:7px 9px 8px; gap:2px 8px; border-radius:14px}
   .erkl-t{font-size:16px}
   .erkl-x{font-size:13px; line-height:1.3}
-  .erkl-bsp, .schr{font-size:13.5px}
+  .erkl-bsp{font-size:13.5px} .kar{font-size:14px}
   .erkl-bsp{line-height:1.32; padding:4px 8px}
   .erkl-fuss{margin-top:8px}
   .erkl-ok{padding:8px 16px}
@@ -473,7 +477,7 @@ body.erkl-offen{overflow:hidden}
 </div>
 
 <script src="mathe-lernziele.js"></script>
-<script src="mathe-erklaerungen.js?v=2"></script>
+<script src="mathe-erklaerungen.js?v=3"></script>
 <script>
 const ICONS = {
   mathe:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5v8M5 9h8M19 9h8M5 21h8M5 26h8M20 20l6 6M26 20l-6 6"/></svg>',
