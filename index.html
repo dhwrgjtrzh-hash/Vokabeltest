@@ -338,6 +338,19 @@ body.fach-offen header .klasse{display:none}
 @media (max-width:720px){ .v-units{grid-template-columns:repeat(3, minmax(0,1fr))} }
 @media (max-width:560px){ .v-unit .v-text{display:none} .v-unit{align-items:center; padding:10px 6px} .vokabeln .v-kopf{font-size:20px} }
 @media (prefers-reduced-motion: reduce){ .v-unit{transition:none} .v-unit:hover{transform:none} }
+/* Mathe: Mathepläne als farbige Box mit einer Kachel pro Plan (17.12.2026, Wunsch René: «wie bei Englisch die Units») –
+   gleich gebaut wie die Vokabel-Box. In jeder Kachel der Stand (Balken gelb/grün/rot und kurzer Satz). Darunter Einmaleins und Gymi-Training. */
+.plaene{background:var(--soft); border:3px solid var(--c); border-radius:20px; padding:12px 14px 14px; box-shadow:var(--shadow)}
+.plaene .v-kopf{display:flex; align-items:center; gap:10px; margin:0 0 10px; font-family:var(--display); font-weight:600; font-size:22px; line-height:1; color:var(--c)}
+.plaene .v-ico{width:38px; height:38px; border-radius:11px; background:var(--c); color:var(--surface); display:grid; place-items:center; flex:none}
+.plaene .v-ico svg{width:24px; height:24px}
+.plaene .v-units{grid-template-columns:repeat(4, minmax(0,1fr))}
+.plaene .v-unit{gap:4px; padding:10px 11px 11px}
+.plaene .v-name{font-size:18px; line-height:1.12}
+.plaene .u-status{margin-top:auto; padding-top:4px; font-size:13px; line-height:1.3; gap:4px 8px}
+@media (max-width:720px){ .plaene .v-units{grid-template-columns:repeat(2, minmax(0,1fr))} }
+@media (max-width:560px){ .plaene .v-unit{align-items:stretch; padding:9px 10px 10px} .plaene .v-name{font-size:16.5px} .plaene .v-kopf{font-size:20px; margin-bottom:8px}
+  .plaene .u-status{font-size:12.5px} }
 </style>
 <!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
 <link rel="stylesheet" href="winter.css?v=2">
@@ -384,11 +397,12 @@ const FAECHER = [
     tipp:'Tippe beim Start immer <b>deine Zahl</b> ein. Dann machst du genau dort weiter, wo du aufgehört hast.',
     trainer:[
       /* Mathepläne 12–15 (LZK 6.5), seit 01.12.2026 für die Kinder offen. Die Pläne der LZK 6.4 (Proportionalität,
-         Umgekehrte Proportionalität, Wertepaare und Wertetabellen) sind abgeschlossen – ihre Seiten leiten hierher um. */
-      { name:'Addieren und Subtrahieren', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[] },
-      { name:'Multiplizieren und Dividieren', text:'Mal und durch mit Dezimalzahlen – wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[] },
-      { name:'Überschlagen', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[] },
-      { name:'Flexibel rechnen', text:'Geschickt addieren und multiplizieren: Partner, fast 100, mal 5.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[] },
+         Umgekehrte Proportionalität, Wertepaare und Wertetabellen) sind abgeschlossen – ihre Seiten leiten hierher um.
+         gruppe:'plaene' (seit 17.12.2026) = zusammen in der farbigen Box «Mathepläne» zuoberst, eine Kachel pro Plan (wie die Vokabeln in Englisch). */
+      { name:'Addieren und Subtrahieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[] },
+      { name:'Multiplizieren und Dividieren', gruppe:'plaene', text:'Mal und durch mit Dezimalzahlen – wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[] },
+      { name:'Überschlagen', gruppe:'plaene', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[] },
+      { name:'Flexibel rechnen', gruppe:'plaene', text:'Geschickt addieren und multiplizieren: Partner, fast 100, mal 5.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[] },
       { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:'1×1', url:BASIS+'einmaleins.html', chips:[] },
       /* Gymi-Training (Beta, 19.11.2026): Aufgaben im Stil der Gymiprüfung – üben oder als Prüfung mit Zeit */
       { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:'Gymi', url:BASIS+'gymi.html', chips:[] }
@@ -500,7 +514,20 @@ function vokabelBox(f){
     </section>`;
 }
 
+/* Mathepläne (Mathe, seit 17.12.2026): alle Pläne zusammen in einer farbigen Box, je eine Kachel mit dem Stand des Kindes */
+function planBox(f){
+  const p = f.trainer.filter(t => t.gruppe === 'plaene' && sichtbar(t));
+  if (!p.length) return '';
+  return `<section class="plaene" aria-labelledby="plaene-titel">
+      <p class="v-kopf" id="plaene-titel"><span class="v-ico">${ICONS.mathe}</span>Mathepläne</p>
+      <div class="v-units">${p.map(t => `
+        <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>`).join('')}
+      </div>
+    </section>`;
+}
+
 function fachseite(f){
+  const liste = f.trainer.filter(t => !t.extra && !t.gruppe && sichtbar(t));
   app.innerHTML = `
     <section class="ansicht im-fach" data-fach="${f.id}" aria-labelledby="fachtitel">
       <div class="fachkopf">
@@ -510,8 +537,9 @@ function fachseite(f){
       </div>
       <p class="tipp">${f.tipp}</p>
       ${vokabelBox(f)}
-      <ul class="liste">
-        ${f.trainer.filter(t => !t.extra && !t.gruppe && sichtbar(t)).map(t => `
+      ${planBox(f)}
+      ${liste.length ? `<ul class="liste">
+        ${liste.map(t => `
           <li${t.abstand ? ' class="abstand"' : ''}>
             <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}"`}>
               <span class="t-ico">${t.zeichen}</span>
@@ -528,7 +556,7 @@ function fachseite(f){
               <span class="pfeil">${gesperrt(t) ? ICONS.schloss : ICONS.pfeil}</span>
             </${gesperrt(t) ? 'div' : 'a'}>
           </li>`).join('')}
-      </ul>
+      </ul>` : ''}
       ${f.trainer.some(t => t.extra && sichtbar(t)) ? `<div class="extras">${f.trainer.filter(t => t.extra && sichtbar(t)).map(t => `
         <a class="extra-knopf${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}">
           <span class="x-ico">${t.zeichen}</span>
