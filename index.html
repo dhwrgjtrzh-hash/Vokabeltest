@@ -362,6 +362,84 @@ body.fach-offen header .klasse{display:none}
 @media (max-width:720px){ .plaene .v-units{grid-template-columns:repeat(2, minmax(0,1fr))} }
 @media (max-width:560px){ .plaene .v-unit{align-items:stretch; padding:9px 10px 10px} .plaene .v-name{font-size:16.5px} .plaene .v-kopf{font-size:20px; margin-bottom:8px}
   .plaene .u-status{font-size:12.5px} }
+.plaene .v-kopf .v-leise{margin-left:auto; font-family:var(--body); font-size:13.5px; font-weight:700; color:var(--muted)}
+/* Knopf 💡 oben rechts in jeder Matheplan-Kachel (17.12.2026) – liegt neben dem Link, nicht darin */
+.m-kachel{position:relative; display:flex; transition:transform .15s ease}
+.m-kachel > .v-unit{flex:1; min-width:0}
+.plaene .v-unit:hover{transform:none}
+.m-kachel:hover{transform:translateY(-2px)}
+.m-kachel:hover > .v-unit{border-color:var(--c)}
+.m-kachel.mit-info .v-name::before{content:""; float:right; width:27px; height:24px}
+.m-info{position:absolute; top:6px; right:6px; width:32px; height:32px; padding:0; border-radius:50%; border:2px solid var(--line);
+  background:var(--soft); display:grid; place-items:center; font-size:16px; line-height:1; cursor:pointer; transition:border-color .15s ease, transform .15s ease}
+.m-info:hover{border-color:var(--c); transform:scale(1.08)}
+.m-info:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (max-width:560px){ .plaene .v-kopf .v-leise{font-size:12.5px} .plaene .m-kachel > .v-unit{padding-inline:9px}
+  .plaene .v-name{font-size:15.5px}
+  .m-info{width:26px; height:26px; font-size:14px; top:4px; right:4px; border-width:1.5px} .m-kachel.mit-info .v-name::before{width:20px; height:21px} }
+@media (prefers-reduced-motion: reduce){ .m-kachel, .m-info{transition:none} .m-kachel:hover, .m-info:hover{transform:none} }
+/* Erklär-Fenster zu einem Matheplan («So geht's»): liegt über der Seite, die Seite bleibt dahinter sichtbar */
+.erkl-hg{position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:12px; background:rgba(15,23,42,.45); animation:erkl-hg .15s ease}
+.erkl-fenster{width:min(780px, 100%); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain;
+  background:var(--surface); color:var(--ink); border:3px solid var(--c); border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.3); padding:14px 16px 14px;
+  animation:erkl-auf .18s ease}
+@keyframes erkl-hg{from{opacity:0}}
+@keyframes erkl-auf{from{opacity:0; transform:translateY(10px) scale(.98)}}
+body.erkl-offen{overflow:hidden}
+.erkl-kopf{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+.erkl-ico{width:40px; height:40px; border-radius:12px; background:var(--soft); display:grid; place-items:center; font-size:21px; flex:none}
+.erkl-kopf h3{margin:0; font-family:var(--display); font-weight:600; font-size:24px; line-height:1.1; color:var(--c)}
+.erkl-klein{display:block; font-family:var(--body); font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
+.erkl-zu{margin-left:auto; align-self:flex-start; flex:none; width:38px; height:38px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--ink);
+  font-size:24px; line-height:1; padding:0 0 2px; cursor:pointer}
+.erkl-zu:hover{border-color:var(--c)}
+.erkl-teile{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+.erkl-teil{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t t" "x b"; gap:4px 12px; align-items:start; align-content:start;
+  background:var(--soft); border-radius:16px; padding:10px 12px 12px}
+.erkl-t{grid-area:t; margin:0; font-family:var(--display); font-weight:600; font-size:18px; line-height:1.15; color:var(--c)}
+.erkl-x{grid-area:x; margin:0; font-size:14.5px; line-height:1.38}
+.erkl-bsp{grid-area:b; background:var(--surface); border-radius:11px; padding:6px 10px; font-size:15px; line-height:1.45; white-space:nowrap; font-variant-numeric:tabular-nums}
+.erkl-bsp b{color:var(--c)}
+.schr{border-collapse:collapse; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size:15px; line-height:1.4}
+.schr td{padding:0 1px; text-align:right}
+.schr td.op{padding-right:8px; text-align:left}
+.schr tr.strich td{border-bottom:2px solid currentColor}
+.schr .null{color:#c26a00; font-weight:700}
+@media (prefers-color-scheme: dark){ .schr .null{color:#f2b27a} }
+.erkl-fuss{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:12px; font-size:14px; font-weight:700; color:var(--muted)}
+.erkl-ok{margin-left:auto; font:inherit; font-weight:700; font-size:16px; color:var(--surface); background:var(--c); border:0; border-radius:999px; padding:10px 20px; cursor:pointer}
+.erkl-ok:focus-visible, .erkl-zu:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (max-width:640px){
+  .erkl-hg{padding:10px}
+  .erkl-fenster{padding:12px 12px 12px; border-radius:20px}
+  .erkl-kopf{margin-bottom:10px}
+  .erkl-kopf h3{font-size:21px}
+  .erkl-teile{grid-template-columns:1fr; gap:8px}
+  .erkl-teil{padding:8px 10px 10px; gap:3px 10px}
+  .erkl-t{font-size:17px}
+  .erkl-x{font-size:13.5px; line-height:1.33}
+  .erkl-bsp, .schr{font-size:14px}
+  .erkl-bsp{line-height:1.38; padding:5px 9px}
+  .erkl-fuss{margin-top:10px; font-size:13px}
+  .erkl-ok{padding:9px 18px; font-size:15px}
+}
+/* Kleine Handys: noch etwas enger, damit das Fenster ohne Scrollen Platz hat */
+@media (max-width:640px) and (max-height:760px){
+  .erkl-klein{display:none}
+  .erkl-ico{width:34px; height:34px; font-size:18px; border-radius:10px}
+  .erkl-zu{width:34px; height:34px; font-size:22px}
+  .erkl-kopf{margin-bottom:8px}
+  .erkl-kopf h3{font-size:19px}
+  .erkl-teile{gap:6px}
+  .erkl-teil{padding:7px 9px 8px; gap:2px 8px; border-radius:14px}
+  .erkl-t{font-size:16px}
+  .erkl-x{font-size:13px; line-height:1.3}
+  .erkl-bsp, .schr{font-size:13.5px}
+  .erkl-bsp{line-height:1.32; padding:4px 8px}
+  .erkl-fuss{margin-top:8px}
+  .erkl-ok{padding:8px 16px}
+}
+@media (prefers-reduced-motion: reduce){ .erkl-hg, .erkl-fenster{animation:none} }
 </style>
 <!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
 <link rel="stylesheet" href="winter.css?v=4">
@@ -390,6 +468,7 @@ body.fach-offen header .klasse{display:none}
 </div>
 
 <script src="mathe-lernziele.js"></script>
+<script src="mathe-erklaerungen.js?v=1"></script>
 <script>
 const ICONS = {
   mathe:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5v8M5 9h8M19 9h8M5 21h8M5 26h8M20 20l6 6M26 20l-6 6"/></svg>',
@@ -529,13 +608,59 @@ function vokabelBox(f){
 function planBox(f){
   const p = f.trainer.filter(t => t.gruppe === 'plaene' && sichtbar(t));
   if (!p.length) return '';
+  const erkl = t => !!(window.MATHE_ERKLAERUNGEN || {})[t.name];
   return `<section class="plaene" aria-labelledby="plaene-titel">
-      <p class="v-kopf" id="plaene-titel"><span class="v-ico">${ICONS.mathe}</span>Mathepläne</p>
+      <p class="v-kopf" id="plaene-titel"><span class="v-ico">${ICONS.mathe}</span>Mathepläne${p.some(erkl) ? '<span class="v-leise">💡 = So geht\'s</span>' : ''}</p>
       <div class="v-units">${p.map(t => `
-        <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>`).join('')}
+        <div class="m-kachel${erkl(t) ? ' mit-info' : ''}">
+          <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>
+          ${erkl(t) ? `<button class="m-info" type="button" data-erkl="${esc(t.name)}" aria-label="So geht's: ${esc(t.name)}" title="So geht's">💡</button>` : ''}
+        </div>`).join('')}
       </div>
     </section>`;
 }
+
+/* Erklärung zu einem Matheplan (seit 17.12.2026): Fenster über der Seite, Inhalt aus mathe-erklaerungen.js.
+   Zu mit ×, «Alles klar», Esc oder Tippen neben das Fenster. */
+function erklaerungZeigen(plan, knopf){
+  const e = (window.MATHE_ERKLAERUNGEN || {})[plan];
+  if (!e) return;
+  erklaerungZu();
+  const hg = document.createElement('div');
+  hg.className = 'erkl-hg'; hg.id = 'erkl'; hg.dataset.fach = 'mathe';
+  hg.innerHTML = `<div class="erkl-fenster" role="dialog" aria-modal="true" aria-labelledby="erkl-titel">
+      <div class="erkl-kopf"><span class="erkl-ico" aria-hidden="true">💡</span><h3 id="erkl-titel"><span class="erkl-klein">So geht's</span>${esc(plan)}</h3>
+        <button class="erkl-zu" type="button" aria-label="Schliessen">×</button></div>
+      <div class="erkl-teile">${e.teile.map(t => `
+        <div class="erkl-teil"><p class="erkl-t">${esc(t.titel)}</p><p class="erkl-x">${esc(t.text)}</p><div class="erkl-bsp">${t.bsp}</div></div>`).join('')}
+      </div>
+      <div class="erkl-fuss">${e.buch ? `<span>📖 Mehr dazu im ${esc(e.buch)}</span>` : ''}<button class="erkl-ok" type="button">Alles klar</button></div>
+    </div>`;
+  document.body.appendChild(hg);
+  document.body.classList.add('erkl-offen');
+  hg._knopf = knopf;
+  hg.addEventListener('click', ev => { if (ev.target === hg || ev.target.closest('.erkl-zu, .erkl-ok')) erklaerungZu(); });
+  hg.querySelector('.erkl-ok').focus();
+}
+function erklaerungZu(){
+  const hg = document.getElementById('erkl');
+  if (!hg) return;
+  const k = hg._knopf;
+  hg.remove();
+  document.body.classList.remove('erkl-offen');
+  if (k && document.body.contains(k)) k.focus();
+}
+document.addEventListener('keydown', ev => {
+  const hg = document.getElementById('erkl');
+  if (!hg) return;
+  if (ev.key === 'Escape') { ev.preventDefault(); erklaerungZu(); return; }
+  /* Tab bleibt im Fenster */
+  if (ev.key === 'Tab') {
+    const f = [...hg.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+  }
+});
 
 function fachseite(f){
   const liste = f.trainer.filter(t => !t.extra && !t.gruppe && sichtbar(t));
@@ -581,6 +706,7 @@ function fachseite(f){
       ${f.id === 'mathe' ? '<details class="ueben" id="ueben" hidden></details>' : ''}
     </section>`;
   if (f.id === 'mathe' && window.MATHE_PLAENE) matheUeben();
+  app.querySelectorAll('.m-info').forEach(b => b.addEventListener('click', () => erklaerungZeigen(b.dataset.erkl, b)));
   document.getElementById('zurueck').addEventListener('click', () => {
     history.replaceState(null, '', location.pathname + location.search);
     zeigen();
@@ -720,6 +846,7 @@ async function matheUeben(){
 }
 
 function zeigen(){
+  erklaerungZu();
   const id = (location.hash || '').slice(1);
   const f = FAECHER.find(x => x.id === id && fachSichtbar(x));
   document.body.classList.toggle('fach-offen', !!f);
