@@ -205,6 +205,7 @@ button.pill{cursor:pointer;color:var(--ink)}
 .startrow{gap:12px}
 .startrow .ans{width:5.2em}
 .start .hint{margin:16px 0 0;font-size:.9rem}
+.aufghint{margin:10px 0 0;font-size:.88rem;line-height:1.35}   /* START_NOTE bei der ersten Aufgabe; verschwindet mit der Rückmeldung */
 @media (max-width:560px){
   body{padding:10px max(10px, env(safe-area-inset-right)) 32px max(10px, env(safe-area-inset-left))}
   header{gap:8px;margin-bottom:10px}

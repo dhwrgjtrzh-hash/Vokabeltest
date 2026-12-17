@@ -31,7 +31,7 @@
    in der Erklärung (auch ein etwas gröberer) führt zur gleichen Zahl.
    Aufgaben aus der LZK 6.5 und dem Beweis kommen nie vor (SPERRE in mathe-rechnen.js). */
 const UEBUNG = "Überschlagen";
-const START_NOTE = "Du musst nicht genau rechnen! Runde die Zahlen und rechne mit den gerundeten Zahlen im Kopf.";
+const START_NOTE = "Nicht genau rechnen: Runde die Zahlen und rechne im Kopf.";   // bei der ersten Aufgabe
 
 /* ===== Bausteine ===== */
 const rechnen = (zahlen, ops) => { let w = zahlen[0]; ops.forEach((o,i)=>{ const z = zahlen[i+1]; w = o==="+" ? w+z : o==="-" ? w-z : o==="*" ? w*z : w/z; }); return rund(w, 9); };

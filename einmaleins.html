@@ -28,6 +28,7 @@
 @keyframes em-blink{50%{opacity:0}}
 .em-meldung{min-height:3.3em;text-align:center;font-weight:700;font-size:1.05rem;margin:0 0 10px}
 .em-meldung.gut{color:var(--good)}.em-meldung.bad{color:var(--bad)}
+.em-meldung .em-tipp{display:block;font-weight:500;font-size:.92rem;color:var(--mute);line-height:1.35}
 .em-meldung .loes{display:block;font-size:1.45rem;font-weight:800;line-height:1.2}
 .em-tasten{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .em-tasten button{height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.7rem;font-weight:800;cursor:pointer;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
@@ -96,7 +97,7 @@
      dann bleibt es frei (P.grossFrei). Rutscht das kleine unter 80 %, kommen wieder nur Runden zum kleinen 1×1.
    ===================================================================== */
 const UEBUNG = "Einmaleins";
-const START_NOTE = "Rechne so schnell und so genau, wie du kannst. Tippe die Lösung mit den Zifferntasten – sie wird von selbst geprüft. Zuerst übst du das kleine 1×1. Das grosse 1×1 kommt dazu, sobald das kleine richtig gut sitzt.";
+const START_NOTE = "Rechne so schnell und so genau, wie du kannst. Tippe die Lösung – sie wird von selbst geprüft.";   // bei der ersten Aufgabe (das grosse 1×1 erklärt die Tafel am Ende der Runde)
 const GOALS = [
   {id:"klein", title:"Kleines 1×1"},
   {id:"gross", title:"Grosses 1×1"},
@@ -170,7 +171,8 @@ function aufgabe(){
   if (S.nr >= RUNDE || !S.plan.length) return rundeEnde();
   const p = S.plan.shift(), f = FAKT[p.id];
   const x = p.dreh ? f.b : f.a, y = p.dreh ? f.a : f.b;
-  E = {f, x, y, wdh: !!p.wdh, eingabe:"", phase:"frage", start: performance.now(), versteckt: document.hidden};
+  E = {f, x, y, wdh: !!p.wdh, eingabe:"", phase:"frage", start: performance.now(), versteckt: document.hidden, tipp: startHinweis};
+  startHinweis = false;   // Hinweis nur bei der ersten Aufgabe (mathe-trainer.js)
   S.nr++;
   zeichnen();
 }
@@ -183,12 +185,14 @@ function zeichnen(){
       <span class="em-nr">Aufgabe ${S.nr} von ${RUNDE}</span><span class="em-blitz" title="richtig und schnell">⚡ ${blitz}</span></div>
     <div class="em-leiste" aria-hidden="true">${leiste}</div>
     <div class="em-aufgabe" aria-live="polite"><span>${E.x}</span><span class="op">·</span><span>${E.y}</span><span class="op">=</span><span class="em-feld aktiv" id="feld"></span></div>
-    <p class="em-meldung" id="meldung">${E.wdh ? "Diese Rechnung kommt nochmals – jetzt klappt's!" : ""}</p>
+    <p class="em-meldung" id="meldung">${E.wdh ? "Diese Rechnung kommt nochmals – jetzt klappt's!" : E.tipp ? `<span class="em-tipp">${START_NOTE}</span>` : ""}</p>
     <div class="em-tasten" id="tasten">${[1,2,3,4,5,6,7,8,9].map(z => `<button type="button" data-z="${z}">${z}</button>`).join("")}
       <button type="button" class="weg" data-z="weg" aria-label="Löschen">⌫</button><button type="button" data-z="0">0</button><button type="button" class="ok" data-z="ok" aria-label="Prüfen">✓</button></div>
     <div class="em-unten"><button class="linkish" id="stopp" type="button">Runde beenden</button></div>
   </div>`;
   feldZeigen();
+  const tipp = app.querySelector(".em-tipp");   // Hinweis nur, wenn er Platz hat (sonst bei der nächsten Aufgabe)
+  if (tipp && document.documentElement.scrollHeight > innerHeight){ tipp.remove(); E.tipp = false; startHinweis = true; }
   document.getElementById("tasten").addEventListener("pointerdown", e => {
     const b = e.target.closest("button"); if (!b) return;
     e.preventDefault(); taste(b.dataset.z);

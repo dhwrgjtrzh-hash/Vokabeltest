@@ -37,7 +37,7 @@
 
    Jeder Trainer legt vor dem Start fest:
      UEBUNG       Name des Matheplans (so heisst er auch im Lernportal und in der Station)
-     START_NOTE   Hinweis auf der Startseite
+     START_NOTE   Hinweis zur ersten Aufgabe (unter dem Eingabefeld; nicht auf der Glückszahl-Seite, sonst wirkt er wie ein Hinweis zur Glückszahl)
      GOALS        Lernziele mit gen(lv) → Aufgabe (type: input, time, tab, frac, choice, felder = Felder stehen schon im HTML)
      SPERRE       Kennzeichen von Aufgaben aus der Lernzielkontrolle (kommen nie vor)
    und ruft dann trainerStart() auf.
@@ -177,6 +177,7 @@ let gz = (store.get("uebung.gz")||store.get("dz.gz")||store.get("rs.gz")||"").re
 const gzGueltig = v => /^\d{1,2}$/.test(String(v)) && +v >= 1 && +v <= 21;   // Glückszahlen der Klasse: 1 bis 21
 if(gz && !gzGueltig(gz)) gz = "";
 let P = null, S = null;
+let startHinweis = true;   // START_NOTE nur bei der ersten Aufgabe mit Eingabefeld zeigen (einmal pro Besuch)
 
 function pkey(){ return "uebung.p."+UEBUNG+"."+gz; }
 function loadP(){ try{ P = JSON.parse(store.get(pkey())||"null"); }catch(e){ P=null; } if(!P||!P.goals) P={goals:{}, last:null}; }
@@ -234,7 +235,6 @@ function home(){
       <button class="btn" id="los">Los geht's →</button>
     </div>
     <p class="gzfehler" id="gzfehler" hidden>Die Glückszahlen gehen von 1 bis 21. Schau nochmals nach, welche Zahl du hast.</p>
-    <p class="sub hint">${START_NOTE}</p>
   </div>`;
   const inp = document.getElementById("gz");
   const los = ()=>{
@@ -299,6 +299,8 @@ function next(){
   for(let k=0; !t && k<2000; k++){ const c = gen(); if(c && !lzkGesperrt(c, id)) t = c; }   // nie eine Testaufgabe
   S.lastSig = sig(t);
   t.goal = id; t.lv = lv; t.probe = probe; t.aw = aw;
+  t.hinweis = startHinweis && typeof START_NOTE === "string" && !!START_NOTE && (t.type !== "choice" || !/eintippen|Feld/.test(START_NOTE));
+  if(t.hinweis) startHinweis = false;
   S.task = t; S.done = false; S.nr++;
   draw(); S.hilfeOffen = false;
 }
@@ -351,7 +353,7 @@ function draw(){
   }
   app.innerHTML = `<div class="card">${head()}
       ${body}
-      <div id="fb"></div>
+      <div id="fb">${t.hinweis ? `<p class="sub aufghint">${START_NOTE}</p>` : ""}</div>
       <div class="actions">
         ${needsCheck?`<button class="btn" id="check">Prüfen</button>`:""}
         <button class="btn" id="nextBtn" hidden>Weiter →</button>
@@ -370,6 +372,9 @@ function draw(){
   app.querySelectorAll(".cmpbtns button").forEach(b=>b.onclick=()=>check(b.dataset.c, b));
   document.getElementById("nextBtn").onclick = go;
   nwKnopf();
+  /* Hinweis zur ersten Aufgabe nur, wenn er Platz hat – sonst bei der nächsten Aufgabe nochmals versuchen (nie scrollen wegen des Hinweises) */
+  const hw = app.querySelector(".aufghint");
+  if(hw && document.documentElement.scrollHeight > innerHeight){ hw.remove(); t.hinweis = false; startHinweis = true; }
   // Wer nach unten gescrollt hat (z. B. zu «Weiter →»), sieht die neue Aufgabe von oben
   const oben = app.getBoundingClientRect().top;
   if(oben < 0) window.scrollBy(0, oben - 10);
