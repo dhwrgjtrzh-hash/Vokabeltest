@@ -78,20 +78,149 @@ function SPERRE(t){ return (t.k||[]).some(k=>LZK65.has(k)); }
 /* ---------- Darstellung ---------- */
 /* Rechnung gross, mit Eingabefeld dahinter (Feld kommt vom Trainer) */
 const rechnung = text => text + " =";
-/* Schriftlich untereinander: Dezimalpunkt unter Dezimalpunkt, leere Stellen grau mit 0 aufgefüllt.
-   zeilen: [{z, op}] (op "+" oder "-", bei der ersten Zahl leer), erg = Resultat */
-function untereinander(zeilen, erg){
-  const alle = zeilen.map(r=>r.z).concat([erg]);
-  const T = alle.map(x=>{ const [g, f=""] = roh(x).split("."); return {g, f}; });
-  const G = Math.max(...T.map(t=>t.g.length)), F = Math.max(...T.map(t=>t.f.length));
-  const reihe = (t, op, cls) => {
-    let h = `<td class="op">${op ? OPS[op] : ""}</td>`;
-    const g = t.g.padStart(G, " ");
-    for(const c of g) h += `<td>${c===" " ? "" : c}</td>`;
-    if(F){ h += `<td class="pkt${t.f.length ? "" : " nul"}">.</td>`; for(let i=0;i<F;i++) h += i < t.f.length ? `<td>${t.f[i]}</td>` : `<td class="nul">0</td>`; }
-    return `<tr class="${cls||""}">${h}</tr>`;
+/* ---------- Schriftlich wie im Lehrmittel (Mathematik 6, Themenbuch S. 48–55, Handbuch S. 129–139) ----------
+   Kariert wie im Heft: jede Ziffer in ein Häuschen, der Punkt zwischen den Häuschen.
+   Addieren: kein Pluszeichen, Überträge klein in der letzten Zeile, Resultat doppelt unterstrichen.
+   Subtrahieren: Minus links, fehlende Stellen oben mit (roten) Nullen ergänzen, Überträge klein unter der unteren Zahl.
+   Multiplizieren: einstellige Zahl · Dezimalzahl in einer Zeile, Überträge klein darunter, Punkt unter Punkt.
+   Dividieren: «29.16 : 4 = 7.29», darunter −28, 11, −8 …; Nullen werden heruntergeholt, nicht oben angehängt.
+   Gleiche Darstellung wie in den Erklär-Fenstern des Portals (mathe-erklaerungen.js); CSS .kar in mathe-trainer.css. */
+function kar(zeilen){
+  const breite = Math.max(...zeilen.map(r => r.z.length));
+  const zelle = (c, i, r) => {
+    const cls = [];
+    if((r.u || []).includes(i)) cls.push("u");
+    if((r.uu || []).includes(i)) cls.push("uu");
+    let t = c || "";
+    if(t.endsWith("*")){ t = t.slice(0, -1); cls.push("null"); }
+    const pkt = t.length > 1 && t.endsWith(".");
+    if(pkt) t = t.slice(0, -1);
+    const ue = (r.ue || {})[i];
+    return `<td${cls.length ? ` class="${cls.join(" ")}"` : ""}>${t}${pkt ? '<span class="pkt">.</span>' : ""}${ue ? `<span class="ue">${ue}</span>` : ""}</td>`;
   };
-  return `<div class="tabwrap"><table class="schr">${zeilen.map((r,i)=>reihe(T[i], r.op)).join("")}${reihe(T[T.length-1], "", "summe")}</table></div>`;
+  return '<div class="tabwrap"><table class="kar">' + zeilen.map(r => {
+    const z = r.z.concat(Array(breite - r.z.length).fill(""));
+    return `<tr${r.ue ? ' class="mit-ue"' : ""}>` + z.map((c, i) => zelle(c, i, r)).join("") + "</tr>";
+  }).join("") + "</table></div>";
+}
+const karBis = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+/* Zahl in Häuschen: G Stellen vor dem Punkt (rechtsbündig), F nach dem Punkt; f = so viele Stellen nach dem Punkt zeigen, nullen = fehlende mit «0*» ergänzen */
+function karZahl(x, G, F, nullen=false, f=null){
+  let [g, n=""] = roh(x).split(".");
+  if(f !== null) n = n.padEnd(f, "0");
+  const zellen = Array(G - g.length).fill("").concat(g.split(""));
+  if(n.length || (nullen && F)) zellen[zellen.length-1] += ".";
+  for(let i=0; i<F; i++) zellen.push(i < n.length ? n[i] : nullen ? "0*" : "");
+  return zellen;
+}
+/* Schriftlich addieren (zahlen) oder subtrahieren (a − b) wie im Buch.
+   zeilen: [{z, op}] wie früher (op "+" oder "-", bei der ersten Zahl leer), erg = Resultat.
+   Gemischte Rechnungen (+ und −) oder mehrere Minus werden nicht untereinander gezeigt (das Buch zeigt das nicht). */
+function untereinander(zeilen, erg){
+  const ops = zeilen.slice(1).map(r => r.op);
+  const minus = ops.length === 1 && ops[0] === "-";
+  if(!minus && ops.some(o => o !== "+")) return "";
+  const zahlen = zeilen.map(r => r.z);
+  const T = zahlen.concat([erg]).map(x => { const [g, f=""] = roh(x).split("."); return {g, f}; });
+  const G = Math.max(...T.map(t => t.g.length)), F = Math.max(...T.map(t => t.f.length));
+  const ziffer = (x, j) => {   // Ziffer an Stelle j (0 = ganz links in G+F)
+    const [g, f=""] = roh(x).split("."), s = g.padStart(G, "0") + f.padEnd(F, "0");
+    return +s[j];
+  };
+  const N = G + F, ue = {};
+  let rest = 0;
+  if(!minus){
+    for(let j=N-1; j>=0; j--){
+      const summe = zahlen.reduce((a, x) => a + ziffer(x, j), 0) + rest;
+      rest = Math.floor(summe / 10);
+      if(rest && j > 0) ue[j-1] = String(rest);
+    }
+    const reihen = zahlen.map(x => ({z: karZahl(x, G, F)}));
+    if(Object.keys(ue).length) reihen[reihen.length-1].ue = ue;
+    reihen[reihen.length-1].u = karBis(0, N-1);
+    reihen.push({z: karZahl(erg, G, F, false, F), uu: karBis(0, N-1)});
+    return kar(reihen);
+  }
+  const [a, b] = zahlen;
+  for(let j=N-1; j>=0; j--){                    // ergänzen: Übertrag 1 klein unter die untere Zahl, eine Stelle weiter links
+    const oben = ziffer(a, j), unten = ziffer(b, j) + rest;
+    rest = oben < unten ? 1 : 0;
+    if(rest && j > 0) ue[j] = "1";              // Spalte j-1 der Zahl = Häuschen j (Häuschen 0 ist das Minus)
+  }
+  const ueM = Object.keys(ue).length ? ue : undefined;
+  return kar([
+    {z: [""].concat(karZahl(a, G, F, true))},
+    {z: ["−"].concat(karZahl(b, G, F)), ue: ueM, u: karBis(0, N)},
+    {z: [""].concat(karZahl(erg, G, F, false, F)), uu: karBis(1, N)}]);
+}
+/* Schriftlich multiplizieren wie im Buch: d (eine Ziffer) · x */
+function karMal(d, x){
+  const [g, f=""] = roh(x).split("."), ziff = (g + f).split("").map(Number), s = f.length;
+  const ue = {}; let rest = 0; const erg = [];
+  for(let i=ziff.length-1; i>=0; i--){
+    const p = d * ziff[i] + rest;
+    erg.unshift(p % 10); rest = Math.floor(p / 10);
+    if(rest && i > 0) ue[2 + i - 1] = String(rest);
+  }
+  if(rest) String(rest).split("").reverse().forEach(c => erg.unshift(+c));
+  /* Resultat: führende Nullen weg (aber «0.» bleibt), Punkt wie oben */
+  while(erg.length > s + 1 && erg[0] === 0) erg.shift();
+  const zellenX = g.split("").concat(f.split(""));
+  if(s) zellenX[g.length-1] += ".";
+  const zellenE = erg.map(String);
+  if(s) zellenE[zellenE.length - s - 1] += ".";
+  const N = 2 + zellenX.length;                 // Spalten: d, ·, Ziffern von x
+  const start = N - zellenE.length;
+  return kar([
+    {z: [String(d), "·"].concat(zellenX), ue: Object.keys(ue).length ? ue : undefined, u: karBis(0, N-1)},
+    {z: Array(start).fill("").concat(zellenE), uu: karBis(start, N-1)}]);
+}
+/* Schriftlich dividieren wie im Buch: D : d (d eine Ziffer). Nullen werden heruntergeholt, nicht oben angehängt. */
+function karDurch(D, d){
+  const q = durchE(D, d), qs = stellen(q);
+  const [g, f=""] = roh(D).split(".");
+  const ziff = (g + f).split("").map(Number), nG = g.length;
+  const N = nG + Math.max(f.length, qs);       // so viele Ziffern werden verarbeitet (mit heruntergeholten Nullen)
+  const reihen = [];                            // Arbeitszeilen: {spalten: {col: text}, u: []}
+  const qz = [];                                // Ziffern des Resultats
+  let r = 0, begonnen = false, offen = null;    // offen: Zeile mit dem aktuellen Rest, an die heruntergeholt wird
+  for(let i=0; i<N; i++){
+    const z = i < ziff.length ? ziff[i] : 0, col = 1 + i;
+    const cur = r * 10 + z;
+    if(!begonnen && cur < d && i < nG - 1){ r = cur; qz.push(null); continue; }
+    const qd = Math.floor(cur / d);
+    qz.push(qd);
+    if(offen) offen.spalten[col] = String(z);         // Ziffer herunterholen
+    begonnen = true;
+    if(qd === 0 && i < N - 1){ r = cur; continue; }   // geht nicht: nächste Ziffer dazu
+    const prod = String(qd * d);
+    const breite = Math.max(prod.length, offen ? col - offen.start + 1 : String(cur).length);
+    const sub = {spalten: {}, u: karBis(col - breite + 1, col)};
+    prod.split("").forEach((c, k) => { sub.spalten[col - prod.length + 1 + k] = c; });
+    sub.spalten[col - breite] = "−";
+    reihen.push(sub);
+    r = cur - qd * d;
+    offen = {spalten: {[col]: String(r)}, start: col};
+    reihen.push(offen);
+  }
+  /* Resultat als Text mit Punkt: führende Nullen im ganzen Teil weg, ausser der letzten */
+  const ganzT = qz.slice(0, nG).map(x => x === null ? 0 : x).join("").replace(/^0+(?=\d)/, "");
+  const restT = qz.slice(nG).join("");
+  const ergZellen = ganzT.split("").concat(restT.split(""));
+  if(restT.length) ergZellen[ganzT.length - 1] += ".";
+  /* erste Zeile: Dividend : d = Resultat */
+  const dividend = g.split("").concat(f.split(""));
+  if(f.length) dividend[nG - 1] += ".";
+  const kopf = [""].concat(dividend, [":"], String(d).split(""), ["="]);
+  const ergStart = kopf.length;
+  const erste = {z: kopf.concat(ergZellen), uu: karBis(ergStart, ergStart + ergZellen.length - 1)};
+  const breite = Math.max(erste.z.length, ...reihen.map(rw => Math.max(...Object.keys(rw.spalten).map(Number)) + 1));
+  const zeilen = [erste].concat(reihen.map(rw => {
+    const z = Array(breite).fill("");
+    Object.entries(rw.spalten).forEach(([c, t]) => { z[+c] = t; });
+    return {z, u: rw.u};
+  }));
+  return kar(zeilen);
 }
 /* Kurze (schriftliche) Division mit einstelligem oder zweistelligem Teiler: Schritte als Liste */
 function kurzeDivision(D, d){

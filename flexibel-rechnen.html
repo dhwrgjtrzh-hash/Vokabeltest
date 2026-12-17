@@ -55,7 +55,7 @@ const GOALS = [
  help:()=>`<p>Suche Zahlen, die zusammen eine <b>runde Zahl</b> geben – oder rechne mit einer runden Zahl und korrigiere.</p>
    <p><b>3.75 + 6.8 + 1.25 + 0.2</b> → (3.75 + 1.25) + (6.8 + 0.2) = 5 + 7 = <b>12</b></p>
    <p><b>2.95 + 2.95 + 2.95</b> → 3 + 3 + 3 = 9, aber jedes Mal 0.05 zu viel: 9 − 0.15 = <b>8.85</b></p>
-   <p><b>99.4 + 101.2 + 100.5</b> → 3 · 100 = 300, dazu −0.6 + 1.2 + 0.5 = 1.1 → <b>301.1</b></p>`,
+   <p><b>99.4 + 101.6 + 100.5</b> → 3 · 100 = 300, dazu −0.6 + 1.6 + 0.5 = 1.5 → <b>301.5</b></p>`,
  /* Aufwärmen: drei Zahlen, zwei davon geben zusammen eine ganze Zahl */
  warm(){
    const a = exakt(rnd(1,4)+0.5), b = exakt(rnd(1,4)+0.5), c = exakt(rnd(1,6)+rnd(1,9)/10), z = shuffle([a,b,c]);
@@ -82,7 +82,7 @@ const GOALS = [
        const z = Array(n).fill(x), erg = exakt(n*x);
        return rechne(z, z.slice(1).map(()=>"+"), erg, "Rechne geschickt.", ol([`Die gleiche Zahl kommt ${n}-mal vor: ${n} · ${zahl(x)}`, `${n} · ${zahl(x)} = <b>${zahl(erg)}</b>`]), {k:[kk(z, z.slice(1).map(()=>"+")), kk([n,x],["*"])]});
      }
-     if(art==="preise"){                    // wie auf dem Kassenzettel: 1.95, 2.95, 4.05 …
+     if(art==="preise"){                    // wie auf dem Kassenzettel: 2.95, 3.05, 5.95 …
        const n = rnd(5,6), preise = Array.from({length:n}, ()=>exakt(rnd(1,6) + pick([0.95,0.95,0.05,0])));
        if(preise.filter(p=>Math.abs(p%1-0.95)<1e-9).length < 2) continue;
        const erg = summe(preise), rundeP = preise.map(p=>Math.round(p)), korr = exakt(erg - summe(rundeP));
@@ -124,8 +124,8 @@ const GOALS = [
 
 /* ---------- Geschickt multiplizieren ---------- */
 {id:"FM", code:"", title:"Geschickt multiplizieren", ic:"✖️", c:"#d6336c", info:"Die Reihenfolge ändern und Partner suchen, die 1, 10 oder 100 geben", tb:"TB S. 61 · AH S. 18",
- help:()=>`<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p>
-   <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p>
+ help:()=>`<p>Beim <b>Multiplizieren</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p>
+   <p><b>4 · 7.6 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.6 = <b>76</b></p>
    <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p>
    <p>Gute Partner:<br>2 · 5 = 10 &nbsp;&nbsp; 4 · 25 = 100 &nbsp;&nbsp; 8 · 125 = 1000<br>4 · 0.25 = 1 &nbsp;&nbsp; 2 · 0.5 = 1 &nbsp;&nbsp; 5 · 0.2 = 1</p>`,
  /* Aufwärmen: 2 · 37 · 5 */
@@ -181,10 +181,10 @@ const GOALS = [
  }},
 
 /* ---------- Mit 5, 25 und 50 ---------- */
-{id:"FH", code:"", title:"Mit 5, 25 und 50", ic:"✌️", c:"#e0732b", info:"Mal 5 = mal 10 und halbieren, halbieren und verdoppeln", tb:"TB S. 61, 63 · AH S. 18, 20",
- help:()=>`<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p>
-   <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p>
-   <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p>
+{id:"FH", code:"", title:"Mit 5, 25 und 50", ic:"✌️", c:"#e0732b", info:"Mit 5 multiplizieren = mit 10 multiplizieren und halbieren; halbieren und verdoppeln", tb:"TB S. 61, 63 · AH S. 18, 20",
+ help:()=>`<p><b>Mit 5 multiplizieren</b> ist das Gleiche wie <b>mit 10 multiplizieren und dann halbieren</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p>
+   <p><b>Mit 50</b>: mit 100 multiplizieren, dann halbieren<br><b>Mit 25</b>: mit 100 multiplizieren, dann durch 4 dividieren</p>
+   <p><b>Durch 5 dividieren</b> ist das Gleiche wie <b>durch 10 dividieren und dann verdoppeln</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p>
    <p><b>Halbieren und verdoppeln:</b> 8 · 6.5 = 4 · 13 = 2 · 26 = <b>52</b></p>`,
  /* Aufwärmen: 5 · gerade Zahl */
  warm(){

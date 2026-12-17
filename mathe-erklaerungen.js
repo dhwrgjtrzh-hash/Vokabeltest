@@ -66,7 +66,7 @@
       vorgehen,
       teile: [
         { titel: 'Im Kopf', text: 'Rechne vom Einmaleins aus. Überlege, wie gross das Resultat sein muss.',
-          bsp: '8 · 6 = 48<br>80 · 0.6 = <b>48</b><br>4.8 : 6 = <b>0.8</b>' },
+          bsp: '6 · 7 = 42<br>60 · 0.7 = <b>42</b><br>4.2 : 7 = <b>0.6</b>' },
         { titel: 'Mit Notizen', text: 'Zerlege in einfache Teilrechnungen und addiere die Teilresultate. So geht es auch mit zweistelligen Zahlen.',
           bsp: '23 · 4.1<br>20 · 4.1 = 82<br>3 · 4.1 = 12.3<br>82 + 12.3 = <b>94.3</b>' },
         { titel: 'Schriftlich multiplizieren', text: 'Die Zahl mit einer Ziffer zuerst. Was du dir merken musst, schreibst du klein darunter. Punkt unter Punkt.',

@@ -357,6 +357,22 @@ table.schr td.nul{color:#a3adbf}
 table.schr tr.summe td{border-top:2px solid currentColor;padding-top:2px}
 table.schr tr.summe td.op{border-top:0}
 details.help table.schr{font-size:1rem}
+/* Schriftlich wie im Lehrmittel (seit 17.12.2026, mathe-rechnen.js kar): kariert, Punkt zwischen den Häuschen,
+   Überträge klein unten, Strich unter der letzten Zahl, Doppelstrich unter dem Resultat, ergänzte Nullen rot (wie im Buch) */
+table.kar{--karo:#d7deea;border-collapse:collapse;font-size:1.1rem;line-height:1;font-variant-numeric:tabular-nums;margin:6px 0 8px;background:var(--card)}
+table.kar td{position:relative;width:1.3em;height:1.3em;padding:0;text-align:center;vertical-align:middle;border:1px solid var(--karo);white-space:nowrap}
+table.kar td.u{border-bottom:2px solid var(--ink)}
+table.kar td.uu{border-bottom:4px double var(--ink);font-weight:800;color:#2f5bea}
+table.kar td.null{color:#d23c32;font-weight:800}
+table.kar .pkt{position:absolute;right:-.2em;bottom:.02em;font-weight:800;z-index:1}
+table.kar .ue{position:absolute;left:0;right:0;bottom:.06em;text-align:center;font-size:.56em;line-height:1;font-weight:700;opacity:.85}
+table.kar tr.mit-ue td{height:1.75em;vertical-align:top;padding-top:.1em}
+table.kar tr.mit-ue .pkt{top:.1em;bottom:auto}
+details.help table.kar{font-size:1rem}
+/* zwei Beispiele nebeneinander (z. B. schriftlich multiplizieren und dividieren), auf dem Handy untereinander */
+.kar-paar{display:flex;flex-wrap:wrap;gap:0 24px;align-items:flex-start}
+.kar-paar>div{flex:1 1 230px;min-width:0}
+@media (max-width:560px){ table.kar{font-size:1rem} table.kar td{width:1.25em;height:1.25em} details.help table.kar{font-size:.95rem} }
 /* Dezimalpunkte setzen: die Ziffern stehen im Feld, das Kind schreibt die Zahl mit Punkt */
 .dpzeile{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0 8px}
 .dpzeile input.ans{width:5.6em;font-size:1.4rem;padding:8px 10px;letter-spacing:.04em}
@@ -383,6 +399,9 @@ details.help table.schr{font-size:1rem}
   .zettel{background:#2a2617;border-color:#4b4430;color:var(--ink)}
   .zettel tr.tot td{border-top-color:#6e6447}
   table.schr td.op{color:#f2b27a}
+  table.kar{--karo:rgba(255,255,255,.16)}
+  table.kar td.uu{color:#8fb0ff}
+  table.kar td.null{color:#ff8a80}
 }
 
 /* Pause bis morgen (seit 10.12.2026): nach 3 Fehlern hintereinander bei den einfachen Aufgaben.

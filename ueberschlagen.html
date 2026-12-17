@@ -133,7 +133,7 @@ const GOALS = [
  help:()=>`<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p>
    <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p>
    <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p>
-   <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>`,
+   <p>Beim <b>Dividieren</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.27 : 7</b> ≈ 4.2 : 7 = <b>0.6</b></p>`,
  /* Aufwärmen: einstellige Zahl mal fast Hunderter, zwei Antworten */
  warm(){
    const d = rnd(2,5), h = rnd(1,4)*100, x = h - rnd(1,4), C = d*h;
@@ -150,8 +150,8 @@ const GOALS = [
      else if(art==="malStufe2"){ zahlen = [rnd(12,99), rnd(12,999)]; ops = ["*"]; }
      else if(art==="durchStufe"){ zahlen = [rnd(1000,99999), rnd(3,9)]; ops = [":"]; }
      else if(art==="durchDez"){ zahlen = [dz(1,9,2), rnd(3,9)]; ops = [":"]; }               // 1.85 : 3 → 0.6
-     else if(art==="dMal"){ zahlen = [rnd(3,9), rnd(120,990)]; ops = ["*"]; }                 // 7 · 921 ≈ 6500
-     else if(art==="dezMal"){ zahlen = [pick([20,30,40,50,60,70,80]), dz(2,9,2)]; ops = ["*"]; }   // 40 · 7.82 ≈ 310
+     else if(art==="dMal"){ zahlen = [rnd(3,9), rnd(120,990)]; ops = ["*"]; }                 // 6 · 847 ≈ 5000
+     else if(art==="dezMal"){ zahlen = [pick([20,30,40,50,60,70,80]), dz(2,9,2)]; ops = ["*"]; }   // 60 · 4.37 ≈ 260
      else if(art==="ddMal"){ zahlen = [rnd(12,89), rnd(110,990)]; ops = ["*"]; }
      else if(art==="dezMal2"){ zahlen = [rnd(110,990), dz(0,0,3)]; ops = ["*"]; }             // 792 · 0.054 ≈ 40
      else if(art==="durchDD"){ zahlen = [rnd(1000,9999), rnd(12,59)]; ops = [":"]; }          // 7618 : 52 ≈ 150

@@ -306,6 +306,9 @@ body.fach-offen header .klasse{display:none}
 .u-hilfe .svt .dot{border-left:5px solid var(--ink)}
 /* Wertepaare und Wertetabellen in den Erklärungen (ab Matheplan «Proportionalität») */
 .u-hilfe .tabwrap{overflow-x:auto}
+.u-hilfe .kar{margin:4px 0 8px}
+.u-hilfe .kar-paar{display:flex; flex-wrap:wrap; gap:0 24px; align-items:flex-start}
+.u-hilfe .kar-paar>div{flex:1 1 230px; min-width:0}
 .u-hilfe table.wp{border-collapse:collapse; font-variant-numeric:tabular-nums; margin:4px 0 8px; font-weight:600}
 .u-hilfe table.wp th{font-size:.75rem; color:var(--muted); font-weight:700; padding:0 7px 2px; text-align:center; line-height:1.2}
 .u-hilfe table.wp td{padding:2px 7px; text-align:right; white-space:nowrap}
@@ -494,8 +497,8 @@ body.erkl-offen{overflow:hidden}
   <footer>Tipp: Speichere diese Seite als Lesezeichen – dann hast du alle Trainer an einem Ort.</footer>
 </div>
 
-<script src="mathe-lernziele.js"></script>
-<script src="mathe-erklaerungen.js?v=4"></script>
+<script src="mathe-lernziele.js?v=2"></script>
+<script src="mathe-erklaerungen.js?v=5"></script>
 <script>
 const ICONS = {
   mathe:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5v8M5 9h8M19 9h8M5 21h8M5 26h8M20 20l6 6M26 20l-6 6"/></svg>',

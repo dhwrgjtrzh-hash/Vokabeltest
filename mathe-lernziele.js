@@ -13,7 +13,7 @@ window.MATHE_PLAENE = [
     "titel": "Im Kopf rechnen",
     "info": "Dezimalzahlen im Kopf addieren und subtrahieren",
     "erw": false,
-    "hilfe": "<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p> <p><b>4.6 + 2.7</b>:<br>4 + 2 = 6<br>0.6 + 0.7 = 1.3<br>6 + 1.3 = <b>7.3</b></p> <p><b>9.2 − 3.4</b>:<br>zuerst die Ganzen: 9.2 − 3 = 6.2<br>dann den Rest: 6.2 − 0.4 = <b>5.8</b></p> <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>",
+    "hilfe": "<p>Rechne Schritt für Schritt: zuerst die <b>Ganzen</b>, dann die <b>Zehntel</b>, <b>Hundertstel</b> …</p> <p><b>4.6 + 3.7</b>:<br>4 + 3 = 7<br>0.6 + 0.7 = 1.3<br>7 + 1.3 = <b>8.3</b></p> <p><b>9.1 − 3.4</b>:<br>zuerst die Ganzen: 9.1 − 3 = 6.1<br>dann den Rest: 6.1 − 0.4 = <b>5.7</b></p> <p>Bei kleinen Zahlen hilft es, in Hundertsteln oder Tausendsteln zu rechnen:<br><b>0.25 + 0.18</b> → 25 + 18 = 43 Hundertstel = <b>0.43</b></p>",
     "buch": "Buch S. 51 · Arbeitsheft S. 3–4"
    },
    {
@@ -21,7 +21,7 @@ window.MATHE_PLAENE = [
     "titel": "Geeignetes Vorgehen",
     "info": "Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen",
     "erw": false,
-    "hilfe": "<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 24.57 + 3.29<br>24 + 3 = 27<br>0.57 + 0.29 = 0.86<br>27 + 0.86 = <b>27.86</b></p> <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p> <div class=\"tabwrap\"><table class=\"schr\"><tr class=\"\"><td class=\"op\"></td><td>4</td><td>1</td><td class=\"pkt\">.</td><td>6</td><td class=\"nul\">0</td><td class=\"nul\">0</td></tr><tr class=\"\"><td class=\"op\">+</td><td></td><td>7</td><td class=\"pkt\">.</td><td>2</td><td>5</td><td>8</td></tr><tr class=\"summe\"><td class=\"op\"></td><td>4</td><td>8</td><td class=\"pkt\">.</td><td>8</td><td>5</td><td>8</td></tr></table></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
+    "hilfe": "<p>Schau zuerst die Zahlen an: <b>Im Kopf</b>, wenn du es sicher kannst – dann schreibst du nur das Resultat auf. <b>Mit Notizen</b>, wenn es dir hilft. <b>Schriftlich</b>, wenn du keinen einfachen Weg siehst.</p> <p><b>Mit Notizen:</b> 24.57 + 3.29<br>24 + 3 = 27<br>0.57 + 0.29 = 0.86<br>27 + 0.86 = <b>27.86</b></p> <div class=\"kar-paar\"><div><p><b>Schriftlich:</b> Die gleichen Stellen und die Punkte genau untereinander.</p> <div class=\"tabwrap\"><table class=\"kar\"><tr><td>4</td><td>1<span class=\"pkt\">.</span></td><td>6</td><td></td><td></td></tr><tr><td class=\"u\"></td><td class=\"u\">7<span class=\"pkt\">.</span></td><td class=\"u\">2</td><td class=\"u\">5</td><td class=\"u\">8</td></tr><tr><td class=\"uu\">4</td><td class=\"uu\">8<span class=\"pkt\">.</span></td><td class=\"uu\">8</td><td class=\"uu\">5</td><td class=\"uu\">8</td></tr></table></div></div> <div><p>Beim <b>Subtrahieren</b>: Hat die obere Zahl weniger Stellen nach dem Punkt, schreibst du Nullen dazu.</p> <div class=\"tabwrap\"><table class=\"kar\"><tr><td></td><td>5</td><td>2<span class=\"pkt\">.</span></td><td>4</td><td class=\"null\">0</td></tr><tr class=\"mit-ue\"><td class=\"u\">−</td><td class=\"u\"><span class=\"ue\">1</span></td><td class=\"u\">7<span class=\"pkt\">.</span></td><td class=\"u\">3<span class=\"ue\">1</span></td><td class=\"u\">6</td></tr><tr><td></td><td class=\"uu\">4</td><td class=\"uu\">5<span class=\"pkt\">.</span></td><td class=\"uu\">0</td><td class=\"uu\">4</td></tr></table></div></div></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
     "buch": "Buch S. 48–50 · Arbeitsheft S. 6–7"
    },
    {
@@ -29,7 +29,7 @@ window.MATHE_PLAENE = [
     "titel": "Dezimalpunkte ergänzen",
     "info": "Den fehlenden Dezimalpunkt mit einem Überschlag richtig setzen",
     "erw": false,
-    "hilfe": "<p>Mach zuerst einen <b>Überschlag</b>. Er sagt dir, wie gross das Resultat ungefähr ist.</p> <p><b>27.3 + 8.416 = 35716</b> → Überschlag: 27 + 8 = 35 → der Punkt kommt nach 35: <b>35.716</b></p> <p>Fehlen die Punkte links vom Gleichheitszeichen, schau dir das Resultat an:<br> <b>4 1 6 + 2 3 5 = 6.51</b> → Das Resultat ist etwa 6.5, also müssen die beiden Zahlen klein sein. Das Resultat hat Hundertstel.<br> → <b>4.16 + 2.35 = 6.51</b> ✓</p>",
+    "hilfe": "<p>Mach zuerst einen <b>Überschlag</b>. Er sagt dir, wie gross das Resultat ungefähr ist.</p> <p><b>27.3 + 8.416 = 35716</b> → Überschlag: 27 + 8 = 35 → der Punkt kommt nach 35: <b>35.716</b></p> <p>Fehlen die Punkte links vom Gleichheitszeichen, schau dir das Resultat an:<br> <b>4 1 6 + 2 3 7 = 6.53</b> → Das Resultat ist etwa 6.5, also müssen die beiden Zahlen klein sein. Das Resultat hat Hundertstel.<br> → <b>4.16 + 2.37 = 6.53</b> ✓</p>",
     "buch": "Buch S. 49 · Arbeitsheft S. 5"
    },
    {
@@ -37,7 +37,7 @@ window.MATHE_PLAENE = [
     "titel": "Mehrere Zahlen",
     "info": "Mehrere Dezimalzahlen addieren oder subtrahieren",
     "erw": true,
-    "hilfe": "<p>Schreibe alle Zahlen untereinander – <b>Dezimalpunkt unter Dezimalpunkt</b> – und fülle leere Stellen mit 0 auf.</p> <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p> <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>",
+    "hilfe": "<p>Schreibe alle Zahlen untereinander: die gleichen Stellen und die <b>Punkte genau untereinander</b>.</p> <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p> <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>",
     "buch": "Buch S. 50 · Arbeitsheft S. 6"
    }
   ]
@@ -51,15 +51,15 @@ window.MATHE_PLAENE = [
     "titel": "Im Kopf mal und durch",
     "info": "Dezimalzahlen im Kopf multiplizieren und dividieren",
     "erw": false,
-    "hilfe": "<p>Rechne zuerst mit den <b>Ziffern</b>, ohne Dezimalpunkt. Setze dann den Punkt.</p> <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p> <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p> <p><b>4.8 : 6</b>: 48 Zehntel : 6 = 8 Zehntel = <b>0.8</b></p> <p><b>78 : 20</b>: zuerst durch 2: 39<br>dann durch 10: <b>3.9</b></p>",
+    "hilfe": "<p>Rechne vom <b>Einmaleins</b> aus und überlege, wie gross das Resultat sein muss.</p> <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p> <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p> <p><b>4.2 : 7</b>: 42 Zehntel : 7 = 6 Zehntel = <b>0.6</b></p> <p><b>78 : 20</b>: zuerst durch 2 dividieren: 39<br>dann durch 10: <b>3.9</b></p>",
     "buch": "Buch S. 55 · Arbeitsheft S. 9"
    },
    {
     "id": "ZH",
     "titel": "Mit Zehnern und Hundertern",
-    "info": "Mal und durch 20, 300, 4000 … – zuerst mit der Ziffer rechnen",
+    "info": "Mit 20, 300, 4000 … multiplizieren und dividieren – zuerst mit der Ziffer rechnen",
     "erw": false,
-    "hilfe": "<p>Rechne zuerst mit der <b>Ziffer</b>, dann mal oder durch 10, 100, 1000.</p> <p><b>40 · 0.32</b> = 4 · 0.32 · 10 → 4 · 0.32 = 1.28 → · 10 = <b>12.8</b></p> <p><b>4.5 : 50</b> = 4.5 : 5 : 10 → 4.5 : 5 = 0.9 → : 10 = <b>0.09</b></p> <p><b>180 : 300</b>: Teile beide Zahlen durch 100 → 1.8 : 3 = <b>0.6</b></p> <p>Mal 10: Der Punkt rückt eine Stelle nach rechts. Durch 10: eine Stelle nach links.</p>",
+    "hilfe": "<p>Rechne zuerst mit der <b>Ziffer</b>. Dann multiplizierst oder dividierst du mit 10, 100, 1000.</p> <p><b>40 · 0.32</b> = 4 · 0.32 · 10 → 4 · 0.32 = 1.28 → · 10 = <b>12.8</b></p> <p><b>4.5 : 50</b> = 4.5 : 5 : 10 → 4.5 : 5 = 0.9 → : 10 = <b>0.09</b></p> <p><b>180 : 300</b>: Teile beide Zahlen durch 100 → 1.8 : 3 = <b>0.6</b></p> <p>Mit 10 multiplizieren: Der Punkt rückt eine Stelle nach rechts. Durch 10 dividieren: eine Stelle nach links.</p>",
     "buch": "Buch S. 55 · Arbeitsheft S. 8"
    },
    {
@@ -67,7 +67,7 @@ window.MATHE_PLAENE = [
     "titel": "Dezimalpunkt im Resultat",
     "info": "Mit einem Überschlag den fehlenden Dezimalpunkt setzen",
     "erw": false,
-    "hilfe": "<p>Die Ziffern stimmen – wo kommt der Punkt hin? Mach einen <b>Überschlag</b>.</p> <p><b>6 · 18.45 = 1107</b> → Überschlag: 6 · 20 = 120 → <b>110.7</b></p> <p><b>39.2 : 8 = 49</b> → Überschlag: 40 : 8 = 5 → <b>4.9</b></p> <p>Bei mal hilft auch: Zähle die Stellen nach dem Punkt in beiden Zahlen. 6 · 18.45 → 2 Stellen → 6 · 1845 = 11070 → 110.70 = 110.7</p>",
+    "hilfe": "<p>Die Ziffern stimmen – wo kommt der Punkt hin? Mach einen <b>Überschlag</b>.</p> <p><b>6 · 18.45 = 1107</b> → Überschlag: 6 · 20 = 120 → <b>110.7</b></p> <p><b>39.2 : 8 = 49</b> → Überschlag: 40 : 8 = 5 → <b>4.9</b></p> <p>Überlege schon vor dem Rechnen, wie gross das Resultat ungefähr ist. So setzt du den Punkt richtig.</p>",
     "buch": "Buch S. 52–53 · Arbeitsheft S. 10"
    },
    {
@@ -75,7 +75,7 @@ window.MATHE_PLAENE = [
     "titel": "Geeignetes Vorgehen",
     "info": "Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen",
     "erw": false,
-    "hilfe": "<p>Schau zuerst die Zahlen an: <b>im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 6 · 0.37<br>6 · 0.3 = 1.8<br>6 · 0.07 = 0.42<br>1.8 + 0.42 = <b>2.22</b></p> <p><b>Schriftlich mal:</b> 36 · 0.48 → ohne Punkt: 36 · 48 = 1728 → 0.48 hat 2 Stellen nach dem Punkt → <b>17.28</b></p> <p><b>Schriftlich durch:</b> 18.36 : 4<br>18 : 4 = 4, Rest 2 → jetzt kommt der Punkt<br>23 : 4 = 5, Rest 3<br>36 : 4 = 9 → <b>4.59</b></p> <p>Kontrolliere mit einem <b>Überschlag</b>:<br>36 · 0.5 = 18 ✓<br>20 : 4 = 5 ✓</p>",
+    "hilfe": "<p>Schau zuerst die Zahlen an: <b>Im Kopf</b>, wenn du es sicher kannst. <b>Mit Notizen</b>, wenn es dir hilft. <b>Schriftlich</b>, wenn du keinen einfachen Weg siehst.</p> <p><b>Mit Notizen:</b> 8 · 0.27<br>8 · 0.2 = 1.6<br>8 · 0.07 = 0.56<br>1.6 + 0.56 = <b>2.16</b></p> <p><b>Mit einer zweistelligen Zahl:</b> zerlegen<br>23 · 4.1 = 20 · 4.1 + 3 · 4.1 = 82 + 12.3 = <b>94.3</b></p> <div class=\"kar-paar\"><div><p><b>Schriftlich multiplizieren:</b> die Zahl mit einer Ziffer zuerst, Punkt unter Punkt.</p><div class=\"tabwrap\"><table class=\"kar\"><tr class=\"mit-ue\"><td class=\"u\">6</td><td class=\"u\">·</td><td class=\"u\">3<span class=\"ue\">4</span></td><td class=\"u\">8<span class=\"pkt\">.</span><span class=\"ue\">1</span></td><td class=\"u\">2<span class=\"ue\">4</span></td><td class=\"u\">7</td></tr><tr><td></td><td class=\"uu\">2</td><td class=\"uu\">2</td><td class=\"uu\">9<span class=\"pkt\">.</span></td><td class=\"uu\">6</td><td class=\"uu\">2</td></tr></table></div></div> <div><p><b>Schriftlich dividieren:</b> Sobald du die erste Ziffer nach dem Punkt herunterholst, setzt du im Resultat den Punkt.</p><div class=\"tabwrap\"><table class=\"kar\"><tr><td></td><td>4</td><td>5<span class=\"pkt\">.</span></td><td>5</td><td>:</td><td>7</td><td>=</td><td class=\"uu\">6<span class=\"pkt\">.</span></td><td class=\"uu\">5</td></tr><tr><td>−</td><td class=\"u\">4</td><td class=\"u\">2</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td>3</td><td>5</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td>−</td><td class=\"u\">3</td><td class=\"u\">5</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td></td><td></td><td>0</td><td></td><td></td><td></td><td></td><td></td></tr></table></div></div></div> <p>Kontrolliere mit einem <b>Überschlag</b>: 6 · 40 = 240 ✓ · 42 : 7 = 6 ✓</p>",
     "buch": "Buch S. 52–54 · Arbeitsheft S. 11"
    },
    {
@@ -83,7 +83,7 @@ window.MATHE_PLAENE = [
     "titel": "Grosse Rechnungen",
     "info": "Mit zweistelligen Zahlen multiplizieren und dividieren",
     "erw": true,
-    "hilfe": "<p>Zerlege die zweistellige Zahl:</p> <p><b>23 · 6.15</b> = 20 · 6.15 + 3 · 6.15 = 123 + 18.45 = <b>141.45</b></p> <p>Bei durch hilft manchmal ein Umweg: <b>: 25</b> ist das Gleiche wie <b>: 100 · 4</b>.<br> <b>31.5 : 25</b> → 31.5 : 100 = 0.315 → · 4 = <b>1.26</b></p> <p>Kontrolliere mit einem Überschlag: 20 · 6 = 120 ✓</p>",
+    "hilfe": "<p>Zerlege die zweistellige Zahl:</p> <p><b>23 · 6.15</b> = 20 · 6.15 + 3 · 6.15 = 123 + 18.45 = <b>141.45</b></p> <p>Beim Dividieren zerlegst du die Zahl, durch die du dividierst: <b>: 12</b> = zuerst <b>: 2</b>, dann <b>: 6</b>.<br> <b>45.6 : 12</b> → 45.6 : 2 = 22.8 → 22.8 : 6 = <b>3.8</b></p> <p>Durch 25 dividieren ist das Gleiche wie durch 100 dividieren und mit 4 multiplizieren.<br> <b>31.5 : 25</b> → 31.5 : 100 = 0.315 → · 4 = <b>1.26</b></p> <p>Kontrolliere mit einem <b>Überschlag</b>: 20 · 7 = 140 ✓</p>",
     "buch": "Buch S. 55"
    }
   ]
@@ -105,7 +105,7 @@ window.MATHE_PLAENE = [
     "titel": "Mal und durch überschlagen",
     "info": "Multiplikationen und Divisionen ungefähr ausrechnen",
     "erw": false,
-    "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Bei <b>durch</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.83 : 6</b> ≈ 4.8 : 6 = <b>0.8</b></p>",
+    "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Beim <b>Dividieren</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.27 : 7</b> ≈ 4.2 : 7 = <b>0.6</b></p>",
     "buch": "Buch S. 57–58 · Arbeitsheft S. 14"
    },
    {
@@ -143,7 +143,7 @@ window.MATHE_PLAENE = [
     "titel": "Geschickt addieren",
     "info": "Zahlen so kombinieren, dass runde Zahlen entstehen",
     "erw": false,
-    "hilfe": "<p>Suche Zahlen, die zusammen eine <b>runde Zahl</b> geben – oder rechne mit einer runden Zahl und korrigiere.</p> <p><b>3.75 + 6.8 + 1.25 + 0.2</b> → (3.75 + 1.25) + (6.8 + 0.2) = 5 + 7 = <b>12</b></p> <p><b>2.95 + 2.95 + 2.95</b> → 3 + 3 + 3 = 9, aber jedes Mal 0.05 zu viel: 9 − 0.15 = <b>8.85</b></p> <p><b>99.4 + 101.2 + 100.5</b> → 3 · 100 = 300, dazu −0.6 + 1.2 + 0.5 = 1.1 → <b>301.1</b></p>",
+    "hilfe": "<p>Suche Zahlen, die zusammen eine <b>runde Zahl</b> geben – oder rechne mit einer runden Zahl und korrigiere.</p> <p><b>3.75 + 6.8 + 1.25 + 0.2</b> → (3.75 + 1.25) + (6.8 + 0.2) = 5 + 7 = <b>12</b></p> <p><b>2.95 + 2.95 + 2.95</b> → 3 + 3 + 3 = 9, aber jedes Mal 0.05 zu viel: 9 − 0.15 = <b>8.85</b></p> <p><b>99.4 + 101.6 + 100.5</b> → 3 · 100 = 300, dazu −0.6 + 1.6 + 0.5 = 1.5 → <b>301.5</b></p>",
     "buch": "Buch S. 60, 62 · Arbeitsheft S. 17"
    },
    {
@@ -151,7 +151,7 @@ window.MATHE_PLAENE = [
     "titel": "Geschickt multiplizieren",
     "info": "Die Reihenfolge ändern und Partner suchen, die 1, 10 oder 100 geben",
     "erw": false,
-    "hilfe": "<p>Bei <b>mal</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p> <p><b>4 · 7.3 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.3 = <b>73</b></p> <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p> <p>Gute Partner:<br>2 · 5 = 10 &nbsp;&nbsp; 4 · 25 = 100 &nbsp;&nbsp; 8 · 125 = 1000<br>4 · 0.25 = 1 &nbsp;&nbsp; 2 · 0.5 = 1 &nbsp;&nbsp; 5 · 0.2 = 1</p>",
+    "hilfe": "<p>Beim <b>Multiplizieren</b> darfst du die Reihenfolge ändern. Suche Partner, die zusammen <b>1, 10, 100 …</b> geben.</p> <p><b>4 · 7.6 · 2.5</b> → 4 · 2.5 = 10 → 10 · 7.6 = <b>76</b></p> <p><b>0.5 · 36 · 20</b> → 0.5 · 20 = 10 → 10 · 36 = <b>360</b></p> <p>Gute Partner:<br>2 · 5 = 10 &nbsp;&nbsp; 4 · 25 = 100 &nbsp;&nbsp; 8 · 125 = 1000<br>4 · 0.25 = 1 &nbsp;&nbsp; 2 · 0.5 = 1 &nbsp;&nbsp; 5 · 0.2 = 1</p>",
     "buch": "Buch S. 61 · Arbeitsheft S. 18"
    },
    {
@@ -165,9 +165,9 @@ window.MATHE_PLAENE = [
    {
     "id": "FH",
     "titel": "Mit 5, 25 und 50",
-    "info": "Mal 5 = mal 10 und halbieren, halbieren und verdoppeln",
+    "info": "Mit 5 multiplizieren = mit 10 multiplizieren und halbieren; halbieren und verdoppeln",
     "erw": false,
-    "hilfe": "<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p> <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 6.5 = 4 · 13 = 2 · 26 = <b>52</b></p>",
+    "hilfe": "<p><b>Mit 5 multiplizieren</b> ist das Gleiche wie <b>mit 10 multiplizieren und dann halbieren</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mit 50</b>: mit 100 multiplizieren, dann halbieren<br><b>Mit 25</b>: mit 100 multiplizieren, dann durch 4 dividieren</p> <p><b>Durch 5 dividieren</b> ist das Gleiche wie <b>durch 10 dividieren und dann verdoppeln</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 6.5 = 4 · 13 = 2 · 26 = <b>52</b></p>",
     "buch": "Buch S. 61, 63 · Arbeitsheft S. 18, 20"
    },
    {
