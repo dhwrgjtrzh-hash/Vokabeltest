@@ -21,7 +21,7 @@ window.MATHE_PLAENE = [
     "titel": "Geeignetes Vorgehen",
     "info": "Im Kopf, mit Notizen oder schriftlich – passend wählen und ausrechnen",
     "erw": false,
-    "hilfe": "<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 23.46 + 5.38<br>23 + 5 = 28<br>0.46 + 0.38 = 0.84<br>28 + 0.84 = <b>28.84</b></p> <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p> <div class=\"tabwrap\"><table class=\"schr\"><tr class=\"\"><td class=\"op\"></td><td>4</td><td>1</td><td class=\"pkt\">.</td><td>6</td><td class=\"nul\">0</td><td class=\"nul\">0</td></tr><tr class=\"\"><td class=\"op\">+</td><td></td><td>7</td><td class=\"pkt\">.</td><td>2</td><td>5</td><td>8</td></tr><tr class=\"summe\"><td class=\"op\"></td><td>4</td><td>8</td><td class=\"pkt\">.</td><td>8</td><td>5</td><td>8</td></tr></table></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
+    "hilfe": "<p>Schau dir zuerst die Zahlen an: <b>Im Kopf</b>, <b>mit Notizen</b> oder <b>schriftlich</b>?</p> <p><b>Mit Notizen:</b> 24.57 + 3.29<br>24 + 3 = 27<br>0.57 + 0.29 = 0.86<br>27 + 0.86 = <b>27.86</b></p> <p><b>Schriftlich:</b> Dezimalpunkt unter Dezimalpunkt, leere Stellen mit 0 auffüllen:</p> <div class=\"tabwrap\"><table class=\"schr\"><tr class=\"\"><td class=\"op\"></td><td>4</td><td>1</td><td class=\"pkt\">.</td><td>6</td><td class=\"nul\">0</td><td class=\"nul\">0</td></tr><tr class=\"\"><td class=\"op\">+</td><td></td><td>7</td><td class=\"pkt\">.</td><td>2</td><td>5</td><td>8</td></tr><tr class=\"summe\"><td class=\"op\"></td><td>4</td><td>8</td><td class=\"pkt\">.</td><td>8</td><td>5</td><td>8</td></tr></table></div> <p>Mach immer einen <b>Überschlag</b> zur Kontrolle: 42 + 7 = 49 ✓</p>",
     "buch": "Buch S. 48–50 · Arbeitsheft S. 6–7"
    },
    {
@@ -113,7 +113,7 @@ window.MATHE_PLAENE = [
     "titel": "Kann das stimmen?",
     "info": "Mit einem Überschlag prüfen, ob ein Resultat passen kann",
     "erw": false,
-    "hilfe": "<p>Überschlage die Rechnung. Ist das Resultat weit weg vom Überschlag, <b>kann es nicht stimmen</b>.</p> <p><b>19 · 312 = 5928</b> → Überschlag: 20 · 300 = 6000 → passt → <b>kann stimmen</b></p> <p><b>48.5 + 27.3 + 19.8 = 195.6</b> → Überschlag: 50 + 30 + 20 = 100 → viel zu gross → <b>kann nicht stimmen</b></p> <p>Achte auch auf den <b>Dezimalpunkt</b>: 4 · 2.15 = 86 kann nicht stimmen, denn 4 · 2 = 8.</p>",
+    "hilfe": "<p>Überschlage die Rechnung. Ist das Resultat weit weg vom Überschlag, <b>kann es nicht stimmen</b>.</p> <p><b>19 · 312 = 5928</b> → Überschlag: 20 · 300 = 6000 → passt → <b>kann stimmen</b></p> <p><b>48.5 + 27.3 + 19.8 = 195.6</b> → Überschlag: 50 + 30 + 20 = 100 → viel zu gross → <b>kann nicht stimmen</b></p> <p>Achte auch auf den <b>Dezimalpunkt</b>: 4 · 3.15 = 126 kann nicht stimmen, denn 4 · 3 = 12.</p>",
     "buch": "Buch S. 57 · Arbeitsheft S. 12"
    },
    {
@@ -129,7 +129,7 @@ window.MATHE_PLAENE = [
     "titel": "Mehrere Rechnungen",
     "info": "Rechnungen mit mehreren Schritten überschlagen – vier Antworten",
     "erw": true,
-    "hilfe": "<p>Runde <b>jede Zahl</b> und rechne Schritt für Schritt mit den gerundeten Zahlen.</p> <p><b>24.17 − 8.92 + 31.05 − 15.88</b> ≈ 24 − 9 + 31 − 16 = <b>30</b></p> <p><b>29 · 41 : 20</b> ≈ 30 · 40 : 20 = 1200 : 20 = <b>60</b></p>",
+    "hilfe": "<p>Runde <b>jede Zahl</b> und rechne Schritt für Schritt mit den gerundeten Zahlen.</p> <p><b>24.17 − 8.93 + 31.05 − 15.88</b> ≈ 24 − 9 + 31 − 16 = <b>30</b></p> <p><b>29 · 41 : 20</b> ≈ 30 · 40 : 20 = 1200 : 20 = <b>60</b></p>",
     "buch": "Buch S. 58 · Arbeitsheft S. 15"
    }
   ]
@@ -167,7 +167,7 @@ window.MATHE_PLAENE = [
     "titel": "Mit 5, 25 und 50",
     "info": "Mal 5 = mal 10 und halbieren, halbieren und verdoppeln",
     "erw": false,
-    "hilfe": "<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p> <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 4.25 = 4 · 8.5 = 2 · 17 = <b>34</b></p>",
+    "hilfe": "<p><b>Mal 5</b> ist das Gleiche wie <b>mal 10 und dann durch 2</b>:<br><b>5 · 3.46</b> → 10 · 3.46 = 34.6 → : 2 = <b>17.3</b></p> <p><b>Mal 50</b>: mal 100, dann durch 2<br><b>Mal 25</b>: mal 100, dann durch 4</p> <p><b>Durch 5</b> ist das Gleiche wie <b>durch 10 und dann mal 2</b>:<br><b>47.3 : 5</b> → 4.73 · 2 = <b>9.46</b></p> <p><b>Halbieren und verdoppeln:</b> 8 · 6.5 = 4 · 13 = 2 · 26 = <b>52</b></p>",
     "buch": "Buch S. 61, 63 · Arbeitsheft S. 18, 20"
    },
    {
