@@ -751,8 +751,15 @@
   function kopierEreignis(e, ausschneiden){
     if (ui.bearbeiten || show.an || $('.pp-dialog-hg') || $('.pp-datei')) return;     // Text kopiert der Browser selbst
     if (e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
-    const el = aktEl(); if (!el) return;
-    e.preventDefault();
+    const el = aktEl();
+    if (!el){
+      if (ui.fokus !== 'liste') return;
+      e.preventDefault(); kopierTreffer = true;
+      try { e.clipboardData.setData('text/html', '<span data-pp-folie="1"></span>'); e.clipboardData.setData('text/plain', ' '); } catch (x) {}
+      kopiereFolie(ausschneiden);
+      return;
+    }
+    e.preventDefault(); kopierTreffer = true;
     try {
       let html = `<span ${KOPIE_MARKE}="1"></span>`;
       if (el.typ === 'bild') html += `<img src="${el.src}">`;
@@ -766,6 +773,7 @@
   function einfuegenAus(z){
     const text = z.text || '', html = z.html || '';
     if (z.bild){ beendeBearbeiten(); bildAusBlob(z.bild); return true; }
+    if (html.includes('data-pp-folie') && ablageFolie){ fuegeFolieEin(); return true; }
     if (html.includes(KOPIE_MARKE) && ablage){ beendeBearbeiten(); fuegeAblageEin(); return true; }
     const m = html.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i) || (z.url ? [0, z.url] : null);
     if (m && (!ui.bearbeiten || !text.trim()) && text.trim().length < 4){
@@ -833,12 +841,40 @@
       else { folie().els.splice(folie().els.indexOf(el), 1); ui.auswahl = null; }
     });
   }
+  let ablageInfo = null, ablageFolie = null, kopierTreffer = false;
   function kopiere(ausschneiden){
     const el = aktEl();
-    if (!el){ hinweis('Tippe zuerst auf etwas auf der Folie.'); return; }
+    if (!el){ if (ui.fokus === 'liste') return kopiereFolie(ausschneiden); hinweis('Tippe zuerst auf etwas auf der Folie.'); return; }
     ablage = klon(el);
+    ablageInfo = { folie:folie().id, aus:!!ausschneiden, zaehler:{} };
     if (ausschneiden){ aendere(() => { folie().els.splice(folie().els.indexOf(el), 1); ui.auswahl = null; }); hinweis('Ausgeschnitten. Mit «Einfügen» setzt du es wieder ein.'); }
     else hinweis('Kopiert. Mit «Einfügen» setzt du eine Kopie ein.');
+  }
+  function kopiereFolie(ausschneiden){
+    beendeBearbeiten();
+    ablageFolie = klon(folie());
+    if (ausschneiden && pres.folien.length > 1){ folieLoeschen(ui.folie); hinweis('Folie ausgeschnitten. Mit Strg + V fügst du sie wieder ein.'); }
+    else hinweis('Folie kopiert. Mit Strg + V fügst du sie ein.');
+    ui.fokus = 'liste';
+  }
+  function fuegeFolieEin(){
+    beendeBearbeiten();
+    aendere(() => {
+      const f = klon(ablageFolie);
+      f.id = neueId(); f.els.forEach(e => { e.id = neueId(); });
+      pres.folien.splice(ui.folie + 1, 0, f);
+      ui.folie++; ui.auswahl = null;
+    });
+    ui.fokus = 'liste';
+  }
+  function dupliziereEl(){
+    const el = aktEl(); if (!el) return;
+    beendeBearbeiten();
+    const n = klon(el);
+    n.id = neueId(); n.x += 20; n.y += 20;
+    if (n.rolle) n.rolle = null;
+    delete n.anim;
+    fuegeEin(n);
   }
   function fuegeAblageEin(){
     if (ui.bearbeiten){
@@ -849,7 +885,12 @@
     }
     if (!ablage){ hinweis('Zuerst etwas kopieren: Tippe auf ein Ding und dann auf «Kopieren».'); return; }
     const el = klon(ablage);
-    el.id = neueId(); el.x += 20; el.y += 20;
+    el.id = neueId();
+    /* Wie PowerPoint: auf einer anderen Folie (oder nach Ausschneiden) am gleichen Platz, sonst etwas versetzt */
+    const info = ablageInfo || { folie:null, aus:false, zaehler:{} }, ziel = folie().id;
+    const n = (info.zaehler[ziel] || 0) + (ziel === info.folie && !info.aus ? 1 : 0);
+    info.zaehler[ziel] = (info.zaehler[ziel] || 0) + 1;
+    el.x += 20 * n; el.y += 20 * n;
     if (el.rolle && folie().els.some(e => e.rolle === el.rolle)) el.rolle = null;
     delete el.anim;
     fuegeEin(el);
@@ -1440,8 +1481,8 @@
       case 'rueckgaengig': rueckgaengig(); break;
       case 'wiederholen': wiederholen(); break;
       case 'einfuegenAblage': einfuegenKnopf(); break;
-      case 'ausschneiden': if (ui.bearbeiten){ document.execCommand('cut'); } else { ablage = null; let ok = false; try { ok = document.execCommand('cut'); } catch (e) {} if (!ok || !ablage) kopiere(true); } break;
-      case 'kopieren': if (ui.bearbeiten){ document.execCommand('copy'); hinweis('Kopiert.'); } else { ablage = null; let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (!ok || !ablage) kopiere(false); } break;
+      case 'ausschneiden': if (ui.bearbeiten){ document.execCommand('cut'); } else { kopierTreffer = false; try { document.execCommand('cut'); } catch (e) {} if (!kopierTreffer) kopiere(true); } break;
+      case 'kopieren': if (ui.bearbeiten){ document.execCommand('copy'); hinweis('Kopiert.'); } else { kopierTreffer = false; try { document.execCommand('copy'); } catch (e) {} if (!kopierTreffer) kopiere(false); } break;
       case 'neueFolie': neueFolie(); break;
       case 'neueFolieMenu': layoutMenue(knopf.closest('.b-geteilt') || knopf, id => neueFolie(id), 'Neue Folie'); break;
       case 'layout': layoutMenue(knopf, id => layoutAendern(id), 'Layout'); break;
@@ -1505,6 +1546,7 @@
   function bühneDown(e){
     if (show.an || vorschauLaeuft) return;
     schliesseMenue();
+    ui.fokus = 'folie';
     if (e.button === 2) return;
     const griff = e.target.closest('.pp-griff, .pp-kante');
     const el = aktEl();
@@ -1648,7 +1690,12 @@
     $('#liste').classList.remove('ziel-ende');
     d.zeile.classList.remove('zieht');
     if (d.modus === 'scrollen') return;
-    if (!d.bewegt){ zeigeFolie(d.nr); return; }
+    if (!d.bewegt){
+      /* Folie in der Übersicht angetippt: wie in PowerPoint gilt Strg+C, Entf usw. jetzt für die Folie */
+      beendeBearbeiten(); ui.auswahl = null; ui.fokus = 'liste';
+      if (d.nr !== ui.folie) zeigeFolie(d.nr); else { renderAuswahl(); renderBand(); }
+      return;
+    }
     let nach = d.ziel == null ? d.nr : d.ziel;
     if (nach > d.nr) nach--;
     beendeBearbeiten();
@@ -1678,6 +1725,26 @@
   }
 
   /* ---------- Tastatur ---------- */
+  /* Tastenkürzel wie im echten PowerPoint (deutsch): F/K/U auch mit Umschalt, Ausrichten, Schrift grösser/kleiner */
+  function textKuerzel(e){
+    const kl = (e.key || '').toLowerCase(), sh = e.shiftKey;
+    if (e.altKey) return null;
+    if ((!sh && kl === 'b') || (sh && kl === 'f')) return 'fett';
+    if ((!sh && kl === 'i') || (sh && kl === 'k')) return 'kursiv';
+    if (kl === 'u') return 'unterstrichen';
+    if (!sh && kl === 'e') return 'zentriert';
+    if (!sh && kl === 'l') return 'links';
+    if (!sh && kl === 'r') return 'rechts';
+    if (e.key === '>' || e.key === ']') return 'groesser';
+    if (e.key === '<' || e.key === '[') return 'kleiner';
+    return null;
+  }
+  function naechstesEl(r){
+    const L = folie().els; if (!L.length) return;
+    const i = L.findIndex(x => x.id === ui.auswahl);
+    const j = i < 0 ? (r > 0 ? 0 : L.length - 1) : (i + r + L.length) % L.length;
+    ui.fokus = 'folie'; waehle(L[j].id);
+  }
   function taste(e){
     if (show.an){
       const k = e.key;
@@ -1686,35 +1753,63 @@
       else if (k === 'Escape'){ e.preventDefault(); beendeShow(); }
       return;
     }
-    if (e.target.closest && e.target.closest('select, input')) return;
     const strg = e.ctrlKey || e.metaKey;
-    if (e.key === 'F5'){ e.preventDefault(); starteShow(e.shiftKey ? ui.folie : 0); return; }
-    if ($('.pp-dialog-hg')){ if (e.key === 'Escape') schliesseDialog(); return; }
-    if (e.key === 'Escape'){
+    const k = e.key || '', kl = k.toLowerCase();
+    const feld = e.target.closest && e.target.closest('select, input, textarea');
+    if (feld && !strg) return;                        // Auswahlliste bedienen (Pfeile, Buchstaben)
+    if (feld && feld.tagName === 'SELECT') feld.blur();
+    if (k === 'F5'){ e.preventDefault(); starteShow(e.shiftKey ? ui.folie : 0); return; }
+    if ($('.pp-dialog-hg')){ if (k === 'Escape') schliesseDialog(); return; }
+    /* Browser-Kürzel, die hier sonst etwas Fremdes täten */
+    if (strg && !e.altKey && kl === 's'){ e.preventDefault(); hinweis('Der Übungsraum speichert von selbst. Für das echte PowerPoint: Datei → Herunterladen.', 5000); return; }
+    if (strg && !e.altKey && kl === 'p'){ e.preventDefault(); hinweis('Drucken geht im Übungsraum nicht.'); return; }
+    if (strg && !e.altKey && kl === 'o'){ e.preventDefault(); hinweis('Öffnen geht im Übungsraum nicht – deine Folien sind schon da.'); return; }
+    if (k === 'Escape'){
       schliesseMenue();
       if ($('.pp-datei')){ $('.pp-datei').remove(); if (ui.reiter === 'datei') ui.reiter = 'start'; renderBand(); return; }
       if (ui.bearbeiten){ const id = ui.bearbeiten; beendeBearbeiten(); if (elVon(id)) waehle(id); } else waehle(null);
       return;
     }
-    if (strg && (e.key === 'm' || e.key === 'M')){ e.preventDefault(); neueFolie(); return; }
-    if (ui.bearbeiten) return;                     // beim Schreiben macht der Browser den Rest (auch Strg+Z im Text)
-    if (strg && (e.key === 'z' || e.key === 'Z')){ e.preventDefault(); if (e.shiftKey) wiederholen(); else rueckgaengig(); return; }
-    if (strg && (e.key === 'y' || e.key === 'Y')){ e.preventDefault(); wiederholen(); return; }
+    if (strg && kl === 'm'){ e.preventDefault(); neueFolie(); return; }
     const el = aktEl();
-    if ((e.key === 'Delete' || e.key === 'Backspace')){
+    /* Text gestalten: beim Schreiben für die Markierung, sonst für das ganze Textfeld */
+    if (strg && (ui.bearbeiten || (el && el.typ === 'text'))){
+      const cmd = textKuerzel(e);
+      if (cmd){
+        if (ui.bearbeiten && !e.shiftKey && ['fett', 'kursiv', 'unterstrichen'].includes(cmd)) return;   // macht der Browser selbst (wie PowerPoint: nur die Markierung)
+        e.preventDefault();
+        if (ui.bearbeiten && ['fett', 'kursiv', 'unterstrichen'].includes(cmd)) document.execCommand({ fett:'bold', kursiv:'italic', unterstrichen:'underline' }[cmd]);
+        else befehl(cmd);
+        return;
+      }
+    }
+    if (ui.bearbeiten){
+      if (k === 'Tab') e.preventDefault();             // Fokus bleibt im Text (Einzüge gibt es im Übungsraum nicht)
+      return;                                          // sonst macht der Browser den Rest (auch Strg+Z im Text)
+    }
+    if (e.target.closest && e.target.closest('button') && (k === 'Enter' || k === ' ')) return;
+    if (strg && kl === 'z'){ e.preventDefault(); if (e.shiftKey) wiederholen(); else rueckgaengig(); return; }
+    if (strg && kl === 'y'){ e.preventDefault(); wiederholen(); return; }
+    if (strg && kl === 'a'){ e.preventDefault(); return; }                 // nicht die ganze Seite markieren
+    if (strg && kl === 'd'){ e.preventDefault(); if (el) dupliziereEl(); else if (ui.fokus === 'liste') folieDuplizieren(ui.folie); return; }
+    if (el && el.typ === 'text' && (k === 'Enter' || k === 'F2')){ e.preventDefault(); starteBearbeiten(el.id); return; }
+    if (k === 'Tab' && !strg){ e.preventDefault(); naechstesEl(e.shiftKey ? -1 : 1); return; }
+    if ((k === 'Delete' || k === 'Backspace')){
       if (el){ e.preventDefault(); loescheEl(); }
       else if (ui.fokus === 'liste'){ e.preventDefault(); folieLoeschen(ui.folie); }
       return;
     }
-    if (el && e.key.startsWith('Arrow')){
+    if (el && k.startsWith('Arrow')){
       e.preventDefault();
-      const s = e.shiftKey ? 10 : 2;
-      aendere(() => { if (e.key === 'ArrowLeft') el.x -= s; if (e.key === 'ArrowRight') el.x += s; if (e.key === 'ArrowUp') el.y -= s; if (e.key === 'ArrowDown') el.y += s; }, { render:false });
+      const s = e.shiftKey ? 10 : strg ? 0.5 : 2;
+      aendere(() => { if (k === 'ArrowLeft') el.x -= s; if (k === 'ArrowRight') el.x += s; if (k === 'ArrowUp') el.y -= s; if (k === 'ArrowDown') el.y += s; }, { render:false });
       aktualisiereEl(el); renderAuswahl();
       return;
     }
-    if (!el && (e.key === 'PageDown' || e.key === 'ArrowDown') && ui.folie < pres.folien.length - 1){ e.preventDefault(); zeigeFolie(ui.folie + 1); }
-    if (!el && (e.key === 'PageUp' || e.key === 'ArrowUp') && ui.folie > 0){ e.preventDefault(); zeigeFolie(ui.folie - 1); }
+    if (!el && ['PageDown', 'ArrowDown', 'ArrowRight'].includes(k) && ui.folie < pres.folien.length - 1){ e.preventDefault(); zeigeFolie(ui.folie + 1); }
+    if (!el && ['PageUp', 'ArrowUp', 'ArrowLeft'].includes(k) && ui.folie > 0){ e.preventDefault(); zeigeFolie(ui.folie - 1); }
+    if (!el && k === 'Home' && ui.folie > 0){ e.preventDefault(); zeigeFolie(0); }
+    if (!el && k === 'End' && ui.folie < pres.folien.length - 1){ e.preventDefault(); zeigeFolie(pres.folien.length - 1); }
   }
 
   /* ---------- Willkommen ---------- */
@@ -1751,7 +1846,7 @@
     /* Menüband: Knöpfe nehmen dem Text den Fokus nicht weg (sonst ginge die Markierung verloren) */
     pp.addEventListener('pointerdown', e => {
       const b = e.target.closest('.pp-reiterzeile button, .pp-band button, .pp-menue button');
-      if (b && ui.bearbeiten) e.preventDefault();
+      if (b) e.preventDefault();
       if (!e.target.closest('.pp-menue') && !e.target.closest('[data-cmd$="Menu"], [data-cmd="layout"], [data-cmd="bilder"], [data-cmd="formen"], [data-cmd="anordnen"]')) schliesseMenue();
     }, true);
     $('.pp-reiterzeile', pp).addEventListener('click', e => {
@@ -1768,10 +1863,23 @@
       const v = s.value;
       if (s.dataset.cmd === 'schriftart' && v) setzeText(el => { el.schrift = v; });
       if (s.dataset.cmd === 'schriftgrad' && v) setzeText(el => { el.gr = +v; });
+      if (!ui.bearbeiten) s.blur();
       if (s.dataset.cmd === 'animStart'){ const el = aktEl(); if (el && el.anim){ aendere(() => { el.anim.start = v; }, { render:false }); renderAuswahl(); } }
     });
     const b = $('#buehne');
     b.addEventListener('pointerdown', bühneDown);
+    let radSumme = 0, radZeit = 0;
+    b.addEventListener('wheel', e => {
+      if (e.ctrlKey || ui.bearbeiten || show.an || vorschauLaeuft) return;
+      e.preventDefault();
+      const jetzt = Date.now();
+      if (jetzt - radZeit < 300){ radSumme = 0; return; }
+      radSumme += e.deltaY;
+      if (Math.abs(radSumme) < 50) return;
+      const n = ui.folie + (radSumme > 0 ? 1 : -1);
+      radSumme = 0; radZeit = jetzt;
+      if (n >= 0 && n < pres.folien.length) zeigeFolie(n);
+    }, { passive:false });
     b.addEventListener('pointermove', bühneMove);
     b.addEventListener('pointerup', bühneUp);
     b.addEventListener('pointercancel', () => { druck = null; });
