@@ -1,0 +1,1658 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lernportal 6b · Wintervorschau</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/svg+xml" href="icons/icon-lernportal.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/icon-lernportal-64.png">
+<link rel="apple-touch-icon" href="icons/icon-lernportal-180.png">
+<meta property="og:title" content="Lernportal 6b">
+<meta property="og:image" content="https://dhwrgjtrzh-hash.github.io/Vokabeltest/icons/icon-lernportal-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: ruhige Kopfzeile, darunter 2×2 Fächerkacheln; ein Fach öffnet eine Liste grosser, tippbarer Trainer-Zeilen. */
+:root{
+  --bg:#f3f6fb; --surface:#ffffff; --ink:#18233d; --muted:#5a6680; --line:#dde3ef;
+  --mathe:#2f5bea; --mathe-soft:#e8eeff;
+  --deutsch:#c2255c; --deutsch-soft:#fbe6ee;
+  --englisch:#0b8a78; --englisch-soft:#dcf4ef;
+  --nmg:#b8690a; --nmg-soft:#fbefdc;
+  --franz:#5b46c9; --franz-soft:#ecebfa;
+  --mi:#0e7490; --mi-soft:#dff3f8;
+  --display:"Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow:0 1px 2px rgba(24,35,61,.06), 0 6px 18px rgba(24,35,61,.07);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#111726; --surface:#1a2235; --ink:#eef2fb; --muted:#a3aec6; --line:#2a344c;
+  --mathe:#7d9bff; --mathe-soft:#1f2b52;
+  --deutsch:#f0709b; --deutsch-soft:#3e1d2b;
+  --englisch:#4dd3bd; --englisch-soft:#13372f;
+  --nmg:#f0a94a; --nmg-soft:#3b2a12;
+  --franz:#a596ff; --franz-soft:#262343;
+  --mi:#5ccfe6; --mi-soft:#12333d;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#111726; --surface:#1a2235; --ink:#eef2fb; --muted:#a3aec6; --line:#2a344c;
+  --mathe:#7d9bff; --mathe-soft:#1f2b52;
+  --deutsch:#f0709b; --deutsch-soft:#3e1d2b;
+  --englisch:#4dd3bd; --englisch-soft:#13372f;
+  --nmg:#f0a94a; --nmg-soft:#3b2a12;
+  --franz:#a596ff; --franz-soft:#262343;
+  --mi:#5ccfe6; --mi-soft:#12333d;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.45}
+.wrap{max-width:820px; margin:0 auto; padding-block:28px 48px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px));
+  display:flex; flex-direction:column; gap:26px}
+header{display:flex; align-items:center; gap:14px}
+.logo{width:52px; height:52px; flex:none}
+h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px); line-height:1.05; margin:0; letter-spacing:-.01em}
+.klasse{font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 4px}
+.frage{font-family:var(--display); font-weight:500; font-size:22px; margin:0}
+
+/* Fächer */
+.faecher{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px}
+/* Ab 5 Fächern (seit 15.12.2026 mit Medien und Informatik): auf breiten Bildschirmen 3 nebeneinander, damit niemand scrollen muss */
+@media (min-width:760px){ .faecher.viele{grid-template-columns:repeat(3, minmax(0,1fr))} }
+.fach{--c:var(--mathe); --soft:var(--mathe-soft);
+  display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left;
+  background:var(--surface); color:var(--ink); border:2px solid var(--line); border-radius:20px;
+  padding:20px 18px 18px; box-shadow:var(--shadow); cursor:pointer; font:inherit;
+  transition:transform .15s ease, border-color .15s ease}
+.fach:hover{transform:translateY(-2px); border-color:var(--c)}
+.fach:active{transform:translateY(0)}
+.fach:focus-visible, .trainer:focus-visible, .zurueck:focus-visible{outline:3px solid var(--c, var(--mathe)); outline-offset:3px}
+.fach .ico{width:58px; height:58px; border-radius:16px; background:var(--soft); color:var(--c); display:grid; place-items:center}
+.fach .ico svg{width:34px; height:34px}
+.fach .name{font-family:var(--display); font-weight:600; font-size:26px; line-height:1}
+.fach .anz{font-size:14px; color:var(--muted)}
+[data-fach="mathe"]{--c:var(--mathe); --soft:var(--mathe-soft)}
+[data-fach="deutsch"]{--c:var(--deutsch); --soft:var(--deutsch-soft)}
+[data-fach="englisch"]{--c:var(--englisch); --soft:var(--englisch-soft)}
+[data-fach="nmg"]{--c:var(--nmg); --soft:var(--nmg-soft)}
+[data-fach="franzoesisch"]{--c:var(--franz); --soft:var(--franz-soft)}
+[data-fach="mi"]{--c:var(--mi); --soft:var(--mi-soft)}
+/* Noch nicht freigeschaltet (z. B. ein Test, der erst später startet) */
+.trainer.zu{cursor:default; box-shadow:none; border-style:dashed; opacity:.85}
+/* Überprüfungen (z. B. Kurzüberprüfung Englisch): rötlicher Knopf statt weiss (01.12.2026) */
+.trainer.pruefung{background:#fbe3df; border-color:#f2b8ae}
+.trainer.pruefung .t-ico{background:#fff}
+@media (prefers-color-scheme: dark){ .trainer.pruefung{background:#3a1d1c; border-color:#7a3a33} .trainer.pruefung .t-ico{background:var(--surface)} }
+/* NMG (04.12.2026): Wagenrennen (Spiel) mit grünem Rand, ZVV-Reise (kein Römer-Thema) mit blauem Rand – beide mit Abstand zum Römer-Trainer */
+.liste li.abstand{margin-top:10px}
+.trainer.spiel, .trainer.zvv{border-width:3px; border-color:var(--rand)}
+.trainer.spiel:hover, .trainer.zvv:hover{border-color:var(--rand)}
+.trainer.spiel .pfeil, .trainer.zvv .pfeil{background:var(--rand)}
+.trainer.spiel{--rand:#2fa35c} .trainer.zvv{--rand:#1f6fd1}
+@media (prefers-color-scheme: dark){ .trainer.spiel{--rand:#5cd28a} .trainer.zvv{--rand:#6aa8ff} }
+.trainer.zu:hover{transform:none; border-color:var(--line)}
+.trainer.zu .pfeil{background:var(--line); color:var(--muted)}
+.trainer .zu-satz{display:block; margin-top:6px; font-size:14px; font-weight:700; color:var(--c)}
+.trainer .zu-notiz{display:inline-block; margin-top:6px; font-size:14px; font-weight:700; padding:3px 10px; border-radius:8px; background:#ffe27a; color:#2b2100}
+
+/* Fachansicht */
+.ansicht{display:flex; flex-direction:column; gap:18px}
+.zurueck{align-self:flex-start; display:inline-flex; align-items:center; gap:8px; font:inherit; font-weight:700; font-size:16px;
+  color:var(--ink); background:var(--surface); border:2px solid var(--line); border-radius:999px; padding:9px 16px 9px 12px; cursor:pointer}
+.zurueck:hover{border-color:var(--muted)}
+.zurueck svg{width:18px; height:18px}
+.fachkopf{display:flex; align-items:center; gap:14px}
+.fachkopf .ico{width:56px; height:56px; border-radius:16px; background:var(--soft); color:var(--c); display:grid; place-items:center; flex:none}
+.fachkopf .ico svg{width:32px; height:32px}
+.fachkopf h2{font-family:var(--display); font-weight:600; font-size:32px; margin:0; color:var(--c); line-height:1}
+.tipp{margin:0; padding:12px 14px; border-radius:14px; background:var(--soft); color:var(--ink); font-size:15px}
+.tipp b{color:var(--c)}
+.liste{display:flex; flex-direction:column; gap:12px; margin:0; padding:0; list-style:none}
+.trainer{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px;
+  background:var(--surface); color:var(--ink); text-decoration:none; border:2px solid var(--line); border-radius:18px;
+  padding:14px 16px; box-shadow:var(--shadow); transition:transform .15s ease, border-color .15s ease}
+.trainer:hover{transform:translateY(-2px); border-color:var(--c)}
+.trainer .t-ico{width:48px; height:48px; border-radius:14px; background:var(--soft); color:var(--c); display:grid; place-items:center;
+  font-family:var(--display); font-weight:600; font-size:20px}
+.trainer .t-ico svg{width:28px; height:28px}
+.trainer .t-name{font-family:var(--display); font-weight:600; font-size:21px; line-height:1.15; margin:0}
+.trainer .t-text{margin:2px 0 0; color:var(--muted); font-size:15px}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
+.chip{font-size:12px; font-weight:700; letter-spacing:.03em; padding:3px 9px; border-radius:999px; border:1.5px solid var(--line); color:var(--muted)}
+/* Beta-Test: Hinweis direkt neben dem Namen */
+.beta-name{display:inline-block; vertical-align:3px; margin-left:6px; font-family:var(--body); font-size:12px; font-weight:700; letter-spacing:.03em;
+  padding:3px 9px; border-radius:999px; background:#fdeceb; color:#a32315; border:1.5px solid #d93a2b}
+@media (prefers-color-scheme: dark){ .beta-name{background:#3d1d1a; color:#ffb3a8; border-color:#ff7b6b} }
+.trainer .beta-satz{display:block; margin-top:6px; font-size:13.5px; font-weight:700; color:#a32315}
+@media (prefers-color-scheme: dark){ .trainer .beta-satz{color:#ffb3a8} }
+.trainer .pfeil{width:40px; height:40px; border-radius:50%; background:var(--c); color:var(--surface); display:grid; place-items:center}
+.trainer .pfeil svg{width:20px; height:20px}
+footer{font-size:13px; color:var(--muted); text-align:center}
+/* Hinweis, wer das Portal gemacht hat (15.12.2026, Wortlaut von René): oben rechts im Kopf, auf der Startseite und den Fachseiten.
+   Die beiden Namen sind dezent farbig hervorgehoben. */
+header .gemacht{margin:0 0 0 auto; align-self:center; text-align:right; font-size:13px; line-height:1.4; color:var(--muted)}
+header .gemacht .claude{color:#d97757; font-weight:700}
+/* Fachseiten (seit 15.12.2026 auch dort): kleiner, damit der kompakte Kopf nicht höher wird */
+body.fach-offen header .gemacht{font-size:12px; line-height:1.3; white-space:nowrap}
+@media (max-width:560px){ header .gemacht{font-size:12px; line-height:1.3; max-width:112px}
+  body.fach-offen header .gemacht{max-width:none; font-size:11px} }
+/* Kompakte Fachseite (17.11.2026): alle Trainer sollen ohne Scrollen sichtbar sein */
+body.fach-offen .wrap{padding-block:14px 40px; gap:14px}
+body.fach-offen header .logo{width:34px; height:34px}
+body.fach-offen header h1{font-size:24px}
+body.fach-offen header .klasse{display:none}
+.ansicht.im-fach{gap:12px}
+.im-fach .fachkopf{gap:12px}
+.im-fach .fachkopf .ico{width:44px; height:44px; border-radius:13px}
+.im-fach .fachkopf .ico svg{width:26px; height:26px}
+.im-fach .fachkopf h2{font-size:28px}
+.im-fach .fachkopf .zurueck{margin-left:auto; font-size:15px; padding:7px 13px 7px 10px}
+.im-fach .tipp{padding:8px 12px; font-size:14.5px; line-height:1.35}
+.im-fach .liste{gap:9px}
+.im-fach .trainer{padding:10px 14px; gap:12px; border-radius:16px}
+.im-fach .trainer .t-ico{width:42px; height:42px; border-radius:12px; font-size:17px}
+.im-fach .trainer .t-name{font-size:19px}
+.im-fach .trainer .t-text{font-size:14.5px}
+.im-fach .chips{margin-top:5px}
+.im-fach .u-status{margin-top:4px}
+.im-fach .trainer .pfeil{width:34px; height:34px}
+.im-fach .extras{margin-top:6px; gap:8px}
+.im-fach .extra-knopf{margin-top:0; padding:11px 14px; gap:12px; border-radius:18px}
+.im-fach .extra-knopf .x-ico{width:46px; height:46px; border-radius:13px; font-size:18px}
+.im-fach .extra-knopf .x-name{font-size:20px}
+.im-fach .extra-knopf .x-text{font-size:14px; margin-top:1px}
+.im-fach .extra-knopf .pfeil{width:38px; height:38px}
+.im-fach .ueben{margin-top:6px}
+@media (max-width:560px){
+  /* Handy: Beschreibung und Chips weglassen – Name und Stand reichen */
+  .im-fach .trainer .t-text, .im-fach .trainer .chips{display:none}
+  .im-fach .trainer .t-name{font-size:18px}
+  .im-fach .fachkopf h2{font-size:25px}
+  .im-fach .extra-knopf .x-text{display:none}
+}
+/* Hinweis neben dem Namen (z. B. Audios in Überarbeitung) – wie «Beta-Test», aber in Gelb */
+.hinweis-name{display:inline-block; vertical-align:3px; margin-left:6px; font-family:var(--body); font-size:12px; font-weight:700; letter-spacing:.03em;
+  padding:3px 9px; border-radius:999px; background:#fff4cc; color:#6b4a00; border:1.5px solid #e0a800}
+.trainer .hinweis-satz{display:block; margin-top:6px; font-size:13.5px; font-weight:700; color:#8a5a00}
+@media (prefers-color-scheme: dark){ .hinweis-name{background:#3a2d0a; color:#ffe08a; border-color:#c99a1a} .trainer .hinweis-satz{color:#ffd76a} }
+/* «Kopfhörer nötig» (14.12.2026): auf derselben Zeile wie der Name, rot hinterlegt – gut sichtbar, auch auf dem Handy */
+.kopf-name{display:inline-block; vertical-align:3px; margin-left:2px; font-family:var(--body); font-size:12px; font-weight:700; letter-spacing:.03em;
+  padding:3px 9px; border-radius:999px; background:#c62828; color:#fff; white-space:nowrap}
+/* Schmale Handys: etwas enger; passt es trotzdem nicht, rutscht es bündig unter den Namen */
+@media (max-width:400px){ .kopf-name{margin-left:0; letter-spacing:.01em; padding:3px 8px} }
+/* Mathe: Einmaleins-Trainer abgesetzt von den Matheplänen – eigener, farbiger Knopf */
+.extra-knopf{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:14px; margin-top:14px;
+  padding:18px 18px; border-radius:22px; text-decoration:none; color:#2b1600;
+  background:linear-gradient(135deg, #ffd45c 0%, #ff9a3d 100%); border:2px solid #f08a2c;
+  box-shadow:0 6px 18px rgba(240,138,44,.28); transition:transform .15s ease}
+.extra-knopf:hover{transform:translateY(-2px)}
+.extra-knopf:focus-visible{outline:3px solid #f08a2c; outline-offset:3px}
+.extra-knopf .x-ico{width:56px; height:56px; border-radius:16px; background:rgba(255,255,255,.75); color:#b34d00; display:grid; place-items:center;
+  font-family:var(--display); font-weight:700; font-size:21px}
+.extra-knopf .x-name{display:block; font-family:var(--display); font-weight:700; font-size:23px; line-height:1.15}
+.extra-knopf .x-text{display:block; margin-top:3px; font-size:15px; color:#4a2a00}
+.extra-knopf .u-status{color:#3a2000}
+.extra-knopf .u-status .u-leise{color:#5a3600}
+.extra-knopf .pfeil{width:44px; height:44px; border-radius:50%; background:#2b1600; color:#ffd45c; display:grid; place-items:center}
+.extra-knopf .pfeil svg{width:22px; height:22px}
+@media (max-width:440px){ .extra-knopf{grid-template-columns:auto minmax(0,1fr)} .extra-knopf .pfeil{display:none} }
+/* Mehrere Extra-Knöpfe (Einmaleins-Trainer, Gymi-Training): auf breiten Bildschirmen nebeneinander (19.11.2026) */
+.extras{display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px}
+.extras .extra-knopf{margin-top:0}
+@media (min-width:640px){ .extras{grid-template-columns:1fr 1fr} }
+.extra-knopf .beta-name{vertical-align:4px}
+/* Niveau-Hinweis neben dem Namen (Kommatrainer: Gymi- und Oberstufen-Niveau, 10.12.2026) */
+.niveau-name{display:inline-block; vertical-align:4px; margin-left:6px; font-family:var(--body); font-size:12px; font-weight:700; letter-spacing:.03em;
+  padding:3px 9px; border-radius:999px; background:#062b24; color:#9af2da}
+/* Gymi-Training: eigene Farbe (Türkis) */
+.extra-knopf.gymi{color:#062b24; background:linear-gradient(135deg, #9af2da 0%, #2fb39a 100%); border-color:#23a088; box-shadow:0 6px 18px rgba(35,160,136,.28)}
+.extra-knopf.gymi:focus-visible{outline-color:#23a088}
+.extra-knopf.gymi .x-ico{color:#0f6a5a; font-size:18px}
+.extra-knopf.gymi .x-text{color:#0b3d33}
+.extra-knopf.gymi .u-status, .extra-knopf.gymi .u-status .u-leise{color:#0b3d33}
+.extra-knopf.gymi .pfeil{background:#062b24; color:#9af2da}
+
+@media (max-width:440px){
+  .fach{padding:16px 14px}
+  .fach .name{font-size:22px}
+  .trainer{grid-template-columns:auto minmax(0,1fr); }
+  .trainer .pfeil{display:none}
+}
+/* Handy: Fächer kompakt (Symbol links, Name daneben), zwei nebeneinander; ein einzelnes letztes Fach geht über die
+   ganze Breite. So passt die Startseite auch auf kleinen Handys ohne Scrollen (Wunsch René 17.12.2026). */
+@media (max-width:560px){
+  .fach{display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; row-gap:2px; align-items:center; padding:11px 11px}
+  .fach .ico{grid-row:1 / span 2; width:42px; height:42px; border-radius:12px}
+  .fach .ico svg{width:25px; height:25px}
+  .fach .name{align-self:end; font-size:clamp(17px, 5.3vw, 20px); line-height:1.05}
+  .fach .anz{align-self:start; font-size:13px}
+  .faecher .fach:last-child:nth-child(odd){grid-column:1 / -1}
+}
+@media (max-width:345px){ .fach{column-gap:8px; padding:10px 9px} .fach .ico{width:36px; height:36px} .fach .ico svg{width:22px; height:22px} .fach .name{font-size:16px} }
+/* Mathe: Status in den Trainer-Zeilen und eingeklappte Tipps */
+.u-status{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-top:7px; font-size:14px}
+.u-status:empty{display:none}
+.u-balken{display:inline-flex; gap:3px; width:120px; flex:none}
+.u-balken i{flex:1; height:7px; border-radius:4px; background:var(--line); display:block}
+.u-balken i.ok{background:#2fa35c} .u-balken i.dran{background:var(--c)} .u-balken i.no{background:#e0614f}
+.u-nochmal{color:#c0392b; font-weight:700}
+.u-weiter{color:#b35c00; font-weight:700}
+.u-pause{color:#4f6290; font-weight:700}
+@media (prefers-color-scheme: dark){ .u-pause{color:#a9b8dd} }
+.u-balken i.halb{background:#f0a020}
+/* Grundanforderungen gelb, erweiterte Anforderungen grün (wie im Matheplan) */
+.u-balken .u-gr{display:inline-flex; gap:3px; padding:3px; border-radius:6px}
+.u-balken .u-gr i{flex:none; width:14px}
+.u-balken .u-gr i:not([class]), .u-balken .u-gr i[class=""]{background:var(--line)}
+.anf.grund{background:#ffe58a} .anf.erw{background:#bfe8a8}
+/* Balken (seit 24.11.2026): Rahmen gelb = Grundanforderungen, grün = erweiterte Anforderungen.
+   Strichlein: leer = noch nicht geübt · grau = angefangen · rot = Grundanforderung noch nicht geschafft (im Trainer: Aufwärmen)
+   · gelb leuchtend = Grundanforderung geschafft · grün leuchtend = erweiterte Anforderung geschafft. Kein Orange mehr. */
+.u-gr.grund{box-shadow:inset 0 0 0 2px #f0c419} .u-gr.erw{box-shadow:inset 0 0 0 2px #6cc35a}
+.u-balken .u-gr i.angef, .u-l.angef{background:#9aa4b2}
+.u-balken .u-gr i.rot, .u-l.rot{background:#e0614f}
+.u-balken .u-gr i.gelb, .u-l.gelb{background:#ffc800; box-shadow:0 0 5px 1px rgba(255,200,0,.8)}
+.u-balken .u-gr i.gruen, .u-l.gruen{background:#2fa35c; box-shadow:0 0 5px 1px rgba(47,163,92,.65)}
+.u-legende{display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:13px; color:var(--muted); margin:14px 0 2px!important}
+.u-legende span{display:inline-flex; align-items:center; gap:5px}
+.u-l{display:inline-block; width:14px; height:7px; border-radius:4px}
+.anf{display:inline-flex; align-items:center; border-radius:999px; padding:2px 9px; font-size:12px; font-weight:700; white-space:nowrap}
+.anf.grund{color:#5c4400} .anf.erw{color:#1f5410}
+.u-buch{margin:4px 0 6px!important; font-size:14px}
+@media (prefers-color-scheme: dark){
+  .anf.grund{background:#4a3c08} .anf.erw{background:#1d3d14}
+  .anf.grund{color:#ffe08a} .anf.erw{color:#b6eb98}
+  .u-balken .u-gr i:not([class]), .u-balken .u-gr i[class=""]{background:rgba(255,255,255,.2)}
+}
+.u-balken i.halb-ok{background:linear-gradient(90deg,#2fa35c 50%,#f0a020 50%)}
+.u-ziel.halb{border-left-color:#9aa4b2}
+.u-leise{color:var(--muted)}
+.ueben{--rot:#d93a2b; background:var(--surface); border:3px solid var(--rot); border-radius:18px; box-shadow:var(--shadow); overflow:hidden}
+.ueben > summary{display:flex; align-items:center; gap:10px; padding:12px 16px; cursor:pointer; font-family:var(--display); font-weight:600; font-size:20px; list-style:none; background:#fdeceb; color:#a32315}
+@media (prefers-color-scheme: dark){ .ueben{--rot:#ff7b6b} .ueben > summary{background:#3d1d1a; color:#ffb3a8} }
+.u-intro{font-weight:700; margin:12px 0 4px!important}
+.u-titel{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:0 0 2px!important}
+.u-titel b{font-size:17px}
+.u-plan{font-size:12px; font-weight:700; color:var(--c); background:var(--soft); border-radius:999px; padding:2px 9px}
+.ueben > summary::-webkit-details-marker{display:none}
+.ueben > summary::after{content:"▾"; margin-left:auto; color:var(--muted)}
+.ueben[open] > summary::after{content:"▴"}
+.u-zahl{background:var(--rot); color:#fff; border-radius:999px; font-family:var(--body); font-size:13px; font-weight:700; padding:1px 9px}
+.u-nr{white-space:nowrap; font-family:var(--body); font-size:12px; font-weight:700; color:var(--muted); border:1.5px solid var(--line); border-radius:999px; padding:1px 8px}
+.u-inhalt{padding:0 16px 12px; font-size:15px}
+.u-inhalt p{margin:6px 0}
+.u-offen{margin:2px 0 4px; padding-left:20px}
+.u-ziel{border:1.5px solid var(--line); border-left:5px solid var(--rot); border-radius:12px; padding:9px 12px; margin:10px 0}
+.u-ziel details{margin:2px 0 6px}
+.u-ziel summary{cursor:pointer; font-weight:700; color:var(--c)}
+.u-hilfe{margin-top:6px; padding:10px 12px; border-radius:12px; background:var(--bg); line-height:1.5}
+.u-hilfe p{margin:0 0 6px}
+.u-los{display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; text-decoration:none; color:var(--surface); background:var(--c); border-radius:999px; padding:6px 12px}
+.u-los svg{width:14px; height:14px}
+.u-hilfe .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; line-height:1.05; margin:0 .08em; font-size:.82em; font-weight:inherit}
+.u-hilfe .fr>span{display:block; padding:0 .14em; text-align:center}
+.u-hilfe .fr>span:first-child{border-bottom:.09em solid currentColor; padding-bottom:.07em}
+.u-hilfe .fr>span:last-child{padding-top:.07em}
+.u-hilfe .svt{border-collapse:separate; border-spacing:0; margin:6px 0 10px; font-variant-numeric:tabular-nums; border:2px solid var(--line); border-radius:12px; overflow:hidden}
+.u-hilfe .svt th, .u-hilfe .svt td{border-right:2px solid var(--line); padding:5px; text-align:center; min-width:44px}
+.u-hilfe .svt th:last-child, .u-hilfe .svt td:last-child{border-right:0}
+.u-hilfe .svt th{background:var(--soft); font-size:.72rem; color:var(--muted); line-height:1.15; border-bottom:2px solid var(--line); font-weight:400}
+.u-hilfe .svt th b{display:block; font-size:1rem; color:var(--ink)}
+.u-hilfe .svt td{font-size:1.25rem; font-weight:800; background:var(--surface)}
+.u-hilfe .svt .dot{border-left:5px solid var(--ink)}
+/* Wertepaare und Wertetabellen in den Erklärungen (ab Matheplan «Proportionalität») */
+.u-hilfe .tabwrap{overflow-x:auto}
+.u-hilfe .kar{margin:4px 0 8px}
+.u-hilfe .kar-paar{display:flex; flex-wrap:wrap; gap:0 24px; align-items:flex-start}
+.u-hilfe .kar-paar>div{flex:1 1 230px; min-width:0}
+.u-hilfe table.wp{border-collapse:collapse; font-variant-numeric:tabular-nums; margin:4px 0 8px; font-weight:600}
+.u-hilfe table.wp th{font-size:.75rem; color:var(--muted); font-weight:700; padding:0 7px 2px; text-align:center; line-height:1.2}
+.u-hilfe table.wp td{padding:2px 7px; text-align:right; white-space:nowrap}
+.u-hilfe table.wp td.sep{color:var(--muted); padding:2px; text-align:center}
+.u-hilfe table.wp td.op{color:#b86e00; font-weight:800; font-size:.9em; text-align:center}
+.u-hilfe table.wp tr.strich td.w{border-bottom:2px solid currentColor}
+.u-hilfe table.wp tr.fett td.w{font-weight:800}
+.u-hilfe table.wp td.w.ziel{background:rgba(63,191,111,.18); border-radius:6px}
+.u-hilfe table.wp td.frage{color:var(--c, #2f5bea); font-weight:800}
+.u-hilfe table.wtab{border-collapse:collapse; font-variant-numeric:tabular-nums; margin:4px 0 8px; font-weight:700}
+.u-hilfe table.wtab th{font-size:.75rem; color:var(--muted); font-weight:700; padding:0 10px 4px; border-bottom:2px solid var(--ink); text-align:center; line-height:1.2}
+.u-hilfe table.wtab td{padding:4px 10px; text-align:center; border-bottom:1px solid var(--line)}
+.u-hilfe table.wtab td.strich{color:var(--muted); padding:4px 2px}
+@media (prefers-color-scheme: dark){ .u-hilfe table.wp td.op{color:#f2b27a} }
+@media (prefers-reduced-motion: reduce){ .fach, .trainer{transition:none} .fach:hover, .trainer:hover{transform:none} }
+/* Extra-Knöpfe kompakt, damit die Mathe-Seite ohne Scrollen Platz hat (19.11.2026):
+   Handy: zwei kleine Kacheln nebeneinander (Name, Beta-Hinweis, Stand) · breite Bildschirme: Beschreibung nur ohne Stand */
+@media (max-width:639px){
+  .extras{grid-template-columns:1fr 1fr; gap:8px}
+  .extras .extra-knopf{grid-template-columns:minmax(0,1fr); align-items:start; gap:0; padding:10px 12px; border-radius:16px}
+  .extras .extra-knopf .x-ico, .extras .extra-knopf .pfeil, .extras .extra-knopf .x-text{display:none}
+  .extras .extra-knopf .x-name{font-size:17px; line-height:1.15}
+  .extras .extra-knopf .beta-name, .extras .extra-knopf .niveau-name{display:table; margin:4px 0 0; font-size:11px; padding:2px 7px}
+  .extras .extra-knopf .u-status{font-size:12.5px; margin-top:4px; line-height:1.3}
+}
+@media (min-width:640px){
+  .extras .extra-knopf:has(.u-status:not(:empty)) .x-text{display:none}
+}
+/* Englisch: Vokabeln als farbige Box mit einem Knopf pro Unit (10.12.2026) – Hintergrund in der Fachfarbe, wie die anderen abgesetzten Bereiche */
+.vokabeln{background:var(--soft); border:3px solid var(--c); border-radius:20px; padding:12px 14px 14px; box-shadow:var(--shadow)}
+.vokabeln .v-kopf{display:flex; align-items:center; gap:10px; margin:0 0 10px; font-family:var(--display); font-weight:600; font-size:22px; line-height:1; color:var(--c)}
+.vokabeln .v-ico{width:38px; height:38px; border-radius:11px; background:var(--c); color:var(--surface); display:grid; place-items:center; font-size:14px; flex:none}
+.vokabeln .v-leise{font-family:var(--body); font-size:14px; font-weight:700; color:var(--muted)}
+.v-units{display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:8px}
+.v-unit{display:flex; flex-direction:column; gap:3px; padding:10px 11px; border-radius:14px; background:var(--surface); color:var(--ink); text-decoration:none;
+  border:2px solid var(--line); transition:transform .15s ease, border-color .15s ease}
+.v-unit:hover{transform:translateY(-2px); border-color:var(--c)}
+.v-unit:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+.v-unit .v-name{font-family:var(--display); font-weight:600; font-size:19px; line-height:1.1; color:var(--c)}
+.v-unit .v-text{font-size:13px; line-height:1.25; color:var(--muted)}
+@media (max-width:720px){ .v-units{grid-template-columns:repeat(3, minmax(0,1fr))} }
+@media (max-width:560px){ .v-unit .v-text{display:none} .v-unit{align-items:center; padding:10px 6px} .vokabeln .v-kopf{font-size:20px} }
+@media (prefers-reduced-motion: reduce){ .v-unit{transition:none} .v-unit:hover{transform:none} }
+/* Mathe: Mathepläne als farbige Box mit einer Kachel pro Plan (17.12.2026, Wunsch René: «wie bei Englisch die Units») –
+   gleich gebaut wie die Vokabel-Box. In jeder Kachel der Stand (Balken gelb/grün/rot und kurzer Satz). Darunter Einmaleins und Gymi-Training. */
+.plaene{background:var(--soft); border:3px solid var(--c); border-radius:20px; padding:12px 14px 14px; box-shadow:var(--shadow)}
+.plaene .v-kopf{display:flex; align-items:center; gap:10px; margin:0 0 10px; font-family:var(--display); font-weight:600; font-size:22px; line-height:1; color:var(--c)}
+.plaene .v-ico{width:38px; height:38px; border-radius:11px; background:var(--c); color:var(--surface); display:grid; place-items:center; flex:none}
+.plaene .v-ico svg{width:24px; height:24px}
+.plaene .v-units{grid-template-columns:repeat(4, minmax(0,1fr))}
+.plaene .v-unit{gap:4px; padding:10px 11px 11px}
+.plaene .v-name{font-size:18px; line-height:1.12}
+.plaene .u-status{margin-top:auto; padding-top:4px; font-size:13px; line-height:1.3; gap:4px 8px}
+@media (max-width:720px){ .plaene .v-units{grid-template-columns:repeat(2, minmax(0,1fr))} }
+@media (max-width:560px){ .plaene .v-unit{align-items:stretch; padding:9px 10px 10px} .plaene .v-name{font-size:16.5px} .plaene .v-kopf{font-size:20px; margin-bottom:8px}
+  .plaene .u-status{font-size:12.5px} }
+/* Knopf «💡 So geht's» unten in jeder Matheplan-Kachel (17.12.2026; seit René «besser zu erkennen» als deutlicher Knopf statt nur 💡 oben rechts).
+   Die Kachel (.m-kachel) ist die weisse Karte; darin der Link zum Trainer (.v-unit) und darunter der Knopf – der Knopf liegt nicht im Link. */
+.plaene .m-kachel{display:flex; flex-direction:column; min-width:0; background:var(--surface); border:2px solid var(--line); border-radius:14px;
+  transition:transform .15s ease, border-color .15s ease}
+.plaene .m-kachel > .v-unit{flex:1; min-width:0; border:0; border-radius:12px 12px 0 0; background:transparent; padding-bottom:8px}
+.plaene .v-unit:hover{transform:none}
+.plaene .m-kachel:hover{transform:translateY(-2px); border-color:var(--c)}
+.m-info{display:flex; align-items:center; justify-content:center; gap:6px; margin:0 9px 9px; padding:6px 10px; border-radius:999px;
+  border:2px solid var(--c); background:var(--soft); color:var(--c); font:inherit; font-size:14.5px; font-weight:700; line-height:1.15; cursor:pointer;
+  transition:background-color .15s ease, color .15s ease}
+.m-info .m-birne{font-size:16px; line-height:1}
+.m-info:hover{background:var(--c); color:var(--surface)}
+.m-info:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (max-width:560px){ .plaene .m-kachel > .v-unit{padding-inline:9px; padding-bottom:6px} .plaene .v-name{font-size:15.5px}
+  .m-info{margin:0 7px 7px; padding:4px 6px; font-size:13px; gap:4px; border-width:1.5px} .m-info .m-birne{font-size:14px}
+  /* etwas enger, damit die Seite auch mit dem Knopf auf kleinen Handys ohne Scrollen Platz hat */
+  .plaene{padding:10px 12px 12px} .plaene .v-ico{width:34px; height:34px; border-radius:10px} .plaene .v-ico svg{width:21px; height:21px}
+  .plaene .v-units{gap:7px} .plaene .u-status{font-size:12px; line-height:1.25} }
+@media (prefers-reduced-motion: reduce){ .plaene .m-kachel, .m-info{transition:none} .plaene .m-kachel:hover{transform:none} }
+/* Erklär-Fenster zu einem Matheplan («So geht's»): liegt über der Seite, die Seite bleibt dahinter sichtbar */
+.erkl-hg{position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:12px; background:rgba(15,23,42,.45); animation:erkl-hg .15s ease}
+.erkl-fenster{width:min(780px, 100%); max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow:auto; overscroll-behavior:contain;
+  background:var(--surface); color:var(--ink); border:3px solid var(--c); border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.3); padding:14px 16px 14px;
+  animation:erkl-auf .18s ease}
+@keyframes erkl-hg{from{opacity:0}}
+@keyframes erkl-auf{from{opacity:0; transform:translateY(10px) scale(.98)}}
+body.erkl-offen{overflow:hidden}
+.erkl-kopf{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+.erkl-ico{width:40px; height:40px; border-radius:12px; background:var(--soft); display:grid; place-items:center; font-size:21px; flex:none}
+.erkl-kopf h3{margin:0; font-family:var(--display); font-weight:600; font-size:24px; line-height:1.1; color:var(--c)}
+.erkl-klein{display:block; font-family:var(--body); font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:2px}
+.erkl-zu{margin-left:auto; align-self:flex-start; flex:none; width:38px; height:38px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--ink);
+  font-size:24px; line-height:1; padding:0 0 2px; cursor:pointer}
+.erkl-zu:hover{border-color:var(--c)}
+.erkl-teile{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+.erkl-teil{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t t" "x b"; gap:4px 12px; align-items:start; align-content:start;
+  background:var(--soft); border-radius:16px; padding:10px 12px 12px}
+.erkl-t{grid-area:t; margin:0; font-family:var(--display); font-weight:600; font-size:18px; line-height:1.15; color:var(--c)}
+.erkl-x{grid-area:x; margin:0; font-size:14.5px; line-height:1.38}
+.erkl-bsp{grid-area:b; background:var(--surface); border-radius:11px; padding:6px 10px; font-size:15px; line-height:1.45; white-space:nowrap; font-variant-numeric:tabular-nums}
+.erkl-bsp b{color:var(--c)}
+/* Schriftliche Verfahren kariert wie im Heft und im Lehrmittel: jede Ziffer in ein Häuschen, Punkt zwischen den Häuschen,
+   Strich unter dem Subtrahieren, Doppelstrich unter dem Resultat (aus mathe-erklaerungen.js, Funktion kar) */
+.kar{--karo:#d7deea; border-collapse:collapse; font-size:16px; line-height:1; font-variant-numeric:tabular-nums}
+.kar td{position:relative; width:1.3em; height:1.3em; padding:0; text-align:center; vertical-align:middle; border:1px solid var(--karo); white-space:nowrap}
+.kar td.u{border-bottom:2px solid var(--ink)}
+.kar td.uu{border-bottom:4px double var(--ink); font-weight:700; color:var(--c)}
+.kar td.null{color:#d23c32; font-weight:700}
+.kar .pkt{position:absolute; right:-.2em; bottom:.02em; font-weight:700; z-index:1}
+/* kleine Ziffern unten im Häuschen (Überträge), wie im Buch */
+.kar .ue{position:absolute; left:0; right:0; bottom:.06em; text-align:center; font-size:.56em; line-height:1; font-weight:600; opacity:.85}
+.kar tr.mit-ue td{height:1.75em; vertical-align:top; padding-top:.1em}
+.kar tr.mit-ue .pkt{top:.1em; bottom:auto}
+@media (prefers-color-scheme: dark){ .kar{--karo:rgba(255,255,255,.14)} .kar td.null{color:#ff8a80} }
+.erkl-unter{display:block; margin-top:4px; font-size:.9em; color:var(--muted)}
+/* Satz über den Kästchen: zuerst überlegen, wie man rechnet (wie im Buch) */
+.erkl-vorgehen{margin:-4px 0 10px; font-size:15px; line-height:1.4}
+.erkl-vorgehen b{color:var(--c)}
+.erkl-bsp:has(.kar){padding:6px}
+.erkl-fuss{display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:12px; font-size:14px; font-weight:700; color:var(--muted)}
+.erkl-ok{margin-left:auto; font:inherit; font-weight:700; font-size:16px; color:var(--surface); background:var(--c); border:0; border-radius:999px; padding:10px 20px; cursor:pointer}
+.erkl-ok:focus-visible, .erkl-zu:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (max-width:640px){
+  .erkl-hg{padding:10px}
+  .erkl-fenster{padding:12px 12px 12px; border-radius:20px}
+  .erkl-kopf{margin-bottom:10px}
+  .erkl-kopf h3{font-size:21px}
+  .erkl-teile{grid-template-columns:1fr; gap:8px}
+  .erkl-teil{padding:8px 10px 10px; gap:3px 10px}
+  .erkl-t{font-size:17px}
+  .erkl-x{font-size:13.5px; line-height:1.33}
+  .erkl-bsp{font-size:14px} .kar{font-size:15px}
+  .erkl-bsp{line-height:1.38; padding:5px 9px}
+  .erkl-fuss{margin-top:10px; font-size:13px}
+  .erkl-ok{padding:9px 18px; font-size:15px}
+  .erkl-vorgehen{font-size:13.5px; line-height:1.33; margin:-4px 0 8px}
+  .kar td{width:1.22em; height:1.22em}
+}
+/* Kleine Handys: noch etwas enger, damit das Fenster ohne Scrollen Platz hat */
+@media (max-width:640px) and (max-height:760px){
+  .erkl-klein{display:none}
+  .erkl-ico{width:34px; height:34px; font-size:18px; border-radius:10px}
+  .erkl-zu{width:34px; height:34px; font-size:22px}
+  .erkl-kopf{margin-bottom:8px}
+  .erkl-kopf h3{font-size:19px}
+  .erkl-teile{gap:6px}
+  .erkl-teil{padding:7px 9px 8px; gap:2px 8px; border-radius:14px}
+  .erkl-t{font-size:16px}
+  .erkl-x{font-size:13px; line-height:1.3}
+  .erkl-bsp{font-size:13.5px} .kar{font-size:14px}
+  .erkl-bsp{line-height:1.32; padding:4px 8px}
+  .erkl-fuss{margin-top:8px}
+  .erkl-ok{padding:8px 16px}
+  .erkl-vorgehen{font-size:12.5px; line-height:1.28; margin:-3px 0 6px}
+  .erkl-hg{padding:5px}
+  .erkl-fenster{max-height:calc(100vh - 10px); max-height:calc(100dvh - 10px); padding:10px 10px 10px}
+  .erkl-t{font-size:15.5px}
+  .erkl-teil{padding:6px 9px 7px}
+  .erkl-unter{margin-top:2px}
+  .kar td{width:1.18em; height:1.18em}
+}
+/* Sehr kleine Handys: Glühbirne im Kopf weglassen, damit der Titel auf eine Zeile passt */
+@media (max-width:380px) and (max-height:700px){ .erkl-ico{display:none} .erkl-kopf h3{font-size:18px} .erkl-teil{padding:6px 8px 7px} }
+@media (max-width:370px) and (max-height:660px){ .erkl-x{font-size:12.5px; line-height:1.27} .erkl-bsp{font-size:13px; line-height:1.28} .kar{font-size:13px} .erkl-teile{gap:5px} }
+@media (prefers-reduced-motion: reduce){ .erkl-hg, .erkl-fenster{animation:none} }
+/* Die Startseite zeigt dieselben Fächer mit illustrierten Motiven.
+   Die kleinen Symbole in den Fachüberschriften bleiben unverändert. */
+.fach.mit-motiv{position:relative}
+.fach.mit-motiv .motiv{display:block; pointer-events:none; width:48%; height:auto;
+  position:absolute; right:3%; top:50%; transform:translateY(-50%); transition:transform .22s ease}
+.fach.mit-motiv .ico{width:46px; height:46px; border-radius:14px; margin-bottom:10px}
+.fach.mit-motiv .ico svg{width:27px; height:27px}
+.fach.mit-motiv .name{font-size:clamp(23px,3.13vw,26px)}
+.fach.mit-motiv[data-fach="mi"] .motiv{width:40%; right:1%; top:44%}
+.fach.mit-motiv[data-fach="mi"] .name{max-width:63%; font-size:22px; line-height:1.06}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .fach.mit-motiv:hover .motiv{transform:translateY(-50%) scale(1.055) rotate(3deg)}
+}
+@media(max-width:560px){
+  .fach.mit-motiv{column-gap:clamp(4px,1.5vw,9px);padding:8px clamp(6px,2vw,12px)}
+  .fach.mit-motiv .ico{display:none}
+  .fach.mit-motiv .motiv,.fach.mit-motiv[data-fach="mi"] .motiv{
+    position:static;grid-row:1 / span 2;width:clamp(44px,15vw,74px);height:auto;transform:none}
+  .fach.mit-motiv .name,.fach.mit-motiv[data-fach="mi"] .name{
+    font-size:clamp(16px,4.8vw,20px);max-width:none;line-height:1.09}
+}
+@media(max-width:360px){
+ .fach.mit-motiv .motiv{width:40px}
+ .fach.mit-motiv .name{font-size:15px}
+}
+</style>
+<!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
+<link rel="stylesheet" href="winter.css?v=4">
+<style>
+html.winter .fach::before{display:none}
+html.winter .ansicht:not(.im-fach){gap:24px}
+html.winter .faecher{row-gap:22px}
+.pulver{position:absolute;pointer-events:none;left:-4px;right:-4px;height:34px;top:-18px;z-index:1}
+.pulver svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2.5px 2.3px rgba(36,78,117,.16))}
+.pulver i{position:absolute;top:70%;left:var(--x);width:var(--size);height:var(--size);border-radius:100%;background:#fff;box-shadow:0 1px 2px #6391bc88;opacity:0}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .fach:hover .pulver i{animation:rieseln .68s var(--d) ease-in both}
+}
+@keyframes rieseln{0%{opacity:0;transform:translate(0,0)}20%,55%{opacity:1}100%{opacity:0;transform:translate(var(--dx),35px) scale(.55)}}
+@media(max-width:560px){
+ .pulver{height:25px;top:-14px}
+ html.winter .faecher{row-gap:18px}
+ html.winter .ansicht:not(.im-fach){gap:22px}
+}
+header .gemacht .chatgpt{color:#12806c;font-weight:700}
+header .gemacht .claude{color:#b75536}
+@media(prefers-color-scheme:dark){
+ html:not([data-theme="light"]) header .gemacht .chatgpt{color:#64d9be}
+ html:not([data-theme="light"]) header .gemacht .claude{color:#ff9878}
+}
+html[data-theme="dark"] header .gemacht .chatgpt{color:#64d9be}
+html[data-theme="dark"] header .gemacht .claude{color:#ff9878}
+@media(max-width:560px){
+ header,body.fach-offen header{gap:9px}
+ header .gemacht,body.fach-offen header .gemacht{font-size:12px;white-space:normal;max-width:130px}
+ header .logo{width:42px;height:42px}
+ header .namen{white-space:nowrap;display:block}
+}
+@media(max-width:370px){
+ header .gemacht,body.fach-offen header .gemacht{font-size:11px}
+ header h1{font-size:24px}
+ header .logo{width:32px;height:32px}
+ header,body.fach-offen header{gap:6px}
+}
+@media print{.pulver{display:none}}
+</style>
+<script>
+/* =====================================================================
+   Lernportal 6b – Winter-Look (15.12.2026)
+
+   Portal-Seite (index.html), zusammen mit winter.css:
+   - setzt die Klasse «winter» an <html> (erst dann gelten die Regeln in winter.css)
+   - Winterhimmel mit Schneehügeln und gut sichtbarem Schneefall (runde Flocken und Sternflocken),
+     alles HINTER dem Inhalt, nie anklickbar
+   - Schneehauben auf dem Logo
+   - zwei Kinder, die auf dem vorderen Schneehügel herumrennen und sich Schneebälle zuwerfen (seit 15.12.2026, Wunsch René)
+   In den Trainern (Seiten mit <html data-fach>, nur winter.js, ohne winter.css): nur wenige, kleine
+   Flocken ganz im Hintergrund – sonst bleibt alles gleich (Wunsch René 15.12.: dort, wo die Kinder
+   lernen, nur im Hintergrund). Nicht, wenn der Trainer eingebettet ist (z. B. in der Deutsch-Station).
+   - Schnee und Kinder bewegen sich auch, wenn am Gerät «Bewegung reduzieren» / «Animationen aus» eingestellt ist
+     (Wunsch René 15.12.2026: auf den Schulgeräten der Kinder stand sonst alles still).
+   - Der Schneefall läuft nur, solange die Seite sichtbar ist (spart Akku).
+
+   EIN/AUS: Der Winter-Look erscheint bis und mit WINTER_BIS und verschwindet danach von selbst.
+   Früher abschalten: Datum in die Vergangenheit setzen (z. B. '2026-01-01').
+   Ganz entfernen: in index.html die beiden Zeilen mit «winter.css» und «winter.js» löschen,
+   in den Trainern die Zeile mit «winter.js» (unten neben lp-live.js).
+   Zum Vergleichen: index.html?winter=aus zeigt das Portal ohne Winter-Look.
+   ===================================================================== */
+(function(){
+  'use strict';
+  var WINTER_BIS = '2027-02-28';
+
+  var ende = new Date(WINTER_BIS + 'T23:59:59');
+  if (!(new Date() <= ende)) return;
+  if (/[?&]winter=aus\b/.test(location.search)) return;
+
+  var root = document.documentElement;
+  var imTrainer = root.hasAttribute('data-fach');
+  if (!imTrainer) root.classList.add('winter');
+
+  var SVG = 'http://www.w3.org/2000/svg';
+  /* Schneehaube für ein Logo-Quadrat (22 × 22, Ecken gerundet), oben leicht überstehend */
+  var KAPPE = 'M-.6 7.2C-.6 2 2.6-1.4 7-1.4H15C19.4-1.4 22.6 2 22.6 7.2C21.6 9.4 19.6 8.2 18.2 9C16.6 11.6 14 11.2 13.4 8.9' +
+              'C12 7.5 9.8 9.2 7.8 8.7C5.4 8.2 3.8 10.6 1.8 9.7C.4 9.1-.6 8.4-.6 7.2Z';
+
+  function logoKappen(){
+    var logo = document.querySelector('header svg.logo');
+    if (!logo || logo.querySelector('.winter-kappen')) return;
+    var g = document.createElementNS(SVG, 'g');
+    g.setAttribute('class', 'winter-kappen');
+    Array.prototype.forEach.call(logo.querySelectorAll('rect'), function(r){
+      var p = document.createElementNS(SVG, 'path');
+      var s = (+r.getAttribute('width') || 22) / 22;
+      p.setAttribute('d', KAPPE);
+      p.setAttribute('transform', 'translate(' + (+r.getAttribute('x') || 0) + ' ' + (+r.getAttribute('y') || 0) + ') scale(' + s + ')');
+      g.appendChild(p);
+    });
+    logo.appendChild(g);
+  }
+
+  function himmel(){
+    var d = document.createElement('div');
+    d.className = 'winter-himmel';
+    d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<svg class="winter-huegel" viewBox="0 0 1200 150" preserveAspectRatio="none">' +
+      '<path class="hinten" d="M-6 63C170 24 360 30 560 70S930 34 1206 54V160H-6Z"/>' +
+      '<path class="vorne" d="M-6 105C190 78 340 84 520 108S880 76 1206 98V160H-6Z"/></svg>';
+    return d;
+  }
+
+  /* ---------- Schneefall ---------- */
+  function schneefall(leise){
+    var cv = document.createElement('canvas');
+    cv.className = 'winter-schnee';
+    cv.setAttribute('aria-hidden', 'true');
+    var ctx = cv.getContext('2d');
+    if (!ctx) return cv;
+    var mqDunkel = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+    var flocken = [], w = 0, h = 0, punkt = null, stern = null, letzte = 0, laeuft = false;
+
+    function dunkel(){
+      var t = root.getAttribute('data-theme');
+      return t === 'dark' || (t !== 'light' && !!(mqDunkel && mqDunkel.matches));
+    }
+    /* zwei Flockenbilder, einmal gezeichnet und dann nur noch kopiert:
+       «punkt» = weiche runde Flocke, «stern» = Schneeflocke mit sechs Armen */
+    function machSprites(){
+      var d = dunkel(), n = 48, c = document.createElement('canvas');
+      c.width = c.height = n;
+      var g = c.getContext('2d'), gr;
+      if (d){
+        gr = g.createRadialGradient(n/2, n/2, 0, n/2, n/2, n/2);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(240,246,255,.85)'); gr.addColorStop(1, 'rgba(240,246,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, n, n);
+      } else {
+        /* auf hellem Himmel: ein bläulicher Schatten etwas darunter, darauf die weisse Flocke – so sieht man sie gut */
+        var sh = g.createRadialGradient(n/2, n/2 + 3, 0, n/2, n/2 + 3, n/2 - 2);
+        sh.addColorStop(0, 'rgba(70,105,160,.6)'); sh.addColorStop(1, 'rgba(70,105,160,0)');
+        g.fillStyle = sh; g.fillRect(0, 0, n, n);
+        gr = g.createRadialGradient(n/2, n/2, 0, n/2, n/2, n/2 * .62);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.75, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, n, n);
+      }
+      punkt = c;
+
+      var m = 64, k = document.createElement('canvas');
+      k.width = k.height = m;
+      var q = k.getContext('2d');
+      function arme(farbe, breite, dx, dy){
+        q.save(); q.translate(m/2 + dx, m/2 + dy);
+        q.strokeStyle = farbe; q.lineWidth = breite; q.lineCap = 'round';
+        for (var i = 0; i < 6; i++){
+          q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -26);
+          q.moveTo(0, -15); q.lineTo(-7, -21); q.moveTo(0, -15); q.lineTo(7, -21);
+          q.moveTo(0, -8); q.lineTo(-4.5, -12); q.moveTo(0, -8); q.lineTo(4.5, -12);
+          q.stroke(); q.rotate(Math.PI / 3);
+        }
+        q.restore();
+      }
+      if (d){ arme('rgba(160,200,255,.35)', 7, 0, 0); arme('rgba(255,255,255,.95)', 3.2, 0, 0); }
+      else { arme('rgba(70,105,160,.45)', 6, 0, 2); arme('#ffffff', 3.6, 0, 0); }
+      stern = k;
+    }
+    function neu(irgendwo){
+      var s = !leise && Math.random() < .22;                       // Portal: etwa jede fünfte ist eine Sternflocke
+      var r = s ? 6 + Math.random() * 5 : leise ? 1.7 + Math.pow(Math.random(), 1.8) * 2.2 : 2 + Math.pow(Math.random(), 1.6) * 3.6;
+      return { s: s, x: Math.random() * w, y: irgendwo ? Math.random() * h : -14 - Math.random() * 40, r: r,
+               v: s ? 22 + Math.random() * 16 : leise ? 10 + r * 6 + Math.random() * 5 : 16 + r * 8 + Math.random() * 8,   // Pixel pro Sekunde
+               a: 8 + Math.random() * 18, f: .07 + Math.random() * .16, p: Math.random() * 6.283,
+               w: Math.random() * 6.283, dw: (Math.random() - .5) * .9 };          // Drehung der Sternflocken
+    }
+
+    /* Schneeballschlacht (18.12.2026): Platz und Schneehügel wie bisher.
+       Die Kinder und die Schneebälle werden direkt im Schnee-Canvas gezeichnet. */
+    var paar = null, boden = null, ks = 1, ksB = 1;
+    var modus = null, ziel = null, kAlpha = 0, letztT = 0, letztePruefung = -9;
+    /* tief: Kinder spielen weiter vorne im Schnee, ganz unten im Fenster (unter dem Inhalt) · SPR: wie hoch sie springen (0 … 1)
+       decke: Unterkante des Inhalts über den Kindern – höher fliegt der Schneeball nicht */
+    var tief = false, SPR = 1, decke = -1e9, FUSS = 5;                       // FUSS: Abstand der Füsse vom unteren Rand
+    function kinderLayout(){
+      paar = null; boden = null;
+      var pfad = document.querySelector('.winter-huegel .vorne'), svg = pfad && pfad.ownerSVGElement;
+      if (!pfad || !svg || !pfad.getTotalLength) return;
+      var r = svg.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var L = pfad.getTotalLength(), pts = [];
+      for (var i = 0; i <= 320; i++){
+        var q = pfad.getPointAtLength(L * i / 320);
+        if (q.y < 150 && (!pts.length || q.x > pts[pts.length - 1].x)) pts.push({ x: q.x, y: q.y });
+      }
+      if (pts.length < 2) return;
+      boden = function(xs){
+        var xv = (xs - r.left) / r.width * 1200;
+        for (var j = 1; j < pts.length; j++) if (pts[j].x >= xv){
+          var a = pts[j - 1], b = pts[j], k = (xv - a.x) / ((b.x - a.x) || 1);
+          return r.top + (a.y + (b.y - a.y) * k) / 150 * r.height + 3 * ksB;
+        }
+        return r.top + pts[pts.length - 1].y / 150 * r.height + 3 * ksB;
+      };
+      ks = ksB = Math.max(1, Math.min(1.5, r.height / 88));
+      modus = null; letztePruefung = -9;                                   // Platz neu prüfen (z. B. nach Drehen des Geräts)
+    }
+    /* Wo haben die Kinder Platz? (Wunsch René 17.12.2026: Kinder sollen nie vom Inhalt verdeckt werden)
+       Gesucht wird auf der Höhe der Kinder (Boden bis Kopf, inkl. Sprung): Alles, was dort vom Inhalt sichtbar ist
+       (Text, Kacheln, Knöpfe, Rahmen), wird ausgespart. Jedes Kind bekommt in seiner Bildschirmhälfte den freien Bereich,
+       der am nächsten bei der Mitte liegt.
+       1. wie bisher auf dem Schneehügel (Kamm des vorderen Hügels)
+       2. ist dort die Mitte besetzt (z. B. Mathe mit «Das solltest du noch üben»): weiter vorne im Schnee, ganz unten
+          im Fenster, unter dem Inhalt (Wunsch René 17.12.2026) – wenn nötig mit kleineren Sprüngen oder etwas kleiner.
+       Gewählt wird, was näher bei der Mitte liegt. Ist nirgends Platz, erscheinen keine Kinder – der Schnee fällt trotzdem. */
+    function sichtbar(el, cs){
+      if (el.tagName === 'svg' || el.tagName === 'IMG') return true;
+      if (cs.backgroundColor && cs.backgroundColor !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(cs.backgroundColor)) return true;
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return true;
+      if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0) return true;
+      for (var n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue)) return true;
+      return false;
+    }
+    function platzSuchen(){
+      var mitte = w / 2, spiel = Math.min(w * .44, 310 * ksB), rand = Math.max(50, spiel * .28);
+      var kamm = 1e9, kammUnten = -1e9, x, i;
+      for (x = 16; x <= w - 16; x += 20){ kamm = Math.min(kamm, boden(x)); kammUnten = Math.max(kammUnten, boden(x)); }
+      /* sichtbarer Inhalt im unteren Teil des Fensters */
+      var teile = [], wrap = document.querySelector('.wrap'), alle = wrap ? wrap.getElementsByTagName('*') : [];
+      var abY = Math.min(kamm - 109 * ksB, h - 116 * ksB);
+      for (i = 0; i < alle.length; i++){
+        var r = alle[i].getBoundingClientRect();
+        if (r.width < 1 || r.height < 1 || r.bottom < abY || r.top > h) continue;
+        var cs = getComputedStyle(alle[i]);
+        if (cs.visibility === 'hidden' || cs.opacity === '0' || !sichtbar(alle[i], cs)) continue;
+        teile.push({ l: r.left, r: r.right, t: r.top, b: r.bottom });
+      }
+      function zonen(oben, unten, k){
+        var belegt = [];
+        teile.forEach(function(e){ if (e.b >= oben - 2 && e.t <= unten) belegt.push([e.l - 22 * k, e.r + 22 * k]); });
+        function frei(von, bis){                                           // freie Stücke zwischen von und bis
+          var stuecke = [[von, bis]];
+          belegt.forEach(function(bl){
+            var neu = [];
+            stuecke.forEach(function(st){
+              if (bl[1] <= st[0] || bl[0] >= st[1]){ neu.push(st); return; }
+              if (bl[0] > st[0]) neu.push([st[0], bl[0]]);
+              if (bl[1] < st[1]) neu.push([bl[1], st[1]]);
+            });
+            stuecke = neu;
+          });
+          return stuecke;
+        }
+        function wahl(von, bis, wunschVon, wunschBis, links){
+          var f = frei(wunschVon, wunschBis);
+          if (f.length === 1 && f[0][0] === wunschVon && f[0][1] === wunschBis) return { von: wunschVon, bis: wunschBis };   // Mitte frei
+          var best = null;
+          frei(von, bis).forEach(function(st){
+            if (st[1] - st[0] < 70) return;
+            var d = links ? mitte - st[1] : st[0] - mitte;                 // Abstand zur Mitte
+            if (!best || d < best.d) best = { d: d, von: st[0], bis: st[1] };
+          });
+          if (!best) return null;
+          if (best.bis - best.von > 300){ if (links) best.von = best.bis - 300; else best.bis = best.von + 300; }
+          return { von: best.von, bis: best.bis };
+        }
+        var z0 = wahl(16, mitte - rand, mitte - spiel, mitte - rand, true), z1 = wahl(mitte + rand, w - 16, mitte + rand, mitte + spiel, false);
+        if (!z0 || !z1) return null;
+        return { z: [z0, z1], d: (mitte - rand - z0.bis) + (z1.von - mitte - rand) };
+      }
+      /* Möglichkeiten: auf dem Hügel – oder unten im Schnee (grosse, mittlere, kleine Sprünge; zuletzt etwas kleiner) */
+      var best = null, kand = [{ tief: false, k: ksB, hf: 1, extra: 0 }], kk;
+      [[1, 15], [.6, 25], [.35, 35]].forEach(function(c){ kand.push({ tief: true, k: ksB, hf: c[0], extra: c[1] }); });
+      for (kk = ksB * .92, i = 0; kk >= .64; kk -= .06, i++) kand.push({ tief: true, k: kk, hf: .25, extra: 45 + 5 * i });
+      kand.forEach(function(c){
+        if (best && best.d === 0) return;                                  // Mitte schon gefunden
+        var g = h - FUSS * c.k, res = c.tief ? zonen(g - (67 + 13 * c.hf) * c.k, g + 2 * c.k, c.k) : zonen(kamm - 80 * ksB, kammUnten, ksB);
+        if (!res) return;
+        var wert = res.d + c.extra;
+        if (!best || wert < best.wert) best = { wert: wert, d: res.d, z: res.z, c: c };
+      });
+      if (!best) return { modus: 'aus', z: null };
+      /* Unterkante des Inhalts zwischen den Kindern (für die Flughöhe des Schneeballs) */
+      var c = best.c, von = best.z[0].von, bis = best.z[1].bis, boden0 = c.tief ? h - FUSS * c.k : 1e9, dk = -1e9;
+      if (!c.tief) for (x = von; x <= bis; x += 16) boden0 = Math.min(boden0, boden(x));
+      teile.forEach(function(e){ if (e.r > von && e.l < bis && e.t < boden0 && e.b < boden0 - 24 * c.k) dk = Math.max(dk, e.b); });
+      return { modus: best.z.map(function(z){ return Math.round(z.von / 24) + ',' + Math.round(z.bis / 24); }).join(',') +
+                      (c.tief ? ' unten ' + Math.round(c.k * 20) + ',' + Math.round(c.hf * 10) : ''),
+               z: best.z, tief: c.tief, k: c.k, hf: c.hf, decke: dk };
+    }
+    // Eine Runde dauert 5,2 s. Die beiden Würfe ergeben eine nahtlose Schleife.
+    const K=2.42,P=Math.PI,T=10.4,D=5.2
+    const {sin,cos,abs,min,max,sqrt,atan2,acos}=Math
+    const sat=x=>min(1,max(0,x)),mix=(a,b,f)=>a+(b-a)*f,S=t=>sat(t)**2*(3-2*sat(t)),step=(t,a,b)=>S((t-a)/(b-a)),pulse=(t,a,b,c,d)=>step(t,a,b)-step(t,c,d),arc=x=>4*sat(x)*(1-sat(x))
+    function at(x,y,a,fn,sx=1,sy=1){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);fn();ctx.restore()}
+    function paint(shape,col,line,w=1){if(col){ctx.fillStyle=col;ctx.fill(shape)}if(line){ctx.strokeStyle=line;ctx.lineWidth=w;ctx.stroke(shape)}}
+    const path=(d,...a)=>paint(new Path2D(d),...a)
+    function oval(x,y,w,h,...a){let b=new Path2D();b.ellipse(x,y,w,h,0,0,2*P);paint(b,...a)}
+    function rect(x,y,w,h,r,...a){let b=new Path2D();if(b.roundRect)b.roundRect(x,y,w,h,r);else b.rect(x,y,w,h);paint(b,...a)}
+    const pen=(d,c,w)=>path(d,null,c,w)
+    function stroke(pts,c,w){let b=new Path2D();b.moveTo(...pts[0]);for(let v of pts.slice(1))b.lineTo(...v);paint(b,null,c,w)}
+    function grad(a,b,y,v,x=0,u=0){let g=ctx.createLinearGradient(x,y,u,v);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+    const looks=[
+    {coat:'#f85032',hi:'#ff8150',dark:'#b52f22',trim:'#8e3324',hat:'#ffba2c',hc:'#ffdf67',edge:'#df8623',scarf:'#2267bc',sc:'#489ef0',sd:'#164888',hair:'#813922',skin:'#ffd2aa',shade:'#ec956a',cheek:'#f88470',pants:'#243860',legs:'#374f7b',shoe:'#673d31'},
+    {coat:'#2474db',hi:'#50a1fc',dark:'#17489f',trim:'#163d84',hat:'#e64077',hc:'#ff88a5',edge:'#b61e5b',scarf:'#ffb824',sc:'#ffe05e',sd:'#d18208',hair:'#2a1c2a',skin:'#b77349',shade:'#834025',cheek:'#d75c4f',pants:'#2f394b',legs:'#435574',shoe:'#403241'}]
+    const dir=i=>1-2*i
+    const startX=[0,0],endX=[0,0]
+    let scale=1
+    function ground(x){return (tief?h-FUSS*ks:boden(x*scale))/scale}
+    // Die Laufphase folgt der zurückgelegten Strecke, damit die Stiefel nicht rutschen.
+    // Vier kurze Schritte. Der belastete Schuh bleibt bis zum nächsten Abdruck im Schnee stehen.
+    function jog(t,i){
+      const back=t>=D,u=t%D,sgn=back?-1:1
+      const from=back?endX[i]:startX[i],to=back?startX[i]:endX[i]
+      const dt=(u-(i===0?.05:.21))/(i===0?1.10:1.03),f=sat(dt)
+      const dist=abs(to-from)/K,stage=4*f,n=min(3,Math.floor(stage)),z=stage-n
+      const stride=dist/4,stance=min(5.4,stride*.46)
+      const progress=(stage-.19*sin(2*P*z)/(2*P))*stride
+      const x=from+dir(i)*sgn*K*progress
+      const moving=(i===0?.94:1)*pulse(dt,-.075,.22,.8,1.08)
+      const feet=[0,1].map(j=>{
+        let first=sgn===1?0:1
+        const foot=j===first?0:1
+        const stop=idx=>idx<0?(foot?stance:-stance):idx>1?dist+(foot?stance:-stance):(idx+1.48)*stride
+        let pos,up=0,tilt=0
+        if(n%2===foot){
+          const swing=step(z,.025,.97)
+          pos=mix(stop(n-2),stop(n),swing)
+          up=sin(P*z)*min(6.9,dist*.17)*(.78+.27*cos(P*z))
+          tilt=sgn*sin(P*z)*(.15+.53*cos(P*z))
+        }else pos=stop(n-1)
+        const fx=sgn*(pos-progress)
+        return [fx,(ground(x+fx*dir(i)*K)-ground(x))/K-up,tilt]
+      })
+      return {x,f,phase:stage*P,m:moving,sgn,feet,stance}
+    }
+    // Schnee holen, formen, ausholen, werfen. Der Blick und die Reaktion folgen dem Ball.
+    function pose(i,t){
+      t=(t+T)%T
+      let shot=t>=D?1:0,u=t%D,thrower=i===shot,j=jog(t,i),{x,phase,m,sgn}=j
+      let air=0,duck=0,prep=0,winding=0,release=0,finish=0,hit=0,joy=0,brace=0,hold=false,packing=0,raise=0,blink=0
+      let wave=sin(4*P*t/T+i*1.7),sw=sin(phase),stride=cos(phase-.32)
+      if(thrower){
+          duck=pulse(u,1.11,1.53,1.72,2.12)
+          prep=pulse(u,1.18,1.5,2.22,2.55)
+          packing=pulse(u,1.7,2.1,2.23,2.48)
+          winding=pulse(u,2.22,2.59,2.64,2.86)
+          release=pulse(u,2.61,2.85,2.85,3.17)
+          finish=pulse(u,2.81,3.12,3.14,3.55)
+          hold=u>=1.6&&u<2.84
+          joy=pulse(u,3.92,4.22,4.52,4.97)
+          raise=joy*(shot?.36:.07)
+      }else{
+          brace=.62*pulse(u,1.54,2.33,2.77,3.27)
+          if(!shot){
+              duck=pulse(u,3.11,3.51,3.71,4.04)
+              joy=pulse(u,4.02,4.25,4.58,5.05)
+              raise=.72*joy
+              air=arc((u-4.14)/.49)*8.8
+              duck+=.35*pulse(u,4.02,4.12,4.12,4.22)+.28*pulse(u,4.6,4.68,4.68,4.87)
+          }else{
+              hit=pulse(u,3.59,3.77,3.82,4.22)
+              air=arc((u-3.6)/.32)*1.8
+              duck=.32*pulse(u,3.88,3.99,4,4.24)
+              joy=pulse(u,4.19,4.34,4.75,5.09)
+              raise=joy*.28
+          }
+          blink=duck+hit
+      }
+      const settling=sin(2*phase-.6)*m
+      let crouch=duck,body=.035+.20*m*sgn+.13*brace+.91*crouch-.30*winding+.33*release+.22*finish-.3*hit+.046*joy*sin(u*16)+.014*wave
+      air*=SPR
+      let hx=-5.8*crouch-3*winding+3.7*release+2.5*finish-1.9*hit+.4*settling
+      let hy=-21.7+11.9*crouch+1.55*m*stride*stride+1.55*brace+.32*wave+.54*joy*sin(16*u)+1.3*winding+1.2*finish
+      let sx=hx+17.35*sin(body),sy=hy-17.35*cos(body)
+      let hdir=thrower?0:sin(P*sat((u-2.84)/.82))
+      let angle=.015+.16*body+.54*prep-.27*packing-.33*hdir-.13*hit+.05*joy*sin(16*u)+.02*wave-.03*settling
+      if(!thrower)angle+=.16*duck
+      if(thrower)angle-=.14*pulse(u,2.51,2.8,3.1,3.3)
+      let feet=j.feet.map(([fx,fy,tilt],n)=>{
+        // Leichter Ausfallschritt vor dem Wurf. Die hintere Ferse löst sich beim Nachschwingen.
+        const stepOut=thrower?pulse(u,2.03,2.47,3.38,3.9):pulse(u,1.36,1.79,4.15,4.76)
+        const load=thrower?pulse(u,2.68,2.93,3.11,3.48):0
+        const reach=thrower?3.3:2.3
+        const side=n?1:-1
+        let ahead=fx+side*stepOut*reach
+        if(n)fy-=sin(stepOut*P)*2.3
+        else{tilt+=.47*load;fy-=2.7*load}
+        fy-=side*air*.16
+        tilt+=air*.04
+        return [ahead,fy,tilt]
+      })
+      let arms=[0,1].map(n=>{
+          let side=n?1:-1,X=sx+(n?7:1.5)+side*.6*wave,Y=sy+(n?13.7:15.6)
+          function aim(a,b,q){X=mix(X,a,q);Y=mix(Y,b,q)}
+          aim(sx+3+side*11*stride,sy+9-side*3*stride,m)
+          aim(sx+(n?13:7),sy+(n?1:5),brace)
+          if(thrower){
+            aim(sx+(n?10:4),mix(sy+6,-2.45,crouch),prep)
+            aim(sx+(n?13:6)+side*.92*cos(26*u),sy+4+.75*sin(u*26),packing)
+            aim(sx+(n?16:-13),sy+(n?1:-8),winding)
+            aim(sx+(n?-6:14),sy+(n?10:-8.3),release)
+            aim(sx+(n?-7:14),sy+(n?12:6),finish)
+            if(!n&&u>=2.64&&u<=2.84){let a=step(u,2.64,2.84);X=sx+mix(-13,14,a);Y=sy-8.3-10.3*sin(P*a)}
+          }else{
+            aim(sx+(n?8:-5),sy-9,Math.pow(min(1,duck),2))
+            aim(sx+(n?14:9),sy+3,shot?pulse(u,3,3.51,3.57,3.8):0)
+            aim(sx+(n?12:-13),sy-7,hit)
+          }
+          aim(sx+(n?12:4),sy+6+sin(16*u),joy)
+          aim(sx+side*(11+1.2*sin(23*u)),sy-12,raise)
+          return [X,Y]
+      })
+      return {i,t,u,x,y:ground(x)-K*air,air,hx,hy,sx,sy,body,angle,feet,arms,look:looks[i],phase,m,sgn,joy,hit,duck,hold,blink:blink>.63||joy>.68||((t+i*.91)%2.6>2.49),winding,release,thrower,prep,packing,brace,raise}
+    }
+    // Knie und Ellbogen aus Fuss- und Handposition bestimmen.
+    function joint(a,b,len,sign){
+      let x=b[0]-a[0],y=b[1]-a[1],ang=atan2(y,x)+sign*acos(min(1,Math.hypot(x,y)/2/len))
+      return [a[0]+len*cos(ang),a[1]+len*sin(ang)]
+    }
+    function ball(x,y,r){
+      oval(x,y,r,r,grad('#ffffff','#c6dcf5',y,y+r),'#7da6cc',r*.14)
+      oval(x-r*.23,y-r*.2,r*.55,r*.48,'#fff')
+    }
+    function limb(a,b,d,col,hi,w){stroke([a,b,d],col,w);stroke([a,b,d],hi,w*.8)}
+    // Kleidung, Schal und Mützen folgen der Körperbewegung.
+    function kid(o){
+      const {i,t,u,x,y,hx,hy,sx,sy,body,angle,feet,arms,look:L,phase,m,sgn,joy,hit,duck,blink,winding,thrower,prep,packing,raise}=o
+      let bounce=sin(phase*2-1.3)*m+.6*o.release-.4*winding,wind=m*sgn,flow=sin(t/T*P*6+i)
+      function arm(n){
+          let a=[sx+(n?2:-2.5),sy+1.7],d=arms[n],b=joint(a,d,9.2,1)
+          let col=n?L.dark:L.coat
+          limb(a,b,d,L.dark,col,6.7)
+          stroke([b,[mix(b[0],d[0],.76),mix(b[1],d[1],.76)]],n?L.dark:L.hi,3.9)
+          at(...d,atan2(d[1]-b[1],d[0]-b[0]),()=>{
+            rect(-4,-3.3,3.5,6.6,1.2,L.sd)
+            oval(.5,0,4,3.5,n?L.sd:L.scarf)
+            oval(0,-2.7,1.6,1.4,n?L.sd:L.scarf)
+            oval(1.3,-1.2,1.8,.88,'#ffffff44')
+          })
+      }
+      function boot(n){
+        let a=[hx+(n?1.5:-1.6),hy],d=[feet[n][0],feet[n][1]-2.6],b=joint(a,d,10.85,-1)
+        limb(a,b,d,L.pants,n?L.pants:L.legs,7.1)
+        at(...feet[n],()=>{
+          rect(-3.7,-7.2,7.1,6.8,2,L.shoe)
+          rect(-4.1,-7.3,8,2.3,1.1,n?'#d2d5e7':'#faffff')
+          rect(-3.9,-4.8,10.7,5,2.3,L.shoe)
+          rect(-4,-1.5,11.1,1.9,.85,'#19273e')
+          rect(-2,-4.1,4.4,1.2,.6,'#ffffff44')
+        })
+      }
+      at(x,y,0,()=>{
+        boot(1);boot(0);arm(1)
+        at(sx-4,sy-1,0,()=>{
+            let end=-10-5*wind-1.9*flow+1.2*winding-2.2*o.release,down=9-5*m+flow*1.6+1.3*bounce-6*duck
+            let pathD='M1 0 Q-5 -3 -8 '+(down*.55)+' T'+end+' '+down
+            pen(pathD,L.sd,5.3);pen(pathD,L.scarf,4.4)
+            at(end,down,-.24,()=>{for(let x=-1;x<3;x+=1.6)stroke([[x,1],[x-1,3.7]],L.sc,1.1)})
+        })
+        at(hx,hy,body,()=>{
+          let coat='M-7 1 Q-9 -5 -7 -14 Q-6 -18 0 -18 Q6 -18 7 -14 Q10 -3 8 1 Q2 4 -7 1Z'
+          path(coat,grad(L.dark,L.hi,0,-9,-6,6),L.dark,.85)
+          ctx.clip(new Path2D(coat))
+          for(let z=-10;z<=1;z+=5){pen('M-10 '+z+' q12 3 21 0',L.dark,.8);pen('M-10 '+(z+1)+' q12 3 21 0','#ffffff38',.7)}
+          pen('M4 -16 Q6 -8 5 3',L.trim,1.3)
+          pen('M4.7 -16 Q6.7 -8 5.7 3','#ffedac',.6)
+          pen('M-5 -6l3 4',L.trim,1.15)
+          pen('M-4 -6l3 4',L.hi,.56)
+          if(!thrower && t>=D && u>=3.62){
+            const dust=pulse(u,3.62,3.7,4.3,4.98)
+            for(let q=0;q<11;q++)oval(6-random(q)*5,-9+7*random(q+8),dust*1.35,dust*1.01,'#fff')
+          }
+        },.97,1.1)
+        let bx=sx+.8+sin(body)*5.1,by=sy-8.9+1.55*duck
+        at(bx,by,angle,()=>{
+            if(i){for(let n=0;n<6;n++)oval(-7+4*cos(n*1.2),3+4*sin(n*1.2),3.5,3.8,L.hair)}
+            oval(-1,0,11.1,10.7,L.hair)
+            oval(2,.65,9.7,9.4,grad(L.skin,L.shade,1,10))
+            oval(11.05,2.5,1.7,1.54,L.skin)
+            oval(-4,2.8,2.6,2.8,L.skin);oval(-4,2.8,1.6,1.65,L.shade)
+            oval(3.9,4.4,2.35,1.43,L.cheek)
+            if(blink)pen('M4.2 2 Q6 -.2 7.8 2','#261d2b',1.2)
+            else{oval(6,1.2,1.15,1.66,'#261d2b');oval(6.35,.53,.46,.50,'#fff')}
+            pen('M4 -1.8 Q5.5 -2.8 7.9 -2.1',L.hair,.8)
+            if(joy>.18||hit>.2){oval(7.6,6,1.65,1.5,'#5a2930');oval(7.4,6.65,1.05,.61,'#ff8781')}
+            else pen('M6 5.75 Q7.3 7.2 9.15 5.35','#653238',.85)
+            path('M-9 2Q-4 0 -2 3Q0 2 .8 -2L5 -3L3 -6L-10 -6Z',L.hair)
+            if(i)for(let v=0;v<5;v++)oval(-7+v*2.42,-2.7+sin(v*1.4),1.95,1.9,L.hair)
+            at(-1,-3,-.05+.045*bounce-.06*wind,()=>{
+              path('M-12 0Q-13 -11 -3 -13Q9 -14 12 0Z',grad(L.hc,L.hat,-11,-1),L.edge,.55)
+              for(let a=-7;a<=8;a+=5)pen('M'+a+' -2 Q'+a+' -9 -2 -12','#fff5ce65',.85)
+              rect(-12.8,-4,25.5,5.7,2.45,L.edge)
+              rect(-12.7,-4.45,25.35,4.55,2,L.hat)
+              for(let a=-10;a<12;a+=2.6)pen('M'+a+' -3.2v2.3',L.edge,.76)
+              pen('M-11 -5Q1 -8 11 -5','#ffefd8cc',1.2)
+              let xc=-3.5-2*wind+1.2*bounce+flow*.4
+              oval(xc,-13.4+bounce*.7,4.2,4.15,'#d8e6f3')
+              oval(xc-.6,-14.2+bounce*.7,3.75,3.6,'white')
+            })
+        },.79,.83)
+        at(sx,sy,.12*body,()=>{
+            rect(-8,-3.8,17.3,6.2,3.1,L.sd);rect(-8,-4.5,17.3,5.1,2.5,L.scarf)
+            rect(-6,-3.8,13,1.5,.75,L.sc)
+            for(let j=0;j<2;j++)rect(2+2.3*j,-4.5,1.2,5,1,'#fffcdf')
+        })
+        // Beim Ausatmen löst sich eine kleine Wolke in der kalten Luft auf.
+        const breath=((t+.45+i*.93)%2.6)/.86
+        if(breath<1 && m<.25 && duck<.2){
+          ctx.save();ctx.globalAlpha*=.52*sin(P*breath)
+          for(let k=0;k<4;k++){
+            let z=1+3.2*breath
+            oval(bx+9+breath*(11+k*2),by+4-breath*(3+k*1.6)+sin(k*4),z*1.25,z,'#fff')
+          }
+          ctx.restore()
+        }
+        if(o.hold&&o.u<2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4*step(u,1.6,1.84))
+        arm(0)
+        if(o.hold&&o.u>=2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4)
+      },dir(i)*K,K)
+    }
+    
+    function random(i){let b=sin(i*137.22+54)*21835.111;return b-Math.floor(b)}
+    function burst(x,y,dt,size,n=17){
+      if(dt<0||dt>.6)return
+      for(let i=0;i<n;i++){
+        let a=random(i+9)*P*.96+P*.02,d=dt/(.27+.32*random(2*i))
+        if(d<=0||d>=1)continue
+        let v=size*(.32+random(i-14))*d
+        ctx.save();ctx.globalAlpha*=1-d*d
+        let r=(1.2+random(i+3)*3.4)*(1-d*.7)
+        oval(x+cos(a)*v,y-sin(a)*v+size*d*d*.65,r,r,'#fff','#b7d0e599',.95);ctx.restore()
+      }
+    }
+    
+    function spiel(t,dpr){
+      scale=ks/K
+      for(let i=0;i<2;i++){
+          let zone=paar[i],mid=(zone.von+zone.bis)/2
+          let span=min((i===0?24:21)*ks,(zone.bis-zone.von)*.315)
+          startX[i]=(mid-dir(i)*span)/scale
+          endX[i]=(mid+dir(i)*span)/scale
+      }
+      ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0)
+      ctx.globalAlpha=kAlpha
+      ctx.lineJoin=ctx.lineCap='round'
+      let a=t>=D?1:0,u=t%D
+      for(let i=0;i<2;i++){
+          let o=pose(i,t)
+          for(let j=0;j<4;j++){
+              let when=(i===0?.05:.21)+(j+1)*.25*(i===0?1.1:1.03),ft=(j+a)%2
+              let elapsed=u-when
+              if(elapsed<0||elapsed>=2.6)continue
+              let then=jog(a*D+when,i),fx=then.x+dir(i)*K*then.feet[ft][0]
+              {
+                  ctx.save();ctx.globalAlpha*=.48*(1-elapsed/2.6);oval(fx,ground(fx)+2+ft*4,9,2.35,'#9dbad9');ctx.restore()
+                  burst(fx,ground(fx),elapsed,21,6)
+              }
+          }
+          let width=K*(15+o.duck*2-o.air*.46)
+          oval(o.x,ground(o.x)+1,width,5,'#678eb534')
+          oval(o.x,ground(o.x),width*.76,3.5,'#779acc33')
+          kid(o)
+          for(let [dx,dy] of o.feet)if(dy>-.9&&o.air<1){const xx=o.x+dir(i)*dx*K;oval(xx,ground(xx)+2,11,2.1,"#e8f4ffd1")}
+          if(i===a)burst(o.x+dir(i)*K*13,ground(o.x)-3,u-1.53,29,9)
+          if(i!==a&&!a)burst(o.x,ground(o.x)-2,u-4.62,30,9)
+
+      }
+      if(u<2.84||u>4.72)return
+      let w=pose(a,a*D+2.84),z=pose(1-a,a*D+3.62),sx=w.x+dir(a)*K*(w.arms[0][0]+3),sy=w.y+K*(w.arms[0][1]-.8)
+      let ex=z.x-dir(a)*K*6,ey=z.y-K*(a?29:57)
+      let g=(u-2.84)/.78,high=min(a?98:82,43+abs(ex-sx)*.054)
+      // Platz unter dem Inhalt und hinter dem ausweichenden Kind berücksichtigen.
+      let ceiling=decke/scale+5*K
+      high=max(0,min(high,min(sy,ey)-ceiling))
+      const xat=v=>mix(sx,ex,v)
+      const yat=v=>mix(sy,ey,v)-4*high*v*(1-v)
+      let limit=1
+      let landX=ex,landY=ey
+      if(!a){
+          const edge=min(xat(1.42),window.innerWidth/scale-7*K)
+          let lo=1,hi=1.42
+          for(let k=0;k<9;k++){
+              let mid=(lo+hi)/2
+              if(yat(mid)<ground(xat(mid))-5&&xat(mid)<edge)lo=mid;else hi=mid
+          }
+          limit=hi;landX=xat(limit);landY=ground(landX)-5
+      }
+      function height(v){
+          if(v<=1||a)return yat(v)
+          let z=(v-1)/(limit-1)
+          return yat(v)+(landY-yat(limit))*z*z
+      }
+      if(g>=0&&g<limit){
+          ball(xat(g),height(g),K*3.4)
+      }
+      burst(landX,landY,(g-limit)*.78,a?78:66,a?30:24)
+    
+    }
+    
+    function kinderZeichnen(t, dpr){
+      if (!boden) return;
+      /* Platz prüfen (alle 0,4 s, weil sich der Inhalt beim Scrollen oder Wechseln des Fachs verschiebt);
+         bei einem Wechsel blenden die Kinder kurz aus und am neuen Ort wieder ein */
+      var dtk = Math.max(0, Math.min(.2, t - letztT)); letztT = t;
+      if (t - letztePruefung > .4 || t < letztePruefung){ letztePruefung = t; ziel = platzSuchen(); if (ziel.modus === modus) decke = ziel.decke; }
+      if (ziel && (modus !== ziel.modus)){
+        kAlpha -= dtk * 4;
+        if (kAlpha <= 0 || modus === null){
+          kAlpha = 0; modus = ziel.modus; cv.setAttribute('data-kinder', modus);
+          paar = ziel.z;
+          if (ziel.z){ tief = ziel.tief; ks = ziel.k; SPR = ziel.hf; decke = ziel.decke; }
+        }
+      } else if (modus !== 'aus') kAlpha = Math.min(1, kAlpha + dtk * 3);
+      if (!paar || modus === 'aus' || kAlpha <= 0) return;
+      ctx.save();
+      // Eine kurze Pause nach jedem zweiten Wurf verhindert einen mechanischen Gleichschritt.
+      const clock=t+0.25*Math.sin(t*.84)+.14*Math.sin(t*1.42)
+      try { spiel(clock % T, dpr); } finally { ctx.restore(); }
+    }
+    function groesse(){
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = window.innerWidth; h = window.innerHeight;
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var soll = leise ? Math.round(Math.max(10, Math.min(34, w * h / 32000))) : Math.round(Math.max(40, Math.min(130, w * h / 9000)));
+      while (flocken.length < soll) flocken.push(neu(true));
+      flocken.length = soll;
+      if (!leise) kinderLayout();
+    }
+    function zeichnen(t){
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.globalAlpha = leise ? .9 : 1;
+      var dpr = cv.width / (w || 1);
+      if (!leise && boden){ kinderZeichnen(t, dpr); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+      for (var i = 0; i < flocken.length; i++){
+        var f = flocken[i];
+        var x = f.x + Math.sin(t * f.f * 6.283 + f.p) * f.a;
+        if (f.s){
+          var d2 = f.r * 2, c = Math.cos(f.w + t * f.dw), sn = Math.sin(f.w + t * f.dw);
+          ctx.setTransform(dpr * c, dpr * sn, -dpr * sn, dpr * c, dpr * x, dpr * f.y);
+          ctx.drawImage(stern, -d2/2, -d2/2, d2, d2);
+        } else {
+          var d = f.r * 3.2;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.drawImage(punkt, x - d/2, f.y - d/2, d, d);
+        }
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function schritt(jetzt){
+      if (!laeuft) return;
+      requestAnimationFrame(schritt);
+      if (jetzt - letzte < 33) return;                             // etwa 30 Bilder pro Sekunde reichen
+      var dt = Math.min(.1, (jetzt - letzte) / 1000); letzte = jetzt;
+      for (var i = 0; i < flocken.length; i++){
+        var f = flocken[i];
+        f.y += f.v * dt;
+        if (f.y - f.r * 2 > h) flocken[i] = neu(false);
+      }
+      zeichnen(jetzt / 1000);
+    }
+    function start(){
+      groesse(); machSprites();
+      if (!laeuft){ laeuft = true; letzte = performance.now(); requestAnimationFrame(schritt); }
+    }
+    var warte = 0;
+    window.addEventListener('resize', function(){ clearTimeout(warte); warte = setTimeout(function(){ groesse(); if (!laeuft) zeichnen(0); }, 120); });
+    function beobachte(mq){ if (!mq) return; var fn = function(){ start(); }; if (mq.addEventListener) mq.addEventListener('change', fn); else if (mq.addListener) mq.addListener(fn); }
+    beobachte(mqDunkel);
+    cv._start = start;
+    return cv;
+  }
+
+  function los(){
+    if (!document.body || document.querySelector('.winter-schnee')) return;
+    if (imTrainer){
+      /* Trainer: nur leiser Schnee ganz hinten. Nicht eingebettet (Deutsch-Station o. ä.). */
+      if (document.body.classList.contains('eingebettet')) return;
+      try { if (window.self !== window.top) return; } catch(e){ return; }
+      var leise = schneefall(true);
+      leise.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+      /* eigene Ebene für den Seiteninhalt, damit der Schnee immer HINTER dem Inhalt, aber über dem Hintergrund liegt */
+      document.body.style.isolation = 'isolate';
+      document.body.insertBefore(leise, document.body.firstChild);
+      if (leise._start) leise._start();
+      return;
+    }
+    var cv = schneefall();
+    document.body.insertBefore(cv, document.body.firstChild);
+    document.body.insertBefore(himmel(), document.body.firstChild);
+    logoKappen();
+    if (cv._start) cv._start();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', los); else los();
+})();
+
+</script>
+</head>
+<body>
+
+<!-- Fachillustrationen der Vorschau -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="lp-gold" x2="0.2" y2="1"><stop stop-color="#ffed67"/><stop offset="1" stop-color="#ff9a09"/></linearGradient><linearGradient id="lp-butter" x2="0.2" y2="1"><stop stop-color="#fff5a3"/><stop offset="1" stop-color="#ffc12a"/></linearGradient><linearGradient id="lp-navy" x2="0.2" y2="1"><stop stop-color="#3976d4"/><stop offset="1" stop-color="#1c3985"/></linearGradient><linearGradient id="lp-blue" x2="0.2" y2="1"><stop stop-color="#73d9ff"/><stop offset="1" stop-color="#2486ef"/></linearGradient><linearGradient id="lp-red" x2="0.2" y2="1"><stop stop-color="#ff625c"/><stop offset="1" stop-color="#dc183b"/></linearGradient><linearGradient id="lp-pink" x2="0.2" y2="1"><stop stop-color="#ff8ca2"/><stop offset="1" stop-color="#ef3967"/></linearGradient><linearGradient id="lp-paper" x2="0.2" y2="1"><stop stop-color="#fffef8"/><stop offset="1" stop-color="#ffe8c5"/></linearGradient><linearGradient id="lp-ocean" x2="0.2" y2="1"><stop stop-color="#57d7ff"/><stop offset="1" stop-color="#2175dc"/></linearGradient><linearGradient id="lp-grass" x2="0.2" y2="1"><stop stop-color="#b4f16a"/><stop offset="1" stop-color="#43b479"/></linearGradient><linearGradient id="lp-metal" x2="0.2" y2="1"><stop stop-color="#ffffff"/><stop offset="1" stop-color="#b9c5ff"/></linearGradient><linearGradient id="lp-lav" x2="0.2" y2="1"><stop stop-color="#9783ff"/><stop offset="1" stop-color="#5339c0"/></linearGradient><linearGradient id="lp-teal" x2="0.2" y2="1"><stop stop-color="#51efd0"/><stop offset="1" stop-color="#119bb4"/></linearGradient><linearGradient id="lp-fur" x2="0.2" y2="1"><stop stop-color="#ffb338"/><stop offset="1" stop-color="#fb6816"/></linearGradient></defs>
+<symbol id="motiv-mathe" viewBox="0 -4 200 184"><ellipse fill="#24356a19" cx="102" cy="159" rx="79" ry="8"/><g transform="rotate(13 145 96)"><rect fill="#ed8d13" x="123" y="17" width="36" height="125" rx="6"/><rect fill="url(#lp-gold)" x="120" y="14" width="36" height="125" rx="5"/><rect fill="#c47917" x="144" y="23" width="12" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="31" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="39" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="144" y="47" width="12" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="55" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="63" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="144" y="71" width="12" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="79" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="87" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="144" y="95" width="12" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="103" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="111" width="7" height="2.4" rx="1"/><rect fill="#c47917" x="144" y="119" width="12" height="2.4" rx="1"/><rect fill="#c47917" x="149" y="127" width="7" height="2.4" rx="1"/><circle fill="#fffcce" cx="133" cy="24" r="4"/></g><g transform="rotate(-13 86 99)"><rect fill="#153b8a" x="42" y="40" width="91" height="116" rx="14"/><rect fill="url(#lp-navy)" x="39" y="34" width="91" height="116" rx="14"/><rect fill="#192e68" x="47" y="43" width="75" height="32" rx="7"/><rect fill="#bdf6fe" x="49" y="46" width="71" height="28" rx="5"/><path fill="#e5fbff" d="M57 46H86L65 74H50Z" /><text x="78" y="68" fill="#183674" font-family="Fredoka, sans-serif" font-weight="600" font-size="22">123</text><g transform="translate(49 82)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(73 82)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(97 82)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(49 102)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(73 102)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(97 102)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#fff" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(49 122)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#7ecdfd" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(73 122)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="#7ecdfd" x="0" y="0" width="19" height="14" rx="4"/></g><g transform="translate(97 122)"><rect fill="#132e72" x="0" y="2" width="19" height="15" rx="4"/><rect fill="url(#lp-gold)" x="0" y="0" width="19" height="14" rx="4"/></g><path fill="none" d="M101 127h10m-10 4h10" stroke="#95520f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(-13 151 122)"><circle fill="#168dc3" cx="152" cy="126" r="29"/><circle fill="url(#lp-teal)" cx="152" cy="122" r="29"/><path fill="none" d="M140 122h24m-12 -12v24" stroke="white" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(14 47 24)"><path fill="none" d="M40 17L54 31M40 31L54 17" stroke="#4d9dff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(21 110) scale(0.75)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(177 63) scale(0.85)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(94 15) scale(0.66)"><path fill="#5eaafe" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g></symbol>
+<symbol id="motiv-deutsch" viewBox="0 -4 200 184"><ellipse fill="#24356a19" cx="102" cy="159" rx="79" ry="8"/><g transform="rotate(-8 104 121)"><path fill="#b92551" d="M15 79Q58 71 96 96Q139 75 185 84V151Q143 143 105 161H88Q63 143 15 144Z" /><path fill="url(#lp-pink)" d="M13 75Q58 71 96 94Q141 72 185 80V145Q143 136 105 155H88Q55 136 13 138Z" /><path fill="#ffb276" d="M20 73Q65 64 96 91Q136 71 177 77V137Q133 131 96 151Q56 131 20 132Z" /><path fill="url(#lp-paper)" d="M23 67Q65 63 96 90V150Q69 124 23 126Z" /><path fill="#fffdf6" d="M96 89Q136 58 172 70V130Q130 124 96 150Z" /><path fill="#ffedd3" d="M96 89Q108 80 119 76L115 139L96 150Z" /><path fill="none" d="M35 82q22 -1 45 11M118 90q20 -10 43 -8" stroke="#f2c9a1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M35 92q22 -1 45 11M118 100q20 -10 43 -8" stroke="#f2c9a1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M35 102q22 -1 45 11M118 110q20 -10 43 -8" stroke="#f2c9a1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M35 112q22 -1 45 11M118 120q20 -10 43 -8" stroke="#f2c9a1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path fill="#ef4560" d="M52 127l14 4v25l-7 -8 -7 4Z" /></g><g transform="rotate(32 144 66)"><rect fill="#ea5075" x="132" y="10" width="24" height="24" rx="8"/><rect fill="url(#lp-gold)" x="132" y="30" width="24" height="76" rx="0"/><rect fill="#ffdf56" x="135" y="30" width="6" height="76" rx="0"/><rect fill="#ef8a21" x="149" y="30" width="7" height="76" rx="0"/><rect fill="#91b6dc" x="131" y="25" width="26" height="12" rx="2"/><rect fill="#e4f3ff" x="131" y="27" width="26" height="4" rx="0"/><path fill="#ffd5a5" d="M132 106h24l-12 24Z" /><path fill="#3e4670" d="M139 120h10l-5 10Z" /></g><g transform="rotate(-16 51 42)"><text x="30" y="59" fill="#ea3863" font-family="Fredoka, sans-serif" font-weight="600" font-size="50">A</text></g><g transform="rotate(12 94 33)"><text x="78" y="49" fill="#fc8049" font-family="Fredoka, sans-serif" font-weight="600" font-size="39">b</text></g><g transform="translate(73 63) scale(0.65)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(113 14) scale(0.75)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(175 112) scale(0.7)"><path fill="#ffb63c" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g></symbol>
+<symbol id="motiv-englisch" viewBox="0 -4 200 184"><ellipse fill="#24356a19" cx="102" cy="159" rx="79" ry="8"/><g transform="rotate(6 131 100)"><rect fill="#b86c39" x="107" y="60" width="48" height="89" rx="0"/><rect fill="#ecaa4e" x="107" y="62" width="40" height="88" rx="0"/><rect fill="#ad6033" x="110" y="88" width="4" height="58" rx="2"/><rect fill="#ad6033" x="118" y="88" width="4" height="58" rx="2"/><rect fill="#ad6033" x="126" y="88" width="4" height="58" rx="2"/><rect fill="#ad6033" x="134" y="88" width="4" height="58" rx="2"/><rect fill="#ad6033" x="142" y="88" width="4" height="58" rx="2"/><rect fill="#945337" x="105" y="43" width="52" height="42" rx="0"/><rect fill="#ffcb59" x="105" y="43" width="46" height="42" rx="0"/><rect fill="#e69137" x="111" y="30" width="36" height="14" rx="0"/><rect fill="#905037" x="114" y="31" width="3" height="11" rx="0"/><rect fill="#905037" x="120" y="31" width="3" height="11" rx="0"/><rect fill="#905037" x="126" y="31" width="3" height="11" rx="0"/><rect fill="#905037" x="132" y="31" width="3" height="11" rx="0"/><rect fill="#905037" x="138" y="31" width="3" height="11" rx="0"/><path fill="#235266" d="M107 31L119 19 128 -1 137 19 151 31Z" /><path fill="#468f9b" d="M107 31L119 19 128 -1 129 31Z" /><rect fill="#f5a637" x="104" y="42" width="50" height="4" rx="0"/><rect fill="#c37934" x="101" y="82" width="57" height="5" rx="0"/><circle fill="#96562f" cx="128" cy="64" r="18"/><circle fill="#fffde5" cx="128" cy="64" r="15"/><g transform="rotate(0 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(30 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(60 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(90 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(120 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(150 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(180 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(210 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(240 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(270 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(300 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><g transform="rotate(330 128 64)"><rect fill="#854629" x="127" y="50" width="2" height="3" rx="1"/></g><path fill="none" d="M128 54v10l8 4" stroke="#233652" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="rotate(-4 79 123)"><rect fill="#aa232b" x="16" y="76" width="130" height="76" rx="12"/><rect fill="url(#lp-red)" x="14" y="72" width="127" height="74" rx="12"/><rect fill="#ba2038" x="108" y="74" width="37" height="73" rx="9"/><rect fill="#fc4346" x="108" y="72" width="37" height="72" rx="9"/><rect fill="#243865" x="20" y="80" width="18" height="21" rx="4"/><rect fill="#84cbe9" x="21" y="81" width="16" height="5" rx="2"/><rect fill="#28345b" x="20" y="112" width="18" height="19" rx="3"/><rect fill="#243865" x="42" y="80" width="18" height="21" rx="4"/><rect fill="#84cbe9" x="43" y="81" width="16" height="5" rx="2"/><rect fill="#28345b" x="42" y="112" width="18" height="19" rx="3"/><rect fill="#243865" x="64" y="80" width="18" height="21" rx="4"/><rect fill="#84cbe9" x="65" y="81" width="16" height="5" rx="2"/><rect fill="#28345b" x="64" y="112" width="18" height="19" rx="3"/><rect fill="#243865" x="86" y="80" width="18" height="21" rx="4"/><rect fill="#84cbe9" x="87" y="81" width="16" height="5" rx="2"/><rect fill="#28345b" x="86" y="112" width="18" height="32" rx="3"/><rect fill="#223861" x="112" y="80" width="28" height="21" rx="4"/><rect fill="#233a5b" x="112" y="111" width="28" height="18" rx="4"/><path fill="#668fb2" d="M115 82h16l-10 17h-6ZM114 113h16l-8 13h-8Z" /><rect fill="#fff8dd" x="20" y="104" width="82" height="4" rx="0"/><rect fill="#e8f3fb" x="110" y="141" width="34" height="6" rx="3"/><circle fill="#ffeb97" cx="115" cy="135" r="3"/><circle fill="#ffeb97" cx="138" cy="135" r="3"/><circle fill="#202749" cx="39" cy="148" r="11"/><circle fill="#afcde6" cx="39" cy="148" r="5"/><circle fill="#202749" cx="96" cy="148" r="11"/><circle fill="#afcde6" cx="96" cy="148" r="5"/><circle fill="#202749" cx="129" cy="148" r="11"/><circle fill="#afcde6" cx="129" cy="148" r="5"/></g><g transform="rotate(-12 56 38)"><path fill="none" d="M25 25v47" stroke="#574933" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect fill="#2352a4" x="25" y="26" width="49" height="30" rx="0"/><path fill="none" d="M27 29l45 24M27 53l45 -24" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M27 29l45 24M27 53l45 -24" stroke="#e93649" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path fill="white" d="M25 36h19V26h11v10h19v10H55v10H44V46H25Z" /><path fill="#e83240" d="M25 38h21V26h7v12h21v6H53v12h-7V44H25Z" /></g><g transform="translate(177 79) scale(0.84)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(84 24) scale(0.65)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g></symbol>
+<symbol id="motiv-nmg" viewBox="0 -4 200 184"><ellipse fill="#24356a19" cx="102" cy="159" rx="79" ry="8"/><g transform="rotate(15 112 81)"><path fill="none" d="M112 11V150" stroke="#985731" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M112 12a69 69 0 0 1 0 138" stroke="#c97e2d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" d="M112 11a69 69 0 0 1 0 138" stroke="#ffca47" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle fill="url(#lp-ocean)" cx="112" cy="81" r="59"/><path fill="url(#lp-grass)" d="M61 52Q80 20 113 22L111 30 94 32 83 45 95 44 98 50 112 49 120 40 135 44 143 36 156 42Q172 60 170 83L158 78 151 67 145 76 140 87 131 69 123 70 121 64 112 62 117 71 125 76 114 92 110 108 101 115 95 107 92 93 75 88 72 75 84 62 98 62 90 55 80 58 76 49ZM138 112L146 100 158 99 160 111 151 121 140 120ZM55 69L65 88 62 101 70 121Q48 99 55 69Z" /><path fill="#fff" d="M68 53Q79 26 115 26Q85 33 68 53" opacity=".55"/></g><g transform="rotate(-6 67 123)"><rect fill="#cd7f43" x="17" y="113" width="105" height="42" rx="3"/><rect fill="url(#lp-paper)" x="13" y="108" width="105" height="44" rx="3"/><rect fill="#ad663b" x="21" y="121" width="12" height="29" rx="6"/><rect fill="#e7ac66" x="15" y="116" width="5" height="36" rx="2"/><rect fill="#ad663b" x="41" y="121" width="12" height="29" rx="6"/><rect fill="#e7ac66" x="35" y="116" width="5" height="36" rx="2"/><rect fill="#ad663b" x="61" y="121" width="12" height="29" rx="6"/><rect fill="#e7ac66" x="55" y="116" width="5" height="36" rx="2"/><rect fill="#ad663b" x="81" y="121" width="12" height="29" rx="6"/><rect fill="#e7ac66" x="75" y="116" width="5" height="36" rx="2"/><rect fill="#ad663b" x="101" y="121" width="12" height="29" rx="6"/><rect fill="#e7ac66" x="95" y="116" width="5" height="36" rx="2"/><rect fill="#ffdb8a" x="9" y="148" width="115" height="6" rx="2"/><rect fill="#cb7936" x="6" y="154" width="121" height="6" rx="3"/><path fill="#d3883e" d="M6 113L65 78 125 113V119H6Z" /><path fill="#fff3c1" d="M5 110L65 76 125 110V114H5Z" /><path fill="#e69d4d" d="M24 107L65 84 106 107Z" /><circle fill="#ffe4a0" cx="65" cy="98" r="6"/></g><g transform="translate(38 49) scale(0.9)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(19 78) scale(0.55)"><path fill="#ffa136" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(170 135) scale(0.76)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g></symbol>
+<symbol id="motiv-mi" viewBox="0 -4 200 184"><ellipse fill="#24356a19" cx="102" cy="159" rx="79" ry="8"/><g transform="rotate(6 125 84)"><path fill="none" d="M122 44V19" stroke="#5454a3" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle fill="url(#lp-gold)" cx="122" cy="18" r="9"/><rect fill="#6262c3" x="58" y="58" width="133" height="32" rx="12"/><rect fill="url(#lp-metal)" x="69" y="33" width="111" height="77" rx="27"/><rect fill="#1a2457" x="79" y="45" width="91" height="54" rx="20"/><ellipse fill="#54efff" cx="105" cy="69" rx="6" ry="10"/><ellipse fill="#54efff" cx="145" cy="69" rx="6" ry="10"/><path fill="none" d="M119 79q6 7 12 0" stroke="#62eaff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect fill="url(#lp-metal)" x="92" y="108" width="66" height="45" rx="17"/><g transform="rotate(-27 171 126)"><rect fill="#aca7e9" x="158" y="104" width="22" height="46" rx="10"/><rect fill="#fff" x="157" y="103" width="23" height="26" rx="10"/></g></g><g transform="skewX(12) translate(-20 0)"><rect fill="#524fb5" x="20" y="85" width="104" height="68" rx="8"/><rect fill="url(#lp-lav)" x="17" y="84" width="103" height="67" rx="8"/><path fill="none" d="M57 109l-10 9 10 9M80 109l10 9 -10 9M72 106l-7 24" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g><rect fill="#4741aa" x="29" y="149" width="143" height="10" rx="5"/><rect fill="#a399ff" x="29" y="147" width="143" height="6" rx="3"/><g transform="translate(45 51) scale(1)"><path fill="#fff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(174 29) scale(0.72)"><path fill="#9675fb" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g><g transform="translate(21 69) scale(0.53)"><path fill="#a687ff" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" /></g></symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 52 52" aria-hidden="true">
+      <rect x="2" y="2" width="22" height="22" rx="7" fill="var(--mathe)"/>
+      <rect x="28" y="2" width="22" height="22" rx="7" fill="var(--deutsch)"/>
+      <rect x="2" y="28" width="22" height="22" rx="7" fill="var(--englisch)"/>
+      <rect x="28" y="28" width="22" height="22" rx="7" fill="var(--nmg)"/>
+    </svg>
+    <div>
+      <p class="klasse">Klasse 6b</p>
+      <h1>Lernportal</h1>
+    </div>
+    <p class="gemacht">Gestaltet von Herrn&nbsp;Amro, <br>gebaut von <span class="namen"><span class="claude">Claude</span> und <span class="chatgpt">ChatGPT</span></span></p>
+  </header>
+
+  <main id="app"></main>
+
+  <footer>Tipp: Speichere diese Seite als Lesezeichen – dann hast du alle Trainer an einem Ort.</footer>
+</div>
+
+<script src="mathe-lernziele.js?v=2"></script>
+<script src="mathe-erklaerungen.js?v=5"></script>
+<script>
+const ICONS = {
+  mathe:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 5v8M5 9h8M19 9h8M5 21h8M5 26h8M20 20l6 6M26 20l-6 6"/></svg>',
+  deutsch:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26 11 6h2l6 20M8 19h8"/><path d="M21 26l2-6 6-6-2-2-6 6-2 6z" stroke-width="2.4"/></svg>',
+  englisch:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h14v10H10l-4 4v-4H4z"/><path d="M22 12h6v10h-2v4l-4-4h-6v-2"/></svg>',
+  franzoesisch:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h22v15H14l-6 5v-5H5z"/><path d="M12 11h6M12 11v6M12 14h4"/><path d="M21 9l-1.5 2"/></svg>',
+  nmg:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c3.5 3 5 7 5 11s-1.5 8-5 11c-3.5-3-5-7-5-11s1.5-8 5-11z"/></svg>',
+  mi:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="24" height="16" rx="2.5"/><path d="M12 27h8M16 21v6"/><path d="M11 13h2M15 13h2M19 13h2" stroke-width="3.2"/></svg>',
+  schloss:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>',
+  pfeil:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 5l5 5-5 5"/></svg>',
+  zurueck:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5M9 5l-5 5 5 5"/></svg>'
+};
+const BASIS = 'https://dhwrgjtrzh-hash.github.io/Vokabeltest/';
+const FAECHER = [
+  { id:'mathe', name:'Mathe',
+    tipp:'Tippe beim Start immer <b>deine Zahl</b> ein. Dann machst du genau dort weiter, wo du aufgehört hast.',
+    trainer:[
+      /* Mathepläne 12–15 (LZK 6.5), seit 01.12.2026 für die Kinder offen. Die Pläne der LZK 6.4 (Proportionalität,
+         Umgekehrte Proportionalität, Wertepaare und Wertetabellen) sind abgeschlossen – ihre Seiten leiten hierher um.
+         gruppe:'plaene' (seit 17.12.2026) = zusammen in der farbigen Box «Mathepläne» zuoberst, eine Kachel pro Plan (wie die Vokabeln in Englisch). */
+      { name:'Addieren und Subtrahieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[] },
+      { name:'Multiplizieren und Dividieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[] },
+      { name:'Überschlagen', gruppe:'plaene', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[] },
+      { name:'Flexibel rechnen', gruppe:'plaene', text:'Geschickt addieren und multiplizieren – mit Partnern und runden Zahlen.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[] },
+      { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:'1×1', url:BASIS+'einmaleins.html', chips:[] },
+      /* Gymi-Training (Beta, 19.11.2026): Aufgaben im Stil der Gymiprüfung – üben oder als Prüfung mit Zeit */
+      { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:'Gymi', url:BASIS+'gymi.html', chips:[] }
+    ]},
+  { id:'deutsch', name:'Deutsch',
+    tipp:'Tippe beim Start immer <b>deine Glückszahl</b> ein. Dann machst du dort weiter, wo du aufgehört hast.',
+    trainer:[
+      { name:'Rechtschreibung', text:'Du hörst Wörter und Sätze und schreibst sie auf.', zeichen:'Abc', url:BASIS+'rechtschreibung.html', kopfhoerer:true, chips:[] },
+      /* Grammatik (20.11.2026, Beta-Hinweis am 10.12.2026 entfernt): Wortarten, Zeitformen (seit 04.12.2026), Kreisel, Morpheme, Sätze bauen – je 3 Stufen (Grundlagen, Vertiefung, Knacknüsse) */
+      { name:'Grammatik', text:'Wortarten, Zeitformen, Kreisel, Morpheme und Sätze bauen.', zeichen:'NVA', url:BASIS+'grammatik.html', chips:[] },
+      { name:'Leseverstehen', text:'Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:'Aa', url:BASIS+'lesen.html', chips:[] },
+      /* Hörverstehen (24.11.2026, Beta-Hinweis am 10.12.2026 entfernt): Hörtexte mit Azure-Stimmen, Stufen 1–3 */
+      { name:'Hörverstehen', text:'Durchsagen, Gespräche und Geschichten anhören und Fragen beantworten.', zeichen:'🎧', url:BASIS+'hoeren.html', kopfhoerer:true, chips:[] },
+      /* Kommatrainer (04.12.2026, Beta-Hinweis am 10.12.2026 entfernt; seit 10.12.2026 deutlich als «Gymi- und Oberstufen-Niveau» beschriftet; die einfacheren Kommaregeln üben die Kinder in Rechtschreibung › Regeltraining › Kommas = komma.html?mittel): Kommas auf Gymi-Niveau – 6 Themen mit je 3 Stufen, gemischt und ganze Gymi-Texte (auf Wunsch mit Zeit) */
+      { name:'Kommatrainer', extra:true, stil:'gymi', niveau:'Gymi- und Oberstufen-Niveau', text:'Schwierige Kommas – Sätze und ganze Texte, auch mit Zeit.', zeichen:'a, b', url:BASIS+'komma.html', chips:[] }
+    ]},
+  { id:'englisch', name:'Englisch',
+    tipp:'Übe die Wörter so lange, bis du sie <b>ohne Fehler</b> schreiben kannst.',
+    trainer:[
+      /* Kurzüberprüfung Unit 2 (01.12.2026, zuoberst; seit 01.12.2026 15 Uhr versteckt – zum Wiedereinblenden versteckt:true entfernen): 10 zufällige Wörter schreiben, höchstens 10 Minuten, Punktzahl am Schluss – ohne Auswertung */
+      { name:'Kurzüberprüfung Unit 2', text:'10 zufällige Wörter auf Englisch schreiben – in höchstens 10 Minuten.', zeichen:'10′', url:BASIS+'kurzueberpruefung-unit2.html', chips:['Vokabeln','10 Minuten'], stil:'pruefung', versteckt:true },
+      /* Vokabeln Unit 1–5 (10.12.2026): ein Trainer (tierwoerter.html?unit=N), Wörter aus englisch-vokabeln.js (Class vocabulary Young World 4).
+         gruppe:'vokabeln' = zusammen in der farbigen Vokabel-Box zuoberst; Unit 2 behält den Lernstand des bisherigen «Vokabeln Unit 2». */
+      { name:'Unit 1', gruppe:'vokabeln', text:'Frühstück, wie oft, Essen und Umwelt', url:BASIS+'tierwoerter.html?unit=1' },
+      { name:'Unit 2', gruppe:'vokabeln', text:'Tiere, Tierfakten und Verben', url:BASIS+'tierwoerter.html?unit=2' },
+      { name:'Unit 3', gruppe:'vokabeln', text:'Früher und heute, Erfindungen', url:BASIS+'tierwoerter.html?unit=3' },
+      { name:'Unit 4', gruppe:'vokabeln', text:'Aktivitäten, Ferien in den Bergen', url:BASIS+'tierwoerter.html?unit=4' },
+      { name:'Unit 5', gruppe:'vokabeln', text:'Schokolade, Anbau und Rezept', url:BASIS+'tierwoerter.html?unit=5' },
+      /* Englisch Lesen, Hören, Schreiben (24.11.2026, Beta-Hinweis am 10.12.2026 entfernt): allgemein über Young World 4, nach Stufen statt Units */
+      { name:'Leseverstehen', text:'Englische Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:'Aa', url:BASIS+'englisch-lesen.html', chips:[] },
+      { name:'Hörverstehen', text:'Englisch hören: Durchsagen, Gespräche, Geschichten – Stufe für Stufe, auch langsamer.', zeichen:'🎧', url:BASIS+'englisch-hoeren.html', kopfhoerer:true, chips:[] },
+      { name:'Schreiben', text:'Sätze bauen, Wörter einsetzen, Sätze schreiben – gemischt. Dazu eigene Texte.', zeichen:'✏️', url:BASIS+'englisch-schreiben.html', chips:[] }
+    ]},
+  /* Französisch (Vocabulaire Unité 1, franzoesisch.html) am 24.11.2026 herausgenommen – kann später wieder rein:
+       { id:'franzoesisch', name:'Französisch',
+         tipp:'Übe in <b>beide Richtungen</b>: zuerst mit Auswählen, dann mit Schreiben.',
+         trainer:[
+           { name:'Vocabulaire Unité 1', text:'Orte, Fragewörter und Präpositionen aus Unité 1.', zeichen:'é', url:BASIS+'franzoesisch.html', chips:['Vokabeln'] }
+         ]}, */
+  { id:'nmg', name:'NMG',
+    tipp:'Den Römer-Trainer kannst du <b>so oft du willst</b> wiederholen. Beim <b>Spaziergang durch Rom</b> wird dein Stand gespeichert. Für das <b>Wagenrennen</b> brauchst du den Code von deiner Lehrperson.',
+    trainer:[
+      { name:'Römer-Trainer', text:'Zu jedem Kapitel im Dossier eine Übung, dazu vier Repetitionen.', zeichen:'XII', url:BASIS+'roemer.html', chips:['Die Römer'] },
+      /* Spaziergang durch Rom (14.12.2026): 3D-Rundgang ums Kolosseum, 320 n. Chr., seit 15.12. mit Forum und Circus Maximus, Aufträge selbst starten (Gesellschaftsschichten, Bauwerke), Stand bleibt auf dem Gerät.
+         Quelle (lesbar) und Werkzeuge: Projektdateien roemer-rundgang/quelle/ – rom-rundgang.js ist die gebündelte Fassung. */
+      { name:'Spaziergang durch Rom', text:'Ein 3D-Rundgang durch Rom im Jahr 320 n. Chr.: Kolosseum, Forum und Circus Maximus. Finde alle Gesellschaftsschichten und entdecke die Bauwerke.', zeichen:'🏛️', url:BASIS+'rom-rundgang.html', chips:['Die Römer','Rundgang'] },
+      /* Wagenrennen durch Rom (01.12.2026): Klassenrennen mit Code, eigenes Repo «Wagenrennen» – Lehrperson steuert es über die Zentrale.
+         Seit 04.12.2026 etwas abgesetzt (Abstand) mit grünem Rand – ein Spiel, kein Trainer. */
+      { name:'Wagenrennen', text:'Mit dem Streitwagen durch Rom, den Hafen Ostia oder über den Pont du Gard in Gallien – im Klassenrennen gegen alle.', zeichen:'🏇', url:'https://dhwrgjtrzh-hash.github.io/Wagenrennen/', chips:['Die Römer','Spiel'], stil:'spiel', abstand:true },
+      /* ZVV-Reise (27.11.2026): Training Fahrplan lesen + Reiseplanung der Reisegruppen. Seit 05.12.2026 eigene Seite zvv-reise.html
+         (vorher Artefakt auf claude.ai): Die Pläne gehen automatisch an «Übungen – Resultate» (ohne Namen), Station › Reiter «ZVV-Pläne».
+         Seit 04.12.2026 abgesetzt mit blauem Rand: gehört zu NMG, aber nicht zum Thema Römer. */
+      /* Seit 15.12.2026 archiviert (Reisetag war am 14.12.): nicht mehr im Portal, die Seite zvv-reise.html bleibt unverändert im Repository.
+         Zum Wiedereinblenden versteckt:true entfernen und im NMG-Tipp oben den Satz «Die ZVV-Reise macht ihr in eurer Reisegruppe am Tablet.» wieder einsetzen. */
+      { name:'ZVV-Reise', text:'Fahrplan lesen üben und danach eure Gruppenreise planen.', zeichen:'S', url:'zvv-reise.html', chips:['Reisegruppe'], stil:'zvv', abstand:true, versteckt:true }
+    ]},
+  { id:'mi', name:'Medien und Informatik',
+    tipp:'Im <b>PowerPoint-Übungsraum</b> lernst du Schritt für Schritt, wie PowerPoint funktioniert. Am Schluss lädst du deine Präsentation herunter und arbeitest im echten PowerPoint weiter.',
+    trainer:[
+      /* PowerPoint-Übungsraum (15.12.2026, seit 15.12. auf Renés Wunsch sichtbar, markiert als «Testphase» – zum Entfernen beta:'Testphase' löschen).
+         Er speichert nur auf dem Tablet, schickt keine Ergebnisse und fragt nicht nach der Glückszahl. */
+      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:'P', url:BASIS+'powerpoint.html', chips:['9 Etappen'], beta:'Testphase' },
+      /* KI-Lernwerkstatt und KI-Test am 04.12.2026 aus dem Portal genommen (versteckt:true) – zum Wiedereinblenden versteckt:true entfernen.
+         Solange kein Trainer sichtbar ist, erscheint das Fach «Medien und Informatik» auch nicht auf der Startseite. */
+      { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'], versteckt:true },
+      /* ab: Erst ab diesem Zeitpunkt anklickbar (der Test selbst ist bis dahin auch auf dem Server gesperrt). */
+      { name:'KI-Test', text:'Lernzielkontrolle «Künstliche Intelligenz».', zeichen:'LZK', url:'https://script.google.com/macros/s/AKfycbzCgeEM0MkaJv9LTmw849YvxM4CWkRtHluxmOvm_lZclG1_ODIoqO8k6QRLMiyVM-06/exec', chips:['Lernzielkontrolle'],
+        ab:'2026-11-20T10:00:00+01:00', abText:'Freitag, 20. November, um 10 Uhr', notiz:'Wir verschieben den Test um 1 Woche.', versteckt:true }
+    ]}
+];
+const gesperrt = t => t.ab && Date.now() < Date.parse(t.ab);
+/* Versteckte Trainer (vorbereitet, noch nicht freigeschaltet) zeigt das Portal nirgends an */
+const sichtbar = t => !t.versteckt;
+/* beta:true → «Beta-Test»; beta:'Testphase' → dieses Wort (im Hinweis und im Satz darunter) */
+const betaWort = t => typeof t.beta === 'string' ? t.beta : 'Beta-Test';
+/* Fächer ohne sichtbaren Trainer (z. B. Medien und Informatik seit 04.12.2026) erscheinen nicht */
+const fachSichtbar = f => f.trainer.some(sichtbar);
+/* Mathepläne, deren Trainer die Kinder sehen – nur diese kommen in den Status und in «Das solltest du noch üben» */
+const PLAENE = () => (window.MATHE_PLAENE || []).filter(p => FAECHER.some(f => f.trainer.some(t => sichtbar(t) && t.url.endsWith('/' + p.url))));
+
+const app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Für jedes Fach ein eigenes verwehtes Schneepolster. Die Unterkante liegt im Schatten. */
+const schneekanten={
+  mathe:[
+   'M1 28 Q0 17 9 12 Q12 8 21 9 C32 8 34 2 51 3 Q60 1 74 6 C87 6 90 11 112 10 C128 6 137 10 159 10 Q171 8 187 9 C202 9 207 4 218 6 Q237 5 244 12 Q258 13 259 23',
+   'Q259 30 252 26 Q246 20 236 22 Q227 21 224 24 Q219 27 213 24 Q206 19 192 20 Q172 22 151 19 Q139 18 132 19 Q126 23 118 20 Q107 18 99 20 Q91 26 83 23 Q78 20 65 22 Q47 19 44 24 Q40 29 34 27 Q27 23 18 26 Q12 25 9 30 Q2 35 1 28Z'],
+  deutsch:[
+   'M2 27 Q4 10 24 10 Q36 6 52 10 Q71 10 83 8 Q94 4 104 7 C126 9 136 12 150 9 Q163 9 172 5 Q180 1 195 4 C211 3 217 10 228 9 Q243 8 248 14 Q259 15 259 27',
+   'Q259 35 252 32 Q249 27 244 27 Q236 29 234 24 Q228 20 216 23 Q210 24 202 22 Q198 21 193 25 Q188 30 181 27 Q173 22 165 23 Q144 19 123 20 Q118 22 106 20 Q83 18 70 21 Q61 24 54 22 Q45 21 39 20 Q35 20 29 23 Q19 24 16 23 Q11 23 8 28 Q2 32 2 27Z'],
+  englisch:[
+   'M1 29 Q2 17 11 15 C22 5 34 12 51 9 Q70 8 79 6 C96 3 108 4 115 6 C134 2 139 9 156 9 Q174 12 187 10 Q205 6 220 10 Q235 10 244 12 Q259 15 258 27',
+   'Q256 30 252 27 Q244 21 236 22 Q225 21 216 23 Q205 25 198 21 Q187 19 176 21 Q162 24 154 21 Q148 19 143 20 C136 22 136 29 127 27 Q120 22 112 24 Q102 25 93 23 Q88 19 79 22 Q74 25 66 22 Q54 20 41 21 Q23 20 18 26 Q12 29 10 28 Q8 35 3 33 Q0 32 1 29Z'],
+  nmg:[
+   'M2 29 Q2 20 10 14 Q16 6 31 8 Q42 3 58 7 Q71 11 88 10 Q102 9 116 11 Q130 12 141 8 Q158 6 173 8 Q185 11 201 7 Q219 2 233 9 C247 8 259 16 259 26',
+   'Q259 33 253 30 Q244 23 237 25 Q231 27 225 23 Q214 21 207 23 C195 29 197 23 181 22 Q173 20 161 21 Q148 24 144 21 Q133 18 119 21 Q103 19 95 20 Q85 23 78 20 Q72 19 65 24 Q60 28 54 25 Q49 22 40 23 Q33 21 24 24 Q10 24 8 30 Q3 34 2 29Z'],
+  mi:[
+   'M1 27 Q3 17 13 13 Q19 7 32 10 Q48 11 63 7 Q77 1 91 5 C109 2 119 9 138 9 Q146 10 154 8 Q165 7 178 9 Q189 8 206 9 Q220 5 236 9 Q258 12 259 27',
+   'Q259 34 253 30 Q248 26 239 26 Q229 20 221 22 Q216 26 212 24 Q205 20 195 22 Q186 23 179 20 Q165 18 154 21 Q146 24 140 21 Q132 19 123 21 Q116 26 108 23 Q103 22 97 26 Q93 29 88 26 Q80 21 70 24 Q60 25 56 22 Q47 20 37 23 Q31 24 26 22 Q13 22 9 27 Q2 34 1 27Z']
+};
+function schneepolster(id){
+  if(!schneekanten[id]||!document.documentElement.classList.contains('winter'))return '';
+  const [oben,unten]=schneekanten[id],form=oben+unten,seed=id.charCodeAt(0)*37+id.length;
+  const zufall=n=>{let x=Math.sin(n*17.27+seed)*6754.8;return x-Math.floor(x)};
+  let details='';
+  for(let n=0;n<98;n++){
+    let x=+((zufall(n)*255+2).toFixed(1)),y=+(zufall(n+150)*19+4).toFixed(1),r=(.3+zufall(n+200)*1.3).toFixed(1);
+    details+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(+r*.65).toFixed(1)+'" fill="'+(n%4?'#ffffff':'#9fbfdf')+'" opacity="'+(n%4?.75:.23)+'"/>';
+  }
+  const parts=Array.from({length:8},(_,n)=>'<i style="--x:'+(n%2?93:3)+Math.round(zufall(n)*4)+'%;--dx:'+((n%2?1:-1)*(1+Math.round(10*zufall(n+1))))+'px;--d:'+n*27+'ms;--size:'+(n%3+2)+'px"></i>').join('');
+  return `<span class="pulver" aria-hidden="true"><svg viewBox="0 0 260 37" width="260" height="37" preserveAspectRatio="none" focusable="false">
+    <defs><linearGradient id="weiss-${id}" x2="0" y2="1">
+    <stop stop-color="#fff"/><stop offset=".36" stop-color="#fcfeff"/><stop offset=".57" stop-color="#e3f1ff"/><stop offset=".79" stop-color="#c4daed"/><stop offset="1" stop-color="#a4c3e1"/></linearGradient>
+    <clipPath id="kontur-${id}"><path d="${form}"/></clipPath></defs>
+    <path d="${form}" fill="url(#weiss-${id})" stroke="#9ebcda" stroke-width=".5"/>
+    <g clip-path="url(#kontur-${id})">
+    <path d="${oben}L260 14 Q239 12 222 16 T185 15 T140 15 T92 17 T59 14 T18 17 L0 25Z" fill="#fff" opacity=".7"/>
+    <path d="${oben}" fill="none" stroke="white" stroke-width="3"/>
+    <path d="${form}" transform="translate(0,-3.4)" fill="none" stroke="#fff" stroke-width="1.5" opacity=".54"/>
+    ${details}</g></svg>${parts}</span>`;
+}
+const fachMotive = new Set(['mathe','deutsch','englisch','nmg','mi']);
+function startseite(){
+  app.innerHTML = `
+    <section class="ansicht" aria-labelledby="frage">
+      <p class="frage" id="frage">Was möchtest du heute üben?</p>
+      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}">
+        ${FAECHER.filter(fachSichtbar).map(f => `
+          <button class="fach${fachMotive.has(f.id) ? ' mit-motiv' : ''}" type="button" data-fach="${f.id}" id="fach-${f.id}">
+            ${schneepolster(f.id)}
+            ${fachMotive.has(f.id) ? `<svg class="motiv" viewBox="0 -4 200 184" aria-hidden="true" focusable="false"><use href="#motiv-${f.id}"/></svg>` : ''}
+            <span class="ico">${ICONS[f.id]}</span>
+            <span class="name">${f.name}</span>
+            <span class="anz">${f.trainer.filter(sichtbar).length} Trainer</span>
+          </button>`).join('')}
+      </div>
+    </section>`;
+  app.querySelectorAll('.fach').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.fach; }));
+}
+
+/* Vokabeln (Englisch, seit 10.12.2026): alle Units zusammen in einer farbigen Box, je ein Knopf pro Unit */
+function vokabelBox(f){
+  const v = f.trainer.filter(t => t.gruppe === 'vokabeln' && sichtbar(t));
+  if (!v.length) return '';
+  return `<section class="vokabeln" aria-labelledby="vok-titel">
+      <p class="v-kopf" id="vok-titel"><span class="v-ico">ABC</span>Vokabeln <span class="v-leise">Young World 4</span></p>
+      <div class="v-units">${v.map(t => `
+        <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span></a>`).join('')}
+      </div>
+    </section>`;
+}
+
+/* Mathepläne (Mathe, seit 17.12.2026): alle Pläne zusammen in einer farbigen Box, je eine Kachel mit dem Stand des Kindes */
+function planBox(f){
+  const p = f.trainer.filter(t => t.gruppe === 'plaene' && sichtbar(t));
+  if (!p.length) return '';
+  const erkl = t => !!(window.MATHE_ERKLAERUNGEN || {})[t.name];
+  return `<section class="plaene" aria-labelledby="plaene-titel">
+      <p class="v-kopf" id="plaene-titel"><span class="v-ico">${ICONS.mathe}</span>Mathepläne</p>
+      <div class="v-units">${p.map(t => `
+        <div class="m-kachel${erkl(t) ? ' mit-info' : ''}">
+          <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>
+          ${erkl(t) ? `<button class="m-info" type="button" data-erkl="${esc(t.name)}" aria-label="So geht's: ${esc(t.name)}"><span class="m-birne" aria-hidden="true">💡</span>So geht's</button>` : ''}
+        </div>`).join('')}
+      </div>
+    </section>`;
+}
+
+/* Erklärung zu einem Matheplan (seit 17.12.2026): Fenster über der Seite, Inhalt aus mathe-erklaerungen.js.
+   Zu mit ×, «Alles klar», Esc oder Tippen neben das Fenster. */
+function erklaerungZeigen(plan, knopf){
+  const e = (window.MATHE_ERKLAERUNGEN || {})[plan];
+  if (!e) return;
+  erklaerungZu();
+  const hg = document.createElement('div');
+  hg.className = 'erkl-hg'; hg.id = 'erkl'; hg.dataset.fach = 'mathe';
+  hg.innerHTML = `<div class="erkl-fenster" role="dialog" aria-modal="true" aria-labelledby="erkl-titel">
+      <div class="erkl-kopf"><span class="erkl-ico" aria-hidden="true">💡</span><h3 id="erkl-titel"><span class="erkl-klein">So geht's</span>${esc(plan)}</h3>
+        <button class="erkl-zu" type="button" aria-label="Schliessen">×</button></div>
+      ${e.vorgehen ? `<p class="erkl-vorgehen">${e.vorgehen}</p>` : ''}
+      <div class="erkl-teile">${e.teile.map(t => `
+        <div class="erkl-teil"><p class="erkl-t">${esc(t.titel)}</p><p class="erkl-x">${esc(t.text)}</p><div class="erkl-bsp">${t.bsp}</div></div>`).join('')}
+      </div>
+      <div class="erkl-fuss">${e.buch ? `<span>📖 Mehr dazu im ${esc(e.buch)}</span>` : ''}<button class="erkl-ok" type="button">Alles klar</button></div>
+    </div>`;
+  document.body.appendChild(hg);
+  document.body.classList.add('erkl-offen');
+  hg._knopf = knopf;
+  hg.addEventListener('click', ev => { if (ev.target === hg || ev.target.closest('.erkl-zu, .erkl-ok')) erklaerungZu(); });
+  hg.querySelector('.erkl-ok').focus();
+}
+function erklaerungZu(){
+  const hg = document.getElementById('erkl');
+  if (!hg) return;
+  const k = hg._knopf;
+  hg.remove();
+  document.body.classList.remove('erkl-offen');
+  if (k && document.body.contains(k)) k.focus();
+}
+document.addEventListener('keydown', ev => {
+  const hg = document.getElementById('erkl');
+  if (!hg) return;
+  if (ev.key === 'Escape') { ev.preventDefault(); erklaerungZu(); return; }
+  /* Tab bleibt im Fenster */
+  if (ev.key === 'Tab') {
+    const f = [...hg.querySelectorAll('button')]; const i = f.indexOf(document.activeElement);
+    if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
+    else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
+  }
+});
+
+function fachseite(f){
+  const liste = f.trainer.filter(t => !t.extra && !t.gruppe && sichtbar(t));
+  app.innerHTML = `
+    <section class="ansicht im-fach" data-fach="${f.id}" aria-labelledby="fachtitel">
+      <div class="fachkopf">
+        <span class="ico">${ICONS[f.id]}</span>
+        <h2 id="fachtitel">${f.name}</h2>
+        <button class="zurueck" type="button" id="zurueck">${ICONS.zurueck} Alle Fächer</button>
+      </div>
+      <p class="tipp">${f.tipp}</p>
+      ${vokabelBox(f)}
+      ${planBox(f)}
+      ${liste.length ? `<ul class="liste">
+        ${liste.map(t => `
+          <li${t.abstand ? ' class="abstand"' : ''}>
+            <${gesperrt(t) ? 'div class="trainer zu" aria-disabled="true"' : `a class="trainer${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}"`}>
+              <span class="t-ico">${t.zeichen}</span>
+              <span>
+                <p class="t-name">${t.name}${t.beta ? `<span class="beta-name">🧪 ${betaWort(t)}</span>` : ''}${t.hinweis ? `<span class="hinweis-name">${t.hinweis}</span>` : ''}${t.kopfhoerer ? ' <span class="kopf-name">Kopfhörer nötig</span>' : ''}</p>
+                <p class="t-text">${t.text}</p>
+                <span class="chips">${t.chips.map(c => `<span class="chip">${c}</span>`).join('')}</span>
+                ${t.beta ? `<span class="beta-satz">Noch in der ${typeof t.beta === 'string' ? t.beta : 'Probephase'} – es kann Fehler geben.</span>` : ''}
+                ${t.hinweisSatz ? `<span class="hinweis-satz">${t.hinweisSatz}</span>` : ''}
+                ${gesperrt(t) ? `<span class="zu-satz">Noch gesperrt – ab ${esc(t.abText)}</span>` : ''}
+                ${gesperrt(t) && t.notiz ? `<span class="zu-notiz">${esc(t.notiz)}</span>` : ''}
+                ${f.id === 'mathe' ? `<span class="u-status" data-plan="${esc(t.name)}"></span>` : ''}
+              </span>
+              <span class="pfeil">${gesperrt(t) ? ICONS.schloss : ICONS.pfeil}</span>
+            </${gesperrt(t) ? 'div' : 'a'}>
+          </li>`).join('')}
+      </ul>` : ''}
+      ${f.trainer.some(t => t.extra && sichtbar(t)) ? `<div class="extras">${f.trainer.filter(t => t.extra && sichtbar(t)).map(t => `
+        <a class="extra-knopf${t.stil ? ' ' + t.stil : ''}" href="${esc(t.url)}">
+          <span class="x-ico">${t.zeichen}</span>
+          <span>
+            <span class="x-name">${t.name}${t.beta ? `<span class="beta-name">🧪 ${betaWort(t)}</span>` : ''}${t.niveau ? `<span class="niveau-name">🎓 ${t.niveau}</span>` : ''}</span>
+            <span class="x-text">${t.text}</span>
+            ${f.id === 'mathe' ? `<span class="u-status" data-plan="${esc(t.plan || t.name)}"></span>` : ''}
+          </span>
+          <span class="pfeil">${ICONS.pfeil}</span>
+        </a>`).join('')}</div>` : ''}
+      ${f.id === 'mathe' ? '<details class="ueben" id="ueben" hidden></details>' : ''}
+    </section>`;
+  if (f.id === 'mathe' && window.MATHE_PLAENE) matheUeben();
+  app.querySelectorAll('.m-info').forEach(b => b.addEventListener('click', () => erklaerungZeigen(b.dataset.erkl, b)));
+  document.getElementById('zurueck').addEventListener('click', () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    zeigen();
+  });
+}
+
+/* ===== Mathe: «Was du noch üben solltest» – aus dem Lernstand der Mathe-Trainer (Glückszahl, nie ein Name) ===== */
+const STAND_URL = 'https://script.google.com/macros/s/AKfycbzrgzAVAzJ9qKnFE-A4AocZiMw3cG-8pMTBbJ73ypN3HQH7XzOCM7hVgW2WbqBkBNIs/exec';
+const lies = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+function meineZahl(){ const z = String(lies('uebung.gz') || lies('rs.gz') || '').replace(/\D/g,''); return /^\d{1,2}$/.test(z) && +z >= 1 && +z <= 21 ? String(+z) : ''; }
+function lokalerStand(plan, gz){ try { return JSON.parse(lies('uebung.p.' + plan + '.' + gz) || 'null'); } catch(e) { return null; } }
+function serverStand(plan, gz){
+  return Promise.race([
+    fetch(STAND_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({typ:'stand-laden', uebung:plan, glueckszahl:gz})})
+      .then(r => r.json()).then(d => { if (!d || !d.ok || !d.stand) return null; const s = JSON.parse(d.stand); if (s && !s.t) s.t = Number(d.t) || 0; return s; }).catch(() => null),
+    new Promise(ok => setTimeout(() => ok(null), 5000))
+  ]);
+}
+/* Auswertung eines Plans aus dem gespeicherten Lernstand */
+/* Grundanforderungen zuerst (die sind oft Hausaufgabe), dann nach Anteil richtig */
+const grundZuerst = (a, b) => (a.erw ? 1 : 0) - (b.erw ? 1 : 0) || a.q - b.q;
+function planLage(p, st){
+  const g = (st && st.goals) || {};
+  const z = p.ziele.map(x => { const s = g[x.id] || {}; const n = +s.n || 0, ok = +s.ok || 0;
+    /* lv > 2: Lernstand aus der Zeit mit drei Stufen – Stufe 3 erreicht gilt heute als geschafft (wie im Mathe-Trainer) */
+    const done = !!s.done || +s.lv > 2;
+    /* bearbeitet: 10 Aufgaben gemacht, aber (noch) nicht geschafft – die Hausaufgabe ist erledigt, mit Fehlern */
+    return Object.assign({}, x, { n, ok, done, bearbeitet: !done && !!(s.bearbeitet || s.spaeter), lv: +s.lv || 1, q: n ? ok / n : null }); });
+  const geschafft = z.filter(x => x.done), begonnen = z.filter(x => x.n > 0);
+  /* rot: unter 60 % richtig · orange: 60–84 % richtig (noch nicht ganz sicher) · jeweils nur, solange das Lernziel nicht geschafft ist */
+  /* rot (seit 24.11.2026): Grundanforderung nicht geschafft und ab 4 Aufgaben unter 60 % richtig oder «bearbeitet» ohne «geschafft».
+     Gleich wie im Mathe-Trainer – dort gibt es dann ganz einfache Aufgaben zum Aufwärmen. */
+  const rot = z.filter(x => !x.done && !x.erw && ((x.n >= 4 && x.q < 0.6) || x.bearbeitet));
+  const nochmal = z.filter(x => !x.done && (rot.includes(x) || (x.n >= 4 && x.q < 0.6))).sort(grundZuerst);
+  const sicherer = z.filter(x => !x.done && x.n >= 3 && !nochmal.includes(x) && x.q < 0.85).sort(grundZuerst);
+  /* Geschafft ist geschafft (seit 26.11.2026): Ein Lernziel, das gelb oder grün leuchtet, kommt nicht mehr als
+     «nochmals anschauen» – auch wenn unterwegs Fehler passiert sind. Gelb heisst nie «nur halb gekonnt». */
+  const dran = z.filter(x => !x.done && x.n > 0 && !nochmal.includes(x) && !sicherer.includes(x));
+  const offen = z.filter(x => x.n === 0 && !x.done);
+  return { z, geschafft, begonnen, rot, nochmal, sicherer, dran, offen, last: st && st.last };
+}
+/* Pause bis morgen (seit 10.12.2026, gleich wie in mathe-trainer.js): nach 3 Fehlern hintereinander bei den einfachen
+   Aufgaben sind die Trainer der Mathepläne bis zum nächsten Tag zu (Einmaleins und Gymi-Training bleiben offen). */
+const PAUSE_U = 'Mathe-Pause';
+function heuteTag(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const pauseHeute = st => !!(st && st.tag === heuteTag());
+function matheUebenHtml(gz, staende){
+  const pause = pauseHeute(staende[PAUSE_U]);
+  const lagen = PLAENE().map(p => ({ p, l: planLage(p, staende[p.plan]) }));
+  /* kurze Statuszeile in jeder Trainer-Zeile */
+  const status = {};
+  lagen.forEach(({p, l}) => {
+    const tot = p.ziele.length, gs = l.geschafft.length;
+    const seg = z => `<i class="${z.done ? (z.erw ? 'gruen' : 'gelb') : l.rot.includes(z) ? 'rot' : z.n ? 'angef' : ''}"></i>`;
+    /* gelb: Grundanforderungen · grün: erweiterte Anforderungen */
+    const grund = l.z.filter(z => !z.erw), erw = l.z.filter(z => z.erw);
+    const gsG = grund.filter(z => z.done).length, erlG = grund.filter(z => z.done || z.bearbeitet).length;
+    const ueben = l.nochmal.concat(l.sicherer).find(z => !z.erw);   // Grundanforderung mit den meisten Fehlern
+    const balken = `<span class="u-balken" aria-hidden="true"><span class="u-gr grund">${grund.map(seg).join('')}</span>${erw.length ? `<span class="u-gr erw">${erw.map(seg).join('')}</span>` : ''}</span>`;
+    /* Solange die Grundanforderungen nicht alle bearbeitet sind: wie weit die Hausaufgabe ist.
+       Danach: was noch nicht sitzt (rot/orange) – bearbeitet ist bearbeitet, auch mit Fehlern. */
+    const text = pause ? `<span class="u-pause">⏸️ Pause bis morgen – übe im Matheplan im Buch und Heft</span>`
+      : !l.begonnen.length && !gs ? `<span class="u-leise">Noch nicht geübt</span>`
+      : erlG < grund.length ? `<span>${erlG} von ${grund.length} Grundanforderungen bearbeitet${gsG ? ` · ${gsG} geschafft ⭐` : ''}</span>`
+      : gsG < grund.length && ueben ? `<span class="${l.nochmal.includes(ueben) ? 'u-nochmal' : 'u-weiter'}">✓ Grundanforderungen bearbeitet · nochmals üben: ${esc(ueben.titel)}</span>`
+      : gsG < grund.length ? `<span>✓ Grundanforderungen bearbeitet · ${gsG} von ${grund.length} geschafft</span>`
+      : l.nochmal.length ? `<span class="u-nochmal">Nochmals üben: ${esc(l.nochmal[0].titel)}</span>`
+      : l.sicherer.length ? `<span class="u-weiter">Weiter üben: ${esc(l.sicherer[0].titel)}</span>`
+      : gs === tot ? `<span>Alles geschafft 🏆</span>`
+      : gsG === grund.length ? `<span>Grundanforderungen geschafft ⭐ – jetzt die erweiterten</span>`
+      : `<span>${gsG} von ${grund.length} Grundanforderungen geschafft${gsG ? ' ⭐' : ''}</span>`;
+    status[p.plan] = `${balken}${text}`;
+  });
+  /* ausführliche Tipps (eingeklappt) */
+  const zielLink = (p, x) => `<a class="u-los" href="${esc(BASIS + p.url)}?ziel=${encodeURIComponent(x.id)}">«${esc(x.titel)}» üben ${ICONS.pfeil}</a>`;
+  const nochmal = lagen.flatMap(({p, l}) => l.nochmal.slice(0, 2).map(x => ({p, x}))).sort((a, b) => a.x.q - b.x.q);
+  const sicherer = lagen.flatMap(({p, l}) => l.sicherer.slice(0, 2).map(x => ({p, x}))).sort((a, b) => a.x.q - b.x.q).slice(0, Math.max(0, 3 - nochmal.length));
+  const neu = lagen.filter(({l}) => !l.begonnen.length && !l.geschafft.length).map(({p}) => p.plan);
+  const offen = lagen.flatMap(({p, l}) => l.begonnen.length ? l.offen.filter(x => !x.erw).map(x => ({p, x})) : []);
+  const teile = [];
+  if (nochmal.length) teile.push(`<p class="u-intro">${nochmal.length === 1 ? 'Dieses Lernziel klappt' : 'Diese Lernziele klappen'} noch nicht so gut. Lies die Erklärung bei «So geht's» und übe ${nochmal.length === 1 ? 'es' : 'sie'} dann nochmals.</p>`);
+  const anf = x => `<span class="anf ${x.erw ? 'erw' : 'grund'}">${x.erw ? 'Erweiterte Anforderung' : 'Grundanforderung'}</span>`;
+  const karte = (p, x, cls) => `<div class="u-ziel ${cls}"><p class="u-titel"><b>${esc(x.titel)}</b> <span class="u-plan">${esc(p.plan)}</span> ${anf(x)}</p>
+      <p class="u-leise">${esc(x.info || '')}${x.info ? ' · ' : ''}${x.ok} von ${x.n} Aufgaben richtig (${Math.round(x.q * 100)} %)</p>
+      ${x.buch ? `<p class="u-buch">📖 Üben im Buch und Heft: <b>${esc(x.buch)}</b></p>` : ''}
+      <details><summary>So geht's</summary><div class="u-hilfe">${x.hilfe}</div></details>${zielLink(p, x)}</div>`;
+  nochmal.forEach(({p, x}) => teile.push(karte(p, x, '')));
+  if (sicherer.length){
+    teile.push(`<p class="u-intro">${nochmal.length ? 'Auch hier' : 'Hier'} passieren noch Fehler – ${sicherer.length === 1 ? 'das sitzt' : 'das sitzt'} noch nicht ganz sicher. Übe weiter, bis du es geschafft hast:</p>`);
+    sicherer.forEach(({p, x}) => teile.push(karte(p, x, 'halb')));
+  }
+  const allesGut = !nochmal.length && !sicherer.length && lagen.some(({l}) => l.begonnen.length);
+  if (allesGut && (neu.length || offen.length)) teile.push(`<p class="u-intro">Super, was du bisher geübt hast, klappt gut! Hier wartet noch Neues auf dich:</p>`);
+  if (neu.length) teile.push(`<p><b>Noch nicht begonnen:</b> ${neu.map(esc).join(', ')}</p>`);
+  if (offen.length) teile.push(`<p><b>Noch nicht geübt</b> <span class="anf grund">Grundanforderungen</span></p><ul class="u-offen">${PLAENE().filter(p => offen.some(o => o.p === p)).map(p => `<li><span class="u-leise">${esc(p.plan)}:</span> ${offen.filter(o => o.p === p).map(({x}) => esc(x.titel)).join(', ')}</li>`).join('')}</ul>`);
+  if (teile.length) teile.push(`<p class="u-legende"><span><i class="u-l gelb"></i>Grundanforderung geschafft</span><span><i class="u-l gruen"></i>Erweiterte Anforderung geschafft</span><span><i class="u-l rot"></i>Noch nicht geschafft – zuerst ganz einfache Aufgaben</span><span><i class="u-l angef"></i>Angefangen</span></p>`);
+  const anzahl = nochmal.length + sicherer.length;
+  const detail = teile.length ? `<summary><span>🎯 Das solltest du noch üben</span>${anzahl ? `<span class="u-zahl">${anzahl}</span>` : ''}<span class="u-nr">Nr. ${esc(gz)}</span></summary>
+    <div class="u-inhalt">${teile.join('')}</div>` : '';
+  return { status, detail };
+}
+/* Einmaleins: wie viele Rechnungen sitzen (gleiche Regel wie im Trainer: zuletzt richtig und schnell, davor auch) */
+function einmaleinsStatus(gz){
+  const st = lokalerStand('Einmaleins', gz), f = (st && st.f) || {};
+  const sitzt = id => { const h = (f[id] || {}).h || ''; const z = h.slice(-1); return z === 's' && (h.length === 1 || h.slice(-2, -1) === 's'); };
+  const zaehle = (pre, n) => Object.keys(f).filter(id => id.startsWith(pre) && sitzt(id)).length + ' von ' + n;
+  if (!Object.keys(f).length) return `<span class="u-leise">Noch nicht geübt</span>`;
+  return st.grossFrei ? `<span>Kleines 1×1: ${zaehle('k:', 45)} · Grosses 1×1: ${zaehle('g:', 80)} sitzen</span>`
+    : `<span>Kleines 1×1: ${zaehle('k:', 45)} sitzen · Grosses 1×1 🔒 ab 41</span>`;
+}
+/* Gymi-Training: wie viele Aufgaben geübt und die letzte Prüfung (aus dem Lernstand im Trainer) */
+function gymiStatus(gz){
+  const st = lokalerStand('Gymi-Training', gz), ty = (st && st.typ) || {}, pr = (st && st.pr) || [];
+  const n = Object.values(ty).reduce((a, x) => a + (+x.n || 0), 0), l = pr[pr.length - 1];
+  if (!n && !l) return `<span class="u-leise">Noch nicht geübt</span>`;
+  return `<span>${n} ${n === 1 ? 'Aufgabe' : 'Aufgaben'} geübt${l ? ` · letzte Prüfung: ${l.punkte}/${l.max} Punkte` : ''}</span>`;
+}
+function matheUebenZeigen(gz, staende){
+  const r = matheUebenHtml(gz, staende);
+  document.querySelectorAll('.u-status[data-plan]').forEach(el => { el.innerHTML = r.status[el.dataset.plan] || (el.dataset.plan === 'Einmaleins' ? einmaleinsStatus(gz) : el.dataset.plan === 'Gymi-Training' ? gymiStatus(gz) : ''); });
+  const d = document.getElementById('ueben');
+  if (d){ const offen = d.dataset.gesetzt ? d.open : true; d.innerHTML = r.detail; d.hidden = !r.detail; d.open = offen; d.dataset.gesetzt = '1'; }
+}
+async function matheUeben(){
+  const gz = meineZahl();
+  if (!gz) return;   // ohne Glückszahl nichts anzeigen – die Kinder geben sie im Trainer ein
+  const lokal = {}; PLAENE().forEach(p => { lokal[p.plan] = lokalerStand(p.plan, gz); });
+  lokal[PAUSE_U] = lokalerStand(PAUSE_U, gz);
+  matheUebenZeigen(gz, lokal);
+  /* Stand aus der Tabelle holen (falls auf einem anderen Gerät geübt wurde) – der neuere gilt */
+  const namen = PLAENE().map(p => p.plan).concat(PAUSE_U);
+  const server = await Promise.all(namen.map(n => serverStand(n, gz)));
+  if (!document.getElementById('ueben')) return;
+  let neuer = false;
+  namen.forEach((n, i) => { const s = server[i], l = lokal[n]; if (s && (!l || (s.t || 0) > (l.t || 0))) { lokal[n] = s; neuer = true; } });
+  if (neuer) matheUebenZeigen(gz, lokal);
+}
+
+function zeigen(){
+  erklaerungZu();
+  const id = (location.hash || '').slice(1);
+  const f = FAECHER.find(x => x.id === id && fachSichtbar(x));
+  document.body.classList.toggle('fach-offen', !!f);
+  if (f) fachseite(f); else startseite();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', zeigen);
+/* Gesperrte Einträge zur Startzeit von selbst freischalten, falls die Seite schon offen ist */
+FAECHER.forEach(f => f.trainer.forEach(t => { if (gesperrt(t)) { const ms = Date.parse(t.ab) - Date.now() + 1500; if (ms < 2147483000) setTimeout(() => { const y = window.scrollY; zeigen(); window.scrollTo(0, y); }, ms); } }));
+zeigen();
+</script>
+
+<!-- Keine Live-Meldung aus der Vorschau. -->
+</body>
+</html>
