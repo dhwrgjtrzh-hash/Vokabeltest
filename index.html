@@ -664,8 +664,9 @@ const PLAENE = () => (window.MATHE_PLAENE || []).filter(p => FAECHER.some(f => f
 const app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* Filmwahl (18.12.2026): Knopf zur Abstimmung (filmwahl.html) zuoberst auf der Startseite – verschwindet nach diesem Tag von selbst */
-const FILMWAHL_BIS = '2026-12-23';
+/* Filmwahl (18.12.2026): Knopf zur Abstimmung (filmwahl.html) zuoberst auf der Startseite – verschwindet nach diesem Tag von selbst.
+   Am 18.12.2026 nach der Abstimmung auf Renés Wunsch heruntergenommen (Datum in die Vergangenheit gesetzt). Wieder zeigen: Datum in die Zukunft. */
+const FILMWAHL_BIS = '2026-12-17';
 const filmwahlAktiv = () => !/[?&]filmwahl=aus/.test(location.search) && Date.now() < Date.parse(FILMWAHL_BIS + 'T23:59:59+01:00');
 const fachMotive = new Set(['mathe','deutsch','englisch','nmg','mi']);
 function startseite(){
