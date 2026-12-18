@@ -236,15 +236,15 @@
    - nur im Browser (localStorage «lp.zuletzt»): Seite, Zeit und Glückszahl – nie ein Name, nichts geht an einen Server
    - zählt erst nach 8 Sekunden auf der Seite und bei einer Eingabe (Tippen, Schreiben), nicht beim Klick auf einen Link
      (nur öffnen und gleich zurück zählt nicht)
-   - unabhängig von der Live-Meldung oben (läuft auch in Renés App und mit ?vorschau nicht)
+   - unabhängig von der Live-Meldung oben: zählt auch in Renés App «Stationen» und mit ?vorschau (bleibt ja auf dem Gerät),
+     damit René es beim Ausprobieren selbst sieht (18.12.2026)
    ===================================================================== */
 (function(){
   "use strict";
   if (window.LPZuletzt) return;
   window.LPZuletzt = true;
   try { if (window.top !== window) return; } catch(e){ return; }          // eingebettet (z. B. in der Station)
-  if (/[?&](vorschau|eingebettet)/.test(location.search)) return;
-  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.station) return; } catch(e){}
+  if (/[?&]eingebettet/.test(location.search)) return;
   const DATEI = location.pathname.split("/").pop();
   if (!DATEI || DATEI === "index.html" || /vorschau/.test(DATEI)) return;   // Startseite, Seiten ausserhalb (z. B. Wagenrennen)
   /* gleicher Schlüssel wie seitenSchluessel() in index.html: Vokabeln mit Unit, Kommas der Rechtschreibung (?mittel) für sich */
