@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="de-CH" data-fach="umfrage" data-trainer="filmwahl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filmwahl – Lernportal</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon-lernportal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Filmwahl (18.12.2026): Jedes Kind hat 3 Stimmen und muss alle verteilen – auch alle auf denselben Film.
+   Abgeschickt wird nur die Glückszahl, nie ein Name. Pro Glückszahl zählt die zuletzt abgeschickte Wahl.
+   Ziel: Tabelle «Rechtschreibung – Resultate» (art: "filmstimmen", stimmen: {Film: Anzahl}).
+   Die Auswertung und die Trailer (filmwahl-trailer.html) sind in der Station unter «Ranglisten». */
+html[data-fach="umfrage"]{--lp-akzent:#c2410c; --lp-akzent-soft:#fdeadf}
+@media (prefers-color-scheme: dark){ html[data-fach="umfrage"]:not([data-theme="light"]){--lp-akzent:#e0662c; --lp-akzent-soft:#3d2216} }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-size:18px;line-height:1.4;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding-block:14px 20px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;gap:12px}
+.wrap > .lp-kopf{margin-bottom:2px}
+.card{background:var(--lp-karte);border:2px solid var(--lp-linie);border-radius:20px;padding:14px 18px;box-shadow:var(--lp-schatten)}
+.vorschau{margin:0;padding:8px 14px;border-radius:14px;background:#fff4d6;color:#5c4300;font-size:.92rem}
+
+/* Kopf der Abstimmung: Frage + Stimmen-Anzeige */
+.frage{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.frage .txt{flex:1 1 300px;min-width:0}
+.frage h2{margin:0 0 2px;font-size:1.4rem;line-height:1.15}
+.frage p{margin:0;color:var(--lp-leise);font-size:1rem}
+.frage p b{color:var(--lp-ink)}
+.marken{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--lp-akzent-soft)}
+.marken .lbl{font-weight:700;font-size:.92rem;color:var(--lp-ink);white-space:nowrap}
+.marke{width:26px;height:26px;border-radius:50%;border:3px solid var(--lp-akzent);background:var(--lp-akzent);transition:background .15s, transform .15s}
+.marke.weg{background:transparent;border-style:dashed;opacity:.55}
+
+/* Die sechs Filme */
+.filme{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.film{position:relative;display:flex;flex-direction:column;background:var(--lp-karte);border:3px solid var(--lp-linie);border-radius:18px;box-shadow:var(--lp-schatten);overflow:hidden;transition:border-color .15s, background .15s}
+.film.hat{border-color:var(--lp-akzent);background:color-mix(in srgb, var(--lp-akzent-soft) 55%, var(--lp-karte))}
+.film .plus{flex:1;display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:10px 12px;border:0;background:none;text-align:left;cursor:pointer;touch-action:manipulation}
+.film .plus:disabled{cursor:default}
+.film .bild{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:30px;line-height:1;background:var(--lp-bg)}
+.film .name{display:block;font:600 1.12rem/1.15 var(--lp-titel);overflow-wrap:break-word;hyphens:auto}
+.film .zusatz{display:block;margin-top:2px;font-size:.8rem;font-weight:700;color:var(--lp-leise)}
+.film .tx{min-width:0}
+.film .fuss{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 10px 10px 12px}
+.film .sterne{display:flex;gap:5px;align-items:center;margin-top:6px;min-height:22px}
+.film .sterne:empty{visibility:hidden}
+.film .sterne i{width:22px;height:22px;border-radius:50%;background:var(--lp-akzent);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.film .minus,.film .mehr{flex:none;width:42px;height:42px;border-radius:12px;border:2px solid var(--lp-linie);background:var(--lp-karte);font-size:1.5rem;font-weight:700;line-height:1;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.film .mehr{background:var(--lp-akzent);border-color:var(--lp-akzent);color:#fff}
+.film .minus:disabled,.film .mehr:disabled{opacity:.25;cursor:default}
+.film .minus:hover:not(:disabled){border-color:var(--lp-akzent);color:var(--lp-akzent)}
+
+.knopf{display:block;width:100%;border:0;border-radius:16px;padding:14px 22px;min-height:56px;cursor:pointer;background:var(--lp-akzent);color:#fff;font:700 1.12rem/1.2 var(--lp-text)}
+.knopf:disabled{background:var(--lp-linie);color:var(--lp-leise);cursor:default}
+.knopf.leise{background:transparent;color:var(--lp-ink);border:2px solid var(--lp-linie);width:auto;display:inline-block;min-height:50px;font-size:1rem}
+.hinweis{margin:0;font-size:.88rem;color:var(--lp-leise);text-align:center}
+
+/* Danke */
+.danke{text-align:center;padding:24px 18px}
+.danke .haken{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:var(--lp-gut-bg);color:var(--lp-gut);display:grid;place-items:center}
+.danke .haken svg{width:38px;height:38px}
+.danke .haken.warten{background:var(--lp-akzent-soft);color:var(--lp-akzent)}
+.danke .haken.fehler{background:#fde4e1;color:#c0392b}
+@keyframes dreh{to{transform:rotate(360deg)}}
+.danke .haken.warten svg{animation:dreh 1s linear infinite}
+.danke h2{margin:0 0 4px;font-size:1.6rem}
+.danke p{margin:0 0 6px;color:var(--lp-leise)}
+.danke .gross{font-size:1.15rem;color:var(--lp-ink);font-weight:700}
+.meine{list-style:none;margin:14px auto 16px;padding:0;max-width:420px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.meine li{display:flex;align-items:center;gap:12px;padding:8px 12px;border:2px solid var(--lp-linie);border-radius:14px}
+.meine .bild{font-size:26px;line-height:1}
+.meine .name{flex:1;font:600 1.08rem/1.2 var(--lp-titel)}
+.meine .sterne{display:flex;gap:4px}
+.meine .sterne i{width:18px;height:18px;border-radius:50%;background:var(--lp-akzent)}
+.linkknopf{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--lp-akzent);text-decoration:underline;cursor:pointer}
+
+:where(button,a):focus-visible{outline:3px solid var(--lp-akzent);outline-offset:2px}
+
+/* Tablet hochkant und Handy: zwei Spalten */
+@media (max-width:700px){
+  .filme{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+}
+@media (max-width:560px){
+  .wrap{gap:10px;padding-top:10px}
+  .wrap > .lp-kopf{margin-bottom:10px}
+  .card{padding:10px 12px;border-radius:16px}
+  .frage{gap:8px}
+  .frage h2{font-size:1.15rem}
+  .frage p{font-size:.86rem;line-height:1.3}
+  .marken{padding:6px 10px;gap:6px;width:100%;justify-content:center}
+  .marke{width:20px;height:20px;border-width:2.5px}
+  /* Handy: Antippen der Karte = eine Stimme; nur ein kleiner «−»-Knopf rechts, damit alles ohne Scrollen passt */
+  .film{border-radius:14px;border-width:2px}
+  .film .plus{min-height:62px;padding:7px 8px;gap:8px}
+  .film.hat .plus{padding-right:42px}
+  .film .bild{width:34px;height:34px;font-size:21px;border-radius:10px}
+  .film .name{font-size:.92rem}
+  .film .zusatz{font-size:.7rem;margin-top:1px}
+  .film .sterne{gap:3px;margin-top:4px;min-height:14px}
+  .film .sterne i{width:14px;height:14px}
+  .film .fuss{position:absolute;right:5px;top:50%;transform:translateY(-50%);padding:0}
+  .film .mehr{display:none}
+  .film .minus{width:34px;height:34px;border-radius:10px;font-size:1.3rem}
+  .film .minus:disabled{display:none}
+  .knopf{min-height:50px;padding:11px 16px;font-size:1.02rem}
+  .hinweis{font-size:.78rem}
+}
+@media (max-width:370px){ .film .bild{display:none} .film .plus{padding-left:10px} }
+@media (max-width:560px) and (max-height:700px){
+  .wrap{gap:8px;padding-top:8px;padding-bottom:8px}
+  .card.frage{padding:8px 12px}
+  .frage h2{font-size:1.05rem}
+  .frage p{font-size:.8rem}
+  .marken{padding:4px 10px}
+  .film .plus{min-height:54px}
+  .filme{margin-top:8px!important}
+  #senden{margin-top:8px!important}
+  .hinweis{margin-top:4px!important}
+}
+@media (max-width:560px) and (max-height:600px){
+  .film .zusatz{display:none}
+  .film .plus{min-height:50px}
+  .marken .lbl{font-size:.82rem}
+}
+@media (prefers-color-scheme: dark){ .vorschau{background:#3a3014;color:#f3dfa2} }
+@media (prefers-reduced-motion: reduce){ .marke,.film{transition:none} }
+</style>
+<link rel="stylesheet" href="lernportal.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="lp-kopf">
+    <a class="lp-zurueck" href="./">‹ Lernportal</a>
+    <div class="lp-logo" aria-hidden="true">🎬</div>
+    <h1 class="lp-titel"><small>Abstimmung</small>Filmwahl</h1>
+    <div class="lp-rechts"></div>
+    <p class="lp-gemacht">Gestaltet von Herrn&nbsp;Amro, <br>gebaut von <span class="lp-claude">Claude&nbsp;AI</span></p>
+  </header>
+
+  <p class="vorschau" id="vorschau" hidden><b>Vorschau:</b> Hier wird nichts abgeschickt.</p>
+
+  <!-- Abstimmen -->
+  <section id="waehlen" hidden>
+    <div class="card frage">
+      <div class="txt">
+        <h2>Welchen Film schauen wir?</h2>
+        <p>Du hast <b>3 Stimmen</b>. Tippe auf einen Film: Er bekommt eine Stimme. Du darfst auch alle 3 dem gleichen Film geben.</p>
+      </div>
+      <div class="marken" aria-live="polite"><span class="lbl" id="markenText">Noch 3 Stimmen</span><span class="marke"></span><span class="marke"></span><span class="marke"></span></div>
+    </div>
+    <ul class="filme" id="filme" aria-label="Filme" style="margin-top:12px"></ul>
+    <button class="knopf" id="senden" type="button" style="margin-top:12px" disabled>Verteile zuerst alle 3 Stimmen</button>
+    <p class="hinweis" style="margin-top:8px">Abgeschickt wird nur deine Glückszahl, nie dein Name.</p>
+  </section>
+
+  <!-- Danke -->
+  <section id="danke" hidden>
+    <div class="card danke">
+      <div class="haken" id="dankeIcon"></div>
+      <h2 id="dankeTitel">Danke!</h2>
+      <p id="dankeText"></p>
+      <p id="nochmalsWrap" hidden style="margin:12px 0 4px"><button class="knopf" id="nochmals" type="button" style="width:auto;display:inline-block">Nochmals senden</button></p>
+      <ul class="meine" id="meine"></ul>
+      <p style="font-size:.95rem">Du kannst deine Stimmen noch ändern. Dann zählt nur deine neue Wahl.</p>
+      <p style="margin-top:12px"><button class="knopf leise" id="aendern" type="button">Stimmen ändern</button></p>
+      <p style="margin-top:12px;font-size:.9rem">Nicht deine Glückszahl? <button class="linkknopf" id="andereZahl" type="button">Andere Glückszahl eingeben</button></p>
+    </div>
+  </section>
+</div>
+
+<script src="lp-ergebnisse.js"></script>
+<script>
+/* ---------- Die Abstimmung ---------- */
+const UEBUNG = "Filmwahl";              // Name in der Tabelle und in der Station
+const THEMA  = "Filmwahl Dezember";
+const STIMMEN = 3;                      // so viele Stimmen hat jedes Kind – alle müssen verteilt werden
+const FILME = [
+  {titel: "Momo", zusatz: "Film von 2025", bild: "🐢"},
+  {titel: "Family Switch", bild: "🔄"},
+  {titel: "Ice Age", bild: "🦣"},
+  {titel: "Ein klitzekleines Weihnachtswunder", bild: "🎅"},
+  {titel: "Der Polarexpress", bild: "🚂"},
+  {titel: "Der Grinch", zusatz: "Animationsfilm", bild: "💚"}
+];
+
+const VORSCHAU = /[?&]vorschau/.test(location.search);
+/* Ziel: Tabelle «Rechtschreibung – Resultate» – ihr Skript nimmt jede Übung an (wie Filmrangliste und Kinomorgen). */
+const ZIEL = "https://script.google.com/macros/s/AKfycbyk0lFil4xRSsFLkPV_RuamQ-XPSU9Hn76HxHjInfYCJyDaVxjsW1S7gQHBP1rYV5dT/exec";
+const KEY = "fw.filmwahl.v1";           // Zustand pro Glückszahl (geteilte Geräte!)
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lies = k => { try{ return JSON.parse(localStorage.getItem(k) || "null"); }catch(e){ return null; } };
+let ALLE = lies(KEY) || {};
+const speichern = () => { try{ localStorage.setItem(KEY, JSON.stringify(ALLE)); }catch(e){} };
+let gz = "", S = null;
+
+const leer = () => Object.fromEntries(FILME.map(f => [f.titel, 0]));
+function zustandFuer(g){
+  let z = ALLE[g];
+  if(!z || !z.stimmen) z = {stimmen: leer()};
+  FILME.forEach(f => { z.stimmen[f.titel] = Math.max(0, +z.stimmen[f.titel] || 0); });
+  ALLE[g] = z; speichern();
+  return z;
+}
+const verteilt = () => FILME.reduce((t, f) => t + S.stimmen[f.titel], 0);
+
+/* ---------- Filme zeichnen ---------- */
+const liste = $("#filme");
+function zeichnen(){
+  const rest = STIMMEN - verteilt();
+  liste.innerHTML = FILME.map((f, i) => {
+    const n = S.stimmen[f.titel];
+    return `<li class="film${n ? " hat" : ""}">
+      <button class="plus" type="button" data-i="${i}" ${rest ? "" : "disabled"} aria-label="Eine Stimme für ${esc(f.titel)}">
+        <span class="bild" aria-hidden="true">${f.bild}</span>
+        <span class="tx"><span class="name">${esc(f.titel)}</span>${f.zusatz ? `<span class="zusatz">${esc(f.zusatz)}</span>` : ""}
+          <span class="sterne" aria-label="${n} ${n === 1 ? "Stimme" : "Stimmen"}">${"<i></i>".repeat(n)}</span></span>
+      </button>
+      <div class="fuss">
+        <button class="minus" type="button" data-i="${i}" data-r="-1" ${n ? "" : "disabled"} aria-label="Eine Stimme weg von ${esc(f.titel)}">−</button>
+        <button class="mehr" type="button" data-i="${i}" data-r="1" ${rest ? "" : "disabled"} aria-label="Eine Stimme mehr für ${esc(f.titel)}">+</button>
+      </div></li>`;
+  }).join("");
+  document.querySelectorAll(".marke").forEach((m, i) => m.classList.toggle("weg", i >= rest));
+  $("#markenText").textContent = rest === 0 ? "Alle verteilt" : rest === 1 ? "Noch 1 Stimme" : `Noch ${rest} Stimmen`;
+  const b = $("#senden");
+  b.disabled = rest !== 0;
+  b.textContent = rest === 0 ? "Fertig – Stimmen abschicken" : rest === STIMMEN ? `Verteile zuerst alle ${STIMMEN} Stimmen` : `Noch ${rest === 1 ? "1 Stimme" : rest + " Stimmen"} verteilen`;
+}
+function aendern(i, r){
+  const f = FILME[i].titel, rest = STIMMEN - verteilt();
+  if(r > 0 && rest <= 0) return;
+  if(r < 0 && S.stimmen[f] <= 0) return;
+  S.stimmen[f] += r; speichern(); zeichnen();
+  const neu = liste.querySelector(`[data-i="${i}"]${r > 0 ? ".mehr" : ".minus"}`);
+  if(neu && !neu.disabled) neu.focus({preventScroll: true});
+}
+liste.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || b.disabled) return;
+  aendern(+b.dataset.i, b.classList.contains("minus") ? -1 : 1);
+});
+
+/* ---------- Abschicken (mit Empfangsbestätigung von Google) ---------- */
+const ICON_STATUS = {
+  angekommen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  offen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+  fehler: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>'
+};
+function zeigeDanke(){
+  $("#waehlen").hidden = true; $("#danke").hidden = false;
+  const st = VORSCHAU ? "angekommen" : (S.status || "offen");
+  const icon = $("#dankeIcon");
+  icon.className = "haken" + (st === "offen" ? " warten" : st === "fehler" ? " fehler" : "");
+  icon.innerHTML = ICON_STATUS[st];
+  $("#dankeTitel").textContent = st === "angekommen" ? "Danke!" : st === "offen" ? "Wird gesendet …" : "Noch nicht angekommen";
+  $("#dankeText").innerHTML = VORSCHAU ? "Vorschau – es wurde nichts abgeschickt."
+    : st === "angekommen" ? `Deine Stimmen sind angekommen.<br><span class="gross">Glückszahl ${esc(gz)}</span>`
+    : st === "offen" ? "Einen Moment, deine Stimmen werden gerade abgeschickt."
+    : "Deine Stimmen konnten nicht abgeschickt werden. Prüf, ob du Internet hast, und tipp dann auf «Nochmals senden».";
+  $("#nochmalsWrap").hidden = st !== "fehler";
+  $("#andereZahl").parentElement.hidden = VORSCHAU;
+  const g = S.gesendet || S.stimmen;
+  $("#meine").innerHTML = FILME.filter(f => g[f.titel] > 0).sort((a, b) => g[b.titel] - g[a.titel])
+    .map(f => `<li><span class="bild" aria-hidden="true">${f.bild}</span><span class="name">${esc(f.titel)}</span>
+      <span class="sterne" aria-label="${g[f.titel]} ${g[f.titel] === 1 ? "Stimme" : "Stimmen"}">${"<i></i>".repeat(g[f.titel])}</span></li>`).join("");
+}
+function zeigeWahl(){ $("#danke").hidden = true; $("#waehlen").hidden = false; zeichnen(); }
+function zeigen(){ if(S.status) zeigeDanke(); else zeigeWahl(); }
+
+/* Senden direkt an die Tabelle und auf die Antwort warten. Gleiche id bei «Nochmals senden»: nie doppelt gespeichert. */
+const laufend = new Set();
+async function senden(g){
+  const z = ALLE[g]; if(!z || !z.offen || laufend.has(g)) return;
+  laufend.add(g);
+  const rec = z.offen;
+  z.status = "offen"; speichern(); if(g === gz) zeigeDanke();
+  try{
+    const r = await fetch(ZIEL, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(rec)});
+    const t = await r.text();
+    if(!/"ok"\s*:\s*true/.test(t)) throw new Error("abgelehnt");
+    if(z.offen === rec){ z.status = "angekommen"; delete z.offen; }
+  }catch(e){ if(z.offen === rec) z.status = "fehler"; }
+  laufend.delete(g);
+  speichern(); if(g === gz && !$("#danke").hidden) zeigeDanke();
+}
+$("#senden").addEventListener("click", () => {
+  if(verteilt() !== STIMMEN) return;
+  if(VORSCHAU){ S.gesendet = Object.assign({}, S.stimmen); S.status = "angekommen"; zeigeDanke(); return; }
+  if(!gz || !window.LP){ location.reload(); return; }   // ohne Glückszahl: Seite fragt beim Neuladen danach
+  const jetzt = Date.now(), st = Object.assign({}, S.stimmen);
+  const gewaehlt = FILME.filter(f => st[f.titel] > 0);
+  S.offen = {typ: "uebung-runde", v: 1, id: jetzt.toString(36) + Math.random().toString(36).slice(2, 10),
+    uebung: UEBUNG, glueckszahl: gz, geraet: LP.geraet ? LP.geraet() : undefined, thema: THEMA, datum: new Date(jetzt).toISOString(), punkte: 0, max: STIMMEN,
+    aufgaben: gewaehlt.map((f, i) => ({nr: i + 1, thema: THEMA, frage: f.titel, antworten: [String(st[f.titel])], loesung: "", punkte: 0, t: jetzt})),
+    art: "filmstimmen", stimmen: st};
+  S.gesendet = st;
+  window.scrollTo(0, 0);
+  senden(gz);
+});
+$("#nochmals").addEventListener("click", () => senden(gz));
+$("#aendern").addEventListener("click", () => { delete S.status; delete S.offen; speichern(); zeigeWahl(); });
+$("#andereZahl").addEventListener("click", () => { const k = document.querySelector(".lpgz-pill"); if(k) k.click(); });
+
+/* ---------- Start ---------- */
+$("#vorschau").hidden = !VORSCHAU;
+if(window.LP) LP.start({rechts: document.querySelector(".lp-kopf .lp-rechts")});
+/* Glückszahl beobachten: beim Start (nach der Abfrage) und wenn ein Kind oben eine andere Zahl wählt */
+function glueckszahlPruefen(){
+  const neu = VORSCHAU ? "vorschau" : ((window.LP && LP.glueckszahl()) || "");
+  if(!neu || neu === gz) return;
+  gz = neu; S = zustandFuer(gz);
+  zeigen();
+  if(S.offen && S.status !== "angekommen") senden(gz);   // nicht bestätigte Abgabe von früher nochmals schicken
+}
+glueckszahlPruefen();
+setInterval(glueckszahlPruefen, 400);
+</script>
+<script src="lp-live.js?v=3" defer></script>
+<script src="winter.js?v=2" defer></script><!-- Winter-Look bis Ende Februar: nur leiser Schnee im Hintergrund (Zeile löschen = weg) -->
+</body>
+</html>

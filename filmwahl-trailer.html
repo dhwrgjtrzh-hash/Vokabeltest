@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Filmwahl – Trailer</title>
+<link rel="icon" type="image/svg+xml" href="icons/icon-lernportal.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Trailer der Filmwahl (18.12.2026) für die Leinwand: alle Trailer nacheinander, einzelne überspringen.
+   Wird in der Station (Ranglisten › Filmwahl) eingebettet, geht aber auch allein im Browser.
+   ?start=N (0–5) beginnt bei Film N, ?auto=1 startet ohne Startbild. Tasten: → überspringen, ← zurück. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit}
+[hidden]{display:none!important}
+#buehne{position:fixed;inset:0 0 64px 0;background:#000}
+#buehne iframe,#player{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Titelkarte am Anfang jedes Trailers */
+#titelkarte{position:fixed;left:0;right:0;top:0;bottom:64px;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  background:radial-gradient(ellipse at center, rgba(0,0,0,.82), rgba(0,0,0,.95));opacity:0;transition:opacity .5s ease}
+#titelkarte.da{opacity:1}
+#titelkarte .tk{text-align:center;padding:20px}
+#titelkarte .nr{font:700 clamp(16px,2.4vw,28px)/1.2 "Atkinson Hyperlegible",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ffb37a}
+#titelkarte .bild{font-size:clamp(54px,9vw,120px);line-height:1.1;margin:6px 0}
+#titelkarte .name{font:600 clamp(34px,6.5vw,90px)/1.05 "Fredoka",sans-serif}
+/* Leiste unten */
+#leiste{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#12151c;border-top:1px solid #262b36;transition:opacity .4s}
+#leiste.ruhig{opacity:.35}
+#leiste .info{flex:1;min-width:0;display:flex;align-items:baseline;gap:12px;white-space:nowrap;overflow:hidden}
+#leiste .zahl{font-weight:700;color:#ffb37a;font-size:17px}
+#leiste .titel{font:600 22px/1.2 "Fredoka",sans-serif;overflow:hidden;text-overflow:ellipsis}
+#leiste .punkte{display:flex;gap:6px;margin-left:6px;align-self:center}
+#leiste .punkte i{width:10px;height:10px;border-radius:50%;background:#3a4150}
+#leiste .punkte i.ok{background:#8a93a6}
+#leiste .punkte i.jetzt{background:#ff8a3d}
+.btn{border:2px solid #3a4150;background:#1d222d;border-radius:12px;padding:9px 16px;font-weight:700;font-size:17px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#8a93a6}
+.btn.haupt{background:#e0662c;border-color:#e0662c;color:#fff}
+.btn.haupt:hover{background:#f07436;border-color:#f07436}
+.btn:disabled{opacity:.35;cursor:default}
+/* Start- und Schlussbild */
+.schirm{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 30%, #2a1a12, #000 70%);z-index:5}
+.schirm .innen{max-width:900px;width:100%;text-align:center}
+.schirm h1{font:600 clamp(32px,5vw,60px)/1.1 "Fredoka",sans-serif;margin:0 0 6px}
+.schirm p{margin:0 0 18px;color:#c9cfdb;font-size:clamp(16px,1.8vw,22px)}
+.kacheln{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kacheln button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:16px;border:2px solid #333a48;background:#161a22;cursor:pointer}
+.kacheln button:hover{border-color:#e0662c}
+.kacheln .bild{font-size:34px;line-height:1}
+.kacheln .name{font:600 19px/1.15 "Fredoka",sans-serif}
+.kacheln .dauer{display:block;font-size:13px;color:#8a93a6;margin-top:2px}
+.gross{font-size:22px;padding:16px 30px;border-radius:16px}
+.fehlertext{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#2a1414;border:2px solid #7a2e2e;border-radius:16px;padding:16px 22px;font-size:20px;text-align:center;z-index:4;max-width:90vw}
+@media (max-width:700px){
+  .kacheln{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #leiste .titel{font-size:17px} #leiste .punkte{display:none} .btn{padding:8px 11px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="buehne"><div id="player"></div></div>
+<div id="titelkarte" aria-hidden="true"><div class="tk"><div class="nr" id="tkNr"></div><div class="bild" id="tkBild"></div><div class="name" id="tkName"></div></div></div>
+<p class="fehlertext" id="fehler" hidden></p>
+
+<div id="leiste">
+  <button class="btn" id="zurueck" type="button" title="Vorheriger Trailer (Pfeil links)">‹ Zurück</button>
+  <div class="info"><span class="zahl" id="zahl"></span><span class="titel" id="titel"></span><span class="punkte" id="punkte"></span></div>
+  <button class="btn haupt" id="weiter" type="button" title="Diesen Trailer überspringen (Pfeil rechts)">Überspringen ›</button>
+</div>
+
+<section class="schirm" id="start" hidden>
+  <div class="innen">
+    <h1>🎬 Filmwahl – die Trailer</h1>
+    <p>Alle sechs Trailer laufen nacheinander. Mit «Überspringen» geht es zum nächsten.</p>
+    <ul class="kacheln" id="kacheln"></ul>
+    <button class="btn haupt gross" id="los" type="button">▶ Alle Trailer abspielen</button>
+  </div>
+</section>
+
+<section class="schirm" id="ende" hidden>
+  <div class="innen">
+    <h1>Das waren alle Trailer!</h1>
+    <p>Jetzt abstimmen: im Lernportal auf <b>Filmwahl</b> tippen.<br>Du hast 3 Stimmen – du darfst auch alle 3 dem gleichen Film geben.</p>
+    <ul class="kacheln" id="kachelnEnde"></ul>
+    <button class="btn gross" id="nochmal" type="button">↺ Nochmals von vorne</button>
+  </div>
+</section>
+
+<script>
+/* Deutsche Trailer auf YouTube (geprüft am 18.12.2026: alle dürfen eingebettet werden) */
+const FILME = [
+  {titel: "Momo", bild: "🐢", yt: "N2_fte6w_yM", dauer: "2 Min."},              // Constantin Film, offizieller Trailer (Film von 2025)
+  {titel: "Family Switch", bild: "🔄", yt: "JBChOhaFFrI", dauer: "3 Min."},     // Netflix Deutschland, Österreich und Schweiz
+  {titel: "Ice Age", bild: "🦣", yt: "f83YD39xlFA", dauer: "2½ Min."},          // Trailer Deutsch (2002)
+  {titel: "Ein klitzekleines Weihnachtswunder", bild: "🎅", yt: "yps-Aqnh-lE", dauer: "2½ Min."},   // Netflix DACH (2024)
+  {titel: "Der Polarexpress", bild: "🚂", yt: "R9p1hqsxdD4", dauer: "2 Min."},  // Trailer Deutsch (2004)
+  {titel: "Der Grinch", bild: "💚", yt: "BxbJFJaBFkg", dauer: "2½ Min."}        // Universal Pictures Germany (Animationsfilm 2018)
+];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const par = new URLSearchParams(location.search);
+let jetzt = Math.max(0, Math.min(FILME.length - 1, parseInt(par.get("start") || "0", 10) || 0));
+const AUTO = par.get("auto") === "1";
+let player = null, bereit = false, laeuft = false, tkTimer = 0, fehlerTimer = 0;
+
+/* ---------- Anzeige ---------- */
+function leisteZeigen(){
+  const f = FILME[jetzt];
+  $("#zahl").textContent = `Trailer ${jetzt + 1} von ${FILME.length}`;
+  $("#titel").textContent = f.titel;
+  $("#punkte").innerHTML = FILME.map((_, i) => `<i class="${i < jetzt ? "ok" : i === jetzt ? "jetzt" : ""}"></i>`).join("");
+  $("#zurueck").disabled = jetzt === 0;
+  $("#weiter").textContent = jetzt === FILME.length - 1 ? "Beenden ›" : "Überspringen ›";
+}
+function titelkarte(){
+  const f = FILME[jetzt];
+  $("#tkNr").textContent = `Trailer ${jetzt + 1} von ${FILME.length}`;
+  $("#tkBild").textContent = f.bild;
+  $("#tkName").textContent = f.titel;
+  const k = $("#titelkarte"); k.classList.add("da");
+  clearTimeout(tkTimer); tkTimer = setTimeout(() => k.classList.remove("da"), 2600);
+}
+function kacheln(el){
+  el.innerHTML = FILME.map((f, i) => `<li><button type="button" data-i="${i}"><span class="bild" aria-hidden="true">${f.bild}</span>
+    <span><span class="name">${esc(f.titel)}</span><span class="dauer">▶ Trailer · ${esc(f.dauer)}</span></span></button></li>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => starten(+b.dataset.i));
+}
+
+/* ---------- Abspielen ---------- */
+function abspielen(i){
+  jetzt = i; laeuft = true;
+  $("#fehler").hidden = true; clearTimeout(fehlerTimer);
+  $("#start").hidden = true; $("#ende").hidden = true;
+  leisteZeigen(); titelkarte();
+  if(bereit) player.loadVideoById(FILME[i].yt);
+}
+function starten(i){ abspielen(i); }
+function weiter(){
+  if(jetzt >= FILME.length - 1){ schluss(); return; }
+  abspielen(jetzt + 1);
+}
+function zurueck(){ if(jetzt > 0) abspielen(jetzt - 1); }
+function schluss(){
+  laeuft = false;
+  try{ if(bereit) player.stopVideo(); }catch(e){}
+  $("#ende").hidden = false;
+}
+$("#weiter").onclick = weiter;
+$("#zurueck").onclick = zurueck;
+$("#los").onclick = () => starten(jetzt);
+$("#nochmal").onclick = () => starten(0);
+document.addEventListener("keydown", e => {
+  if(e.key === "ArrowRight"){ e.preventDefault(); if(laeuft) weiter(); }
+  else if(e.key === "ArrowLeft"){ e.preventDefault(); if(laeuft) zurueck(); }
+});
+
+/* Leiste wird nach 3 s ohne Mausbewegung blass (stört auf der Leinwand weniger) */
+let ruheTimer = 0;
+function wach(){ $("#leiste").classList.remove("ruhig"); clearTimeout(ruheTimer); ruheTimer = setTimeout(() => $("#leiste").classList.add("ruhig"), 3000); }
+["mousemove", "pointerdown", "keydown", "touchstart"].forEach(t => document.addEventListener(t, wach, {passive: true}));
+wach();
+
+/* ---------- YouTube ---------- */
+window.onYouTubeIframeAPIReady = function(){
+  player = new YT.Player("player", {
+    host: "https://www.youtube-nocookie.com",
+    videoId: FILME[jetzt].yt,
+    playerVars: {autoplay: 0, rel: 0, playsinline: 1, iv_load_policy: 3, modestbranding: 1, hl: "de", cc_load_policy: 0},
+    events: {
+      onReady(){ bereit = true; if(laeuft) player.loadVideoById(FILME[jetzt].yt); },
+      onStateChange(e){ if(e.data === YT.PlayerState.ENDED && laeuft) weiter(); },
+      onError(){
+        if(!laeuft) return;
+        const f = $("#fehler"); f.hidden = false;
+        f.textContent = `Der Trailer «${FILME[jetzt].titel}» lässt sich gerade nicht abspielen. Es geht gleich weiter …`;
+        clearTimeout(fehlerTimer); fehlerTimer = setTimeout(() => { f.hidden = true; weiter(); }, 4000);
+      }
+    }
+  });
+};
+const api = document.createElement("script");
+api.src = "https://www.youtube.com/iframe_api";
+api.onerror = () => { const f = $("#fehler"); f.hidden = false; f.textContent = "Die Trailer können nicht geladen werden. Prüfe die Internetverbindung und lade die Seite neu."; };
+document.head.appendChild(api);
+
+/* ---------- Start ---------- */
+kacheln($("#kacheln")); kacheln($("#kachelnEnde"));
+leisteZeigen();
+if(AUTO) abspielen(jetzt); else $("#start").hidden = false;
+</script>
+</body>
+</html>
