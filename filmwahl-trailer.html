@@ -12,7 +12,8 @@
 <style>
 /* Trailer der Filmwahl (18.12.2026) für die Leinwand: alle Trailer nacheinander, einzelne überspringen.
    Wird in der Station (Ranglisten › Filmwahl) eingebettet, geht aber auch allein im Browser.
-   ?start=N (0–5) beginnt bei Film N, ?auto=1 startet ohne Startbild. Tasten: → überspringen, ← zurück. */
+   ?start=N (0–5) beginnt bei Film N, ?auto=1 startet ohne Startbild, ?eingebettet=1 = in der Station (Esc schliesst dort).
+   Tasten: → überspringen, ← zurück. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
@@ -30,6 +31,8 @@ button{font:inherit;color:inherit}
 /* Leiste unten */
 #leiste{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 14px;background:#12151c;border-top:1px solid #262b36;transition:opacity .4s}
 #leiste.ruhig{opacity:.35}
+/* in der Station eingebettet: rechts Platz für deren Knopf «✕ Schliessen» */
+.eingebettet #leiste{padding-right:160px}
 #leiste .info{flex:1;min-width:0;display:flex;align-items:baseline;gap:12px;white-space:nowrap;overflow:hidden}
 #leiste .zahl{font-weight:700;color:#ffb37a;font-size:17px}
 #leiste .titel{font:600 22px/1.2 "Fredoka",sans-serif;overflow:hidden;text-overflow:ellipsis}
@@ -105,6 +108,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const par = new URLSearchParams(location.search);
 let jetzt = Math.max(0, Math.min(FILME.length - 1, parseInt(par.get("start") || "0", 10) || 0));
 const AUTO = par.get("auto") === "1";
+const EINGEBETTET = par.get("eingebettet") === "1" && window.parent !== window;
+if(EINGEBETTET) document.documentElement.classList.add("eingebettet");
 let player = null, bereit = false, laeuft = false, tkTimer = 0, fehlerTimer = 0;
 
 /* ---------- Anzeige ---------- */
@@ -156,6 +161,7 @@ $("#nochmal").onclick = () => starten(0);
 document.addEventListener("keydown", e => {
   if(e.key === "ArrowRight"){ e.preventDefault(); if(laeuft) weiter(); }
   else if(e.key === "ArrowLeft"){ e.preventDefault(); if(laeuft) zurueck(); }
+  else if(e.key === "Escape" && EINGEBETTET){ try{ parent.postMessage("filmwahl-trailer:zu", "*"); }catch(x){} }
 });
 
 /* Leiste wird nach 3 s ohne Mausbewegung blass (stört auf der Leinwand weniger) */
