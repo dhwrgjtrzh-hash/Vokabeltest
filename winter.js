@@ -124,27 +124,13 @@
                w: Math.random() * 6.283, dw: (Math.random() - .5) * .9 };          // Drehung der Sternflocken
     }
 
-    /* ---------- Kinder mit Schneeballschlacht auf der Schneedecke (nur Portal, Wunsch René 15.12.2026) ----------
-       Zwei Kinder auf dem vorderen Schneehügel, jedes in seiner Hälfte. Jede Runde läuft etwas anders ab (für dieselbe
-       Runde immer gleich, so braucht es keinen gespeicherten Zustand): Beide rennen an einen neuen Platz – mal zur Mitte,
-       mal nach aussen, manchmal mit einem Sprung. Dann wirft eines (normal, aus dem Sprung oder schnell aus dem Lauf).
-       Das andere wird getroffen (hüpft oder fällt um) oder weicht aus (ducken, hochspringen, zur Seite hechten).
-       Danach wird manchmal gejubelt. Gezeichnet auf derselben Fläche wie der Schnee, also ebenfalls HINTER dem Inhalt. */
-    var LOOKS = [
-      { haut:'#f1c7a1', haar:'#8a5a2b', jacke:'#d9503b', hose:'#2d3b5e', stiefel:'#4a3328', muetze:'#f2bd3a', schal:'#2f6fd6', hand:'#2f6fd6' },
-      { haut:'#8d5a3b', haar:'#1f1816', jacke:'#2f6bd0', hose:'#3d4652', stiefel:'#2a2f3a', muetze:'#e0588a', schal:'#f2bd3a', hand:'#f2bd3a' }
-    ];
-    var paar = null, boden = null, ks = 1, ksB = 1, RUNDE = 4.4, LAUF = 1.2, PI = Math.PI, spuren = [], letzteSpur = [0, 0];
+    /* Schneeballschlacht (18.12.2026): Platz und Schneehügel wie bisher.
+       Die Kinder und die Schneebälle werden direkt im Schnee-Canvas gezeichnet. */
+    var paar = null, boden = null, ks = 1, ksB = 1;
     var modus = null, ziel = null, kAlpha = 0, letztT = 0, letztePruefung = -9;
     /* tief: Kinder spielen weiter vorne im Schnee, ganz unten im Fenster (unter dem Inhalt) · SPR: wie hoch sie springen (0 … 1)
        decke: Unterkante des Inhalts über den Kindern – höher fliegt der Schneeball nicht */
     var tief = false, SPR = 1, decke = -1e9, FUSS = 5;                       // FUSS: Abstand der Füsse vom unteren Rand
-    function glatt(u){ u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }
-    function zufall(n, k){                                                // gleichmässige «Zufallszahl» 0 … 1 für Runde n
-      var h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(k + 1, 0xc2b2ae35);
-      h ^= h >>> 16; h = Math.imul(h, 0x7feb352d); h ^= h >>> 15; h = Math.imul(h, 0x846ca68b); h ^= h >>> 16;
-      return (h >>> 0) / 4294967296;
-    }
     function kinderLayout(){
       paar = null; boden = null;
       var pfad = document.querySelector('.winter-huegel .vorne'), svg = pfad && pfad.ownerSVGElement;
@@ -185,12 +171,12 @@
       return false;
     }
     function platzSuchen(){
-      var mitte = w / 2, spiel = Math.min(w * .44, 380), rand = Math.max(50, spiel * .28);
+      var mitte = w / 2, spiel = Math.min(w * .44, 310 * ksB), rand = Math.max(50, spiel * .28);
       var kamm = 1e9, kammUnten = -1e9, x, i;
       for (x = 16; x <= w - 16; x += 20){ kamm = Math.min(kamm, boden(x)); kammUnten = Math.max(kammUnten, boden(x)); }
       /* sichtbarer Inhalt im unteren Teil des Fensters */
       var teile = [], wrap = document.querySelector('.wrap'), alle = wrap ? wrap.getElementsByTagName('*') : [];
-      var abY = Math.min(kamm - 66 * ksB, h - 80 * ksB);
+      var abY = Math.min(kamm - 109 * ksB, h - 116 * ksB);
       for (i = 0; i < alle.length; i++){
         var r = alle[i].getBoundingClientRect();
         if (r.width < 1 || r.height < 1 || r.bottom < abY || r.top > h) continue;
@@ -200,7 +186,7 @@
       }
       function zonen(oben, unten, k){
         var belegt = [];
-        teile.forEach(function(e){ if (e.b >= oben - 2 && e.t <= unten) belegt.push([e.l - 12 * k, e.r + 12 * k]); });
+        teile.forEach(function(e){ if (e.b >= oben - 2 && e.t <= unten) belegt.push([e.l - 22 * k, e.r + 22 * k]); });
         function frei(von, bis){                                           // freie Stücke zwischen von und bis
           var stuecke = [[von, bis]];
           belegt.forEach(function(bl){
@@ -234,10 +220,10 @@
       /* Möglichkeiten: auf dem Hügel – oder unten im Schnee (grosse, mittlere, kleine Sprünge; zuletzt etwas kleiner) */
       var best = null, kand = [{ tief: false, k: ksB, hf: 1, extra: 0 }], kk;
       [[1, 15], [.6, 25], [.35, 35]].forEach(function(c){ kand.push({ tief: true, k: ksB, hf: c[0], extra: c[1] }); });
-      for (kk = ksB * .92, i = 0; kk >= .78; kk -= .06, i++) kand.push({ tief: true, k: kk, hf: .25, extra: 45 + 5 * i });
+      for (kk = ksB * .92, i = 0; kk >= .64; kk -= .06, i++) kand.push({ tief: true, k: kk, hf: .25, extra: 45 + 5 * i });
       kand.forEach(function(c){
         if (best && best.d === 0) return;                                  // Mitte schon gefunden
-        var g = h - FUSS * c.k, res = c.tief ? zonen(g - (54 + 16 * c.hf) * c.k, g + 2 * c.k, c.k) : zonen(kamm - 66 * ksB, kammUnten, ksB);
+        var g = h - FUSS * c.k, res = c.tief ? zonen(g - (67 + 13 * c.hf) * c.k, g + 2 * c.k, c.k) : zonen(kamm - 80 * ksB, kammUnten, ksB);
         if (!res) return;
         var wert = res.d + c.extra;
         if (!best || wert < best.wert) best = { wert: wert, d: res.d, z: res.z, c: c };
@@ -251,190 +237,272 @@
                       (c.tief ? ' unten ' + Math.round(c.k * 20) + ',' + Math.round(c.hf * 10) : ''),
                z: best.z, tief: c.tief, k: c.k, hf: c.hf, decke: dk };
     }
-    /* Ablauf einer Runde: wer wirft (nie mehr als zweimal hintereinander dasselbe Kind), wie geworfen wird, wie das andere reagiert */
-    function plan(n){
-      var erst = zufall(Math.floor(n / 2), 7) < .5 ? 0 : 1, iW = (((n % 2) + 2) % 2 === 0) ? erst : 1 - erst;
-      var r = zufall(n, 8), werfen = r < .45 ? 'normal' : r < .72 ? 'sprung' : 'schnell';
-      r = zufall(n, 9);
-      var reakt = r < .27 ? 'treffer' : r < .42 ? 'umfallen' : r < .6 ? 'ducken' : r < .76 ? 'springen' : 'hechten';
-      return { iW: iW, iZ: 1 - iW, werfen: werfen, reakt: reakt, wurf: LAUF + (werfen === 'schnell' ? .25 : .9),
-               weg: werfen !== 'schnell' && zufall(n, 10) < .5,           // vor dem Wurf noch einmal wegrennen
-               jubel: zufall(n, 11) < .75, hupf: [zufall(n, 20) < .3, zufall(n, 21) < .3] };
+    // Eine Runde dauert 5,2 s. Die beiden Würfe ergeben eine nahtlose Schleife.
+    const K=2.42,P=Math.PI,T=10.4,D=5.2
+    const {sin,cos,abs,min,max,sqrt,atan2,acos}=Math
+    const sat=x=>min(1,max(0,x)),mix=(a,b,f)=>a+(b-a)*f,S=t=>sat(t)**2*(3-2*sat(t)),step=(t,a,b)=>S((t-a)/(b-a)),pulse=(t,a,b,c,d)=>step(t,a,b)-step(t,c,d),arc=x=>4*sat(x)*(1-sat(x))
+    function at(x,y,a,fn,sx=1,sy=1){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(sx,sy);fn();ctx.restore()}
+    function paint(shape,col,line,w=1){if(col){ctx.fillStyle=col;ctx.fill(shape)}if(line){ctx.strokeStyle=line;ctx.lineWidth=w;ctx.stroke(shape)}}
+    const path=(d,...a)=>paint(new Path2D(d),...a)
+    function oval(x,y,w,h,...a){let b=new Path2D();b.ellipse(x,y,w,h,0,0,2*P);paint(b,...a)}
+    function rect(x,y,w,h,r,...a){let b=new Path2D();if(b.roundRect)b.roundRect(x,y,w,h,r);else b.rect(x,y,w,h);paint(b,...a)}
+    const pen=(d,c,w)=>path(d,null,c,w)
+    function stroke(pts,c,w){let b=new Path2D();b.moveTo(...pts[0]);for(let v of pts.slice(1))b.lineTo(...v);paint(b,null,c,w)}
+    function grad(a,b,y,v,x=0,u=0){let g=ctx.createLinearGradient(x,y,u,v);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+    const looks=[
+    {coat:'#f85032',hi:'#ff8150',dark:'#b52f22',trim:'#8e3324',hat:'#ffba2c',hc:'#ffdf67',edge:'#df8623',scarf:'#2267bc',sc:'#489ef0',sd:'#164888',hair:'#813922',skin:'#ffd2aa',shade:'#ec956a',cheek:'#f88470',pants:'#243860',legs:'#374f7b',shoe:'#673d31'},
+    {coat:'#2474db',hi:'#50a1fc',dark:'#17489f',trim:'#163d84',hat:'#e64077',hc:'#ff88a5',edge:'#b61e5b',scarf:'#ffb824',sc:'#ffe05e',sd:'#d18208',hair:'#2a1c2a',skin:'#b77349',shade:'#834025',cheek:'#d75c4f',pants:'#2f394b',legs:'#435574',shoe:'#403241'}]
+    const dir=i=>1-2*i
+    const startX=[0,0],endX=[0,0]
+    let scale=1
+    function ground(x){return (tief?h-FUSS*ks:boden(x*scale))/scale}
+    // Die Laufphase folgt der zurückgelegten Strecke, damit die Stiefel nicht rutschen.
+    function jog(t,i){
+      let back=t>=D,u=t%D,a=back?endX[i]:startX[i],b=back?startX[i]:endX[i],f=step(u,.04+i*.12,1.13+i*.11),x=mix(a,b,f),phase=f*P*4
+      return {x,f,phase,m:Math.pow(max(0,sin(P*f)),.42),sgn:back?-1:1}
     }
-    /* Plätze eines Kindes, 0 … 1 in seiner Hälfte (vorne, Mitte oder hinten – meist ein anderer Bereich als vorher) */
-    function bereich(n, i){ return Math.floor(zufall(n, i + 1) * 3); }
-    function platz1(n, i){
-      var b = bereich(n, i); if (b === bereich(n - 1, i)) b = (b + 1 + (zufall(n, i + 17) < .5 ? 1 : 0)) % 3;
-      return (b + .15 + .7 * zufall(n, i + 11)) / 3;
+    // Schnee holen, formen, ausholen, werfen. Der Blick und die Reaktion folgen dem Ball.
+    function pose(i,t){
+      t=(t+T)%T
+      let shot=t>=D?1:0,u=t%D,thrower=i===shot,j=jog(t,i),{x,phase,m,sgn}=j
+      let air=0,duck=0,prep=0,winding=0,release=0,finish=0,hit=0,joy=0,brace=0,hold=false,packing=0,raise=0,blink=0
+      let wave=sin(4*P*t/T+i*1.7),sw=sin(phase),stride=cos(phase)
+      if(thrower){
+          duck=pulse(u,1.14,1.57,1.7,2.15)
+          prep=pulse(u,1.18,1.5,2.22,2.55)
+          packing=pulse(u,1.7,2.1,2.23,2.48)
+          winding=pulse(u,2.22,2.59,2.64,2.86)
+          release=pulse(u,2.61,2.85,2.85,3.17)
+          finish=pulse(u,2.81,3.12,3.14,3.55)
+          hold=u>=1.6&&u<2.84
+          joy=pulse(u,3.95,4.29,4.65,5.08)
+          raise=joy*(shot?.65:.12)
+      }else{
+          brace=pulse(u,1.48,2.33,2.77,3.19)
+          if(!shot){
+              duck=pulse(u,3.04,3.42,3.74,4.05)
+              joy=pulse(u,4.02,4.25,4.58,5.05)
+              raise=joy
+              air=arc((u-4.14)/.49)*11
+              duck+=.35*pulse(u,4.02,4.12,4.12,4.22)+.28*pulse(u,4.6,4.68,4.68,4.87)
+          }else{
+              hit=pulse(u,3.59,3.77,3.82,4.22)
+              air=arc((u-3.6)/.32)*3.3
+              duck=.32*pulse(u,3.88,3.99,4,4.24)
+              joy=pulse(u,4.19,4.34,4.75,5.09)
+              raise=joy*.28
+          }
+          blink=duck+hit
+      }
+      let crouch=duck,body=.045+.22*m*sgn+.06*brace+.75*crouch-.37*winding+.42*release+.26*finish-.44*hit+.08*joy*sin(u*20)
+      air*=SPR
+      let hx=-4*crouch-2.3*winding+3.7*release+2*finish-1*hit,hy=-18.9+9.6*crouch+1.45*m*stride*stride+.9*brace+.25*wave+.8*joy*sin(20*u)
+      let sx=hx+15.8*sin(body),sy=hy-15.8*cos(body)
+      let hdir=thrower?0:sin(P*sat((u-2.84)/.82))
+      let angle=.04+.12*body+.43*prep-.38*packing-.25*hdir-.19*hit+.09*joy*sin(20*u)
+      let feet=[0,1].map(n=>{
+        let sign=n?1:-1,a=phase+P*n
+        let stance=(4.9+3.5*crouch+3*winding+2*release+2*finish+2*brace)*sign
+        let unit=((phase/P+n+0.5)%2)-.5
+        let fx=unit<.5?-unit:mix(-.5,.5,S(unit-.5))
+        let lift=unit>.5?sin((unit-.5)*P):0
+        return [mix(stance,sgn*fx*abs(bDist(i))/4/K,m),-lift*7.4*m-2.4*sign*air/11,sgn*lift*.52*m+.18*sign*air/11]
+      })
+      function bDist(i){return endX[i]-startX[i]}
+      let arms=[0,1].map(n=>{
+          let side=n?1:-1,X=sx+(n?8:2),Y=sy+(n?9.7:13.6)
+          function aim(a,b,q){X=mix(X,a,q);Y=mix(Y,b,q)}
+          aim(sx+3+side*10*stride*sgn,sy+7+side*2*stride*sgn,m)
+          aim(sx+(n?13:7),sy+(n?1:5),brace)
+          if(thrower){
+            aim(sx+(n?9:4),mix(sy+5,-3.3,crouch),prep)
+            aim(sx+(n?13:6)+side*1.1*cos(33*u),sy+3+.6*sin(u*33),packing)
+            aim(sx+(n?16:-13),sy+(n?-1:-8),winding)
+            aim(sx+(n?-6:14),sy+(n?10:-8.3),release)
+            aim(sx+(n?-7:14),sy+(n?12:6),finish)
+            if(!n&&u>=2.64&&u<=2.84){let a=step(u,2.64,2.84);X=sx+mix(-13,14,a);Y=sy-8.3-10.3*sin(P*a)}
+          }else{
+            aim(sx+(n?8:-5),sy-9,Math.pow(min(1,duck),2))
+            aim(sx+(n?14:9),sy+3,shot?pulse(u,3,3.51,3.57,3.8):0)
+            aim(sx+(n?12:-13),sy-7,hit)
+          }
+          aim(sx+(n?13:8),sy+4+sin(20*u),joy)
+          aim(sx+side*(11+1.2*sin(23*u)),sy-12,raise)
+          return [X,Y]
+      })
+      return {i,t,u,x,y:ground(x)-K*air,air,hx,hy,sx,sy,body,angle,feet,arms,look:looks[i],phase,m,sgn,joy,hit,duck,hold,blink:blink>.57||joy>.5||((t+i*.91)%2.6>2.48),winding,release,thrower,prep,packing,brace,raise}
     }
-    function platz2(n, i){
-      var p = platz1(n, i), o = (.25 + .2 * zufall(n, i + 13)) * (zufall(n, i + 15) < .5 ? -1 : 1);
-      if (p + o < 0 || p + o > 1) o = -o;
-      return p + o;
+    // Knie und Ellbogen aus Fuss- und Handposition bestimmen.
+    function joint(a,b,len,sign){
+      let x=b[0]-a[0],y=b[1]-a[1],ang=atan2(y,x)+sign*acos(min(1,Math.hypot(x,y)/2/len))
+      return [a[0]+len*cos(ang),a[1]+len*sin(ang)]
     }
-    function standZ(n, P){ return P.weg ? platz2(n, P.iZ) : platz1(n, P.iZ); }
-    function hechtWeite(i){ return 40 * ks / Math.max(40, paar[i].bis - paar[i].von); }
-    function ende0(n, i){                                                  // wo das Kind am Ende der Runde steht
-      var P = plan(n);
-      if (i === P.iW) return platz1(n, i);
-      var s = standZ(n, P);
-      if (P.reakt !== 'hechten') return s;
-      var d = (zufall(n, 12) < .6) === (i === 0) ? -1 : 1, f = hechtWeite(i);   // meist vom anderen Kind weg
-      if (s + d * f < 0 || s + d * f > 1) d = -d;
-      return Math.max(0, Math.min(1, s + d * f));
+    function ball(x,y,r){
+      oval(x,y,r,r,grad('#ffffff','#c6dcf5',y,y+r),'#7da6cc',r*.14)
+      oval(x-r*.23,y-r*.2,r*.55,r*.48,'#fff')
     }
-    function px(i, f){ var K = paar[i]; return K.von + f * (K.bis - K.von); }
-    function rr(x, y, b, h, r){
-      ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + b - r, y); ctx.quadraticCurveTo(x + b, y, x + b, y + r);
-      ctx.lineTo(x + b, y + h - r); ctx.quadraticCurveTo(x + b, y + h, x + b - r, y + h); ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    function limb(a,b,d,col,hi,w){stroke([a,b,d],col,w);stroke([a,b,d],hi,w*.8)}
+    // Kleidung, Schal und Mützen folgen der Körperbewegung.
+    function kid(o){
+      const {i,t,u,x,y,hx,hy,sx,sy,body,angle,feet,arms,look:L,phase,m,sgn,joy,hit,duck,blink,winding,thrower,prep,packing,raise}=o
+      let bounce=sin(phase*2-1.3)*m,wind=m*sgn,flow=sin(t/T*P*12+i)
+      function arm(n){
+          let a=[sx+(n?2:-2.5),sy+1.7],d=arms[n],b=joint(a,d,8.4,1)
+          let col=n?L.dark:L.coat
+          limb(a,b,d,L.dark,col,6.7)
+          stroke([b,[mix(b[0],d[0],.76),mix(b[1],d[1],.76)]],n?L.dark:L.hi,3.9)
+          at(...d,atan2(d[1]-b[1],d[0]-b[0]),()=>{
+            rect(-4,-3.3,3.5,6.6,1.2,L.sd)
+            oval(.5,0,4,3.5,n?L.sd:L.scarf)
+            oval(0,-2.7,1.6,1.4,n?L.sd:L.scarf)
+            oval(1.3,-1.2,1.8,.88,'#ffffff44')
+          })
+      }
+      function boot(n){
+        let a=[hx+(n?1.5:-1.6),hy],d=[feet[n][0],feet[n][1]-2.6],b=joint(a,d,9.65,-1)
+        limb(a,b,d,L.pants,n?L.pants:L.legs,7.1)
+        at(...feet[n],()=>{
+          rect(-3.7,-7.2,7.1,6.8,2,L.shoe)
+          rect(-4.1,-7.3,8,2.3,1.1,n?'#d2d5e7':'#faffff')
+          rect(-3.9,-4.8,10.7,5,2.3,L.shoe)
+          rect(-4,-1.5,11.1,1.9,.85,'#19273e')
+          rect(-2,-4.1,4.4,1.2,.6,'#ffffff44')
+        })
+      }
+      at(x,y,0,()=>{
+        boot(1);boot(0);arm(1)
+        at(sx-4,sy-1,0,()=>{
+            let end=-10-6*wind-1.7*flow+2*winding,down=8-5*m+flow*1.4+1.8*bounce-6*duck
+            let pathD='M1 0 Q-5 -3 -8 '+(down*.55)+' T'+end+' '+down
+            pen(pathD,L.sd,5.3);pen(pathD,L.scarf,4.4)
+            at(end,down,-.24,()=>{for(let x=-1;x<3;x+=1.6)stroke([[x,1],[x-1,3.7]],L.sc,1.1)})
+        })
+        at(hx,hy,body,()=>{
+          let coat='M-7 1 Q-9 -5 -7 -14 Q-6 -18 0 -18 Q6 -18 7 -14 Q10 -3 8 1 Q2 4 -7 1Z'
+          path(coat,grad(L.dark,L.hi,0,-9,-6,6),L.dark,.85)
+          ctx.clip(new Path2D(coat))
+          for(let z=-10;z<=1;z+=5){pen('M-10 '+z+' q12 3 21 0',L.dark,.8);pen('M-10 '+(z+1)+' q12 3 21 0','#ffffff38',.7)}
+          pen('M4 -16 Q6 -8 5 3',L.trim,1.3)
+          pen('M4.7 -16 Q6.7 -8 5.7 3','#ffedac',.6)
+        })
+        let bx=sx+1.1+sin(body)*4.8,by=sy-10.6+1.5*duck
+        at(bx,by,angle,()=>{
+            if(i){for(let n=0;n<6;n++)oval(-7+4*cos(n*1.2),3+4*sin(n*1.2),3.5,3.8,L.hair)}
+            oval(-1,0,11.1,10.7,L.hair)
+            oval(2,.65,9.7,9.4,grad(L.skin,L.shade,1,10))
+            oval(11.05,2.5,1.7,1.54,L.skin)
+            oval(-4,2.8,2.6,2.8,L.skin);oval(-4,2.8,1.6,1.65,L.shade)
+            oval(3.9,4.4,2.35,1.43,L.cheek)
+            if(blink)pen('M4.2 2 Q6 -.2 7.8 2','#261d2b',1.2)
+            else{oval(6,1.2,1.35,1.92,'#261d2b');oval(6.35,.53,.48,.56,'#fff')}
+            if(joy>.18||hit>.2){oval(7.6,6,1.65,1.5,'#5a2930');oval(7.4,6.65,1.05,.61,'#ff8781')}
+            else pen('M6 5.75 Q7.3 7.2 9.15 5.35','#653238',.85)
+            path('M-9 2Q-4 0 -2 3Q0 2 .8 -2L5 -3L3 -6L-10 -6Z',L.hair)
+            at(-1,-3,-.08+.09*bounce-.12*wind,()=>{
+              path('M-12 0Q-13 -11 -3 -13Q9 -14 12 0Z',grad(L.hc,L.hat,-11,-1),L.edge,.55)
+              for(let a=-7;a<=8;a+=5)pen('M'+a+' -2 Q'+a+' -9 -2 -12','#fff5ce65',.85)
+              rect(-12.8,-4,25.5,5.7,2.45,L.edge)
+              rect(-12.7,-4.45,25.35,4.55,2,L.hat)
+              for(let a=-10;a<12;a+=2.6)pen('M'+a+' -3.2v2.3',L.edge,.76)
+              let xc=-3.5-2*wind+1.2*bounce+flow*.4
+              oval(xc,-13.4+bounce*.7,4.2,4.15,'#d8e6f3')
+              oval(xc-.6,-14.2+bounce*.7,3.75,3.6,'white')
+            })
+        })
+        at(sx,sy,.12*body,()=>{
+            rect(-8,-3.8,17.3,6.2,3.1,L.sd);rect(-8,-4.5,17.3,5.1,2.5,L.scarf)
+            rect(-6,-3.8,13,1.5,.75,L.sc)
+            for(let j=0;j<2;j++)rect(2+2.3*j,-4.5,1.2,5,1,'#fffcdf')
+        })
+        if(o.hold&&o.u<2.36)ball(arms[0][0]+3,arms[0][1]-.8,4.15*step(u,1.6,1.84))
+        arm(0)
+        if(o.hold&&o.u>=2.36)ball(arms[0][0]+3,arms[0][1]-.8,4.15)
+      },dir(i)*K,K)
     }
-    /* ---------- Figur: Gelenke (Knie, Ellbogen), Winterkleider, Gesicht ----------
-       Gezeichnet mit Blick nach rechts (bei dir = -1 gespiegelt); Füsse bei y = 0, Masse in «Einheiten» (× ks).
-       Armwinkel a: 0 = hängt, π/2 = nach hinten, π = oben, 3π/2 (= -π/2) = nach vorne. */
-    var OS = 10.6, US = 10.6, OA = 7.4, UA = 6.9;                            // Ober-/Unterschenkel, Ober-/Unterarm
-    function knie(hx, hy, fx, fy){                                          // Knie liegt immer vorne
-      var dx = fx - hx, dy = fy - hy, d = Math.max(.01, Math.min(OS + US - .01, Math.sqrt(dx * dx + dy * dy)));
-      var b = Math.atan2(dy, dx), g = Math.acos(Math.max(-1, Math.min(1, (OS * OS + d * d - US * US) / (2 * OS * d))));
-      return [hx + Math.cos(b - g) * OS, hy + Math.sin(b - g) * OS];
-    }
-    function armPunkte(sx, sy, a, beuge){
-      var ex = sx - Math.sin(a) * OA, ey = sy + Math.cos(a) * OA, a2 = a - beuge;
-      return [ex, ey, ex - Math.sin(a2) * UA, ey + Math.cos(a2) * UA];
-    }
-    function beugeVon(a){ return .3 + .85 * Math.max(0, Math.sin(a)); }       // ausholen: Ellbogen gebeugt, werfen: gestreckt
-    function strich(x1, y1, x2, y2, x3, y3, farbe, b1, b2, dunkler){
-      ctx.strokeStyle = farbe; ctx.lineWidth = b1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-      ctx.lineWidth = b2; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
-      if (dunkler){
-        ctx.strokeStyle = 'rgba(0,0,0,' + dunkler + ')'; ctx.lineWidth = b1; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-        ctx.lineWidth = b2; ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
+    
+    function random(i){let b=sin(i*137.22+54)*21835.111;return b-Math.floor(b)}
+    function burst(x,y,dt,size,n=17){
+      if(dt<0||dt>.6)return
+      for(let i=0;i<n;i++){
+        let a=random(i+9)*P*1.16-P*.08,d=dt/(.32+.27*random(2*i))
+        if(d<=0||d>=1)continue
+        let v=size*(.32+random(i-14))*d
+        ctx.save();ctx.globalAlpha*=1-d*d
+        let r=(1.6+random(i+3)*4)*(1-d*.65)
+        oval(x+cos(a)*v,y-sin(a)*v+size*d*d*.65,r,r,'#fff','#b7d0e599',.95);ctx.restore()
       }
     }
-    function stiefel(fx, fy, farbe, dunkler){
-      ctx.fillStyle = farbe; rr(fx - 2.6, fy - 3.6, 6.6, 3.8, 1.7); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(fx - 2.4, fy - .9, 6.2, .9);            // Sohle
-      if (dunkler){ ctx.fillStyle = 'rgba(0,0,0,' + dunkler + ')'; rr(fx - 2.6, fy - 3.6, 6.6, 3.8, 1.7); ctx.fill(); }
-    }
-    /* Wurfhand in Bildschirm-Koordinaten (für den Abwurf des Schneeballs) */
-    function hand(x, y, dir, a){
-      var p = armPunkte(1.3, -33.6, a, beugeVon(a));
-      return { x: x + dir * ks * p[2], y: y + ks * p[3] };
-    }
-    function winkel(a){ a = (a + PI) % (2 * PI); if (a < 0) a += 2 * PI; return a - PI; }
-    function kind(x, y, look, dir, pose, dpr){
-      var c = pose.hocke || 0, lk = look, lauf = pose.lauf, beine;
-      var hopp = (pose.hopp || 0) + (lauf != null ? Math.abs(Math.cos(lauf)) * 1.5 : 0);
-      ctx.setTransform(dpr * ks * dir, 0, 0, dpr * ks, dpr * x, dpr * (y - hopp * ks));
-      ctx.rotate(-(pose.kipp || 0));
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      /* Hüfte und Beine: beim Rennen schwingen Ober- und Unterschenkel, sonst stehen die Füsse und die Knie beugen sich */
-      var hx = -1.6 * c, hy = -20.4 + 8.5 * c, neig = .08 + .42 * c;
-      if (lauf != null){
-        neig = .3; hy = -20.4;
-        beine = [lauf, lauf + PI].map(function(p){
-          var th = .62 * Math.sin(p), kb = .2 + 1.05 * Math.max(0, Math.cos(p));
-          if (pose.strampeln){ th = .8 + .45 * Math.sin(p); kb = .5 + .6 * Math.max(0, Math.cos(p)); }   // liegt: Beine strampeln in der Luft
-          var kx = hx + Math.sin(th) * OS, ky = hy + Math.cos(th) * OS, sh = th - kb;
-          return [kx, ky, kx + Math.sin(sh) * US, Math.min(0, ky + Math.cos(sh) * US)];
-        });
-      } else {
-        var sp = 2.3 + c * 1.4 + (pose.schritt || 0) * 3.4;
-        beine = [[sp + .6, 0], [-sp + .6, 0]].map(function(f){ var k = knie(hx, hy, f[0], f[1]); return [k[0], k[1], f[0], f[1]]; });
+    
+    function spiel(t,dpr){
+      scale=ks/K
+      for(let i=0;i<2;i++){
+          let zone=paar[i],mid=(zone.von+zone.bis)/2
+          let span=min(24*ks,(zone.bis-zone.von)*.33)
+          startX[i]=(mid-dir(i)*span)/scale
+          endX[i]=(mid+dir(i)*span)/scale
       }
-      var sx = hx + Math.sin(neig) * 15.6, sy = hy - Math.cos(neig) * 15.6;              // Schultern
-      var ax = sx - Math.sin(neig) * 1.8, ay = sy + Math.cos(neig) * 1.8;                 // Armgelenk
-      /* Arme: Winkel und Ellbogen */
-      var a = pose.arm == null ? .12 : pose.arm, b2 = pose.arm2 == null ? -.12 : pose.arm2, be1 = beugeVon(a), be2 = .45;
-      if (lauf != null){ a = .8 * Math.sin(lauf); b2 = -.8 * Math.sin(lauf); be1 = be2 = 1.45; }
-      var j = pose.jubel || 0, dk = pose.deck || 0, wv = pose.welle || 0;
-      if (j || dk){
-        a = winkel(a); b2 = winkel(b2);
-        a = a + ((-PI + .55 + wv) * j + (-2.5) * dk - a * (j + dk));
-        b2 = b2 + ((-PI - .55 - wv) * j + (-2.8) * dk - b2 * (j + dk));
-        be1 = be1 + (.25 * j + 1.6 * dk - be1 * (j + dk)); be2 = be2 + (.25 * j + 1.6 * dk - be2 * (j + dk));
+      ctx.setTransform(dpr*scale,0,0,dpr*scale,0,0)
+      ctx.globalAlpha=kAlpha
+      ctx.lineJoin=ctx.lineCap='round'
+      let a=t>=D?1:0,u=t%D
+      for(let i=0;i<2;i++){
+          let o=pose(i,t)
+          for(let j=0;j<4;j++){
+              let when=[.282,.487,.67,.884][j]+.12*i,ft=j%2
+              let elapsed=u-when
+              if(elapsed<0||elapsed>=2.6)continue
+              let then=pose(i,a*D+when),fx=then.x+dir(i)*K*then.feet[ft][0]
+              {
+                  ctx.save();ctx.globalAlpha*=.48*(1-elapsed/2.6);oval(fx,ground(fx)+2+ft*4,9,2.35,'#9dbad9');ctx.restore()
+                  burst(fx,ground(fx),elapsed,27,6)
+              }
+          }
+          let width=K*(15+o.duck*2-o.air*.46)
+          oval(o.x,ground(o.x)+1,width,5,'#678eb534')
+          oval(o.x,ground(o.x),width*.76,3.5,'#779acc33')
+          kid(o)
+          if(i===a)burst(o.x+dir(i)*K*13,ground(o.x)-3,u-1.53,29,9)
+          if(i!==a&&!a)burst(o.x,ground(o.x)-2,u-4.62,30,9)
+          if(o.joy>.38){
+            let x=o.x-dir(i)*30,y=o.y-140
+            at(x,y,0,()=>{for(let j=0;j<3;j++)at(0,0,(j-1)*.53,()=>{pen('M-7 -8L-14 -15','#709dc7',2.7)})},dir(i)*o.joy,o.joy)
+          }
       }
-      var A1 = armPunkte(ax, ay, a, be1), A2 = armPunkte(ax - 1, ay, b2, be2);
-      /* hinterer Arm und hinteres Bein (etwas dunkler) */
-      strich(ax - 1, ay, A2[0], A2[1], A2[2], A2[3], lk.jacke, 3.9, 3.5, .2);
-      ctx.fillStyle = lk.hand; ctx.beginPath(); ctx.arc(A2[2], A2[3], 2.05, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fill();
-      var B = beine[1];
-      strich(hx - .6, hy, B[0], B[1], B[2], B[3], lk.hose, 4.9, 4.3, .2);
-      stiefel(B[2], B[3], lk.stiefel, .15);
-      B = beine[0];
-      strich(hx + .6, hy, B[0], B[1], B[2], B[3], lk.hose, 4.9, 4.3, 0);
-      stiefel(B[2], B[3], lk.stiefel, 0);
-      /* Schal-Zipfel hinten (weht beim Rennen) */
-      ctx.strokeStyle = lk.schal; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(sx - 3.2, sy + 1.2);
-      if (lauf != null) ctx.quadraticCurveTo(sx - 8, sy + 1.5, sx - 12, sy + 2.5 + Math.sin(lauf * 2) * 1.6);
-      else ctx.quadraticCurveTo(sx - 5.4, sy + 3, sx - 5.2, sy + 8.5);
-      ctx.stroke();
-      /* Jacke (Daunenjacke mit Nähten, hinten etwas Schatten) */
-      ctx.save(); ctx.translate(hx, hy); ctx.rotate(neig);
-      rr(-6.4, -17.2, 12.8, 19.6, 5.4); ctx.fillStyle = lk.jacke; ctx.fill(); ctx.clip();
-      ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.fillRect(-7, -18, 4.4, 21);
-      ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.fillRect(2.6, -18, 4.2, 21);
-      ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = .7;
-      ctx.beginPath(); ctx.moveTo(-7, -5.2); ctx.quadraticCurveTo(0, -4.4, 7, -5.2); ctx.moveTo(-7, -10.8); ctx.quadraticCurveTo(0, -10, 7, -10.8); ctx.stroke();
-      ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.fillRect(-7, .6, 14, 1.8);                    // Saum
-      ctx.restore();
-      /* Schal um den Hals */
-      ctx.save(); ctx.translate(sx, sy); ctx.rotate(neig);
-      rr(-4.6, -2.6, 9.2, 4.2, 2); ctx.fillStyle = lk.schal; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = .7;
-      ctx.beginPath(); ctx.moveTo(-1.6, -2.3); ctx.lineTo(-1.6, 1.4); ctx.moveTo(1.4, -2.3); ctx.lineTo(1.4, 1.4); ctx.stroke();
-      ctx.restore();
-      /* Kopf: Haare, Gesicht mit Nase, Auge, Ohr, Mund; Mütze mit Umschlag und Bommel */
-      var kx = sx + Math.sin(neig * .5) * 7.2, ky = sy - Math.cos(neig * .5) * 7.2;
-      ctx.fillStyle = lk.haar; ctx.beginPath(); ctx.arc(kx - 1.1, ky + .5, 5.4, 0, 6.283); ctx.fill();
-      ctx.fillStyle = lk.haut; ctx.beginPath(); ctx.arc(kx + .4, ky, 5.2, 0, 6.283); ctx.fill();
-      ctx.beginPath(); ctx.arc(kx + 5.3, ky + .9, 1.15, 0, 6.283); ctx.fill();                  // Nase
-      ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.arc(kx - 1, ky + .8, 1.4, 0, 6.283); ctx.fill();   // Ohr
-      ctx.fillStyle = '#1b2433'; ctx.beginPath(); ctx.arc(kx + 3, ky - .4, .8, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(225,85,85,.3)'; ctx.beginPath(); ctx.arc(kx + 2.4, ky + 2, 1.5, 0, 6.283); ctx.fill();
-      if (j > .3){ ctx.fillStyle = '#7a2a2a'; ctx.beginPath(); ctx.ellipse(kx + 3.9, ky + 3, .9, 1.1 * j, 0, 0, 6.283); ctx.fill(); }
-      else { ctx.strokeStyle = 'rgba(90,35,35,.65)'; ctx.lineWidth = .6; ctx.beginPath(); ctx.moveTo(kx + 3.1, ky + 3); ctx.lineTo(kx + 4.4, ky + 2.8); ctx.stroke(); }
-      ctx.fillStyle = lk.muetze; ctx.beginPath(); ctx.arc(kx + .2, ky - .7, 5.9, PI * 1.02, -PI * .02); ctx.closePath(); ctx.fill();
-      rr(kx - 5.9, ky - 2.1, 12.2, 2.9, 1.3); ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,.13)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = .5; ctx.beginPath();
-      for (var r = -4; r <= 4; r += 2){ ctx.moveTo(kx + r, ky - 2); ctx.lineTo(kx + r, ky + .7); }
-      ctx.stroke();
-      ctx.fillStyle = '#f3efe6'; ctx.beginPath(); ctx.arc(kx - 1.6 - (lauf != null ? 1.2 : 0), ky - 7.2, 2.4, 0, 6.283); ctx.fill();
-      ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.arc(kx - 1.2 - (lauf != null ? 1.2 : 0), ky - 6.6, 1.5, 0, 6.283); ctx.fill();
-      /* vorderer Arm mit Handschuh (und Schneeball) */
-      strich(ax, ay, A1[0], A1[1], A1[2], A1[3], lk.jacke, 4.1, 3.7, 0);
-      ctx.fillStyle = lk.hand; ctx.beginPath(); ctx.arc(A1[2], A1[3], 2.15, 0, 6.283); ctx.fill();
-      if (pose.ball) schneeball(A1[2] + 1.6, A1[3] - 1.4, 2.8);
-    }
-    /* Schatten im Schnee (wird kleiner und heller beim Springen, länger beim Liegen) */
-    function schatten(x, y, pose, dir, dpr){
-      var hp = Math.max(0, pose.hopp || 0), k = pose.kipp || 0, s = Math.max(.35, 1 - hp / 30);
-      var cx = x - dir * Math.sin(k) * 19 * ks, rx = (8.5 + 12 * Math.abs(Math.sin(k))) * ks * s;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.fillStyle = dunkel() ? 'rgba(0,0,0,' + (.32 * s) + ')' : 'rgba(70,105,160,' + (.2 * s) + ')';
-      ctx.beginPath(); ctx.ellipse(cx, y - .5 * ks, rx, 2.3 * ks * s, 0, 0, 6.283); ctx.fill();
-    }
-    function schneeball(x, y, r){
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
-      if (!dunkel()){ ctx.strokeStyle = 'rgba(80,110,155,.55)'; ctx.lineWidth = .9; ctx.stroke(); }
-    }
-    function staub(x, y, s, oben){                                           // Schneestaub (Treffer oder Aufprall im Schnee)
-      ctx.fillStyle = 'rgba(255,255,255,' + (1 - s) + ')';
-      for (var m = 0; m < 7; m++){
-        var wi = oben ? PI + (m + .5) / 7 * PI : m / 7 * 6.283 + .4, d = (3 + s * 11) * ks;
-        ctx.beginPath(); ctx.arc(x + Math.cos(wi) * d, y + Math.sin(wi) * d * .8 + (oben ? s * s * 8 * ks : 0), (1.6 - s) * ks + .4, 0, 6.283); ctx.fill();
+      if(u<2.84||u>4.72)return
+      let w=pose(a,a*D+2.84),z=pose(1-a,a*D+3.62),sx=w.x+dir(a)*K*(w.arms[0][0]+3),sy=w.y+K*(w.arms[0][1]-.8)
+      let ex=z.x-dir(a)*K*6,ey=z.y-K*(a?29:57)
+      let g=(u-2.84)/.78,high=a?92:76
+      // Platz unter dem Inhalt und hinter dem ausweichenden Kind berücksichtigen.
+      let ceiling=decke/scale+5*K
+      high=max(0,min(high,min(sy,ey)-ceiling))
+      const xat=v=>mix(sx,ex,v)
+      const yat=v=>mix(sy,ey,v)-4*high*v*(1-v)
+      let limit=1
+      let landX=ex,landY=ey
+      if(!a){
+          const edge=min(xat(1.42),window.innerWidth/scale-7*K)
+          let lo=1,hi=1.42
+          for(let k=0;k<9;k++){
+              let mid=(lo+hi)/2
+              if(yat(mid)<ground(xat(mid))-5&&xat(mid)<edge)lo=mid;else hi=mid
+          }
+          limit=hi;landX=xat(limit);landY=ground(landX)-5
       }
+      function height(v){
+          if(v<=1||a)return yat(v)
+          let z=(v-1)/(limit-1)
+          return yat(v)+(landY-yat(limit))*z*z
+      }
+      if(g>=0&&g<limit){
+          for(let b=1;b<=4;b++){let v=g-b*.019;if(v>0)oval(xat(v),height(v)+sin(b*3.5)*4,6-b,6-b,'#ffffffad')}
+          ball(xat(g),height(g),K*4.55)
+      }
+      burst(landX,landY,(g-limit)*.78,a?78:66,a?30:24)
+    
     }
-    function jubeln(p, s, t){                                               // zwei Freudensprünge mit Armen hoch
-      p.jubel = Math.min(1, s * 5, (1 - s) * 5); p.welle = Math.sin(t * 16) * .25;
-      p.hopp = (p.hopp || 0) + Math.abs(Math.sin(2 * PI * s)) * 5 * Math.max(.6, SPR);
-    }
+    
     function kinderZeichnen(t, dpr){
       if (!boden) return;
-      function grund(x){ return tief ? h - FUSS * ks : boden(x); }   // Boden unter den Kindern
       /* Platz prüfen (alle 0,4 s, weil sich der Inhalt beim Scrollen oder Wechseln des Fachs verschiebt);
          bei einem Wechsel blenden die Kinder kurz aus und am neuen Ort wieder ein */
       var dtk = Math.max(0, Math.min(.2, t - letztT)); letztT = t;
@@ -442,111 +510,14 @@
       if (ziel && (modus !== ziel.modus)){
         kAlpha -= dtk * 4;
         if (kAlpha <= 0 || modus === null){
-          kAlpha = 0; modus = ziel.modus; spuren = []; cv.setAttribute('data-kinder', modus);
-          paar = ziel.z ? [ { look: LOOKS[0], von: ziel.z[0].von, bis: ziel.z[0].bis }, { look: LOOKS[1], von: ziel.z[1].von, bis: ziel.z[1].bis } ] : null;
+          kAlpha = 0; modus = ziel.modus; cv.setAttribute('data-kinder', modus);
+          paar = ziel.z;
           if (ziel.z){ tief = ziel.tief; ks = ziel.k; SPR = ziel.hf; decke = ziel.decke; }
         }
       } else if (modus !== 'aus') kAlpha = Math.min(1, kAlpha + dtk * 3);
       if (!paar || modus === 'aus' || kAlpha <= 0) return;
-      ctx.globalAlpha = kAlpha;
-      var n = Math.floor(t / RUNDE), u = t - n * RUNDE, P = plan(n), iW = P.iW, iZ = P.iZ, s, d;
-      var pose = [{ dir: 1, hopp: 0 }, { dir: -1, hopp: 0 }], x = [];
-      /* 1. beide rennen vom alten an den neuen Platz (manchmal mit einem Sprung unterwegs) */
-      for (var i = 0; i < 2; i++){
-        var a0 = px(i, ende0(n - 1, i)), a1 = px(i, platz1(n, i));
-        x[i] = a0 + (a1 - a0) * glatt(u / LAUF);
-        if (u < LAUF && Math.abs(a1 - a0) > 4){
-          pose[i].lauf = t * 13 + i * 1.3; pose[i].dir = a1 > a0 ? 1 : -1;
-          s = (u / LAUF - .3) / .38;
-          if (P.hupf[i] && Math.abs(a1 - a0) > 45 && s > 0 && s < 1){ pose[i].hopp = Math.sin(PI * s) * 11 * SPR; pose[i].lauf = PI / 2; }
-        }
-      }
-      var W = pose[iW], Z = pose[iZ], xS = px(iZ, standZ(n, P));
-      /* 2. das beworfene Kind rennt manchmal vorher noch einmal weg */
-      if (P.weg && u >= LAUF + .05){
-        var b0 = px(iZ, platz1(n, iZ));
-        x[iZ] = b0 + (xS - b0) * glatt((u - LAUF - .05) / .65);
-        if (u < LAUF + .7){ Z.lauf = t * 13 + 2; Z.dir = xS > b0 ? 1 : -1; }
-      }
-      /* 3. Werfen: normal (Schnee holen, ausholen, werfen), aus dem Sprung oder schnell gleich nach dem Rennen */
-      var v = u - LAUF, xW = x[iW], yW = grund(xW), dW = W.dir;
-      if (v >= 0){
-        if (P.werfen === 'schnell'){
-          if (v < .15){ s = glatt(v / .15); W.arm = .12 + s * 2.28; W.arm2 = -.12 - s * 1.1; W.kipp = .12 * s; W.schritt = .8 * s; }
-          else if (v < .32){ s = glatt((v - .15) / .17); W.arm = 2.4 + s * 1.9; W.arm2 = -1.22 + s * 1.6; W.kipp = .12 - .22 * s; W.schritt = .8 + .2 * s; }
-          else if (v < .75){ s = glatt((v - .32) / .43); W.arm = 4.3 + s * (6.403 - 4.3); W.arm2 = .38 - s * .5; W.kipp = -.1 * (1 - s); W.schritt = 1 - s; }
-        } else {
-          if (v < .45){ W.hocke = Math.sin(PI * v / .45); W.arm = .12 - W.hocke * .95; W.arm2 = -.12 - W.hocke * .75; }   // Schnee holen
-          else if (v < .85){ s = glatt((v - .45) / .4); W.arm = .12 + s * 2.28; W.arm2 = -.12 - s * 1.1; W.kipp = .12 * s; W.schritt = .8 * s; }
-          else if (v < 1.0){ s = glatt((v - .85) / .15); W.arm = 2.4 + s * 1.9; W.arm2 = -1.22 + s * 1.6; W.kipp = .12 - .22 * s; W.schritt = .8 + .2 * s; }
-          else if (v < 1.45){ s = glatt((v - 1.0) / .45); W.arm = 4.3 + s * (6.403 - 4.3); W.arm2 = .38 - s * .5; W.kipp = -.1 * (1 - s); W.schritt = 1 - s; }
-          if (P.werfen === 'sprung'){
-            if (v >= .45 && v < .6) W.hocke = .6 * Math.sin(PI * (v - .45) / .15);
-            else if (v >= .6 && v < 1.2) W.hopp = Math.sin(PI * (v - .6) / .6) * 14 * SPR;
-          }
-        }
-      }
-      W.ball = u < P.wurf && (P.werfen === 'schnell' || v >= .4);
-      /* 4. das andere Kind: getroffen (hüpfen oder umfallen) oder ausweichen (ducken, hochspringen, hechten) */
-      var dist = Math.abs(xS - xW), FLUG = Math.min(1.05, .5 + dist / 1600), tr = P.wurf + FLUG, q = u - tr;
-      var trifft = P.reakt === 'treffer' || P.reakt === 'umfallen', yS = grund(xS);
-      if (P.reakt === 'treffer' && q >= 0 && q < .45){ s = q / .45; Z.hopp += Math.sin(PI * s) * 5; Z.kipp = .25 * Math.sin(PI * s); }
-      if (P.reakt === 'umfallen' && q >= 0 && q < 1.2){
-        if (q < .3){ s = glatt(q / .3); Z.kipp = 1.4 * s; Z.hopp += Math.sin(PI * q / .3) * 4; Z.jubel = .7 * s; }
-        else if (q < .8){ Z.kipp = 1.4; Z.hopp += 2.5; Z.lauf = t * 10; Z.strampeln = true; Z.jubel = .7; }          // liegt im Schnee und strampelt
-        else { s = glatt((q - .8) / .4); Z.kipp = 1.4 * (1 - s); Z.hocke = Math.sin(PI * s) * .8; Z.hopp += 2.5 * (1 - s); }
-      }
-      if (P.reakt === 'ducken'){ d = u - tr + .4; if (d >= 0 && d < .65){ Z.hocke = Math.min(1, d / .15, (.65 - d) / .2); Z.deck = Z.hocke; Z.kipp = -.3 * Z.hocke; } }
-      if (P.reakt === 'springen'){ d = (u - tr + .3) / .6; if (d >= 0 && d < 1){ Z.hopp += Math.sin(PI * d) * 22 * SPR; Z.hocke = .5 * Math.sin(PI * d); Z.jubel = Math.sin(PI * d); } }
-      if (P.reakt === 'hechten'){
-        var xE = px(iZ, ende0(n, iZ)), hd = xE === xS ? (iZ === 0 ? -1 : 1) : (xE > xS ? 1 : -1);
-        d = u - tr + .38;
-        if (d >= 0 && d < .45){ s = glatt(d / .45); x[iZ] = xS + (xE - xS) * .35 * s; Z.kipp = -1.35 * s; Z.hopp += Math.sin(PI * d / .45) * 7; Z.dir = hd; Z.jubel = s; }
-        else if (d >= .45 && d < .93){ x[iZ] = xS + (xE - xS) * .35; Z.kipp = -1.35; Z.hopp += 2.5; Z.dir = hd; Z.jubel = 1; }
-        else if (d >= .93 && d < 1.33){ s = glatt((d - .93) / .4); x[iZ] = xS + (xE - xS) * (.35 + .65 * s); Z.kipp = -1.35 * (1 - s); Z.hocke = Math.sin(PI * s) * .8; Z.hopp += 2.5 * (1 - s); Z.dir = hd; Z.jubel = 1 - s; }
-        else if (d >= 1.33) x[iZ] = xE;
-      }
-      /* 5. Freude: wer getroffen hat – oder wer ausgewichen ist */
-      if (P.jubel){
-        d = trifft ? q - .1 : q - (P.reakt === 'hechten' ? 1.0 : .35);
-        if (d >= 0 && d < .9 && tr + (trifft ? .1 : P.reakt === 'hechten' ? 1.0 : .35) + .9 <= RUNDE) jubeln(trifft ? W : Z, d / .9, t);
-      }
-      if (Z.lauf == null && !Z.hopp && !Z.kipp && !Z.hocke) Z.hopp = Math.sin(t * 2.1) * .4;   // wartet und wippt leicht
-      var xZ = x[iZ], yZ = grund(xZ);
-      /* Fussspuren im Schnee (verblassen nach ein paar Sekunden) */
-      for (i = 0; i < 2; i++){
-        if (pose[i].lauf != null && (pose[i].hopp || 0) < 1 && !pose[i].kipp && (t - letzteSpur[i] > .14 || t < letzteSpur[i])){
-          spuren.push({ x: x[i] + pose[i].dir * (spuren.length % 2 ? 2.5 : -1) * ks, t: t }); letzteSpur[i] = t;
-        }
-      }
-      spuren = spuren.filter(function(p){ return t - p.t < 3.5 && p.t <= t; }).slice(-60);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      spuren.forEach(function(p){
-        var al = .3 * (1 - (t - p.t) / 3.5);
-        ctx.fillStyle = dunkel() ? 'rgba(0,0,0,' + (al * 1.3) + ')' : 'rgba(95,130,180,' + al + ')';
-        ctx.beginPath(); ctx.ellipse(p.x, grund(p.x) - .3 * ks, 2.3 * ks, .85 * ks, 0, 0, 6.283); ctx.fill();
-      });
-      schatten(xZ, yZ, Z, Z.dir, dpr); schatten(xW, yW, W, dW, dpr);
-      kind(xZ, yZ, paar[iZ].look, Z.dir, Z, dpr);
-      kind(xW, yW, paar[iW].look, dW, W, dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      /* Schnee stiebt auf, wenn ein Kind hinfällt oder hechtet */
-      if (P.reakt === 'umfallen' && q >= .22 && q < .6) staub(xZ - Z.dir * 16 * ks, yZ - 2 * ks, (q - .22) / .38, true);
-      if (P.reakt === 'hechten'){ d = u - tr + .38; if (d >= .38 && d < .75) staub(x[iZ] + Z.dir * 22 * ks, yZ - 2 * ks, (d - .38) / .37, true); }
-      /* Schneeball im Flug: trifft – oder fliegt über, unter oder an der leeren Stelle vorbei und landet dahinter im Schnee */
-      var hoehe = P.reakt === 'ducken' ? 50 : P.reakt === 'springen' ? 9 * SPR : 26;
-      var zp = { x: xS, y: Math.min(yS - 8 * ks, Math.max(yS - hoehe * ks, decke + 4 * ks)) }, sg = xS > xW ? 1 : -1;
-      var lx = xS + sg * 36 * ks, land = { x: lx, y: grund(lx) - 2 * ks };
-      if (u >= P.wurf && u < tr){
-        var g = (u - P.wurf) / FLUG, h0 = hand(xW, yW - (P.werfen === 'sprung' ? 14 * SPR : 0) * ks, dW, 3.35);
-        var hoch = Math.min(26 * ks + Math.abs(zp.x - h0.x) * .13, Math.max(0, (h0.y + zp.y) / 2 - decke - 5 * ks));   // nicht hinter den Inhalt
-        schneeball(h0.x + (zp.x - h0.x) * g, Math.max(decke + 4 * ks, h0.y + (zp.y - h0.y) * g - Math.sin(PI * g) * hoch), 3.2 * ks);
-      }
-      if (trifft){ if (q >= 0 && q < .45) staub(zp.x, zp.y, q / .45, false); }
-      else if (q >= 0){
-        if (q < .28){ s = q / .28; schneeball(zp.x + (land.x - zp.x) * s, zp.y + (land.y - zp.y) * s, 3.2 * ks); }
-        else if (q < .73) staub(land.x, land.y, (q - .28) / .45, true);
-      }
+      ctx.save();
+      try { spiel(t % T, dpr); } finally { ctx.restore(); }
     }
     function groesse(){
       var dpr = Math.min(2, window.devicePixelRatio || 1);
