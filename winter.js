@@ -257,67 +257,97 @@
     let scale=1
     function ground(x){return (tief?h-FUSS*ks:boden(x*scale))/scale}
     // Die Laufphase folgt der zurückgelegten Strecke, damit die Stiefel nicht rutschen.
+    // Vier kurze Schritte. Der belastete Schuh bleibt bis zum nächsten Abdruck im Schnee stehen.
     function jog(t,i){
-      let back=t>=D,u=t%D,a=back?endX[i]:startX[i],b=back?startX[i]:endX[i],f=step(u,.04+i*.12,1.13+i*.11),x=mix(a,b,f),phase=f*P*4
-      return {x,f,phase,m:Math.pow(max(0,sin(P*f)),.42),sgn:back?-1:1}
+      const back=t>=D,u=t%D,sgn=back?-1:1
+      const from=back?endX[i]:startX[i],to=back?startX[i]:endX[i]
+      const dt=(u-(i===0?.05:.21))/(i===0?1.10:1.03),f=sat(dt)
+      const dist=abs(to-from)/K,stage=4*f,n=min(3,Math.floor(stage)),z=stage-n
+      const stride=dist/4,stance=min(5.4,stride*.46)
+      const progress=(stage-.19*sin(2*P*z)/(2*P))*stride
+      const x=from+dir(i)*sgn*K*progress
+      const moving=(i===0?.94:1)*pulse(dt,-.075,.22,.8,1.08)
+      const feet=[0,1].map(j=>{
+        let first=sgn===1?0:1
+        const foot=j===first?0:1
+        const stop=idx=>idx<0?(foot?stance:-stance):idx>1?dist+(foot?stance:-stance):(idx+1.48)*stride
+        let pos,up=0,tilt=0
+        if(n%2===foot){
+          const swing=step(z,.025,.97)
+          pos=mix(stop(n-2),stop(n),swing)
+          up=sin(P*z)*min(6.9,dist*.17)*(.78+.27*cos(P*z))
+          tilt=sgn*sin(P*z)*(.15+.53*cos(P*z))
+        }else pos=stop(n-1)
+        const fx=sgn*(pos-progress)
+        return [fx,(ground(x+fx*dir(i)*K)-ground(x))/K-up,tilt]
+      })
+      return {x,f,phase:stage*P,m:moving,sgn,feet,stance}
     }
     // Schnee holen, formen, ausholen, werfen. Der Blick und die Reaktion folgen dem Ball.
     function pose(i,t){
       t=(t+T)%T
       let shot=t>=D?1:0,u=t%D,thrower=i===shot,j=jog(t,i),{x,phase,m,sgn}=j
       let air=0,duck=0,prep=0,winding=0,release=0,finish=0,hit=0,joy=0,brace=0,hold=false,packing=0,raise=0,blink=0
-      let wave=sin(4*P*t/T+i*1.7),sw=sin(phase),stride=cos(phase)
+      let wave=sin(4*P*t/T+i*1.7),sw=sin(phase),stride=cos(phase-.32)
       if(thrower){
-          duck=pulse(u,1.14,1.57,1.7,2.15)
+          duck=pulse(u,1.11,1.53,1.72,2.12)
           prep=pulse(u,1.18,1.5,2.22,2.55)
           packing=pulse(u,1.7,2.1,2.23,2.48)
           winding=pulse(u,2.22,2.59,2.64,2.86)
           release=pulse(u,2.61,2.85,2.85,3.17)
           finish=pulse(u,2.81,3.12,3.14,3.55)
           hold=u>=1.6&&u<2.84
-          joy=pulse(u,3.95,4.29,4.65,5.08)
-          raise=joy*(shot?.65:.12)
+          joy=pulse(u,3.92,4.22,4.52,4.97)
+          raise=joy*(shot?.36:.07)
       }else{
-          brace=pulse(u,1.48,2.33,2.77,3.19)
+          brace=.62*pulse(u,1.54,2.33,2.77,3.27)
           if(!shot){
-              duck=pulse(u,3.04,3.42,3.74,4.05)
+              duck=pulse(u,3.11,3.51,3.71,4.04)
               joy=pulse(u,4.02,4.25,4.58,5.05)
-              raise=joy
-              air=arc((u-4.14)/.49)*11
+              raise=.72*joy
+              air=arc((u-4.14)/.49)*8.8
               duck+=.35*pulse(u,4.02,4.12,4.12,4.22)+.28*pulse(u,4.6,4.68,4.68,4.87)
           }else{
               hit=pulse(u,3.59,3.77,3.82,4.22)
-              air=arc((u-3.6)/.32)*3.3
+              air=arc((u-3.6)/.32)*1.8
               duck=.32*pulse(u,3.88,3.99,4,4.24)
               joy=pulse(u,4.19,4.34,4.75,5.09)
               raise=joy*.28
           }
           blink=duck+hit
       }
-      let crouch=duck,body=.045+.22*m*sgn+.06*brace+.75*crouch-.37*winding+.42*release+.26*finish-.44*hit+.08*joy*sin(u*20)
+      const settling=sin(2*phase-.6)*m
+      let crouch=duck,body=.035+.20*m*sgn+.13*brace+.91*crouch-.30*winding+.33*release+.22*finish-.3*hit+.046*joy*sin(u*16)+.014*wave
       air*=SPR
-      let hx=-4*crouch-2.3*winding+3.7*release+2*finish-1*hit,hy=-18.9+9.6*crouch+1.45*m*stride*stride+.9*brace+.25*wave+.8*joy*sin(20*u)
-      let sx=hx+15.8*sin(body),sy=hy-15.8*cos(body)
+      let hx=-5.8*crouch-3*winding+3.7*release+2.5*finish-1.9*hit+.4*settling
+      let hy=-21.7+11.9*crouch+1.55*m*stride*stride+1.55*brace+.32*wave+.54*joy*sin(16*u)+1.3*winding+1.2*finish
+      let sx=hx+17.35*sin(body),sy=hy-17.35*cos(body)
       let hdir=thrower?0:sin(P*sat((u-2.84)/.82))
-      let angle=.04+.12*body+.43*prep-.38*packing-.25*hdir-.19*hit+.09*joy*sin(20*u)
-      let feet=[0,1].map(n=>{
-        let sign=n?1:-1,a=phase+P*n
-        let stance=(4.9+3.5*crouch+3*winding+2*release+2*finish+2*brace)*sign
-        let unit=((phase/P+n+0.5)%2)-.5
-        let fx=unit<.5?-unit:mix(-.5,.5,S(unit-.5))
-        let lift=unit>.5?sin((unit-.5)*P):0
-        return [mix(stance,sgn*fx*abs(bDist(i))/4/K,m),-lift*7.4*m-2.4*sign*air/11,sgn*lift*.52*m+.18*sign*air/11]
+      let angle=.015+.16*body+.54*prep-.27*packing-.33*hdir-.13*hit+.05*joy*sin(16*u)+.02*wave-.03*settling
+      if(!thrower)angle+=.16*duck
+      if(thrower)angle-=.14*pulse(u,2.51,2.8,3.1,3.3)
+      let feet=j.feet.map(([fx,fy,tilt],n)=>{
+        // Leichter Ausfallschritt vor dem Wurf. Die hintere Ferse löst sich beim Nachschwingen.
+        const stepOut=thrower?pulse(u,2.03,2.47,3.38,3.9):pulse(u,1.36,1.79,4.15,4.76)
+        const load=thrower?pulse(u,2.68,2.93,3.11,3.48):0
+        const reach=thrower?3.3:2.3
+        const side=n?1:-1
+        let ahead=fx+side*stepOut*reach
+        if(n)fy-=sin(stepOut*P)*2.3
+        else{tilt+=.47*load;fy-=2.7*load}
+        fy-=side*air*.16
+        tilt+=air*.04
+        return [ahead,fy,tilt]
       })
-      function bDist(i){return endX[i]-startX[i]}
       let arms=[0,1].map(n=>{
-          let side=n?1:-1,X=sx+(n?8:2),Y=sy+(n?9.7:13.6)
+          let side=n?1:-1,X=sx+(n?7:1.5)+side*.6*wave,Y=sy+(n?13.7:15.6)
           function aim(a,b,q){X=mix(X,a,q);Y=mix(Y,b,q)}
-          aim(sx+3+side*10*stride*sgn,sy+7+side*2*stride*sgn,m)
+          aim(sx+3+side*11*stride,sy+9-side*3*stride,m)
           aim(sx+(n?13:7),sy+(n?1:5),brace)
           if(thrower){
-            aim(sx+(n?9:4),mix(sy+5,-3.3,crouch),prep)
-            aim(sx+(n?13:6)+side*1.1*cos(33*u),sy+3+.6*sin(u*33),packing)
-            aim(sx+(n?16:-13),sy+(n?-1:-8),winding)
+            aim(sx+(n?10:4),mix(sy+6,-2.45,crouch),prep)
+            aim(sx+(n?13:6)+side*.92*cos(26*u),sy+4+.75*sin(u*26),packing)
+            aim(sx+(n?16:-13),sy+(n?1:-8),winding)
             aim(sx+(n?-6:14),sy+(n?10:-8.3),release)
             aim(sx+(n?-7:14),sy+(n?12:6),finish)
             if(!n&&u>=2.64&&u<=2.84){let a=step(u,2.64,2.84);X=sx+mix(-13,14,a);Y=sy-8.3-10.3*sin(P*a)}
@@ -326,11 +356,11 @@
             aim(sx+(n?14:9),sy+3,shot?pulse(u,3,3.51,3.57,3.8):0)
             aim(sx+(n?12:-13),sy-7,hit)
           }
-          aim(sx+(n?13:8),sy+4+sin(20*u),joy)
+          aim(sx+(n?12:4),sy+6+sin(16*u),joy)
           aim(sx+side*(11+1.2*sin(23*u)),sy-12,raise)
           return [X,Y]
       })
-      return {i,t,u,x,y:ground(x)-K*air,air,hx,hy,sx,sy,body,angle,feet,arms,look:looks[i],phase,m,sgn,joy,hit,duck,hold,blink:blink>.57||joy>.5||((t+i*.91)%2.6>2.48),winding,release,thrower,prep,packing,brace,raise}
+      return {i,t,u,x,y:ground(x)-K*air,air,hx,hy,sx,sy,body,angle,feet,arms,look:looks[i],phase,m,sgn,joy,hit,duck,hold,blink:blink>.63||joy>.68||((t+i*.91)%2.6>2.49),winding,release,thrower,prep,packing,brace,raise}
     }
     // Knie und Ellbogen aus Fuss- und Handposition bestimmen.
     function joint(a,b,len,sign){
@@ -345,9 +375,9 @@
     // Kleidung, Schal und Mützen folgen der Körperbewegung.
     function kid(o){
       const {i,t,u,x,y,hx,hy,sx,sy,body,angle,feet,arms,look:L,phase,m,sgn,joy,hit,duck,blink,winding,thrower,prep,packing,raise}=o
-      let bounce=sin(phase*2-1.3)*m,wind=m*sgn,flow=sin(t/T*P*12+i)
+      let bounce=sin(phase*2-1.3)*m+.6*o.release-.4*winding,wind=m*sgn,flow=sin(t/T*P*6+i)
       function arm(n){
-          let a=[sx+(n?2:-2.5),sy+1.7],d=arms[n],b=joint(a,d,8.4,1)
+          let a=[sx+(n?2:-2.5),sy+1.7],d=arms[n],b=joint(a,d,9.2,1)
           let col=n?L.dark:L.coat
           limb(a,b,d,L.dark,col,6.7)
           stroke([b,[mix(b[0],d[0],.76),mix(b[1],d[1],.76)]],n?L.dark:L.hi,3.9)
@@ -359,7 +389,7 @@
           })
       }
       function boot(n){
-        let a=[hx+(n?1.5:-1.6),hy],d=[feet[n][0],feet[n][1]-2.6],b=joint(a,d,9.65,-1)
+        let a=[hx+(n?1.5:-1.6),hy],d=[feet[n][0],feet[n][1]-2.6],b=joint(a,d,10.85,-1)
         limb(a,b,d,L.pants,n?L.pants:L.legs,7.1)
         at(...feet[n],()=>{
           rect(-3.7,-7.2,7.1,6.8,2,L.shoe)
@@ -372,7 +402,7 @@
       at(x,y,0,()=>{
         boot(1);boot(0);arm(1)
         at(sx-4,sy-1,0,()=>{
-            let end=-10-6*wind-1.7*flow+2*winding,down=8-5*m+flow*1.4+1.8*bounce-6*duck
+            let end=-10-5*wind-1.9*flow+1.2*winding-2.2*o.release,down=9-5*m+flow*1.6+1.3*bounce-6*duck
             let pathD='M1 0 Q-5 -3 -8 '+(down*.55)+' T'+end+' '+down
             pen(pathD,L.sd,5.3);pen(pathD,L.scarf,4.4)
             at(end,down,-.24,()=>{for(let x=-1;x<3;x+=1.6)stroke([[x,1],[x-1,3.7]],L.sc,1.1)})
@@ -384,8 +414,14 @@
           for(let z=-10;z<=1;z+=5){pen('M-10 '+z+' q12 3 21 0',L.dark,.8);pen('M-10 '+(z+1)+' q12 3 21 0','#ffffff38',.7)}
           pen('M4 -16 Q6 -8 5 3',L.trim,1.3)
           pen('M4.7 -16 Q6.7 -8 5.7 3','#ffedac',.6)
-        })
-        let bx=sx+1.1+sin(body)*4.8,by=sy-10.6+1.5*duck
+          pen('M-5 -6l3 4',L.trim,1.15)
+          pen('M-4 -6l3 4',L.hi,.56)
+          if(!thrower && t>=D && u>=3.62){
+            const dust=pulse(u,3.62,3.7,4.3,4.98)
+            for(let q=0;q<11;q++)oval(6-random(q)*5,-9+7*random(q+8),dust*1.35,dust*1.01,'#fff')
+          }
+        },.97,1.1)
+        let bx=sx+.8+sin(body)*5.1,by=sy-8.9+1.55*duck
         at(bx,by,angle,()=>{
             if(i){for(let n=0;n<6;n++)oval(-7+4*cos(n*1.2),3+4*sin(n*1.2),3.5,3.8,L.hair)}
             oval(-1,0,11.1,10.7,L.hair)
@@ -394,29 +430,42 @@
             oval(-4,2.8,2.6,2.8,L.skin);oval(-4,2.8,1.6,1.65,L.shade)
             oval(3.9,4.4,2.35,1.43,L.cheek)
             if(blink)pen('M4.2 2 Q6 -.2 7.8 2','#261d2b',1.2)
-            else{oval(6,1.2,1.35,1.92,'#261d2b');oval(6.35,.53,.48,.56,'#fff')}
+            else{oval(6,1.2,1.15,1.66,'#261d2b');oval(6.35,.53,.46,.50,'#fff')}
+            pen('M4 -1.8 Q5.5 -2.8 7.9 -2.1',L.hair,.8)
             if(joy>.18||hit>.2){oval(7.6,6,1.65,1.5,'#5a2930');oval(7.4,6.65,1.05,.61,'#ff8781')}
             else pen('M6 5.75 Q7.3 7.2 9.15 5.35','#653238',.85)
             path('M-9 2Q-4 0 -2 3Q0 2 .8 -2L5 -3L3 -6L-10 -6Z',L.hair)
-            at(-1,-3,-.08+.09*bounce-.12*wind,()=>{
+            if(i)for(let v=0;v<5;v++)oval(-7+v*2.42,-2.7+sin(v*1.4),1.95,1.9,L.hair)
+            at(-1,-3,-.05+.045*bounce-.06*wind,()=>{
               path('M-12 0Q-13 -11 -3 -13Q9 -14 12 0Z',grad(L.hc,L.hat,-11,-1),L.edge,.55)
               for(let a=-7;a<=8;a+=5)pen('M'+a+' -2 Q'+a+' -9 -2 -12','#fff5ce65',.85)
               rect(-12.8,-4,25.5,5.7,2.45,L.edge)
               rect(-12.7,-4.45,25.35,4.55,2,L.hat)
               for(let a=-10;a<12;a+=2.6)pen('M'+a+' -3.2v2.3',L.edge,.76)
+              pen('M-11 -5Q1 -8 11 -5','#ffefd8cc',1.2)
               let xc=-3.5-2*wind+1.2*bounce+flow*.4
               oval(xc,-13.4+bounce*.7,4.2,4.15,'#d8e6f3')
               oval(xc-.6,-14.2+bounce*.7,3.75,3.6,'white')
             })
-        })
+        },.79,.83)
         at(sx,sy,.12*body,()=>{
             rect(-8,-3.8,17.3,6.2,3.1,L.sd);rect(-8,-4.5,17.3,5.1,2.5,L.scarf)
             rect(-6,-3.8,13,1.5,.75,L.sc)
             for(let j=0;j<2;j++)rect(2+2.3*j,-4.5,1.2,5,1,'#fffcdf')
         })
-        if(o.hold&&o.u<2.36)ball(arms[0][0]+3,arms[0][1]-.8,4.15*step(u,1.6,1.84))
+        // Beim Ausatmen löst sich eine kleine Wolke in der kalten Luft auf.
+        const breath=((t+.45+i*.93)%2.6)/.86
+        if(breath<1 && m<.25 && duck<.2){
+          ctx.save();ctx.globalAlpha*=.52*sin(P*breath)
+          for(let k=0;k<4;k++){
+            let z=1+3.2*breath
+            oval(bx+9+breath*(11+k*2),by+4-breath*(3+k*1.6)+sin(k*4),z*1.25,z,'#fff')
+          }
+          ctx.restore()
+        }
+        if(o.hold&&o.u<2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4*step(u,1.6,1.84))
         arm(0)
-        if(o.hold&&o.u>=2.36)ball(arms[0][0]+3,arms[0][1]-.8,4.15)
+        if(o.hold&&o.u>=2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4)
       },dir(i)*K,K)
     }
     
@@ -424,11 +473,11 @@
     function burst(x,y,dt,size,n=17){
       if(dt<0||dt>.6)return
       for(let i=0;i<n;i++){
-        let a=random(i+9)*P*1.16-P*.08,d=dt/(.32+.27*random(2*i))
+        let a=random(i+9)*P*.96+P*.02,d=dt/(.27+.32*random(2*i))
         if(d<=0||d>=1)continue
         let v=size*(.32+random(i-14))*d
         ctx.save();ctx.globalAlpha*=1-d*d
-        let r=(1.6+random(i+3)*4)*(1-d*.65)
+        let r=(1.2+random(i+3)*3.4)*(1-d*.7)
         oval(x+cos(a)*v,y-sin(a)*v+size*d*d*.65,r,r,'#fff','#b7d0e599',.95);ctx.restore()
       }
     }
@@ -437,7 +486,7 @@
       scale=ks/K
       for(let i=0;i<2;i++){
           let zone=paar[i],mid=(zone.von+zone.bis)/2
-          let span=min(24*ks,(zone.bis-zone.von)*.33)
+          let span=min((i===0?24:21)*ks,(zone.bis-zone.von)*.315)
           startX[i]=(mid-dir(i)*span)/scale
           endX[i]=(mid+dir(i)*span)/scale
       }
@@ -448,30 +497,28 @@
       for(let i=0;i<2;i++){
           let o=pose(i,t)
           for(let j=0;j<4;j++){
-              let when=[.282,.487,.67,.884][j]+.12*i,ft=j%2
+              let when=(i===0?.05:.21)+(j+1)*.25*(i===0?1.1:1.03),ft=(j+a)%2
               let elapsed=u-when
               if(elapsed<0||elapsed>=2.6)continue
-              let then=pose(i,a*D+when),fx=then.x+dir(i)*K*then.feet[ft][0]
+              let then=jog(a*D+when,i),fx=then.x+dir(i)*K*then.feet[ft][0]
               {
                   ctx.save();ctx.globalAlpha*=.48*(1-elapsed/2.6);oval(fx,ground(fx)+2+ft*4,9,2.35,'#9dbad9');ctx.restore()
-                  burst(fx,ground(fx),elapsed,27,6)
+                  burst(fx,ground(fx),elapsed,21,6)
               }
           }
           let width=K*(15+o.duck*2-o.air*.46)
           oval(o.x,ground(o.x)+1,width,5,'#678eb534')
           oval(o.x,ground(o.x),width*.76,3.5,'#779acc33')
           kid(o)
+          for(let [dx,dy] of o.feet)if(dy>-.9&&o.air<1){const xx=o.x+dir(i)*dx*K;oval(xx,ground(xx)+2,11,2.1,"#e8f4ffd1")}
           if(i===a)burst(o.x+dir(i)*K*13,ground(o.x)-3,u-1.53,29,9)
           if(i!==a&&!a)burst(o.x,ground(o.x)-2,u-4.62,30,9)
-          if(o.joy>.38){
-            let x=o.x-dir(i)*30,y=o.y-140
-            at(x,y,0,()=>{for(let j=0;j<3;j++)at(0,0,(j-1)*.53,()=>{pen('M-7 -8L-14 -15','#709dc7',2.7)})},dir(i)*o.joy,o.joy)
-          }
+
       }
       if(u<2.84||u>4.72)return
       let w=pose(a,a*D+2.84),z=pose(1-a,a*D+3.62),sx=w.x+dir(a)*K*(w.arms[0][0]+3),sy=w.y+K*(w.arms[0][1]-.8)
       let ex=z.x-dir(a)*K*6,ey=z.y-K*(a?29:57)
-      let g=(u-2.84)/.78,high=a?92:76
+      let g=(u-2.84)/.78,high=min(a?98:82,43+abs(ex-sx)*.054)
       // Platz unter dem Inhalt und hinter dem ausweichenden Kind berücksichtigen.
       let ceiling=decke/scale+5*K
       high=max(0,min(high,min(sy,ey)-ceiling))
@@ -494,8 +541,7 @@
           return yat(v)+(landY-yat(limit))*z*z
       }
       if(g>=0&&g<limit){
-          for(let b=1;b<=4;b++){let v=g-b*.019;if(v>0)oval(xat(v),height(v)+sin(b*3.5)*4,6-b,6-b,'#ffffffad')}
-          ball(xat(g),height(g),K*4.55)
+          ball(xat(g),height(g),K*3.4)
       }
       burst(landX,landY,(g-limit)*.78,a?78:66,a?30:24)
     
@@ -517,7 +563,9 @@
       } else if (modus !== 'aus') kAlpha = Math.min(1, kAlpha + dtk * 3);
       if (!paar || modus === 'aus' || kAlpha <= 0) return;
       ctx.save();
-      try { spiel(t % T, dpr); } finally { ctx.restore(); }
+      // Eine kurze Pause nach jedem zweiten Wurf verhindert einen mechanischen Gleichschritt.
+      const clock=t+0.25*Math.sin(t*.84)+.14*Math.sin(t*1.42)
+      try { spiel(clock % T, dpr); } finally { ctx.restore(); }
     }
     function groesse(){
       var dpr = Math.min(2, window.devicePixelRatio || 1);
