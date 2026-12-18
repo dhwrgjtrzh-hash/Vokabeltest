@@ -518,6 +518,52 @@ body.erkl-offen{overflow:hidden}
  .fach.mit-motiv .motiv{width:40px}
  .fach.mit-motiv .name{font-size:15px}
 }
+/* «Zuletzt geübt» (18.12.2026, Wunsch René): die letzten drei Trainer des Kindes als Knöpfe zum direkten Weitermachen.
+   Stil wie «Diese Woche» in der Lernportal-Vorschau. Liegt als 6. Kachel im Fächer-Raster (Computer/Tablet: im freien Platz
+   neben Medien und Informatik, die Seite wird nicht länger); am Handy über die ganze Breite unter den Fächern, dafür ohne Tipp
+   unten. Erscheint nur, wenn auf dem Gerät schon geübt wurde (lp.zuletzt, siehe lp-live.js). */
+.zuletzt{position:relative; display:flex; flex-direction:column; gap:9px; min-width:0; background:var(--surface); color:var(--ink);
+  border:2px solid var(--line); border-radius:20px; padding:14px 14px 14px; box-shadow:var(--shadow)}
+.z-kopf{display:flex; align-items:center; gap:9px; margin:0; font-family:var(--display); font-weight:600; font-size:21px; line-height:1.05}
+.z-ico{width:32px; height:32px; border-radius:10px; background:#e7edf8; color:#3264c8; display:grid; place-items:center; flex:none}
+.z-ico svg{width:20px; height:20px}
+.z-kopf .u-nr{margin-left:auto; display:none}
+.z-liste{display:flex; flex-direction:column; gap:6px}
+.z-knopf{display:flex; align-items:center; gap:8px; min-height:34px; padding:6px 10px; border-radius:12px; border:2px solid transparent;
+  background:var(--soft); color:var(--c); text-decoration:none; font-weight:700; font-size:14.5px; line-height:1.15; transition:transform .15s ease, border-color .15s ease}
+.z-knopf svg{width:19px; height:19px; flex:none}
+.z-knopf .z-name{min-width:0}
+.z-knopf:hover{transform:translateY(-2px); border-color:var(--c)}
+.z-knopf:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .z-ico{background:#24304a; color:#9db8ff} }
+:root[data-theme="dark"] .z-ico{background:#24304a; color:#9db8ff}
+@media (prefers-reduced-motion: reduce){ .z-knopf{transition:none} .z-knopf:hover{transform:none} }
+@media (max-width:560px){
+  /* Handy: unter den Fächern über die ganze Breite (Medien und Informatik bleibt darüber breit), die Knöpfe nebeneinander,
+     Symbol über dem Namen; der Zusatz («· Vokabeln», «· Englisch») fällt weg – Farbe und Symbol zeigen das Fach. */
+  .faecher .zuletzt{grid-column:1 / -1}
+  .faecher.mit-zuletzt .fach:nth-last-child(2):nth-child(odd){grid-column:1 / -1}
+  .zuletzt{gap:6px; padding:8px 9px 9px; border-radius:17px}
+  .z-kopf{font-size:17px; gap:7px}
+  .z-kopf .u-nr{display:inline-block}
+  .z-ico{width:24px; height:24px; border-radius:8px}
+  .z-ico svg{width:16px; height:16px}
+  .z-liste{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px}
+  .z-liste.n2{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .z-liste.n1{grid-template-columns:minmax(0,1fr)}
+  .z-knopf{flex-direction:column; justify-content:center; gap:2px; min-height:0; padding:5px 3px 6px; border-radius:11px; text-align:center;
+    font-size:13px; line-height:1.12; -webkit-hyphens:auto; hyphens:auto; overflow-wrap:anywhere}
+  .z-knopf svg{width:17px; height:17px}
+  .z-knopf .z-lang{display:none}
+  body.mit-zuletzt:not(.fach-offen) footer{display:none}
+}
+/* Schmale Handys: nur die letzten zwei, damit die Namen in zwei Zeilen passen */
+@media (max-width:379px){
+  .z-liste.n3{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .z-liste.n3 .z-knopf:nth-child(3){display:none}
+}
+/* Kleine Handys (wenig Höhe): die Frage über den Fächern fällt weg, solange «Zuletzt geübt» da ist – sonst müsste man scrollen */
+@media (max-width:560px) and (max-height:620px){ body.mit-zuletzt:not(.fach-offen) .frage{display:none} }
 </style>
 <!-- Winter-Look (15.12.2026): verschwindet nach dem Datum in winter.js von selbst. Ganz entfernen: diese zwei Zeilen löschen. -->
 <link rel="stylesheet" href="winter.css?v=4">
@@ -605,7 +651,8 @@ const ICONS = {
   mi:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="24" height="16" rx="2.5"/><path d="M12 27h8M16 21v6"/><path d="M11 13h2M15 13h2M19 13h2" stroke-width="3.2"/></svg>',
   schloss:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>',
   pfeil:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 5l5 5-5 5"/></svg>',
-  zurueck:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5M9 5l-5 5 5 5"/></svg>'
+  zurueck:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5M9 5l-5 5 5 5"/></svg>',
+  uhr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>'
 };
 const BASIS = 'https://dhwrgjtrzh-hash.github.io/Vokabeltest/';
 const FAECHER = [
@@ -720,6 +767,9 @@ const schneekanten={
   nmg:[
    'M2 29 Q2 20 10 14 Q16 6 31 8 Q42 3 58 7 Q71 11 88 10 Q102 9 116 11 Q130 12 141 8 Q158 6 173 8 Q185 11 201 7 Q219 2 233 9 C247 8 259 16 259 26',
    'Q259 33 253 30 Q244 23 237 25 Q231 27 225 23 Q214 21 207 23 C195 29 197 23 181 22 Q173 20 161 21 Q148 24 144 21 Q133 18 119 21 Q103 19 95 20 Q85 23 78 20 Q72 19 65 24 Q60 28 54 25 Q49 22 40 23 Q33 21 24 24 Q10 24 8 30 Q3 34 2 29Z'],
+  zuletzt:[
+   'M1 29 Q2 17 11 15 C22 5 34 12 51 9 Q70 8 79 6 C96 3 108 4 115 6 C134 2 139 9 156 9 Q174 12 187 10 Q205 6 220 10 Q235 10 244 12 Q259 15 258 27',
+   'Q256 30 252 27 Q244 21 236 22 Q225 21 216 23 Q205 25 198 21 Q187 19 176 21 Q162 24 154 21 Q148 19 143 20 C136 22 136 29 127 27 Q120 22 112 24 Q102 25 93 23 Q88 19 79 22 Q74 25 66 22 Q54 20 41 21 Q23 20 18 26 Q12 29 10 28 Q8 35 3 33 Q0 32 1 29Z'],
   mi:[
    'M1 27 Q3 17 13 13 Q19 7 32 10 Q48 11 63 7 Q77 1 91 5 C109 2 119 9 138 9 Q146 10 154 8 Q165 7 178 9 Q189 8 206 9 Q220 5 236 9 Q258 12 259 27',
    'Q259 34 253 30 Q248 26 239 26 Q229 20 221 22 Q216 26 212 24 Q205 20 195 22 Q186 23 179 20 Q165 18 154 21 Q146 24 140 21 Q132 19 123 21 Q116 26 108 23 Q103 22 97 26 Q93 29 88 26 Q80 21 70 24 Q60 25 56 22 Q47 20 37 23 Q31 24 26 22 Q13 22 9 27 Q2 34 1 27Z']
@@ -747,11 +797,13 @@ function schneepolster(id){
 }
 const fachMotive = new Set(['mathe','deutsch','englisch','nmg','mi']);
 function startseite(){
+  const zuletzt = zuletztGeuebt();
+  document.body.classList.toggle('mit-zuletzt', zuletzt.length > 0);
   app.innerHTML = `
     <section class="ansicht${filmwahlAktiv() ? ' mit-aktion' : ''}" aria-labelledby="frage">
       ${filmwahlAktiv() ? `<a class="aktion" href="filmwahl.html"><span class="a-bild" aria-hidden="true">🎬</span><span class="a-text"><b>Filmwahl</b><span>Welchen Film schauen wir? Gib deine 3&nbsp;Stimmen ab.</span></span><span class="pfeil">${ICONS.pfeil}</span></a>` : ''}
       <p class="frage" id="frage">Was möchtest du heute üben?</p>
-      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}">
+      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}${zuletzt.length ? ' mit-zuletzt' : ''}">
         ${FAECHER.filter(fachSichtbar).map(f => `
           <button class="fach${fachMotive.has(f.id) ? ' mit-motiv' : ''}" type="button" data-fach="${f.id}" id="fach-${f.id}">
             ${schneepolster(f.id)}
@@ -760,9 +812,51 @@ function startseite(){
             <span class="name">${f.name}</span>
             <span class="anz">${f.trainer.filter(sichtbar).length} Trainer</span>
           </button>`).join('')}
+        ${zuletztBox(zuletzt)}
       </div>
     </section>`;
   app.querySelectorAll('.fach').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.fach; }));
+}
+
+/* «Zuletzt geübt» (18.12.2026): Die Trainer schreiben in lp-live.js auf, wann das Kind darin gearbeitet hat (nur auf dem Gerät,
+   localStorage «lp.zuletzt»: Seite, Zeit, Glückszahl – nie ein Name). Hier die letzten drei, die im Portal sichtbar sind
+   (keine versteckten, gesperrten oder Spiele wie das Wagenrennen), nicht älter als ZULETZT_TAGE.
+   Ist auf dem Gerät eine Glückszahl gespeichert, nur die Einträge dieser Glückszahl (zwei Kinder am selben Tablet). */
+const ZULETZT_TAGE = 28;
+function seitenSchluessel(url){
+  try {
+    const u = new URL(url, location.href), d = u.pathname.split('/').pop();
+    if (d === 'tierwoerter.html') return d + '?unit=' + (u.searchParams.get('unit') || '2');
+    return u.searchParams.has('mittel') ? d + '?mittel' : d;
+  } catch(e) { return ''; }
+}
+function zuletztGeuebt(){
+  let liste = [];
+  try { liste = JSON.parse(lies('lp.zuletzt') || '[]'); } catch(e) {}
+  if (!Array.isArray(liste) || !liste.length) return [];
+  const gz = meineZahl(), grenze = Date.now() - ZULETZT_TAGE * 864e5, trainer = new Map(), namen = {};
+  FAECHER.filter(fachSichtbar).forEach(f => f.trainer.forEach(t => {
+    if (!sichtbar(t) || gesperrt(t) || t.stil === 'spiel' || !/^https:\/\/dhwrgjtrzh-hash\.github\.io\/Vokabeltest\/|^[\w-]+\.html/.test(t.url)) return;
+    const k = seitenSchluessel(t.url);
+    if (k && !trainer.has(k)) { trainer.set(k, { f, t }); namen[t.name] = (namen[t.name] || 0) + 1; }
+  }));
+  const gesehen = new Set(), raus = [];
+  liste.filter(e => e && e.s && +e.t > grenze && (!gz || !e.gz || String(e.gz) === gz)).sort((a, b) => b.t - a.t)
+    .forEach(e => { const x = trainer.get(e.s); if (x && !gesehen.has(e.s)) { gesehen.add(e.s); raus.push(Object.assign({ doppelt: namen[x.t.name] > 1 }, x)); } });
+  return raus.slice(0, 3);
+}
+function zuletztBox(liste){
+  if (!liste.length) return '';
+  /* Zusatz in .z-lang (am Handy ausgeblendet): Vokabeln mit «· Vokabeln», Namen aus zwei Fächern (z. B. Leseverstehen) mit dem Fach */
+  const name = ({ f, t, doppelt }) => esc(t.name) + (t.gruppe === 'vokabeln' ? '<span class="z-lang"> · Vokabeln</span>' : doppelt ? `<span class="z-lang"> · ${esc(f.name)}</span>` : '');
+  const gz = meineZahl();
+  return `<section class="zuletzt" aria-labelledby="zuletzt-titel">
+          ${schneepolster('zuletzt')}
+          <h2 class="z-kopf" id="zuletzt-titel"><span class="z-ico" aria-hidden="true">${ICONS.uhr}</span>Zuletzt geübt${gz ? `<span class="u-nr">Nr. ${esc(gz)}</span>` : ''}</h2>
+          <div class="z-liste n${liste.length}">${liste.map(x => `
+            <a class="z-knopf" data-fach="${x.f.id}" href="${esc(x.t.url)}" title="${esc(x.f.name + ' · ' + x.t.name)}">${ICONS[x.f.id] || ''}<span class="z-name">${name(x)}</span></a>`).join('')}
+          </div>
+        </section>`;
 }
 
 /* Vokabeln (Englisch, seit 10.12.2026): alle Units zusammen in einer farbigen Box, je ein Knopf pro Unit */
@@ -1024,6 +1118,7 @@ function zeigen(){
   const id = (location.hash || '').slice(1);
   const f = FAECHER.find(x => x.id === id && fachSichtbar(x));
   document.body.classList.toggle('fach-offen', !!f);
+  if (f) document.body.classList.remove('mit-zuletzt');
   if (f) fachseite(f); else startseite();
   window.scrollTo(0, 0);
 }
@@ -1033,6 +1128,6 @@ FAECHER.forEach(f => f.trainer.forEach(t => { if (gesperrt(t)) { const ms = Date
 zeigen();
 </script>
 
-<script src="lp-live.js?v=3" defer></script>
+<script src="lp-live.js?v=4" defer></script>
 </body>
 </html>

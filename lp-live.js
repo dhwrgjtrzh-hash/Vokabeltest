@@ -229,3 +229,45 @@
 
   window.LPLive = { version: 2, zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert(), inst: INST, fokusWeg }) };
 })();
+
+/* =====================================================================
+   «Zuletzt geübt» (18.12.2026, Wunsch René): Jeder Trainer merkt sich auf dem Gerät, dass das Kind darin gearbeitet hat.
+   Die Startseite (index.html, Funktion zuletztGeuebt) zeigt die letzten drei als Knöpfe zum direkten Weitermachen.
+   - nur im Browser (localStorage «lp.zuletzt»): Seite, Zeit und Glückszahl – nie ein Name, nichts geht an einen Server
+   - zählt erst nach 8 Sekunden auf der Seite und bei einer Eingabe (Tippen, Schreiben), nicht beim Klick auf einen Link
+     (nur öffnen und gleich zurück zählt nicht)
+   - unabhängig von der Live-Meldung oben (läuft auch in Renés App und mit ?vorschau nicht)
+   ===================================================================== */
+(function(){
+  "use strict";
+  if (window.LPZuletzt) return;
+  window.LPZuletzt = true;
+  try { if (window.top !== window) return; } catch(e){ return; }          // eingebettet (z. B. in der Station)
+  if (/[?&](vorschau|eingebettet)/.test(location.search)) return;
+  try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.station) return; } catch(e){}
+  const DATEI = location.pathname.split("/").pop();
+  if (!DATEI || DATEI === "index.html" || /vorschau/.test(DATEI)) return;   // Startseite, Seiten ausserhalb (z. B. Wagenrennen)
+  /* gleicher Schlüssel wie seitenSchluessel() in index.html: Vokabeln mit Unit, Kommas der Rechtschreibung (?mittel) für sich */
+  const unit = (location.search.match(/[?&]unit=([1-9])/) || [])[1];
+  const SEITE = DATEI === "tierwoerter.html" ? DATEI + "?unit=" + (unit || "2") : /[?&]mittel(&|=|$)/.test(location.search) ? DATEI + "?mittel" : DATEI;
+  const KEY = "lp.zuletzt", START = Date.now();
+  const lies = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
+  const zahl = v => { const z = String(v || "").replace(/\D/g, ""); return /^\d{1,2}$/.test(z) && +z >= 1 && +z <= 21 ? String(+z) : ""; };
+  const REIHENFOLGE = /^(rechtschreibung|faelle)\.html$/.test(DATEI) ? ["rs.gz", "uebung.gz"] : ["uebung.gz", "rs.gz"];
+  const glueckszahl = () => { for (const k of REIHENFOLGE){ const z = zahl(lies(k)); if (z) return z; } return ""; };
+  let gemerkt = 0;
+  function merken(e){
+    const jetzt = Date.now();
+    if (jetzt - START < 8000 || jetzt - gemerkt < 30000) return;
+    if (e && e.type === "pointerdown" && e.target && e.target.closest && e.target.closest("a[href]")) return;
+    gemerkt = jetzt;
+    let liste = [];
+    try { liste = JSON.parse(lies(KEY) || "[]"); } catch(x){}
+    if (!Array.isArray(liste)) liste = [];
+    const gz = glueckszahl();
+    /* pro Seite und Glückszahl ein Eintrag (zwei Kinder am selben Tablet behalten je ihre Liste); höchstens 12 */
+    liste = [{ s: SEITE, gz, t: jetzt }].concat(liste.filter(x => x && x.s && !(x.s === SEITE && (!x.gz || !gz || x.gz === gz)))).slice(0, 12);
+    try { localStorage.setItem(KEY, JSON.stringify(liste)); } catch(x){}
+  }
+  ["pointerdown", "keydown", "input"].forEach(t => window.addEventListener(t, merken, { capture:true, passive:true }));
+})();
