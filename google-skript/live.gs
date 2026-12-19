@@ -1,12 +1,16 @@
 /**
- * Lernportal Live (01.12.2026, Version 2 ab 01.12.2026 nachmittags)
+ * Lernportal Live (01.12.2026, Version 2 ab 01.12.2026 nachmittags, Version 3 ab 19.12.2026)
  * Zeigt der Station während der Lektion, wer gerade im Lernportal übt, wer es verlassen hat
  * und wer seit ein paar Minuten nichts mehr eingibt.
+ * Version 3 (19.12.2026, Wunsch René): zählt zusätzlich die Seitenaufrufe pro Tag für Renés iPhone-App «Lernportal»
+ * (siehe unten «Seitenaufrufe pro Tag»).
  *
  * Datenschutz:
  * - Die Tablets schicken nur ihre Glückszahl (nie einen Namen), den Zustand und den Namen des Trainers.
- * - Gespeichert wird NICHTS dauerhaft: keine Tabelle, nur der Zwischenspeicher (CacheService).
+ * - Live speichert NICHTS dauerhaft: keine Tabelle, nur der Zwischenspeicher (CacheService).
  *   Einträge verfallen nach höchstens 3 Stunden von selbst.
+ * - Dauerhaft bleibt nur die Zählung der Seitenaufrufe: pro Tag, Fach und Glückszahl eine Anzahl
+ *   (keine Uhrzeit, keine Gerätekennung, kein Trainer), nach AUFRUFE_TAGE Tagen gelöscht.
  * - Angenommen wird nur, solange die Lehrperson in der Station «Live» gestartet hat. Sonst verwirft das Skript
  *   die Meldungen sofort (z. B. bei den Hausaufgaben zu Hause).
  * - «Live beenden» in der Station löscht alles sofort.
@@ -90,6 +94,7 @@ function liveAufraeumen_(eintraege) {
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (x) { return liveJson_({ ok: false, fehler: "Ungültige Anfrage" }); }
+  if (d && d.typ === "aufruf") return liveJson_(aufrufZaehlen_(d));
   if (!d || d.typ !== "live") return liveJson_({ ok: false, fehler: "Unbekannter Typ" });
   const g = String(d.glueckszahl || "").replace(/\D/g, "");
   if (g && (+g < 1 || +g > LIVE_ZAHLEN)) return liveJson_({ ok: false, fehler: "Glückszahl ungültig" });
@@ -135,7 +140,8 @@ function doPost(e) {
  *   ohne aktion                → Funktionstest
  *   aktion=status              → Live an/aus und alle Meldungen
  *   aktion=start&minuten=60    → Live starten bzw. verlängern
- *   aktion=stop                → Live beenden und alles löschen */
+ *   aktion=stop                → Live beenden und alles löschen
+ *   aktion=aufrufe&tage=31     → Seitenaufrufe pro Tag (auch mit dem Schlüssel der iPhone-App, siehe unten) */
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const cb = String(p.callback || "");
@@ -146,7 +152,14 @@ function doGet(e) {
     return liveJson_(obj);
   };
   const aktion = String(p.aktion || "");
-  if (!aktion) return liveJson_({ ok: true, bereit: true, dienst: "lernportal-live", version: 2, eingerichtet: !!PropertiesService.getScriptProperties().getProperty("SCHLUESSEL") });
+  if (!aktion) return liveJson_({ ok: true, bereit: true, dienst: "lernportal-live", version: 3, aufrufe: true, eingerichtet: !!PropertiesService.getScriptProperties().getProperty("SCHLUESSEL") });
+  /* Seitenaufrufe: Station oder iPhone-App (eigener Schlüssel, gilt nur hierfür) – vor dem Live-Zugang,
+     damit sich der Schlüssel der App nie als Schlüssel der Station anmelden kann */
+  if (aktion === "aufrufe") {
+    const za = liveZugang_(p.schluessel, false) === "ok" ? "ok" : appZugang_(p.schluessel, p.einrichten === "1");
+    if (za !== "ok") return antwort({ ok: false, grund: za, fehler: za === "falsch" ? "Der Schlüssel dieser App passt nicht zum Live-Dienst." : LIVE_MELDUNG.fehlt });
+    try { return antwort(aufrufeLesen_(p.tage)); } catch (err) { return antwort({ ok: false, fehler: String(err) }); }
+  }
   const z = liveZugang_(p.schluessel, p.einrichten === "1");
   if (z !== "ok") return antwort({ ok: false, grund: z, fehler: LIVE_MELDUNG[z] });
   const c = liveCache_();
@@ -185,4 +198,84 @@ function liveStatus_(c) {
     });
   }
   return { ok: true, version: 2, aktiv: !!a, bis: a ? a.bis : 0, start: a ? a.start : 0, jetzt: Date.now(), kinder: kinder, anon: anon };
+}
+
+/* =====================================================================
+ * Seitenaufrufe pro Tag (Version 3, 19.12.2026, Wunsch René)
+ * - Jede Seite im Lernportal meldet beim Öffnen einmal {typ:"aufruf", fach, glueckszahl} (lp-live.js),
+ *   auch wenn Live aus ist. Nicht gezählt: Renés Apps, ?vorschau, eingebettete Seiten.
+ * - Gespeichert pro Tag in einer Skripteigenschaft «aufrufe:JJJJ-MM-TT» = {"Fach|Glückszahl": Anzahl}.
+ *   Glückszahl 0 = ohne Glückszahl. Fächer siehe AUFRUFE_FAECHER, sonst «Andere».
+ * - Lesen: ?aktion=aufrufe&tage=31&schluessel=… → {ok, heute, tage:{"JJJJ-MM-TT":{…}}}
+ *   mit dem Schlüssel der Station oder dem der iPhone-App «Lernportal» (Skripteigenschaft «SCHLUESSEL_APP»;
+ *   meldet sich beim ersten Abruf mit einrichten=1 selbst an. Neu einrichten: «SCHLUESSEL_APP» löschen).
+ * ===================================================================== */
+const AUFRUFE_TAGE = 400;               // so lange bleiben die Zählungen, dann werden sie gelöscht
+const AUFRUFE_TZ = "Europe/Zurich";
+const AUFRUFE_FAECHER = ["Portal", "Mathe", "Deutsch", "Englisch", "Französisch", "NMG", "M&I", "Filme"];
+const AUFRUFE_PREFIX = "aufrufe:";
+
+function aufrufTag_(ms) { return Utilities.formatDate(new Date(ms), AUFRUFE_TZ, "yyyy-MM-dd"); }
+
+function appZugang_(schluessel, einrichten) {
+  schluessel = String(schluessel || "");
+  const props = PropertiesService.getScriptProperties();
+  const gespeichert = props.getProperty("SCHLUESSEL_APP");
+  if (gespeichert) return schluessel === gespeichert ? "ok" : "falsch";
+  if (!einrichten || !/^[A-Za-z0-9_-]{32,}$/.test(schluessel)) return "fehlt";
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const nochmal = props.getProperty("SCHLUESSEL_APP");
+    if (nochmal) return schluessel === nochmal ? "ok" : "falsch";
+    props.setProperty("SCHLUESSEL_APP", schluessel);
+    return "ok";
+  } finally { lock.releaseLock(); }
+}
+
+/* Eine Meldung zählen */
+function aufrufZaehlen_(d) {
+  const g = String(d.glueckszahl || "").replace(/\D/g, "");
+  const gz = g && +g >= 1 && +g <= LIVE_ZAHLEN ? String(+g) : "0";
+  const fach = AUFRUFE_FAECHER.indexOf(String(d.fach || "")) >= 0 ? String(d.fach) : "Andere";
+  const tag = aufrufTag_(Date.now());
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  let gesperrt = false;
+  try { gesperrt = lock.tryLock(8000); } catch (x) {}
+  try {
+    let z = {};
+    try { z = JSON.parse(props.getProperty(AUFRUFE_PREFIX + tag) || "{}") || {}; } catch (x) {}
+    const k = fach + "|" + gz;
+    z[k] = (Number(z[k]) || 0) + 1;
+    const text = JSON.stringify(z);
+    try { props.setProperty(AUFRUFE_PREFIX + tag, text); }
+    catch (voll) { aufrufeAufraeumen_(props, tag, true); props.setProperty(AUFRUFE_PREFIX + tag, text); }
+    if (props.getProperty("aufrufe-geraeumt") !== tag) aufrufeAufraeumen_(props, tag, false);
+  } finally { if (gesperrt) lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* Alte Tage löschen (einmal pro Tag). knapp = Speicher voll: zusätzlich die ältesten 30 Tage löschen. */
+function aufrufeAufraeumen_(props, heute, knapp) {
+  const grenze = aufrufTag_(Date.now() - AUFRUFE_TAGE * 864e5);
+  const tage = props.getKeys().filter(function (k) { return k.indexOf(AUFRUFE_PREFIX) === 0; }).sort();
+  tage.forEach(function (k, i) {
+    if (k.slice(AUFRUFE_PREFIX.length) < grenze || (knapp && i < 30 && k.slice(AUFRUFE_PREFIX.length) !== heute)) props.deleteProperty(k);
+  });
+  props.setProperty("aufrufe-geraeumt", heute);
+}
+
+/* Die letzten «tage» Tage für die App (Tage ohne Aufrufe fehlen in der Antwort) */
+function aufrufeLesen_(tage) {
+  tage = Math.max(1, Math.min(AUFRUFE_TAGE, Math.floor(Number(tage)) || 31));
+  const jetzt = Date.now(), von = aufrufTag_(jetzt - (tage - 1) * 864e5);
+  const alle = PropertiesService.getScriptProperties().getProperties(), aus = {};
+  Object.keys(alle).forEach(function (k) {
+    if (k.indexOf(AUFRUFE_PREFIX) !== 0) return;
+    const tag = k.slice(AUFRUFE_PREFIX.length);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tag) || tag < von) return;
+    try { aus[tag] = JSON.parse(alle[k]) || {}; } catch (x) {}
+  });
+  return { ok: true, version: 3, heute: aufrufTag_(jetzt), von: von, tage: aus };
 }

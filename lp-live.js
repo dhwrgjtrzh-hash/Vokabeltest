@@ -23,7 +23,10 @@
      sofort und das Tablet fragt nur noch einmal pro Minute nach (z. B. bei Hausaufgaben zu Hause)
    - gespeichert wird nichts dauerhaft (nur Zwischenspeicher, «Live beenden» löscht alles) – siehe google-skript/live.gs
 
-   Einbinden: <script src="lp-live.js?v=2" defer></script> in JEDER Seite (bei Änderungen an dieser Datei die Zahl erhöhen, damit die Tablets sofort die neue Fassung laden) des Portals (nicht in lernwoerter.html),
+   Seit 19.12.2026 meldet jede Seite zusätzlich einmal einen Seitenaufruf (Fach + Glückszahl, siehe unten) –
+   der Dienst zählt nur die Anzahl pro Tag, für Renés iPhone-App «Lernportal».
+
+   Einbinden: <script src="lp-live.js?v=6" defer></script> in JEDER Seite (bei Änderungen an dieser Datei die Zahl erhöhen, damit die Tablets sofort die neue Fassung laden) des Portals (nicht in lernwoerter.html),
    ausserhalb des Ordners mit voller Adresse (z. B. Wagenrennen). Neue Seite → Namen unten in SEITEN eintragen.
    ===================================================================== */
 (function(){
@@ -227,7 +230,30 @@
      (z. B. Fokus noch in der Adresszeile), zählt als «da» – das Kind sieht sie ja. */
   setTimeout(() => aktualisieren(true), 200 + Math.floor(Math.random() * 1000));
 
-  window.LPLive = { version: 2, zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert(), inst: INST, fokusWeg }) };
+  /* ---------- Seitenaufrufe pro Tag (19.12.2026, Wunsch René) ----------
+     Jede geöffnete Seite meldet einmal Fach und Glückszahl, auch wenn Live aus ist. Der Live-Dienst zählt pro Tag
+     (google-skript/live.gs, «Seitenaufrufe pro Tag»); René sieht die Zahlen in seiner iPhone-App «Lernportal».
+     Nicht gezählt: Renés Apps (Mac: siehe oben, iPhone: messageHandlers.lernportalApp), ?vorschau (oben),
+     eingebettete Seiten und Vorschau-Seiten. Kein Name, keine Gerätekennung, kein Trainername – nur das Fach. */
+  const FACH_KURZ = { "Mathe":1, "Deutsch":1, "Englisch":1, "Französisch":1, "NMG":1, "M&I":1 };
+  const FACH_DATEI = { "filme.html":"Filme", "filmwahl.html":"Filme", "rom-rundgang-v2.html":"NMG" };
+  function aufrufFach(){
+    if (FACH_DATEI[DATEI]) return FACH_DATEI[DATEI];
+    const s = seite();
+    if (/^Portal/.test(s)) return /^(|index\.html)$/.test(DATEI) ? "Portal" : "Andere";
+    const vorne = s.split(" · ")[0];
+    return FACH_KURZ[vorne] ? vorne : "Andere";
+  }
+  function aufrufMelden(){
+    try { if (window.top !== window) return; } catch(e){ return; }
+    if (/[?&]eingebettet/.test(location.search) || /vorschau/.test(DATEI)) return;
+    try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lernportalApp) return; } catch(e){}
+    beacon({ typ:"aufruf", v:1, fach:aufrufFach(), glueckszahl:glueckszahl() });
+  }
+  setTimeout(aufrufMelden, 300 + Math.floor(Math.random() * 1500));          // nicht alle Tablets im selben Augenblick
+  window.addEventListener("pageshow", e => { if (e.persisted) aufrufMelden(); });   // zurück zu einer Seite = neuer Aufruf
+
+  window.LPLive = { version: 3, aufrufFach, zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert(), inst: INST, fokusWeg }) };
 })();
 
 /* =====================================================================
