@@ -9,10 +9,11 @@
    ist, folgt das Gerät wieder dem Datum.
    Farben wie in Renés Vorschau (lernportal-vorschau.html, «themes»). Der Winter bleibt genau wie bisher.
    - Frühling: hellgrüne Hügel mit Blumen, Blütenblätter fallen, Schmetterlinge, Blüten auf dem Logo, Wiese mit Blumen
-     auf den Fächern; die Kinder werfen sich Blüten zu
+     auf den Fächern
    - Sommer: Sommerwiese mit Mohn, Pusteblumen-Samen fliegen (dunkel: Glühwürmchen), Sonnenbrille auf dem Logo,
-     Wimpelkette auf den Fächern; die Kinder machen eine Wasserbomben-Schlacht
-   - Herbst: Hügel mit Laub und Pilzen, Blätter fallen, Blätter auf Logo und Fächern; die Kinder werfen sich Laub zu
+     Wimpelkette auf den Fächern
+   - Herbst: Hügel mit Laub und Pilzen, Blätter fallen, Blätter auf Logo und Fächern
+   Die spielenden Kinder gibt es nur im Winter (Wunsch René 19.12.2026: Werfen passt nur zum Schnee).
    Zum Ansehen ohne zu wählen: index.html?jahreszeit=fruehling (sommer, herbst, winter).
 
    Winter – Portal-Seite (index.html), zusammen mit winter.css:
@@ -447,31 +448,9 @@
     const pen=(d,c,w)=>path(d,null,c,w)
     function stroke(pts,c,w){let b=new Path2D();b.moveTo(...pts[0]);for(let v of pts.slice(1))b.lineTo(...v);paint(b,null,c,w)}
     function grad(a,b,y,v,x=0,u=0){let g=ctx.createLinearGradient(x,y,u,v);g.addColorStop(0,a);g.addColorStop(1,b);return g}
-    const winterLooks=[
+    const looks=[
     {coat:'#f85032',hi:'#ff8150',dark:'#b52f22',trim:'#8e3324',hat:'#ffba2c',hc:'#ffdf67',edge:'#df8623',scarf:'#2267bc',sc:'#489ef0',sd:'#164888',hair:'#813922',skin:'#ffd2aa',shade:'#ec956a',cheek:'#f88470',pants:'#243860',legs:'#374f7b',shoe:'#673d31'},
     {coat:'#2474db',hi:'#50a1fc',dark:'#17489f',trim:'#163d84',hat:'#e64077',hc:'#ff88a5',edge:'#b61e5b',scarf:'#ffb824',sc:'#ffe05e',sd:'#d18208',hair:'#2a1c2a',skin:'#b77349',shade:'#834025',cheek:'#d75c4f',pants:'#2f394b',legs:'#435574',shoe:'#403241'}]
-    /* Frühling, Sommer, Herbst (19.12.2026): dieselben zwei Kinder, angezogen für die Jahreszeit.
-       hut: muetze (mit Bommel, Winter) · muetze-ohne · cap · sonnenhut · keiner – aermel/hose: lang oder kurz – haende: handschuh oder haut
-       schuh: stiefel (Winter) · turnschuh · gummistiefel – schal: true/false – ballon: Farbe der Wasserbombe */
-    const KIND0={hair:'#813922',skin:'#ffd2aa',shade:'#ec956a',cheek:'#f88470'},KIND1={hair:'#2a1c2a',skin:'#b77349',shade:'#834025',cheek:'#d75c4f'}
-    const saisonLooks={
-    fruehling:[
-     Object.assign({coat:'#2f9e63',hi:'#5fd08f',dark:'#1d6e43',trim:'#145234',hat:'#e8463c',hc:'#ff7a6b',edge:'#b8302a',scarf:'#2f9e63',sc:'#5fd08f',sd:'#1d6e43',pants:'#33558f',legs:'#4a6fae',shoe:'#e8463c',
-       hut:'cap',aermel:'lang',haende:'haut',hose:'lang',schuh:'turnschuh',schal:false},KIND0),
-     Object.assign({coat:'#f06595',hi:'#ff9cc0',dark:'#c2255c',trim:'#a61e4d',hat:'#f06595',hc:'#ff9cc0',edge:'#c2255c',scarf:'#f06595',sc:'#ff9cc0',sd:'#c2255c',pants:'#5c4b99',legs:'#7563b8',shoe:'#3b82d6',
-       hut:'keiner',aermel:'lang',haende:'haut',hose:'lang',schuh:'turnschuh',schal:false},KIND1)],
-    sommer:[
-     Object.assign({coat:'#ef4444',hi:'#ff7b6b',dark:'#b91c1c',trim:'#ffffff',hat:'#2563eb',hc:'#60a5fa',edge:'#1e40af',scarf:'#ef4444',sc:'#ff7b6b',sd:'#b91c1c',pants:'#1e3a8a',legs:'#2f4fa8',shoe:'#2563eb',
-       hut:'cap',aermel:'kurz',haende:'haut',hose:'kurz',schuh:'turnschuh',schal:false,ballon:'#3d9cf0'},KIND0),
-     Object.assign({coat:'#facc15',hi:'#fde68a',dark:'#ca8a04',trim:'#16a34a',hat:'#f3d58a',hc:'#fff0c2',edge:'#c9a45c',band:'#e8463c',scarf:'#facc15',sc:'#fde68a',sd:'#ca8a04',pants:'#0f766e',legs:'#14918a',shoe:'#f472b6',
-       hut:'sonnenhut',aermel:'kurz',haende:'haut',hose:'kurz',schuh:'turnschuh',schal:false,ballon:'#ff5d8f'},KIND1)],
-    herbst:[
-     Object.assign({coat:'#fcc419',hi:'#ffe066',dark:'#d19a00',trim:'#9c7200',hat:'#c92a2a',hc:'#f25555',edge:'#8f1d1d',scarf:'#7048e8',sc:'#9775fa',sd:'#4c2fb5',pants:'#343a5a',legs:'#454c72',shoe:'#d6336c',
-       hut:'muetze-ohne',aermel:'lang',haende:'haut',hose:'lang',schuh:'gummistiefel',schal:true},KIND0),
-     Object.assign({coat:'#e8590c',hi:'#ff8a3d',dark:'#a8400a',trim:'#7a2e06',hat:'#e8590c',hc:'#ff8a3d',edge:'#a8400a',scarf:'#2b8a3e',sc:'#51cf66',sd:'#1b5e2a',pants:'#3a3f4f',legs:'#4c5366',shoe:'#2b8a3e',
-       hut:'keiner',aermel:'lang',haende:'haut',hose:'lang',schuh:'gummistiefel',schal:true},KIND1)]
-    }
-    const looks=W?winterLooks:saisonLooks[S]
     const dir=i=>1-2*i
     const startX=[0,0],endX=[0,0]
     let scale=1
@@ -591,53 +570,17 @@
       oval(x,y,r,r,grad('#ffffff','#c6dcf5',y,y+r),'#7da6cc',r*.14)
       oval(x-r*.23,y-r*.2,r*.55,r*.48,'#fff')
     }
-    // Was die Kinder werfen: Winter Schneeball, Frühling eine Handvoll Blüten, Sommer Wasserbombe, Herbst eine Handvoll Laub.
-    function projektil(x,y,r,wer,dreh=0){
-      if(W){ball(x,y,r);return}
-      if(r<=.05)return
-      if(S==='sommer'){
-        const c=looks[wer].ballon
-        at(x,y,dreh*.15,()=>{
-          oval(-r*1.12,0,r*.26,r*.22,c)
-          oval(0,0,r*1.12,r,grad('#ffffffcc',c,-r,r*.4),'#00000030',r*.12)
-          oval(r*.28,-r*.36,r*.36,r*.2,'#ffffffb0')
-        })
-      }else if(S==='fruehling'){
-        for(let k=0;k<6;k++)blattBild(x+cos(k*1.05+dreh)*r*.55,y+sin(k*1.05+dreh)*r*.5,r*.75,k*1.05+dreh+P/2,1,k)
-        oval(x,y,r*.32,r*.32,'#ffd43b')
-      }else{
-        for(let k=0;k<4;k++)laubBild(x+cos(k*1.6+dreh)*r*.45,y+sin(k*1.6+dreh)*r*.4,r*.95,k*1.6+dreh,1,k*3+wer)
-      }
-    }
-    function blattBild(x,y,r,rot,fl,k){const sp=blattSp[k%blattSp.length];if(sp)at(x,y,rot,()=>ctx.drawImage(sp,-r,-r,2*r,2*r),fl,1)}
-    function laubBild(x,y,r,rot,fl,k){const sp=laubSp[k%laubSp.length];if(sp)at(x,y,rot,()=>ctx.drawImage(sp,-r,-r,2*r,2*r),fl,1)}
     function limb(a,b,d,col,hi,w){stroke([a,b,d],col,w);stroke([a,b,d],hi,w*.8)}
-    // Treffer auf der Jacke: Schnee, Blüten, Wasserflecken oder Laubstückchen
-    const TREFFER={winter:()=>'#fff',fruehling:q=>q%2?'#ffc8e0':'#ffffff',sommer:q=>q%3?'#2f86d699':'#9fd6ffcc',herbst:q=>LAUBFARBEN[q%LAUBFARBEN.length]}
     // Kleidung, Schal und Mützen folgen der Körperbewegung.
     function kid(o){
       const {i,t,u,x,y,hx,hy,sx,sy,body,angle,feet,arms,look:L,phase,m,sgn,joy,hit,duck,blink,winding,thrower,prep,packing,raise}=o
       let bounce=sin(phase*2-1.3)*m+.6*o.release-.4*winding,wind=m*sgn,flow=sin(t/T*P*6+i)
-      const schal=W||L.schal
       function arm(n){
           let a=[sx+(n?2:-2.5),sy+1.7],d=arms[n],b=joint(a,d,9.2,1)
           let col=n?L.dark:L.coat
-          if(!W&&L.aermel==='kurz'){
-            // T-Shirt: kurzer Ärmel, darunter der nackte Arm
-            limb(a,b,d,L.shade,L.skin,5.6)
-            let e=[mix(a[0],b[0],.72),mix(a[1],b[1],.72)]
-            stroke([a,e],L.dark,7.8);stroke([a,e],col,6.4)
-          }else{
-            limb(a,b,d,L.dark,col,6.7)
-            stroke([b,[mix(b[0],d[0],.76),mix(b[1],d[1],.76)]],n?L.dark:L.hi,3.9)
-          }
+          limb(a,b,d,L.dark,col,6.7)
+          stroke([b,[mix(b[0],d[0],.76),mix(b[1],d[1],.76)]],n?L.dark:L.hi,3.9)
           at(...d,atan2(d[1]-b[1],d[0]-b[0]),()=>{
-            if(!W&&L.haende==='haut'){
-              if(L.aermel!=='kurz')rect(-4.3,-3.1,3.3,6.2,1.2,L.dark)
-              oval(.5,0,3.1,2.8,L.skin,L.shade,.5)
-              oval(-.2,-2.3,1.35,1.1,L.skin)
-              return
-            }
             rect(-4,-3.3,3.5,6.6,1.2,L.sd)
             oval(.5,0,4,3.5,n?L.sd:L.scarf)
             oval(0,-2.7,1.6,1.4,n?L.sd:L.scarf)
@@ -646,28 +589,8 @@
       }
       function boot(n){
         let a=[hx+(n?1.5:-1.6),hy],d=[feet[n][0],feet[n][1]-2.6],b=joint(a,d,10.85,-1)
-        if(!W&&L.hose==='kurz'){
-          // kurze Hose, nackte Beine, weisse Socken
-          limb(a,b,d,L.shade,L.skin,5.5)
-          let e=[mix(a[0],b[0],.8),mix(a[1],b[1],.8)]
-          stroke([a,e],L.pants,8);stroke([a,e],n?L.pants:L.legs,6.7)
-          stroke([[mix(b[0],d[0],.78),mix(b[1],d[1],.78)],d],'#f4f6fa',5.4)
-        }else limb(a,b,d,L.pants,n?L.pants:L.legs,7.1)
+        limb(a,b,d,L.pants,n?L.pants:L.legs,7.1)
         at(...feet[n],()=>{
-          if(!W&&L.schuh==='turnschuh'){
-            rect(-3.5,-5,9.8,4.8,2.3,L.shoe)
-            rect(-3.9,-1.8,10.8,2.2,1,'#f4f6fa')
-            rect(-3.9,-.5,10.8,.9,.45,'#00000026')
-            pen('M-.4 -4.3l2 .9M1.5 -4.6l2 .9','#ffffffcc',.6)
-            return
-          }
-          if(!W&&L.schuh==='gummistiefel'){
-            rect(-3.6,-10.4,7.2,9.8,1.8,L.shoe)
-            rect(-3.9,-5,10.6,5.2,2.3,L.shoe)
-            rect(-4,-1.5,11,1.9,.85,'#1d1f2b')
-            rect(-2.5,-9.6,1.5,6.6,.75,'#ffffff4d')
-            return
-          }
           rect(-3.7,-7.2,7.1,6.8,2,L.shoe)
           rect(-4.1,-7.3,8,2.3,1.1,n?'#d2d5e7':'#faffff')
           rect(-3.9,-4.8,10.7,5,2.3,L.shoe)
@@ -677,7 +600,7 @@
       }
       at(x,y,0,()=>{
         boot(1);boot(0);arm(1)
-        if(schal)at(sx-4,sy-1,0,()=>{
+        at(sx-4,sy-1,0,()=>{
             let end=-10-5*wind-1.9*flow+1.2*winding-2.2*o.release,down=9-5*m+flow*1.6+1.3*bounce-6*duck
             let pathD='M1 0 Q-5 -3 -8 '+(down*.55)+' T'+end+' '+down
             pen(pathD,L.sd,5.3);pen(pathD,L.scarf,4.4)
@@ -687,34 +610,17 @@
           let coat='M-7 1 Q-9 -5 -7 -14 Q-6 -18 0 -18 Q6 -18 7 -14 Q10 -3 8 1 Q2 4 -7 1Z'
           path(coat,grad(L.dark,L.hi,0,-9,-6,6),L.dark,.85)
           ctx.clip(new Path2D(coat))
-          if(W){
-            for(let z=-10;z<=1;z+=5){pen('M-10 '+z+' q12 3 21 0',L.dark,.8);pen('M-10 '+(z+1)+' q12 3 21 0','#ffffff38',.7)}
-            pen('M4 -16 Q6 -8 5 3',L.trim,1.3)
-            pen('M4.7 -16 Q6.7 -8 5.7 3','#ffedac',.6)
-            pen('M-5 -6l3 4',L.trim,1.15)
-            pen('M-4 -6l3 4',L.hi,.56)
-          }else if(S==='sommer'){
-            // T-Shirt mit Streifen und rundem Ausschnitt
-            pen('M-10 -9 q12 3 21 0',L.trim,2.4)
-            pen('M-3.4 -17.8 q3.4 3 6.8 0',L.dark,1.2)
-          }else if(S==='fruehling'){
-            // leichte Jacke mit Reissverschluss und Bund
-            pen('M4 -16 Q6 -8 5 3',L.trim,1.2);pen('M4.7 -16 Q6.7 -8 5.7 3','#ffffff70',.5)
-            pen('M-5 -6l3 4',L.trim,1.1)
-            pen('M-10 -1.4 q12 3 21 0',L.dark,1.6)
-          }else{
-            // Herbst: Regenjacke mit Knöpfen (Kind 1) oder Pulli mit Bauchtasche (Kind 2)
-            if(!i){for(let k=0;k<3;k++)oval(5.2,-13.5+k*5,.9,.9,L.trim);pen('M3.8 -16 Q5.8 -8 4.8 3',L.dark,.8)}
-            else pen('M-5 -6 q5 -2.4 10 0 l-1 5 h-8z',L.dark,.95)
-            pen('M-10 -1.2 q12 3 21 0',L.dark,1.6)
-          }
+          for(let z=-10;z<=1;z+=5){pen('M-10 '+z+' q12 3 21 0',L.dark,.8);pen('M-10 '+(z+1)+' q12 3 21 0','#ffffff38',.7)}
+          pen('M4 -16 Q6 -8 5 3',L.trim,1.3)
+          pen('M4.7 -16 Q6.7 -8 5.7 3','#ffedac',.6)
+          pen('M-5 -6l3 4',L.trim,1.15)
+          pen('M-4 -6l3 4',L.hi,.56)
           if(!thrower && t>=D && u>=3.62){
             const dust=pulse(u,3.62,3.7,4.3,4.98)
-            for(let q=0;q<11;q++)oval(6-random(q)*5,-9+7*random(q+8),dust*1.35,dust*1.01,TREFFER[S](q))
+            for(let q=0;q<11;q++)oval(6-random(q)*5,-9+7*random(q+8),dust*1.35,dust*1.01,'#fff')
           }
         },.97,1.1)
         let bx=sx+.8+sin(body)*5.1,by=sy-8.9+1.55*duck
-        if(!schal)at(sx,sy,.12*body,()=>{rect(-2.6,-5.4,5.6,5,2,L.shade)})          // Hals (ohne Schal sichtbar)
         at(bx,by,angle,()=>{
             if(i){for(let n=0;n<6;n++)oval(-7+4*cos(n*1.2),3+4*sin(n*1.2),3.5,3.8,L.hair)}
             oval(-1,0,11.1,10.7,L.hair)
@@ -729,49 +635,26 @@
             else pen('M6 5.75 Q7.3 7.2 9.15 5.35','#653238',.85)
             path('M-9 2Q-4 0 -2 3Q0 2 .8 -2L5 -3L3 -6L-10 -6Z',L.hair)
             if(i)for(let v=0;v<5;v++)oval(-7+v*2.42,-2.7+sin(v*1.4),1.95,1.9,L.hair)
-            if(!W&&L.hut==='keiner'){
-              // ohne Mütze: Haare oben (Kind 2 mit Locken)
-              if(i)for(let v=0;v<6;v++)oval(-8.5+v*3.3,-9.6+1.3*sin(v*1.9),2.9,2.7,L.hair)
-              else path('M-10 -4 Q-8 -12.5 1 -12.2 Q9 -11.8 10.6 -4.5 Q6 -9 1 -8.6 Q-5 -8.4 -10 -4Z',L.hair)
-              return
-            }
             at(-1,-3,-.05+.045*bounce-.06*wind,()=>{
-              if(!W&&L.hut==='cap'){
-                // Dächlikappe, Schild nach vorne
-                path('M-11.6 -.4 Q-12.2 -12 -1 -12.9 Q10 -12.7 11.3 -.4 Z',grad(L.hc,L.hat,-12,-1),L.edge,.6)
-                pen('M-1 -12.7 Q0 -6 -.4 -.6',L.edge,.55)
-                path('M7 -2.1 Q14.5 -3.4 17.6 -.5 Q13 1.4 7 .5 Z',L.edge)
-                oval(-1,-12.6,1.7,1.05,L.edge)
-                return
-              }
-              if(!W&&L.hut==='sonnenhut'){
-                // Strohhut mit breiter Krempe und Band
-                oval(.5,-1.3,17.5,3.7,grad(L.hc,L.hat,-5,2),L.edge,.6)
-                path('M-8.6 -1.8 Q-9 -11.8 .4 -12.3 Q9.4 -11.8 9 -1.8 Z',grad(L.hc,L.hat,-12,-1),L.edge,.6)
-                rect(-8.8,-5.2,17.8,3,1.3,L.band)
-                for(let a=-14;a<=15;a+=4.2)pen('M'+a+' -2.2l1.6 2',L.edge+'88',.5)
-                return
-              }
               path('M-12 0Q-13 -11 -3 -13Q9 -14 12 0Z',grad(L.hc,L.hat,-11,-1),L.edge,.55)
               for(let a=-7;a<=8;a+=5)pen('M'+a+' -2 Q'+a+' -9 -2 -12','#fff5ce65',.85)
               rect(-12.8,-4,25.5,5.7,2.45,L.edge)
               rect(-12.7,-4.45,25.35,4.55,2,L.hat)
               for(let a=-10;a<12;a+=2.6)pen('M'+a+' -3.2v2.3',L.edge,.76)
               pen('M-11 -5Q1 -8 11 -5','#ffefd8cc',1.2)
-              if(!W&&L.hut==='muetze-ohne')return
               let xc=-3.5-2*wind+1.2*bounce+flow*.4
               oval(xc,-13.4+bounce*.7,4.2,4.15,'#d8e6f3')
               oval(xc-.6,-14.2+bounce*.7,3.75,3.6,'white')
             })
         },.79,.83)
-        if(schal)at(sx,sy,.12*body,()=>{
+        at(sx,sy,.12*body,()=>{
             rect(-8,-3.8,17.3,6.2,3.1,L.sd);rect(-8,-4.5,17.3,5.1,2.5,L.scarf)
             rect(-6,-3.8,13,1.5,.75,L.sc)
             for(let j=0;j<2;j++)rect(2+2.3*j,-4.5,1.2,5,1,'#fffcdf')
         })
-        // Beim Ausatmen löst sich eine kleine Wolke in der kalten Luft auf (nur im Winter).
+        // Beim Ausatmen löst sich eine kleine Wolke in der kalten Luft auf.
         const breath=((t+.45+i*.93)%2.6)/.86
-        if(W && breath<1 && m<.25 && duck<.2){
+        if(breath<1 && m<.25 && duck<.2){
           ctx.save();ctx.globalAlpha*=.52*sin(P*breath)
           for(let k=0;k<4;k++){
             let z=1+3.2*breath
@@ -779,15 +662,14 @@
           }
           ctx.restore()
         }
-        if(o.hold&&o.u<2.36)projektil(arms[0][0]+3,arms[0][1]-.8,3.4*step(u,1.6,1.84),i)
+        if(o.hold&&o.u<2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4*step(u,1.6,1.84))
         arm(0)
-        if(o.hold&&o.u>=2.36)projektil(arms[0][0]+3,arms[0][1]-.8,3.4,i)
+        if(o.hold&&o.u>=2.36)ball(arms[0][0]+3,arms[0][1]-.8,3.4)
       },dir(i)*K,K)
     }
     
     function random(i){let b=sin(i*137.22+54)*21835.111;return b-Math.floor(b)}
     function burst(x,y,dt,size,n=17){
-      if(!W)return saisonBurst(x,y,dt,size,n)
       if(dt<0||dt>.6)return
       for(let i=0;i<n;i++){
         let a=random(i+9)*P*.96+P*.02,d=dt/(.27+.32*random(2*i))
@@ -798,34 +680,6 @@
         oval(x+cos(a)*v,y-sin(a)*v+size*d*d*.65,r,r,'#fff','#b7d0e599',.95);ctx.restore()
       }
     }
-    // Frühling und Herbst: Blüten oder Blätter fliegen auseinander und flattern langsam hinunter.
-    // Sommer: Wasser spritzt und bildet eine kleine Pfütze.
-    function saisonBurst(x,y,dt,size,n){
-      const life=S==='sommer'?.7:S==='fruehling'?1.2:1.3
-      if(dt<0||dt>life)return
-      for(let i=0;i<n;i++){
-        let a=random(i+9)*P*.96+P*.02,d=dt/(life*(.55+.45*random(2*i)))
-        if(d<=0||d>=1)continue
-        ctx.save();ctx.globalAlpha*=1-d*d*d
-        if(S==='sommer'){
-          let v=size*(.32+random(i-14))*min(1,d*1.5)
-          let r=(1.1+random(i+3)*2.2)*(1-d*.45)
-          oval(x+cos(a)*v,y-sin(a)*v*1.25+size*d*d*1.3,r*.8,r,'#a8dcff','#2f86d6',.55)
-        }else{
-          let e=1-(1-min(1,d*2.2))**2,v=size*(.3+random(i-14))*e
-          let px=x+cos(a)*v+sin(d*9+i)*size*.06,py=y-sin(a)*v*.9+size*d*d*.55
-          let rot=i*1.7+d*(4+random(i)*5),fl=cos(d*12+i);if(abs(fl)<.15)fl=fl<0?-.15:.15
-          if(S==='fruehling')blattBild(px,py,1.5+random(i+3)*1.6,rot,fl,i)
-          else laubBild(px,py,2.3+random(i+3)*2.3,rot,fl,i)
-        }
-        ctx.restore()
-      }
-      if(S==='sommer'&&n>=20){
-        ctx.save();ctx.globalAlpha*=.55*(1-dt/life);oval(x,y+3,size*.34*min(1,dt*5),size*.055,'#4f9fe0');ctx.restore()
-      }
-    }
-    // Schatten unter den Kindern: bläulich im Schnee, grünlich auf der Wiese, bräunlich im Laub
-    const SCHATTEN={winter:['#678eb534','#779acc33'],fruehling:['#2f6b2a33','#3d7a3330'],sommer:['#3d6b2033','#4a7a2a30'],herbst:['#7a4a1a33','#8a5a2a30']}[S]
     
     function spiel(t,dpr){
       scale=ks/K
@@ -846,21 +700,21 @@
               let elapsed=u-when
               if(elapsed<0||elapsed>=2.6)continue
               let then=jog(a*D+when,i),fx=then.x+dir(i)*K*then.feet[ft][0]
-              if(W){
+              {
                   ctx.save();ctx.globalAlpha*=.48*(1-elapsed/2.6);oval(fx,ground(fx)+2+ft*4,9,2.35,'#9dbad9');ctx.restore()
                   burst(fx,ground(fx),elapsed,21,6)
-              }else if(S==='herbst')burst(fx,ground(fx),elapsed,18,3)       // Laub raschelt unter den Füssen
+              }
           }
           let width=K*(15+o.duck*2-o.air*.46)
-          oval(o.x,ground(o.x)+1,width,5,SCHATTEN[0])
-          oval(o.x,ground(o.x),width*.76,3.5,SCHATTEN[1])
+          oval(o.x,ground(o.x)+1,width,5,'#678eb534')
+          oval(o.x,ground(o.x),width*.76,3.5,'#779acc33')
           kid(o)
-          if(W)for(let [dx,dy] of o.feet)if(dy>-.9&&o.air<1){const xx=o.x+dir(i)*dx*K;oval(xx,ground(xx)+2,11,2.1,"#e8f4ffd1")}
-          if(i===a&&S!=='sommer')burst(o.x+dir(i)*K*13,ground(o.x)-3,u-1.53,29,9)
+          for(let [dx,dy] of o.feet)if(dy>-.9&&o.air<1){const xx=o.x+dir(i)*dx*K;oval(xx,ground(xx)+2,11,2.1,"#e8f4ffd1")}
+          if(i===a)burst(o.x+dir(i)*K*13,ground(o.x)-3,u-1.53,29,9)
           if(i!==a&&!a)burst(o.x,ground(o.x)-2,u-4.62,30,9)
 
       }
-      if(u<2.84||u>(W?4.72:5.15))return
+      if(u<2.84||u>4.72)return
       let w=pose(a,a*D+2.84),z=pose(1-a,a*D+3.62),sx=w.x+dir(a)*K*(w.arms[0][0]+3),sy=w.y+K*(w.arms[0][1]-.8)
       let ex=z.x-dir(a)*K*6,ey=z.y-K*(a?29:57)
       let g=(u-2.84)/.78,high=min(a?98:82,43+abs(ex-sx)*.054)
@@ -886,7 +740,7 @@
           return yat(v)+(landY-yat(limit))*z*z
       }
       if(g>=0&&g<limit){
-          projektil(xat(g),height(g),K*3.4,a,g*7)
+          ball(xat(g),height(g),K*3.4)
       }
       burst(landX,landY,(g-limit)*.78,a?78:66,a?30:24)
     
@@ -920,7 +774,7 @@
       var soll = !W ? saisonAnzahl() : leise ? Math.round(Math.max(10, Math.min(34, w * h / 32000))) : Math.round(Math.max(40, Math.min(130, w * h / 9000)));
       while (flocken.length < soll) flocken.push(neu(true));
       flocken.length = soll;
-      if (!leise) kinderLayout();
+      if (!leise && W) kinderLayout();                                   // Kinder nur im Winter (Wunsch René 19.12.2026)
     }
 
     /* ---------- Frühling, Sommer, Herbst: Wiese bzw. Laub auf den Hügeln (Portal-Seite) ----------
@@ -1070,7 +924,7 @@
       ctx.globalAlpha = leise ? .9 : 1;
       var dpr = cv.width / (w || 1);
       if (deko){ ctx.drawImage(deko, 0, Math.round(dekoOben * dpr)); }
-      if (!leise && boden){ kinderZeichnen(t, dpr); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
+      if (!leise && W && boden){ kinderZeichnen(t, dpr); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; }
       for (var i = 0; i < flocken.length; i++){
         var f = flocken[i];
         var x = f.x + Math.sin(t * f.f * 6.283 + f.p) * f.a;

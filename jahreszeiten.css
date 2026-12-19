@@ -146,7 +146,7 @@ html.herbst .sz-knopf .sz-ico, .sz-menue .sz-herbst .sz-ico{color:#c8460c}
 /* Fachseiten (kompakter Kopf) */
 body.fach-offen .sz-knopf{min-height:36px; border-radius:13px; font-size:14px}
 /* Handy: Im Kopf hat es neben «Gestaltet von …» keinen Platz mehr. Darum ist der Knopf hier rund und steht unten
-   in der Mitte, genau zwischen den beiden Kindern (dort ist auf allen Handys frei, und die Kinder haben ihren Platz).
+   in der Mitte (dort ist auf allen Handys frei; im Winter steht er genau zwischen den beiden Kindern).
    Auf den Fachseiten gibt es ihn am Handy nicht. Die Sonne geht am Handy hinter dem Hügel auf (oben stünde sie hinter Text). */
 @media (max-width:560px){
   .sz-box{position:fixed; z-index:30; margin:0; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom, 0px))}
