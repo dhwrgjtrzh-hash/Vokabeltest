@@ -1,0 +1,172 @@
+/* =====================================================================
+   Lernportal 6b – Frühling, Sommer, Herbst (19.12.2026, Wunsch René) und der Knopf «Jahreszeit»
+   Ergänzt winter.css (der Winter bleibt dort unverändert). Gilt nur auf der Portal-Seite (index.html).
+   winter.js setzt an <html> die Klassen «saison» und «winter», «fruehling», «sommer» oder «herbst».
+   Farben wie in Renés Lernportal-Vorschau (lernportal-vorschau.html, «themes»): Himmel, Wiese, Sonne, Wolken.
+   Mathe-Farben, Fachfarben, Schrift und Abstände der Kacheln bleiben genau gleich.
+   ===================================================================== */
+
+html.fruehling{
+  --w-himmel:linear-gradient(180deg, #c3eaff 0%, #e2f5f5 55%, #fdffef 100%);
+  --w-huegel-hinten:#95d58b; --w-huegel-vorne:#c2e9a6; --w-huegel-rand:rgba(60,120,50,.2);
+  --sz-sonne:#fff3b2; --sz-glanz:rgba(255,240,170,.55); --sz-wolke:#ffffffa8;
+  --sz-titel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f783ac' stroke='%23d6457f' stroke-width='.8'%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(288 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.9' fill='%23ffc83d'/%3E%3C/svg%3E");
+  background:#e2f5f5;
+}
+html.sommer{
+  --w-himmel:linear-gradient(180deg, #a8e3ff 0%, #cdf1fb 55%, #eafffc 100%);
+  --w-huegel-hinten:#88ca6b; --w-huegel-vorne:#aee181; --w-huegel-rand:rgba(60,120,40,.2);
+  --sz-sonne:#fff3b2; --sz-glanz:rgba(255,230,120,.7); --sz-wolke:#ffffffb0;
+  --sz-titel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.2' fill='%23ffc233' stroke='%23f08c00' stroke-width='.8'/%3E%3Cpath d='M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8' stroke='%23f08c00' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background:#cdf1fb;
+}
+html.herbst{
+  --w-himmel:linear-gradient(180deg, #ffdab6 0%, #ffeacc 55%, #fff4dd 100%);
+  --w-huegel-hinten:#f5b360; --w-huegel-vorne:#fed08b; --w-huegel-rand:rgba(150,80,20,.2);
+  --sz-sonne:#ffe7b0; --sz-glanz:rgba(255,200,120,.5); --sz-wolke:#ffffffa0;
+  --sz-titel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 3.5L27.4 12.6L33.6 8.6L31.6 18.2L41.4 15.8L36.4 23.8L42.6 28L32.4 30.2L33.6 36.4L26.2 33.2L25.2 44H22.8L21.8 33.2L14.4 36.4L15.6 30.2L5.4 28L11.6 23.8L6.6 15.8L16.4 18.2L14.4 8.6L20.6 12.6Z' fill='%23e8590c' stroke='%23a33a06' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M24 44V13M24 30L13 21M24 30L35 21' stroke='%23a33a06' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background:#ffeacc;
+}
+/* Dunkel (Gerät auf «dunkel»): Nacht über der Wiese, Mond statt Sonne */
+@media (prefers-color-scheme: dark){
+  html.fruehling:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #0b1a24 0%, #10252c 50%, #15302d 100%); --w-huegel-hinten:#1b3a2a; --w-huegel-vorne:#234a33; --w-huegel-rand:rgba(200,255,220,.14); background:#10252c }
+  html.sommer:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #0a1530 0%, #0f2040 50%, #152a48 100%); --w-huegel-hinten:#173828; --w-huegel-vorne:#1f4a30; --w-huegel-rand:rgba(200,255,220,.14); background:#0f2040 }
+  html.herbst:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #1a1220 0%, #24182a 50%, #2e1f28 100%); --w-huegel-hinten:#3a2a1e; --w-huegel-vorne:#4a3322; --w-huegel-rand:rgba(255,220,190,.14); background:#24182a }
+  html.saison:not(.winter):not([data-theme="light"]){ --sz-sonne:#f1edd2; --sz-glanz:rgba(255,255,230,.16); --sz-wolke:#ffffff14 }
+}
+html.fruehling[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #0b1a24 0%, #10252c 50%, #15302d 100%); --w-huegel-hinten:#1b3a2a; --w-huegel-vorne:#234a33; --w-huegel-rand:rgba(200,255,220,.14); background:#10252c }
+html.sommer[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #0a1530 0%, #0f2040 50%, #152a48 100%); --w-huegel-hinten:#173828; --w-huegel-vorne:#1f4a30; --w-huegel-rand:rgba(200,255,220,.14); background:#0f2040 }
+html.herbst[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #1a1220 0%, #24182a 50%, #2e1f28 100%); --w-huegel-hinten:#3a2a1e; --w-huegel-vorne:#4a3322; --w-huegel-rand:rgba(255,220,190,.14); background:#24182a }
+html.saison:not(.winter)[data-theme="dark"]{ --sz-sonne:#f1edd2; --sz-glanz:rgba(255,255,230,.16); --sz-wolke:#ffffff14 }
+
+/* Der Seitenhintergrund kommt vom Himmel (die Karten behalten ihre Farbe) – wie im Winter */
+html.fruehling body, html.sommer body, html.herbst body{background:transparent}
+
+/* ---------- Sonne und Wolken (hinter allem, nie anklickbar) ---------- */
+.saison-sonne{position:absolute; left:86%; top:17.5%; width:clamp(52px, 10.8vh, 100px); aspect-ratio:1; border-radius:50%;
+  transform:translate(-50%,-50%); background:var(--sz-sonne); box-shadow:0 0 0 10px var(--sz-glanz), 0 0 60px 26px var(--sz-glanz); z-index:1}
+html.saison:not(.winter) .winter-himmel{overflow:hidden}
+.saison-wolke{position:absolute; opacity:1; animation:sz-wolke 70s ease-in-out infinite alternate}
+.saison-wolke svg{display:block; width:100%; height:auto; overflow:visible}
+.saison-wolke path{fill:var(--sz-wolke)}
+.saison-wolke.w1{left:-2%; top:15%; width:clamp(130px, 15vw, 220px)}
+.saison-wolke.w2{left:79%; top:19%; width:clamp(150px, 19vw, 280px); animation-duration:90s; animation-delay:-30s}
+.saison-wolke.w3{left:65%; top:11%; width:clamp(60px, 7vw, 100px); animation-duration:55s}
+@keyframes sz-wolke{from{transform:translateX(-18px)} to{transform:translateX(22px)}}
+
+/* ---------- Kopf: Symbol der Jahreszeit neben «Lernportal» (wie die Schneeflocke im Winter) ---------- */
+html.fruehling header h1::after, html.sommer header h1::after, html.herbst header h1::after{content:""; display:inline-block; width:.6em; height:.6em;
+  margin-left:.28em; vertical-align:.06em; background:var(--sz-titel) center/contain no-repeat}
+@media (max-width:380px){ html.fruehling header h1::after, html.sommer header h1::after, html.herbst header h1::after{display:none} }
+
+/* ---------- Abstände wie im Winter (Platz für den Schmuck über den Kacheln) ---------- */
+html.fruehling .ansicht:not(.im-fach), html.sommer .ansicht:not(.im-fach), html.herbst .ansicht:not(.im-fach){gap:24px}
+html.fruehling .faecher, html.sommer .faecher, html.herbst .faecher{row-gap:22px}
+@media (max-width:560px){
+  html.fruehling .faecher, html.sommer .faecher, html.herbst .faecher{row-gap:18px}
+  html.fruehling .ansicht:not(.im-fach), html.sommer .ansicht:not(.im-fach), html.herbst .ansicht:not(.im-fach){gap:22px}
+}
+html.saison .fach{position:relative}
+
+/* ---------- Schmuck auf den Kacheln (winter.js, deko()) ---------- */
+.saison-deko{position:absolute; left:0; right:0; top:-15px; height:22px; pointer-events:none; z-index:1; font-size:10px}
+.saison-deko > span{position:absolute; display:block}
+.saison-deko svg{display:block; width:100%; height:100%; overflow:visible}
+/* Frühling: Wiese mit Tulpen, Margeriten, Krokussen und manchmal einem Marienkäfer */
+.sd-gras{left:15px; right:15px; bottom:-8px; height:14px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 14V9.5Q1.5 4 3 9.2Q4.4 1.5 6.2 9Q8 4.6 9.6 9.4Q11 .8 13 9.1Q14.8 4 16.6 9.3Q18.2 2.4 20 9Q21.6 5.2 23.2 9.4Q24.6 1.2 26.6 9.1Q28.4 4.4 30 9.3Q31.6 2.2 33.4 9.2Q34.8 5 36 9.5V14Z' fill='%2379c35c'/%3E%3Cpath d='M0 14V11.5Q2.4 7 4.4 11.2Q6.6 5.4 8.8 11Q11.2 7.4 13.4 11.3Q15.8 5 18 11.1Q20.4 7.2 22.6 11.2Q25 5.6 27.2 11Q29.6 7 31.8 11.3Q34 6 36 11.5V14Z' fill='%2357a843'/%3E%3C/svg%3E") repeat-x left bottom / 36px 14px}
+.sd-blume{bottom:-3px; transform:translateX(-50%) scale(var(--k,1)); transform-origin:50% 100%}
+.sd-tulpe{width:1.3em; height:2.4em}
+.sd-margerite{width:1.7em; height:2.25em}
+.sd-krokus{width:1.1em; height:2em}
+.sd-kaefer{bottom:2px; width:1.3em; height:1em; transform:translateX(-50%)}
+/* Sommer: Wimpelkette von Ecke zu Ecke */
+.saison-deko.sd-sommer{top:-16px; height:20px; left:5px; right:5px}
+.sd-schnur{position:absolute; left:0; top:0; width:100%; height:20px !important}
+.sd-wimpel{width:1.15em; height:1.45em; transform:translateX(-50%) rotate(var(--r)); transform-origin:50% 0;
+  filter:drop-shadow(0 1px 1px rgba(40,40,60,.18))}
+/* Herbst: Laub und eine Kastanie auf der Kante */
+.saison-deko.sd-herbst{top:-12px; height:16px}
+.sd-blatt{width:1.75em; height:1.75em; transform:translateX(-50%) rotate(var(--r)) scale(var(--k,1), calc(var(--k,1) * .7));
+  filter:drop-shadow(0 1px 1px rgba(90,45,10,.22))}
+.sd-kastanie{bottom:-1px; width:1.2em; height:1.1em; transform:translateX(-50%)}
+@media (max-width:560px){
+  .saison-deko{font-size:8px; top:-12px; height:18px}
+  .sd-gras{left:12px; right:12px; height:11px; bottom:-6px; background-size:29px 11px}
+  .saison-deko.sd-sommer{top:-14px}
+  .saison-deko.sd-herbst{top:-10px}
+}
+/* Mit der Maus über einer Kachel: Blumen wiegen, Wimpel flattern, ein Blatt fällt (wie der rieselnde Schnee im Winter) */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .fach:hover .sd-blume{animation:sz-wiegen 1s var(--d,0ms) ease-in-out}
+  .fach:hover .sd-wimpel{animation:sz-flattern .9s var(--d,0ms) ease-in-out}
+  .fach:hover .sd-faellt{animation:sz-fallen 1.3s ease-in forwards}
+}
+@keyframes sz-wiegen{0%,100%{transform:translateX(-50%) scale(var(--k,1)) rotate(0)} 30%{transform:translateX(-50%) scale(var(--k,1)) rotate(-10deg)} 65%{transform:translateX(-50%) scale(var(--k,1)) rotate(8deg)}}
+@keyframes sz-flattern{0%,100%{transform:translateX(-50%) rotate(var(--r))} 35%{transform:translateX(-50%) rotate(calc(var(--r) + 16deg))} 70%{transform:translateX(-50%) rotate(calc(var(--r) - 11deg))}}
+@keyframes sz-fallen{0%{transform:translateX(-50%) rotate(var(--r)) scale(var(--k,1), calc(var(--k,1) * .7)); opacity:1}
+  100%{transform:translate(-10%, 48px) rotate(calc(var(--r) + 170deg)) scale(var(--k,1)); opacity:0}}
+
+/* ---------- Knopf «Jahreszeit» oben rechts (wie in Renés Lernportal-Vorschau) ---------- */
+.sz-box{position:relative; flex:none; align-self:center; margin-left:10px}
+.sz-knopf{display:inline-flex; align-items:center; gap:7px; min-height:42px; padding:0 11px 0 10px; border-radius:15px; cursor:pointer;
+  border:1px solid #d3e1ee; background:#fff; color:var(--ink); box-shadow:0 2px 2px #182c5709;
+  font:inherit; font-family:var(--body); font-weight:700; font-size:15px; line-height:1; -webkit-tap-highlight-color:transparent}
+.sz-knopf:hover{background:#f1f7ff}
+.sz-knopf:focus-visible{outline:3px solid #1460e5; outline-offset:3px}
+.sz-ico{width:20px; height:20px; flex:none; display:block}
+.sz-pfeil{width:14px; height:14px; flex:none; display:block; opacity:.7}
+.sz-knopf[aria-expanded="true"] .sz-pfeil{transform:rotate(180deg)}
+.sz-knopf .sz-ico{color:#2b87db}
+html.fruehling .sz-knopf .sz-ico, .sz-menue .sz-fruehling .sz-ico{color:#d6457f}
+html.sommer .sz-knopf .sz-ico, .sz-menue .sz-sommer .sz-ico{color:#e8890c}
+html.herbst .sz-knopf .sz-ico, .sz-menue .sz-herbst .sz-ico{color:#c8460c}
+.sz-menue .sz-winter .sz-ico{color:#2b87db}
+.sz-menue{position:absolute; right:0; top:calc(100% + 8px); z-index:40; min-width:196px; padding:6px; display:flex; flex-direction:column; gap:2px;
+  background:#fff; border-radius:18px; box-shadow:0 8px 40px #12335729, 0 0 0 1px #d3e1ee80}
+.sz-menue button{display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:0; border-radius:12px; background:none; cursor:pointer;
+  font:inherit; font-family:var(--body); font-weight:700; font-size:16px; color:var(--ink); text-align:left; -webkit-tap-highlight-color:transparent}
+.sz-menue button:hover, .sz-menue button:focus-visible{background:#f1f7ff; outline:none}
+.sz-menue button[aria-checked="true"]{background:#eef5ff}
+.sz-menue .sz-ico{width:22px; height:22px}
+.sz-wort{display:flex; flex-direction:column; line-height:1.15}
+.sz-wort small{font-size:12px; font-weight:700; color:var(--muted)}
+.sz-haken{width:18px; height:18px; margin-left:auto; flex:none; color:#246ed7}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .sz-knopf{background:var(--surface); border-color:var(--line); box-shadow:none}
+  :root:not([data-theme="light"]) .sz-knopf:hover{background:#24304a}
+  :root:not([data-theme="light"]) .sz-menue{background:var(--surface); box-shadow:0 8px 40px rgba(0,0,0,.5), 0 0 0 1px var(--line)}
+  :root:not([data-theme="light"]) .sz-menue button:hover, :root:not([data-theme="light"]) .sz-menue button:focus-visible{background:#24304a}
+  :root:not([data-theme="light"]) .sz-menue button[aria-checked="true"]{background:#1f2b45}
+  :root:not([data-theme="light"]) .sz-haken, :root:not([data-theme="light"]) .sz-menue .sz-winter .sz-ico, :root.winter:not([data-theme="light"]) .sz-knopf .sz-ico{color:#8cc4ff}
+}
+:root[data-theme="dark"] .sz-knopf{background:var(--surface); border-color:var(--line); box-shadow:none}
+:root[data-theme="dark"] .sz-menue{background:var(--surface); box-shadow:0 8px 40px rgba(0,0,0,.5), 0 0 0 1px var(--line)}
+:root[data-theme="dark"] .sz-menue button:hover, :root[data-theme="dark"] .sz-menue button[aria-checked="true"]{background:#24304a}
+/* Fachseiten (kompakter Kopf) */
+body.fach-offen .sz-knopf{min-height:36px; border-radius:13px; font-size:14px}
+/* Handy: Im Kopf hat es neben «Gestaltet von …» keinen Platz mehr. Darum ist der Knopf hier rund und steht unten
+   in der Mitte, genau zwischen den beiden Kindern (dort ist auf allen Handys frei, und die Kinder haben ihren Platz).
+   Auf den Fachseiten gibt es ihn am Handy nicht. Die Sonne geht am Handy hinter dem Hügel auf (oben stünde sie hinter Text). */
+@media (max-width:560px){
+  .sz-box{position:fixed; z-index:30; margin:0; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom, 0px))}
+  .sz-knopf{width:50px; height:50px; min-height:0; padding:0; justify-content:center; border-radius:50%;
+    border-color:#ffffff; box-shadow:0 6px 18px #1233572e, 0 1px 3px #12335720}
+  .sz-knopf .sz-ico{width:26px; height:26px}
+  .sz-name, .sz-pfeil{display:none}
+  .sz-menue{top:auto; right:auto; left:50%; transform:translateX(-50%); bottom:calc(100% + 10px); min-width:200px}
+  body.fach-offen .sz-box{display:none}
+  .saison-sonne{left:17%; top:auto; bottom:calc(clamp(70px, 14vh, 150px) * .6); width:66px; transform:translate(-50%, 50%)}
+}
+@media (max-width:370px){ .sz-knopf{width:46px; height:46px} }
+
+/* Kurz nach der Wahl: weicher Übergang zur neuen Jahreszeit (die Seite lädt dann neu) */
+.sz-schleier{position:fixed; inset:0; z-index:1000; opacity:0; transition:opacity .18s ease; pointer-events:none}
+.sz-schleier.an{opacity:1}
+.sz-schleier-winter{background:#e3eefa} .sz-schleier-fruehling{background:#e2f5f5} .sz-schleier-sommer{background:#cdf1fb} .sz-schleier-herbst{background:#ffeacc}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .sz-schleier-winter{background:#111d33} :root:not([data-theme="light"]) .sz-schleier-fruehling{background:#10252c}
+  :root:not([data-theme="light"]) .sz-schleier-sommer{background:#0f2040} :root:not([data-theme="light"]) .sz-schleier-herbst{background:#24182a}
+}
+
+@media print{ .saison-sonne, .saison-wolke, .saison-deko, .sz-box{display:none} html.saison header h1::after{display:none} }
