@@ -117,12 +117,12 @@ function zahlenraetsel() {
     };
     const html = P(`${name} denkt sich eine Zahl. Zuerst ${verb(sch[0], 0)}. Dann ${verb(sch[1], 1)}. Zum Schluss ${verb(sch[2], 2)}. ${gross(pr)} erhält ${zahl(w)}.`);
     const sym = { mal: "·", durch: ":", plus: "+", minus: "−" }, inv = { mal: "durch", durch: "mal", plus: "minus", minus: "plus" };
-    const wort = { mal: "mal", durch: "durch", plus: "plus", minus: "minus" };
+    const wort = (op, k) => ({ mal: `mit ${k} multiplizieren`, durch: `durch ${k} dividieren`, plus: `${k} addieren`, minus: `${k} subtrahieren` })[op];
     const weg = [`Rechne rückwärts: Beginne beim Ergebnis ${zahl(w)} und mache die Schritte von hinten nach vorne rückgängig.`];
     let cur = w;
     for (let i = 2; i >= 0; i--) {
       const s = sch[i], vorher = i ? sch[i - 1].w : x;
-      weg.push(`«${wort[s.op]} ${s.k}» rückgängig machen, also ${wort[inv[s.op]]} ${s.k}: ${zahl(cur)} ${sym[inv[s.op]]} ${s.k} = ${B(zahl(vorher))}`);
+      weg.push(`«${wort(s.op, s.k)}» rückgängig machen, also ${wort(inv[s.op], s.k)}: ${zahl(cur)} ${sym[inv[s.op]]} ${s.k} = ${B(zahl(vorher))}`);
       cur = vorher;
     }
     let probe = [], a = x;
@@ -131,7 +131,7 @@ function zahlenraetsel() {
     return A("zahlenraetsel", html,
       [{ frage: `Welche Zahl hat sich ${name} gedacht?`, loesung: x }],
       [`Rechne rückwärts: Beginne beim Ergebnis ${zahl(w)} und mache den letzten Schritt zuerst rückgängig.`,
-        "Das Gegenteil von «mal» ist «durch», das Gegenteil von «plus» ist «minus» – und umgekehrt."],
+        "Das Gegenteil von multiplizieren ist dividieren, das Gegenteil von addieren ist subtrahieren – und umgekehrt."],
       ol(weg), { p: { x, w, sch } });
   }
   throw new Error("zahlenraetsel");
@@ -151,7 +151,7 @@ function summeProdukt() {
     const wortS = art === "summe" ? "Summe" : "Differenz";
     const html = P(`Die ${wortS} von zwei natürlichen Zahlen ist ${zahl(s)}. Ihr Produkt ist ${zahl(prod)}.`) + P("Wie heissen die beiden Zahlen?");
     const zeilen = paare.map(([a, b]) => { const r = wert([a, b]) === s; return `${a} · ${b} → ${wortS} ${wert([a, b])}${r ? " ✓" : ""}`; });
-    const weg = ol([`Schreibe alle Malrechnungen mit dem Ergebnis ${zahl(prod)} auf und prüfe jedes Mal die ${wortS}:<br>${zeilen.join("<br>")}`,
+    const weg = ol([`Schreibe alle Multiplikationen mit dem Ergebnis ${zahl(prod)} auf und prüfe jedes Mal die ${wortS}:<br>${zeilen.join("<br>")}`,
       `Nur bei ${x} · ${y} ist die ${wortS} ${s}. Die Zahlen heissen ${B(x)} und ${B(y)}.`]);
     return A("summe_produkt", html,
       [{ label: "", frage: "kleinere Zahl:", loesung: x }, { label: "", frage: "grössere Zahl:", loesung: y }],
@@ -191,13 +191,13 @@ function restAufgabe() {
     const rWort = r === 1 ? "bleibt 1 Bonbon" : `bleiben ${r} Bonbons`;
     const html = P(`In einer Dose sind zwischen ${lo} und ${hi} Bonbons. Verteilt man sie gleichmässig an ${d1} Kinder, ${rWort} übrig. Auch bei ${d2} Kindern und bei ${d3} Kindern ${r === 1 ? "bleibt jedes Mal 1 Bonbon" : `bleiben jedes Mal ${r} Bonbons`} übrig.`);
     const vielf = []; for (let m = L; m <= hi; m += L) vielf.push(m);
-    const weg = ol([`Nimmt man die ${r} übrigen Bonbons weg, geht die Verteilung bei ${d1}, ${d2} und ${d3} Kindern genau auf. Die Anzahl ohne Rest ist also ein gemeinsames Vielfaches von ${d1}, ${d2} und ${d3}.`,
+    const weg = ol([`Nimmt man ${r === 1 ? "das 1 übrige Bonbon" : `die ${r} übrigen Bonbons`} weg, geht die Verteilung bei ${d1}, ${d2} und ${d3} Kindern genau auf. Die Anzahl ohne Rest ist also ein gemeinsames Vielfaches von ${d1}, ${d2} und ${d3}.`,
       kgvWeg, `Gemeinsame Vielfache: ${vielf.join(", ")}. Jeweils + ${r}: ${vielf.map(m => m + r).join(", ")}. Nur ${B(n)} liegt zwischen ${lo} und ${hi}.`,
       `b) ${n} : ${d3} = ${q} Rest ${r}. Jedes Kind bekommt ${B(q)} Bonbons.`]);
     return A("rest", html,
       [{ frage: "Wie viele Bonbons sind in der Dose?", loesung: n, einheit: "Bonbons" },
         { frage: `Wie viele Bonbons bekommt jedes Kind, wenn man sie gleichmässig an ${d3} Kinder verteilt?`, loesung: q, einheit: "Bonbons" }],
-      [`Nimm zuerst die ${r} übrigen Bonbons weg. Dann geht die Verteilung bei ${d1}, ${d2} und ${d3} Kindern genau auf.`,
+      [`Nimm zuerst ${r === 1 ? "das 1 übrige Bonbon" : `die ${r} übrigen Bonbons`} weg. Dann geht die Verteilung bei ${d1}, ${d2} und ${d3} Kindern genau auf.`,
         `Suche die Zahlen, die durch ${d1}, ${d2} und ${d3} teilbar sind. Die kleinste davon ist ${L}.`],
       weg, { p: { ds, r, L, n, lo, hi, q, art: "dose" } });
   }
@@ -786,7 +786,7 @@ const WAREN = [
 /* e: Zeiteinheit (Mehrzahl), ed: nach «in/nach» (Dativ Mehrzahl), e1: Einzahl */
 const ARBEIT = [
   { pl: "Malerinnen", einzig: "eine einzige Malerin", was: "streichen einen langen Zaun", e: "Tage", ed: "Tagen", e1: "Tag", n: [3, 8], t: [4, 15], satz: "Alle arbeiten gleich schnell." },
-  { pl: "Kinder", einzig: "ein einziges Kind", was: "räumen nach einem Fest die Turnhalle auf", e: "Minuten", ed: "Minuten", e1: "Minute", n: [4, 12], t: [15, 60], satz: "Alle arbeiten gleich schnell." },
+  { pl: "Kinder", einzig: "ein einziges Kind", was: "räumen nach einem Fest die Turnhalle", zusatz: " auf", e: "Minuten", ed: "Minuten", e1: "Minute", n: [4, 12], t: [15, 60], satz: "Alle arbeiten gleich schnell." },
   { pl: "Pumpen", einzig: "eine einzige Pumpe", was: "leeren ein Schwimmbecken", e: "Stunden", ed: "Stunden", e1: "Stunde", n: [2, 6], t: [6, 18], satz: "Alle Pumpen sind gleich stark." }
 ];
 function dreisatz() {
@@ -810,7 +810,7 @@ function dreisatz() {
     if (!opts.length) continue;
     const [t1, k] = pick(opts), tr = (W - n * t1) / (n + k), total = t1 + tr;
     const nach = t1 === 1 ? `Nach 1 ${C.e1}` : `Nach ${t1} ${C.ed}`;
-    const html = P(`${n} ${C.pl} ${C.was} in ${t} ${C.ed}. ${C.satz}`);
+    const html = P(`${n} ${C.pl} ${C.was} in ${t} ${C.ed}${C.zusatz || ""}. ${C.satz}`);
     return A("dreisatz", html,
       [{ frage: `Wie viele ${C.e} brauchen ${n2} ${C.pl}?`, loesung: W / n2, einheit: C.e },
         { frage: `Zuerst arbeiten nur ${n} ${C.pl}. ${nach} kommen ${k} weitere dazu. Wie viele ${C.e} dauert die Arbeit insgesamt?`, loesung: total, einheit: C.e }],
@@ -938,7 +938,7 @@ function turnier() {
       fa = `Es sind ${n} Personen. Wie oft werden Hände geschüttelt?`; fb = `An einem anderen Fest wurden ${M} Mal Hände geschüttelt. Wie viele Personen waren es?`; e = ["", "Personen"];
     } else {
       html = P(rueck ? `${n} Mannschaften spielen eine Meisterschaft. Jede Mannschaft spielt gegen jede andere zweimal: einmal zu Hause und einmal auswärts.` : `${n} Mannschaften spielen ein Turnier. Jede Mannschaft spielt genau einmal gegen jede andere.`);
-      fa = "Wie viele Spiele gibt es?"; fb = `Bei einem anderen Turnier spielt auch jede Mannschaft genau einmal gegen jede andere. Es gibt ${M} Spiele. Wie viele Mannschaften spielen mit?`; e = ["Spiele", "Mannschaften"];
+      fa = "Wie viele Spiele gibt es?"; fb = `Bei einem anderen Turnier spielt jede Mannschaft genau einmal gegen jede andere. Es gibt ${M} Spiele. Wie viele Mannschaften spielen mit?`; e = ["Spiele", "Mannschaften"];
     }
     const wesen = hand ? "Person" : "Mannschaft";
     const weg = ol([`a) Jede ${wesen} trifft ${n - 1} andere: ${n} · ${n - 1} = ${n * (n - 1)}.` + (rueck ? ` Jedes Paar spielt zweimal, das stimmt also schon: ${B(na)}.` : ` Dabei ist jedes Paar doppelt gezählt (A gegen B und B gegen A): ${n * (n - 1)} : 2 = ${B(na)}.`),

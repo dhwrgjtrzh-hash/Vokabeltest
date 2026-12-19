@@ -69,6 +69,21 @@
 @media (prefers-color-scheme: dark){
   .em-gitter i.leer{background:transparent}
 }
+/* Niedrige Bildschirme (Laptop, iPad quer, Handy): Aufgabe und Tasten passen ohne Scrollen (19.12.2026) */
+@media (max-height:820px){
+  .em-tasten button{height:clamp(44px, calc(100vh / 14), 64px)}
+  .em-tasten{gap:8px}
+  .em-kopf{margin-bottom:8px}
+  .em-leiste{margin-bottom:10px}
+  .em-aufgabe{margin:2px 0 8px}
+  .em-meldung{min-height:2.7em;margin-bottom:6px}
+  .em-unten{margin-top:8px}
+}
+@media (max-height:640px){
+  .em-tasten button{height:clamp(40px, calc(100vh / 14), 52px);font-size:1.5rem}
+  .em-aufgabe{font-size:clamp(2rem, 9vw, 2.8rem)}
+  .em-meldung{min-height:2.4em}
+}
 </style>
 </head>
 <body>

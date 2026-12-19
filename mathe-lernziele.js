@@ -59,7 +59,7 @@ window.MATHE_PLAENE = [
     "titel": "Mit Zehnern und Hundertern",
     "info": "Mit 20, 300, 4000 … multiplizieren und dividieren – zuerst mit der Ziffer rechnen",
     "erw": false,
-    "hilfe": "<p>Rechne zuerst mit der <b>Ziffer</b>. Dann multiplizierst oder dividierst du mit 10, 100, 1000.</p> <p><b>40 · 0.32</b> = 4 · 0.32 · 10 → 4 · 0.32 = 1.28 → · 10 = <b>12.8</b></p> <p><b>4.5 : 50</b> = 4.5 : 5 : 10 → 4.5 : 5 = 0.9 → : 10 = <b>0.09</b></p> <p><b>180 : 300</b>: Teile beide Zahlen durch 100 → 1.8 : 3 = <b>0.6</b></p> <p>Mit 10 multiplizieren: Der Punkt rückt eine Stelle nach rechts. Durch 10 dividieren: eine Stelle nach links.</p>",
+    "hilfe": "<p>Rechne zuerst mit der <b>Ziffer</b>. Dann multiplizierst oder dividierst du mit 10, 100, 1000.</p> <p><b>40 · 0.32</b> = 4 · 0.32 · 10 → 4 · 0.32 = 1.28 → · 10 = <b>12.8</b></p> <p><b>4.5 : 50</b> = 4.5 : 5 : 10 → 4.5 : 5 = 0.9 → : 10 = <b>0.09</b></p> <p><b>210 : 700</b>: Dividiere beide Zahlen durch 100 → 2.1 : 7 = <b>0.3</b></p> <p>Mit 10 multiplizieren: Der Punkt rückt eine Stelle nach rechts. Durch 10 dividieren: eine Stelle nach links.</p>",
     "buch": "Buch S. 55 · Arbeitsheft S. 8"
    },
    {

@@ -170,7 +170,7 @@ const GOALS = [
      } else {
        const P = passendDurch(zahlen[0], zahlen[1], 2);
        if(!P.q || (stufe ? naechste(F.werte, P.q) !== F.C : !klar(F.werte, F.C, P.q) || Math.abs(P.q - F.C) > s/2)) continue;
-       schritte = [P.b2 !== zahlen[1] ? `Runde: ${zahl(zahlen[1])} ≈ ${zahl(P.b2)} und ${zahl(zahlen[0])} ≈ ${zahl(P.a2)} (so geht die Division gut auf)` : `Suche eine Zahl in der Nähe, die sich gut durch ${zahl(zahlen[1])} teilen lässt: ${zahl(zahlen[0])} ≈ ${zahl(P.a2)}`, `${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`];
+       schritte = [P.b2 !== zahlen[1] ? `Runde: ${zahl(zahlen[1])} ≈ ${zahl(P.b2)} und ${zahl(zahlen[0])} ≈ ${zahl(P.a2)} (so geht die Division gut auf)` : `Suche eine Zahl in der Nähe, die sich gut durch ${zahl(zahlen[1])} dividieren lässt: ${zahl(zahlen[0])} ≈ ${zahl(P.a2)}`, `${zahl(P.a2)} : ${zahl(P.b2)} = ${zahl(P.q)}`];
      }
      return naechsteAufgabe(zahlen, ops, F, schritte);
    }

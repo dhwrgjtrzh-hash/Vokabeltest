@@ -98,7 +98,7 @@ const LESETEXTE = [
 /* ===================== Stufe 1: genau lesen ===================== */
 { id:"s1-velo", stufe:1, titel:"Die Veloprüfung", art:"Sachtext", thema:"NMG Verkehr",
   absaetze:[[
-    "In der fünften Klasse machen alle Kinder die Veloprüfung.",
+    "In der Primarschule machen alle Kinder die Veloprüfung.",
     "Zuerst üben sie auf dem Pausenplatz.",
     "Ein Polizist erklärt die Verkehrsregeln.",
     "Er zeigt auch, wie man richtig abbiegt: Man schaut nach hinten und streckt den Arm aus.",
@@ -334,7 +334,7 @@ const LESETEXTE = [
     "Nach zwei Monaten war der Pausenplatz viel sauberer.",
     "Der Hauswart braucht jetzt pro Woche nur noch einen Sack.",
     "Nicht alle sind zufrieden.",
-    "«Der Putzdienst ist mühsam», findet ein Junge aus der 6. Klasse.",
+    "«Der Putzdienst ist mühsam», findet ein Junge.",
     "Eine Lehrerin meint dagegen: «Die Kinder merken so, wie viel Arbeit Abfall macht.",
     "Das ist die beste Lektion.»"
   ]],
