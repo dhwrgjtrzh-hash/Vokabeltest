@@ -167,9 +167,10 @@ body.touch #prompt{left:auto;right:max(14px,env(safe-area-inset-right));transfor
   .pill .lbl{display:none}
   .tl{flex-wrap:wrap;max-width:calc(100vw - 142px - 40px)}
 }
-/* Hinweis (15.12.2026, Wortlaut von René) – nur «Claude AI» in Claudes Farbe */
+/* Hinweis (15.12.2026, Wortlaut von René; seit 19.12.2026 «gebaut von Claude und ChatGPT», Farben wie im Portal bei dunklem Grund) */
 .lp-gemacht{font:400 12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff6e6;opacity:.85;margin:0;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-.lp-gemacht .lp-claude{color:#d97757;font-weight:700}
+.lp-gemacht .lp-claude{color:#ff9878;font-weight:700}
+.lp-gemacht .lp-chatgpt{color:#64d9be;font-weight:700}
 .card .lp-gemacht{margin-top:14px}
 #hud .lp-gemacht{pointer-events:none;opacity:1}
 @media (max-width:480px){#musikHinweis{top:calc(max(18px,env(safe-area-inset-top)) + 50px);right:max(14px,env(safe-area-inset-right))}}
@@ -371,7 +372,7 @@ body{touch-action:auto}
   <button id="go" class="go">Losgehen <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
   <div class="keys only-desk"><span><kbd>W A S D</kbd> oder Pfeiltasten zum Laufen</span><span><kbd>E</kbd> lesen oder ansprechen</span><span>Maus ziehen zum Umschauen</span></div>
   <div class="keys only-touch"><span>Links laufen · Rechts wischen zum Umschauen</span></div>
-  <p class="lp-gemacht">Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude&nbsp;AI</span></p>
+  <p class="lp-gemacht">Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude</span> und <span class="lp-chatgpt">ChatGPT</span></p>
 </div></div>
 <div id="hud" hidden>
   <div class="tl">
@@ -386,7 +387,7 @@ body{touch-action:auto}
     <canvas id="map" aria-label="Karte mit deinem Standort und den Infotafeln"></canvas>
     <div class="legende"><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 13.5 14 8 10.8 2.5 14z" fill="#8c2416" stroke="#fff6e6" stroke-width="1.2" stroke-linejoin="round"/></svg>Du bist hier</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="#c0281a" stroke-width="2.4"/></svg>Dein Ziel</span><span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.6" fill="#e0a93a" stroke="#5a2a12" stroke-width="1.4"/></svg>Infotafel</span></div>
   </div>
-  <p class="lp-gemacht hudFuss"><span class="rz">Rom · 320 n. Chr.&nbsp;&nbsp;/&nbsp;&nbsp;</span>Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude&nbsp;AI</span></p>
+  <p class="lp-gemacht hudFuss"><span class="rz">Rom · 320 n. Chr.&nbsp;&nbsp;/&nbsp;&nbsp;</span>Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude</span> und <span class="lp-chatgpt">ChatGPT</span></p>
 </div>
 
 <button id="prompt" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#e1aa3d" stroke="#f7efe1" stroke-width="2"/><path d="M11 17 20 11l9 6z" fill="#5a2a12"/><rect x="11" y="18" width="18" height="2" fill="#5a2a12"/><rect x="12.5" y="21" width="2.2" height="7" fill="#5a2a12"/><rect x="17" y="21" width="2.2" height="7" fill="#5a2a12"/><rect x="21" y="21" width="2.2" height="7" fill="#5a2a12"/><rect x="25.3" y="21" width="2.2" height="7" fill="#5a2a12"/><rect x="10.5" y="28.5" width="19" height="2.2" fill="#5a2a12"/></svg><span class="t"><b id="prName">Infotafel</b><small id="prSmall">Infotafel lesen</small></span><kbd class="only-desk">E</kbd></button>

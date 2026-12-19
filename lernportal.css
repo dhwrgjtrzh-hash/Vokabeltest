@@ -127,15 +127,25 @@ html[data-trainer="rechtschreibung"] body{
   html[data-fach] .lp-kopf .lp-titel small{letter-spacing:.02em}
 }
 
-/* ---------- Hinweis oben rechts (15.12.2026, Wortlaut von René): «Gestaltet von Herrn Amro, gebaut von Claude AI» ----------
-   klein und leise, nur «Claude AI» in Claudes Farbe; steht als letztes Element in der Kopfzeile (.lp-kopf) */
+/* ---------- Hinweis oben rechts (15.12.2026, Wortlaut von René; seit 19.12.2026 wie im Portal: «… gebaut von Claude und ChatGPT») ----------
+   klein und leise, die beiden Namen in den Farben wie im Portal (index.html); steht als letztes Element in der Kopfzeile (.lp-kopf) */
 .lp-kopf .lp-gemacht{flex:none; margin:0 0 0 4px; text-align:right; font:400 12px/1.3 var(--lp-text, system-ui, sans-serif); color:var(--lp-leise, #5f6b85); white-space:nowrap}
-.lp-kopf .lp-gemacht .lp-claude{color:#d97757; font-weight:700}
+.lp-kopf .lp-gemacht .lp-claude{color:#b75536; font-weight:700}
+.lp-kopf .lp-gemacht .lp-chatgpt{color:#12806c; font-weight:700}
+/* drei kurze Zeilen (wie im Portal am Handy): so ist der Hinweis nicht breiter als früher «… gebaut von Claude AI» und der Titel behält seinen Platz */
+.lp-kopf .lp-gemacht .lp-namen{display:block}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]) .lp-kopf .lp-gemacht .lp-claude{color:#ff9878}
+  html:not([data-theme="light"]) .lp-kopf .lp-gemacht .lp-chatgpt{color:#64d9be}
+}
+html[data-theme="dark"] .lp-kopf .lp-gemacht .lp-claude{color:#ff9878}
+html[data-theme="dark"] .lp-kopf .lp-gemacht .lp-chatgpt{color:#64d9be}
 /* Handy: als eine kleine Zeile rechts unter der Kopfzeile (im Abstand zum Inhalt) – so wird nichts höher oder enger */
 @media (max-width:560px){
   .lp-kopf{position:relative}
   .lp-kopf .lp-gemacht{position:absolute; right:0; top:100%; margin:1px 0 0; font-size:10px; line-height:12px}
   .lp-kopf .lp-gemacht br{display:none}
+  .lp-kopf .lp-gemacht .lp-namen{display:inline}
 }
 @media print{ .lp-kopf .lp-gemacht{display:none} }
 
