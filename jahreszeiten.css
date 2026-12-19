@@ -7,18 +7,18 @@
    ===================================================================== */
 
 html.fruehling{
-  --w-himmel:linear-gradient(180deg, #c3eaff 0%, #e2f5f5 55%, #fdffef 100%);
-  --w-huegel-hinten:#95d58b; --w-huegel-vorne:#c2e9a6; --w-huegel-rand:rgba(60,120,50,.2);
-  --sz-sonne:#fff3b2; --sz-glanz:rgba(255,240,170,.55); --sz-wolke:#ffffffa8;
+  --w-himmel:linear-gradient(180deg, #d3e5ff 0%, #f1e5f8 52%, #ffeef4 100%);
+  --w-huegel-hinten:#a6dc8e; --w-huegel-vorne:#cdefb2; --w-huegel-rand:rgba(60,120,50,.18);
+  --sz-sonne:#fff3b2; --sz-glanz:rgba(255,240,170,.55); --sz-wolke:#ffffffc4;
   --sz-titel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23f783ac' stroke='%23d6457f' stroke-width='.8'%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(72 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(144 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(216 12 12)'/%3E%3Cellipse cx='12' cy='6.2' rx='3.7' ry='4.7' transform='rotate(288 12 12)'/%3E%3C/g%3E%3Ccircle cx='12' cy='12' r='2.9' fill='%23ffc83d'/%3E%3C/svg%3E");
-  background:#e2f5f5;
+  background:#f1e5f8;
 }
 html.sommer{
-  --w-himmel:linear-gradient(180deg, #a8e3ff 0%, #cdf1fb 55%, #eafffc 100%);
-  --w-huegel-hinten:#88ca6b; --w-huegel-vorne:#aee181; --w-huegel-rand:rgba(60,120,40,.2);
-  --sz-sonne:#fff3b2; --sz-glanz:rgba(255,230,120,.7); --sz-wolke:#ffffffb0;
+  --w-himmel:linear-gradient(180deg, #62c2f4 0%, #9edcfb 45%, #dff3fc 74%, #fff4d2 100%);
+  --w-huegel-hinten:#7cbd3e; --w-huegel-vorne:#a9d957; --w-huegel-rand:rgba(70,110,20,.22);
+  --sz-sonne:#ffe066; --sz-glanz:rgba(255,212,70,.55); --sz-wolke:#ffffffd0;
   --sz-titel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5.2' fill='%23ffc233' stroke='%23f08c00' stroke-width='.8'/%3E%3Cpath d='M12 1.8v2.6M12 19.6v2.6M1.8 12h2.6M19.6 12h2.6M4.8 4.8l1.8 1.8M17.4 17.4l1.8 1.8M4.8 19.2l1.8-1.8M17.4 6.6l1.8-1.8' stroke='%23f08c00' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
-  background:#cdf1fb;
+  background:#9edcfb;
 }
 html.herbst{
   --w-himmel:linear-gradient(180deg, #ffdab6 0%, #ffeacc 55%, #fff4dd 100%);
@@ -29,12 +29,12 @@ html.herbst{
 }
 /* Dunkel (Gerät auf «dunkel»): Nacht über der Wiese, Mond statt Sonne */
 @media (prefers-color-scheme: dark){
-  html.fruehling:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #0b1a24 0%, #10252c 50%, #15302d 100%); --w-huegel-hinten:#1b3a2a; --w-huegel-vorne:#234a33; --w-huegel-rand:rgba(200,255,220,.14); background:#10252c }
+  html.fruehling:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #141a33 0%, #1d1f3a 50%, #2a2240 100%); --w-huegel-hinten:#1d3a2c; --w-huegel-vorne:#264a35; --w-huegel-rand:rgba(220,255,230,.14); background:#1d1f3a }
   html.sommer:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #0a1530 0%, #0f2040 50%, #152a48 100%); --w-huegel-hinten:#173828; --w-huegel-vorne:#1f4a30; --w-huegel-rand:rgba(200,255,220,.14); background:#0f2040 }
   html.herbst:not([data-theme="light"]){ --w-himmel:linear-gradient(180deg, #1a1220 0%, #24182a 50%, #2e1f28 100%); --w-huegel-hinten:#3a2a1e; --w-huegel-vorne:#4a3322; --w-huegel-rand:rgba(255,220,190,.14); background:#24182a }
   html.saison:not(.winter):not([data-theme="light"]){ --sz-sonne:#f1edd2; --sz-glanz:rgba(255,255,230,.16); --sz-wolke:#ffffff14 }
 }
-html.fruehling[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #0b1a24 0%, #10252c 50%, #15302d 100%); --w-huegel-hinten:#1b3a2a; --w-huegel-vorne:#234a33; --w-huegel-rand:rgba(200,255,220,.14); background:#10252c }
+html.fruehling[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #141a33 0%, #1d1f3a 50%, #2a2240 100%); --w-huegel-hinten:#1d3a2c; --w-huegel-vorne:#264a35; --w-huegel-rand:rgba(220,255,230,.14); background:#1d1f3a }
 html.sommer[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #0a1530 0%, #0f2040 50%, #152a48 100%); --w-huegel-hinten:#173828; --w-huegel-vorne:#1f4a30; --w-huegel-rand:rgba(200,255,220,.14); background:#0f2040 }
 html.herbst[data-theme="dark"]{ --w-himmel:linear-gradient(180deg, #1a1220 0%, #24182a 50%, #2e1f28 100%); --w-huegel-hinten:#3a2a1e; --w-huegel-vorne:#4a3322; --w-huegel-rand:rgba(255,220,190,.14); background:#24182a }
 html.saison:not(.winter)[data-theme="dark"]{ --sz-sonne:#f1edd2; --sz-glanz:rgba(255,255,230,.16); --sz-wolke:#ffffff14 }
@@ -46,6 +46,15 @@ html.fruehling body, html.sommer body, html.herbst body{background:transparent}
 .saison-sonne{position:absolute; left:86%; top:17.5%; width:clamp(52px, 10.8vh, 100px); aspect-ratio:1; border-radius:50%;
   transform:translate(-50%,-50%); background:var(--sz-sonne); box-shadow:0 0 0 10px var(--sz-glanz), 0 0 60px 26px var(--sz-glanz); z-index:1}
 html.saison:not(.winter) .winter-himmel{overflow:hidden}
+html.fruehling .saison-sonne{display:none}
+html.sommer .saison-sonne{width:clamp(64px, 13vh, 124px)}
+html.sommer .saison-sonne::before{content:""; position:absolute; inset:-46%; border-radius:50%; z-index:-1;
+  background:repeating-conic-gradient(from 0deg, rgba(255,214,80,.42) 0deg 9deg, transparent 9deg 30deg);
+  -webkit-mask:radial-gradient(circle, transparent 36%, #000 42%, transparent 72%); mask:radial-gradient(circle, transparent 36%, #000 42%, transparent 72%);
+  animation:sz-strahlen 60s linear infinite}
+@keyframes sz-strahlen{to{transform:rotate(360deg)}}
+@media (prefers-color-scheme: dark){ html.sommer:not([data-theme="light"]) .saison-sonne{width:clamp(52px, 10.8vh, 100px)} html.sommer:not([data-theme="light"]) .saison-sonne::before{display:none} }
+html.sommer[data-theme="dark"] .saison-sonne{width:clamp(52px, 10.8vh, 100px)} html.sommer[data-theme="dark"] .saison-sonne::before{display:none}
 .saison-wolke{position:absolute; opacity:1; animation:sz-wolke 70s ease-in-out infinite alternate}
 .saison-wolke svg{display:block; width:100%; height:auto; overflow:visible}
 .saison-wolke path{fill:var(--sz-wolke)}
@@ -72,14 +81,12 @@ html.saison .fach{position:relative}
 .saison-deko{position:absolute; left:0; right:0; top:-15px; height:22px; pointer-events:none; z-index:1; font-size:10px}
 .saison-deko > span{position:absolute; display:block}
 .saison-deko svg{display:block; width:100%; height:100%; overflow:visible}
-/* Frühling: Wiese mit Tulpen, Margeriten, Krokussen und manchmal einem Marienkäfer */
-.sd-gras{left:15px; right:15px; bottom:-8px; height:14px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='14' viewBox='0 0 36 14'%3E%3Cpath d='M0 14V9.5Q1.5 4 3 9.2Q4.4 1.5 6.2 9Q8 4.6 9.6 9.4Q11 .8 13 9.1Q14.8 4 16.6 9.3Q18.2 2.4 20 9Q21.6 5.2 23.2 9.4Q24.6 1.2 26.6 9.1Q28.4 4.4 30 9.3Q31.6 2.2 33.4 9.2Q34.8 5 36 9.5V14Z' fill='%2379c35c'/%3E%3Cpath d='M0 14V11.5Q2.4 7 4.4 11.2Q6.6 5.4 8.8 11Q11.2 7.4 13.4 11.3Q15.8 5 18 11.1Q20.4 7.2 22.6 11.2Q25 5.6 27.2 11Q29.6 7 31.8 11.3Q34 6 36 11.5V14Z' fill='%2357a843'/%3E%3C/svg%3E") repeat-x left bottom / 36px 14px}
-.sd-blume{bottom:-3px; transform:translateX(-50%) scale(var(--k,1)); transform-origin:50% 100%}
-.sd-tulpe{width:1.3em; height:2.4em}
-.sd-margerite{width:1.7em; height:2.25em}
-.sd-krokus{width:1.1em; height:2em}
-.sd-kaefer{bottom:2px; width:1.3em; height:1em; transform:translateX(-50%)}
+/* Frühling: Kirschblüten-Zweig über der oberen rechten Ecke, ein Blütenblatt fällt beim Darüberfahren */
+.saison-deko.sd-fruehling{top:-18px; height:22px}
+.sd-zweig{right:-10px; top:0; width:min(54%, 168px); aspect-ratio:120 / 32; transform-origin:100% 25%;
+  filter:drop-shadow(0 1.5px 1.5px rgba(120,60,90,.18))}
+.sd-zweig-b{transform:rotate(-2deg)}
+.sd-blatt-rosa{bottom:-8px; width:.9em; height:.9em; transform:translateX(-50%) rotate(var(--r)); opacity:0}
 /* Sommer: Wimpelkette von Ecke zu Ecke */
 .saison-deko.sd-sommer{top:-16px; height:20px; left:5px; right:5px}
 .sd-schnur{position:absolute; left:0; top:0; width:100%; height:20px !important}
@@ -92,17 +99,19 @@ html.saison .fach{position:relative}
 .sd-kastanie{bottom:-1px; width:1.2em; height:1.1em; transform:translateX(-50%)}
 @media (max-width:560px){
   .saison-deko{font-size:8px; top:-12px; height:18px}
-  .sd-gras{left:12px; right:12px; height:11px; bottom:-6px; background-size:29px 11px}
+  .saison-deko.sd-fruehling{top:-14px}
+  .sd-zweig{right:-8px; width:min(56%, 124px)}
   .saison-deko.sd-sommer{top:-14px}
   .saison-deko.sd-herbst{top:-10px}
 }
 /* Mit der Maus über einer Kachel: Blumen wiegen, Wimpel flattern, ein Blatt fällt (wie der rieselnde Schnee im Winter) */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .fach:hover .sd-blume{animation:sz-wiegen 1s var(--d,0ms) ease-in-out}
+  .fach:hover .sd-zweig{animation:sz-zweig 1.1s ease-in-out}
+  .fach:hover .sd-blatt-rosa{opacity:1}
   .fach:hover .sd-wimpel{animation:sz-flattern .9s var(--d,0ms) ease-in-out}
   .fach:hover .sd-faellt{animation:sz-fallen 1.3s ease-in forwards}
 }
-@keyframes sz-wiegen{0%,100%{transform:translateX(-50%) scale(var(--k,1)) rotate(0)} 30%{transform:translateX(-50%) scale(var(--k,1)) rotate(-10deg)} 65%{transform:translateX(-50%) scale(var(--k,1)) rotate(8deg)}}
+@keyframes sz-zweig{0%,100%{transform:rotate(0)} 35%{transform:rotate(-3deg)} 70%{transform:rotate(1.5deg)}}
 @keyframes sz-flattern{0%,100%{transform:translateX(-50%) rotate(var(--r))} 35%{transform:translateX(-50%) rotate(calc(var(--r) + 16deg))} 70%{transform:translateX(-50%) rotate(calc(var(--r) - 11deg))}}
 @keyframes sz-fallen{0%{transform:translateX(-50%) rotate(var(--r)) scale(var(--k,1), calc(var(--k,1) * .7)); opacity:1}
   100%{transform:translate(-10%, 48px) rotate(calc(var(--r) + 170deg)) scale(var(--k,1)); opacity:0}}
@@ -163,9 +172,9 @@ body.fach-offen .sz-knopf{min-height:36px; border-radius:13px; font-size:14px}
 /* Kurz nach der Wahl: weicher Übergang zur neuen Jahreszeit (die Seite lädt dann neu) */
 .sz-schleier{position:fixed; inset:0; z-index:1000; opacity:0; transition:opacity .18s ease; pointer-events:none}
 .sz-schleier.an{opacity:1}
-.sz-schleier-winter{background:#e3eefa} .sz-schleier-fruehling{background:#e2f5f5} .sz-schleier-sommer{background:#cdf1fb} .sz-schleier-herbst{background:#ffeacc}
+.sz-schleier-winter{background:#e3eefa} .sz-schleier-fruehling{background:#f1e5f8} .sz-schleier-sommer{background:#9edcfb} .sz-schleier-herbst{background:#ffeacc}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .sz-schleier-winter{background:#111d33} :root:not([data-theme="light"]) .sz-schleier-fruehling{background:#10252c}
+  :root:not([data-theme="light"]) .sz-schleier-winter{background:#111d33} :root:not([data-theme="light"]) .sz-schleier-fruehling{background:#1d1f3a}
   :root:not([data-theme="light"]) .sz-schleier-sommer{background:#0f2040} :root:not([data-theme="light"]) .sz-schleier-herbst{background:#24182a}
 }
 

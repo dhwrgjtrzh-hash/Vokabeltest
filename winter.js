@@ -842,6 +842,13 @@
         for (var b = 0; b < 4; b++){ var a = b * 1.571 + .4; oval2(px + Math.cos(a) * 1.8 * s, py - 9 * s + Math.sin(a) * 1.5 * s, 2.3 * s, 1.8 * s, a, b % 2 ? '#e03131' : '#f03e3e'); }
         punkt(px, py - 9 * s, .9 * s, '#2b2129');
       }
+      function sonnenblume(px, py, s){                                     // Sommer: hohe Sonnenblume
+        var hh = 15 * s, b;
+        stiel(px, py, hh, s * 1.3);
+        oval2(px - 2.2 * s, py - hh * .45, 2.6 * s, 1.2 * s, -.5, '#4caf50'); oval2(px + 2.2 * s, py - hh * .62, 2.6 * s, 1.2 * s, .5, '#4caf50');
+        for (b = 0; b < 12; b++){ var a = b * .5236; oval2(px + Math.cos(a) * 3.1 * s, py - hh + Math.sin(a) * 3.1 * s, 2.1 * s, .9 * s, a, b % 2 ? '#fcc419' : '#ffd43b'); }
+        punkt(px, py - hh, 2.2 * s, '#7a4a1e'); punkt(px - .6 * s, py - hh - .6 * s, .9 * s, '#9c6230');
+      }
       function liegendesBlatt(px, py, s, rot){
         var sp = laubSp[Math.floor(zz() * laubSp.length)];
         if (!sp) return;
@@ -882,8 +889,9 @@
           else if (t.r < .8) tulpe(t.x, t.y, t.s, ['#ef476f', '#ffd166', '#ff8fab', '#f2668b'][Math.floor(zz() * 4)]);
           else bluemchen(t.x, t.y, t.s * .9, '#b197fc', '#ffe066', 6);
         } else if (S === 'sommer'){
-          if (t.r < .35) mohn(t.x, t.y, t.s);
-          else if (t.r < .75) bluemchen(t.x, t.y, t.s * .85, '#ffd43b', '#f59f00', 5);
+          if (t.r < .22) sonnenblume(t.x, t.y, t.s);
+          else if (t.r < .55) mohn(t.x, t.y, t.s);
+          else if (t.r < .85) bluemchen(t.x, t.y, t.s * .85, '#ffd43b', '#f59f00', 5);
           else bluemchen(t.x, t.y, t.s, '#ffffff', '#ffc83d', 8);
         } else {
           if (t.r < .9) liegendesBlatt(t.x, t.y, t.s * (.9 + zz() * .5), zz() * 6.28);
@@ -979,31 +987,31 @@
     var zz = function(k){ var x = Math.sin(k * 12.9898 + seed * .731) * 43758.5453; return x - Math.floor(x); };
     var html = '';
     if (S === 'fruehling'){
-      var blumen = {
-        tulpe: function(f){ return '<svg viewBox="0 0 14 26"><path d="M7 26V12" stroke="#3f8f3a" stroke-width="1.8" stroke-linecap="round"/>' +
-          '<path d="M7 23Q2 19 3 12.5Q6 16.5 7 19.5Z" fill="#4caf50"/>' +
-          '<path d="M2.2 4.6Q1.8 13.2 7 13.4Q12.2 13.2 11.8 4.6L9.6 7.3L7 2.8L4.4 7.3Z" fill="' + f + '" stroke="#00000022" stroke-width=".5"/>' +
-          '<path d="M4.1 6.6Q4 10.6 5.9 11.8" stroke="#ffffff99" stroke-width="1" fill="none" stroke-linecap="round"/></svg>'; },
-        margerite: function(){ var s = '<svg viewBox="0 0 18 24"><path d="M9 24V11" stroke="#3f8f3a" stroke-width="1.6" stroke-linecap="round"/><path d="M9 20Q13.5 17 14 13Q11 15 9 18Z" fill="#4caf50"/>';
-          for (var k = 0; k < 8; k++) s += '<ellipse cx="9" cy="3.3" rx="1.9" ry="3.5" fill="#fff" stroke="#d8cfe0" stroke-width=".45" transform="rotate(' + k * 45 + ' 9 8)"/>';
-          return s + '<circle cx="9" cy="8" r="2.5" fill="#ffc83d" stroke="#e39a12" stroke-width=".5"/></svg>'; },
-        krokus: function(){ return '<svg viewBox="0 0 12 22"><path d="M6 22V12" stroke="#3f8f3a" stroke-width="1.5" stroke-linecap="round"/>' +
-          '<path d="M1.8 5Q1.4 13 6 13.4Q10.6 13 10.2 5Q8.2 7.6 6 2.6Q3.8 7.6 1.8 5Z" fill="#9c6ade" stroke="#00000022" stroke-width=".5"/>' +
-          '<path d="M6 5.5V12" stroke="#ffe066" stroke-width="1" stroke-linecap="round"/></svg>'; }
-      };
-      var orte = [8, 21, 35, 63, 78, 91], arten = ['tulpe', 'margerite', 'krokus', 'margerite', 'tulpe', 'margerite'];
-      var tulpen = ['#ef476f', '#ffd166', '#ff8fab'];
-      html += '<span class="sd-gras"></span>';
-      orte.forEach(function(p, k){
-        var art = arten[(k + Math.floor(zz(1) * 3)) % arten.length];
-        html += '<span class="sd-blume sd-' + art + '" style="left:' + (p + (zz(k + 2) - .5) * 5).toFixed(1) + '%;--d:' + k * 70 + 'ms;--k:' + (.85 + zz(k + 9) * .3).toFixed(2) + '">' +
-          blumen[art](tulpen[Math.floor(zz(k + 5) * 3)]) + '</span>';
-      });
-      if (id === 'deutsch' || id === 'mi' || id === 'zuletzt')                                     // ein Marienkäfer
-        html += '<span class="sd-kaefer" style="left:' + (44 + zz(7) * 10).toFixed(1) + '%"><svg viewBox="0 0 12 9"><circle cx="10" cy="5.2" r="2" fill="#1b1f2e"/>' +
-          '<ellipse cx="5.6" cy="5" rx="4.8" ry="3.8" fill="#e03131" stroke="#1b1f2e" stroke-width=".6"/><path d="M5.6 1.3V8.7" stroke="#1b1f2e" stroke-width=".6"/>' +
-          '<circle cx="3.6" cy="4" r=".9" fill="#1b1f2e"/><circle cx="7.6" cy="3.9" r=".8" fill="#1b1f2e"/><circle cx="4" cy="6.6" r=".75" fill="#1b1f2e"/><circle cx="7.4" cy="6.5" r=".75" fill="#1b1f2e"/>' +
-          '<ellipse cx="4" cy="2.8" rx="1.3" ry=".6" fill="#ffffff66"/></svg></span>';
+      /* Kirschblüten-Zweig über der oberen rechten Ecke (Wunsch René 19.12.2026: die Wiese auf den Kacheln war nicht gut).
+         Zweig, kleine Seitenzweige, Blüten mit fünf Blättern, Knospen und junge Blätter; ein Blütenblatt fällt beim Darüberfahren. */
+      var gr = 'translate(' + (zz(1) * 6 - 3).toFixed(1) + ' 0)';
+      function bluete(x, y, r, rot){
+        var t = '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">';
+        for (var k = 0; k < 5; k++) t += '<path d="M0 0C' + (-r * .62).toFixed(2) + ' ' + (-r * .42).toFixed(2) + ' ' + (-r * .5).toFixed(2) + ' ' + (-r * 1.02).toFixed(2) + ' ' + (-r * .16).toFixed(2) + ' ' + (-r * 1.06).toFixed(2) +
+          'L0 ' + (-r * .9).toFixed(2) + 'L' + (r * .16).toFixed(2) + ' ' + (-r * 1.06).toFixed(2) + 'C' + (r * .5).toFixed(2) + ' ' + (-r * 1.02).toFixed(2) + ' ' + (r * .62).toFixed(2) + ' ' + (-r * .42).toFixed(2) + ' 0 0Z" fill="#ffc4da" stroke="#ee8fb4" stroke-width=".45" transform="rotate(' + k * 72 + ')"/>';
+        t += '<circle r="' + (r * .3).toFixed(2) + '" fill="#e2558a"/>';
+        for (k = 0; k < 5; k++) t += '<circle cx="' + (Math.cos(k * 1.257 + .6) * r * .42).toFixed(2) + '" cy="' + (Math.sin(k * 1.257 + .6) * r * .42).toFixed(2) + '" r="' + (r * .1).toFixed(2) + '" fill="#ffd43b"/>';
+        return t + '</g>';
+      }
+      function knospe(x, y, rot){ return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"><ellipse cy="-2.2" rx="1.9" ry="2.7" fill="#f783ac" stroke="#d6457f" stroke-width=".4"/><path d="M-1.8 -.6Q0 1.4 1.8 -.6L0 .8Z" fill="#6bb36b"/></g>'; }
+      function blatt(x, y, rot){ return '<path d="M0 0Q4.4 -3 9 0Q4.4 3 0 0Z" fill="#8fd18a" stroke="#4f9f54" stroke-width=".4" transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')"/>'; }
+      var svg = '<svg viewBox="0 0 120 32"><g transform="' + gr + '">' +
+        '<path d="M127 7C108 7.6 90 12 70 15.4" fill="none" stroke="#6e4127" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<path d="M70 15.4C52 18.4 34 17.6 12 21.6" fill="none" stroke="#6e4127" stroke-width="2.3" stroke-linecap="round"/>' +
+        '<path d="M90 12C84 7.4 78 4.6 70 3.8" fill="none" stroke="#6e4127" stroke-width="1.7" stroke-linecap="round"/>' +
+        '<path d="M46 18.2C41 22.6 35 25.4 28 26.4" fill="none" stroke="#6e4127" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<path d="M106 8.2C104 12.6 100 15.6 95 17.4" fill="none" stroke="#6e4127" stroke-width="1.3" stroke-linecap="round"/>' +
+        blatt(99, 10, 200) + blatt(57, 17.6, 160) + blatt(80, 6.4, 230) + blatt(21, 20, 200) + blatt(37, 24.6, 170) +
+        bluete(112, 6.4, 7.2, 10) + bluete(95, 17.6, 6, 35) + bluete(90, 11.2, 6.4, -20) + bluete(71, 4.2, 5.8, -12) +
+        bluete(66, 16.6, 6.8, 25) + bluete(48, 17.4, 5.8, -30) + bluete(30, 26.4, 5.4, 12) + bluete(122, 3.2, 4.6, 40) +
+        knospe(14, 21, -70) + knospe(80, 14.6, 30) + knospe(58, 20.6, 150) + '</g></svg>';
+      html += '<span class="sd-zweig' + (zz(2) < .5 ? ' sd-zweig-b' : '') + '">' + svg + '</span>' +
+        '<span class="sd-blatt-rosa sd-faellt" style="left:' + (70 + zz(4) * 12).toFixed(1) + '%;--r:' + Math.round(zz(5) * 360) + 'deg"><svg viewBox="0 0 10 10"><path d="M5 9.5C1 7 .8 2.8 3.6 .8L5 2.2L6.4 .8C9.2 2.8 9 7 5 9.5Z" fill="#ffc4da" stroke="#ee8fb4" stroke-width=".5"/></svg></span>';
     } else if (S === 'sommer'){
       /* Wimpelkette: Schnur von Ecke zu Ecke, leicht durchhängend; die Wimpel hängen daran */
       var farben = ['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#f97316', '#ec4899'], anz = 9, start = Math.floor(zz(1) * farben.length);
