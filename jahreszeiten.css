@@ -147,7 +147,7 @@ html.herbst .sz-knopf .sz-ico, .sz-menue .sz-herbst .sz-ico{color:#c8460c}
 body.fach-offen .sz-knopf{min-height:36px; border-radius:13px; font-size:14px}
 /* Handy: Im Kopf hat es neben «Gestaltet von …» keinen Platz mehr. Darum ist der Knopf hier rund und steht unten
    in der Mitte (dort ist auf allen Handys frei; im Winter steht er genau zwischen den beiden Kindern).
-   Auf den Fachseiten gibt es ihn am Handy nicht. Die Sonne geht am Handy hinter dem Hügel auf (oben stünde sie hinter Text). */
+   Auf den Fachseiten gibt es ihn am Handy nicht. Am Handy keine Sonne (René 19.12.2026: «unpassend, braucht es nicht»). */
 @media (max-width:560px){
   .sz-box{position:fixed; z-index:30; margin:0; left:50%; transform:translateX(-50%); bottom:calc(12px + env(safe-area-inset-bottom, 0px))}
   .sz-knopf{width:50px; height:50px; min-height:0; padding:0; justify-content:center; border-radius:50%;
@@ -156,7 +156,7 @@ body.fach-offen .sz-knopf{min-height:36px; border-radius:13px; font-size:14px}
   .sz-name, .sz-pfeil{display:none}
   .sz-menue{top:auto; right:auto; left:50%; transform:translateX(-50%); bottom:calc(100% + 10px); min-width:200px}
   body.fach-offen .sz-box{display:none}
-  .saison-sonne{left:17%; top:auto; bottom:calc(clamp(70px, 14vh, 150px) * .6); width:66px; transform:translate(-50%, 50%)}
+  .saison-sonne{display:none}
 }
 @media (max-width:370px){ .sz-knopf{width:46px; height:46px} }
 
