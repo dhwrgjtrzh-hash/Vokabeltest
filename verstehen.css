@@ -45,6 +45,7 @@ h3{font:600 1.15rem/1.25 var(--titel);margin:0 0 6px}
 @media (min-width:640px){ .texte.kompakt{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width:639px){ .texte.kompakt .thema{display:none} }
 @media (max-width:499px){ .texte.kompakt .textkarte .meta{display:none} .texte.kompakt .textkarte{padding:11px 12px} }
+.stufe-weiter{margin:14px 0 0;font-size:.95rem}
 .punkte{display:flex;gap:6px;margin-top:10px}.punkte i{width:12px;height:12px;border-radius:50%;background:var(--linie)}.punkte i.gut{background:var(--gut)}
 details.mehr{margin-top:18px}details.mehr summary{cursor:pointer;color:var(--leise);font-weight:700}
 .balken{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:8px 10px;align-items:center;font-size:.95rem;margin-top:10px}
@@ -146,3 +147,59 @@ details.mehr{margin-top:18px}details.mehr summary{cursor:pointer;color:var(--lei
 .beta-band{background:#fff4d6;color:#5c4300;border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:.95rem}
 @media (prefers-color-scheme:dark){ .beta-band{background:#3a3014;color:#f3dfa2} }
 .hilfe-de{display:block;font-size:.9rem;color:var(--leise);font-weight:400;margin-top:3px}
+
+/* Handy (19.12.2026): Startseite ohne Scrollen, auch auf kleinen Handys (iPhone SE). Nur bis 560 px Breite. */
+@media (max-width:560px){
+  .wrap{padding-bottom:12px}
+  .karte{padding:14px}
+  h2{font-size:1.25rem}
+  .stufe-kopf{gap:10px}
+  .stufe-nr{width:42px;height:42px;border-radius:12px;font-size:1.25rem}
+  .stufe-kopf .leise{font-size:.9rem;line-height:1.4}
+  .punkte{margin-top:8px}
+  .texte.kompakt{gap:6px;margin-top:10px}
+  .texte.kompakt .textkarte{padding:8px 12px}
+  .stufe-kopf h2{font-size:1.15rem}
+  .texte.kompakt .textkarte b{font-size:.95rem;line-height:1.2}
+  .texte.kompakt .status{font-size:.74rem;padding:3px 8px}
+  .stufe-weiter{margin-top:10px;font-size:.84rem;line-height:1.4}
+  details.mehr{margin-top:8px}
+  details.mehr summary{font-size:.9rem}
+  /* Vor dem Hören: Fragen etwas enger, der Abspieler bleibt unten am Bildschirm sichtbar (▶ ohne Scrollen erreichbar) */
+  .situation{margin:8px 0 10px;padding:10px 12px;font-size:.95rem}
+  .vorschau-fragen{line-height:1.4;font-size:.95rem}
+  .vorschau-fragen li{margin-bottom:2px}
+  .lesen > .spieler:not(.oben){position:sticky;bottom:8px;z-index:5;box-shadow:0 -4px 14px rgba(24,35,61,.12)}
+  /* Abspieler: Knopf, Titel und «langsamer» in einer Zeile, Hinweis darunter über die ganze Breite */
+  .spieler{display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:10px;row-gap:3px;align-items:center;padding:8px 12px}
+  .spieler .play{grid-column:1;grid-row:1/3;width:46px;height:46px;font-size:1.3rem}
+  .spieler .mitte{display:contents}
+  .spieler .zeile1{grid-column:2;grid-row:1;font-size:.95rem;gap:0 8px}
+  .spieler .zeit{font-size:.8rem}
+  .spieler .tempo{grid-column:3;grid-row:1;font-size:.76rem;padding:6px 8px;min-height:34px}
+  .spieler .leiste{grid-column:2/4;grid-row:2;margin:0}
+  .spieler .info{grid-column:1/4;grid-row:3;font-size:.78rem;line-height:1.3}
+  .spieler .info:empty{display:none}
+  .textbox > p > b{font-size:.95rem}
+  /* Fragen: Antworten enger, damit Frage, Antworten und «Prüfen» zusammen Platz haben */
+  .lesen{gap:10px}
+  .spieler.oben{top:4px}
+  .fortschritt{margin-bottom:8px}
+  .frage{font-size:1.02rem;margin:2px 0 10px}
+  .hinweis{font-size:.88rem;margin:-4px 0 8px}
+  .opts{gap:6px}
+  .opt{padding:8px 12px;min-height:42px;font-size:.98rem;line-height:1.35}
+  .opt .k{width:20px;height:20px}
+  .tf{gap:8px}
+  .tf .aus{padding:8px 10px}
+  .tf .aus p{margin:0 0 6px;font-size:.95rem;line-height:1.3}
+  .tf .pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .tf .pill{padding:5px 4px;min-height:36px;font-size:.8rem;line-height:1.15;border-radius:12px}
+  .pill{padding:7px 12px;min-height:38px;font-size:.88rem}
+  .kurz{padding:10px 12px;font-size:1.02rem}
+  .zuord{gap:6px}
+  .zuord label{padding:8px 10px}
+  .ordnen .g{padding:8px 10px}
+  .meldung{margin-top:10px;padding:10px 12px}
+  .aktionen{margin-top:12px}
+}

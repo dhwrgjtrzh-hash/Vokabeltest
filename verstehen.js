@@ -138,7 +138,7 @@ function home(){
       <div class="stufe-kopf"><div class="stufe-nr">${st}</div><div><h2>Stufe ${st}: ${esc(C.stufen[st])}</h2><p class="leise" style="margin:0">${esc(C.stufenText[st])}</p></div></div>
       <div class="punkte">${liste.map(t => `<i class="${(P.texte[t.id]||{}).best >= BESTANDEN ? "gut" : ""}"></i>`).join("")}<span class="leise" style="font-size:.9rem;margin-left:6px">${geschafft} von ${liste.length} Texten geschafft</span></div>
       <div class="texte${liste.length > 4 ? " kompakt" : ""}">${liste.map(textKarte).join("")}</div>
-      ${naechste ? `<p class="leise" style="margin:14px 0 0;font-size:.95rem">${esc(naechste)}</p>` : ""}
+      ${naechste ? `<p class="leise stufe-weiter">${esc(naechste)}</p>` : ""}
     </div>
     ${frueher.length ? `<details class="mehr"><summary>Texte früherer Stufen nochmals ${HOEREN ? "hören" : "lesen"}</summary><div class="texte">${frueher.flatMap(s => texteDerStufe(s)).map(textKarte).join("")}</div></details>` : ""}
     ${spaeter.map(s => `<div class="karte" style="margin-top:14px"><h3>Vorschau Stufe ${s}: ${esc(C.stufen[s])}</h3><div class="texte">${texteDerStufe(s).map(textKarte).join("")}</div></div>`).join("")}

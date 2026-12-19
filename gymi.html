@@ -22,6 +22,7 @@ button.gy-modus:hover{border-color:var(--accent)}
 .gy-modus b{display:block;font-family:var(--lp-titel);font-weight:600;font-size:1.3rem;line-height:1.2}
 .gy-modus .gy-m-text{display:block;color:var(--mute);font-size:.95rem;margin-top:3px;line-height:1.35}
 .gy-modus.gy-pruef{cursor:default}
+.gy-modus .gy-m-kurz, .gy-klein{display:none}   /* kurze Fassungen: nur am Handy (statt der langen) */
 .gy-knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .gy-knoepfe .btn{padding:9px 14px;min-height:44px;font-size:.95rem}
 .gy-weiter{display:block;width:100%;text-align:left;font:inherit;font-weight:800;font-size:1.1rem;border:0;border-radius:16px;padding:14px 18px;margin:14px 0 4px;cursor:pointer;background:linear-gradient(135deg,#ffd45c,#ff9a3d);color:#2b1600}
@@ -100,6 +101,30 @@ details.gy-erg summary .gy-punkte{margin-left:auto;font-variant-numeric:tabular-
   .gy-zeile{grid-template-columns:minmax(0,1fr) 70px 4.8em}
   .gy-uhr{font-size:1.15rem;min-width:4.8em}
   .gy-nav button{width:32px;height:32px}
+  /* Startseite am Handy kompakter, damit alles ohne Scrollen Platz hat (19.12.2026) */
+  .gy-banner{font-size:.75rem;line-height:1.3;padding:6px 10px;margin-bottom:10px}
+  .gy-start h2{font-size:1.15rem}
+  .gy-start > .sub{font-size:.88rem;line-height:1.35}
+  .gy-weiter{font-size:1rem;padding:11px 14px;margin:10px 0 2px}
+  .gy-modi{gap:8px;margin:8px 0 2px}
+  /* Bildchen klein neben dem Titel, Text darunter über die ganze Breite, kurze Beschreibung */
+  .gy-modus{display:block;position:relative;padding:9px 12px 10px;border-radius:14px}
+  .gy-modus > span:last-child{display:block}
+  .gy-modus .gy-m-ico{position:absolute;left:10px;top:8px;width:30px;height:30px;border-radius:9px;font-size:1rem}
+  .gy-modus b{font-size:1.1rem;line-height:30px;padding-left:38px}
+  .gy-modus .gy-m-text{display:none}
+  .gy-modus .gy-m-kurz{display:block;color:var(--mute);font-size:.85rem;line-height:1.3;margin-top:2px}
+  .gy-knoepfe{gap:6px;margin-top:8px;flex-wrap:nowrap}
+  .gy-knoepfe .btn{flex:1 1 0;min-height:42px;padding:6px 8px;font-size:.85rem;line-height:1.2}
+  .gy-stand{margin-top:8px}
+  .gy-original{margin-top:8px;font-size:.85rem;line-height:1.35}
+  .gy-gross{display:none}                                  /* Nebensätze, die am Handy wegfallen */
+  .gy-klein{display:inline}
+  .gy-start.card{padding:12px}
+  .gy-start h2{margin-top:2px}
+  .gy-stand{padding:2px 12px}
+  .gy-stand summary{padding:6px 0}
+  .gy-trenn{display:block;height:0;overflow:hidden}        /* «6 Aufgaben» / «24 Min.» auf zwei Zeilen */
 }
 @media (prefers-color-scheme: dark){
   html:not([data-theme="light"]) .gy-beta{background:#3d1d1a;color:#ffb3a8;border-color:#ff7b6b}
@@ -237,18 +262,18 @@ function menue(){
   if (laufend && !laufend.abgegeben && Date.now() >= laufend.ende){ E = laufend; MODUS = "pruefung"; return abgeben("zeit"); }
   const offen = laufend && !laufend.abgegeben ? laufend : null;
   app.innerHTML = `<div class="card gy-start">
-    <p class="gy-banner"><b>🧪 Beta-Test:</b> Das Gymi-Training ist neu und noch in der Probephase – es kann Fehler geben. Wenn dir etwas komisch vorkommt, sag es deiner Lehrperson.</p>
+    <p class="gy-banner"><b>🧪 Beta-Test:</b> <span class="gy-gross">Das Gymi-Training ist neu und noch in der Probephase – es</span><span class="gy-klein">Es</span> kann Fehler geben. Wenn dir etwas komisch vorkommt, sag es deiner Lehrperson.</p>
     <h2>Üben für die Gymiprüfung</h2>
-    <p class="sub" style="margin:0">Aufgaben wie an der Gymiprüfung in Mathematik. Rechne <b>ohne Taschenrechner</b> und leg ein Blatt Papier für Notizen bereit.</p>
+    <p class="sub" style="margin:0"><span class="gy-gross">Aufgaben wie an der Gymiprüfung in Mathematik. </span>Rechne <b>ohne Taschenrechner</b> und leg ein Blatt Papier für Notizen bereit.</p>
     ${offen ? `<button class="gy-weiter" id="weiterPr" type="button">⏱ Weiter mit deiner Prüfung · noch ${Math.max(1, Math.ceil((offen.ende - Date.now())/60000))} Min.</button>` : ""}
     <div class="gy-modi">
-      <button class="gy-modus" id="ueben" type="button"><span class="gy-m-ico">✏️</span><span><b>Üben</b><span class="gy-m-text">Eine Aufgabe nach der anderen – mit Tipps und Lösungsweg, ohne Zeitdruck.</span></span></button>
-      <div class="gy-modus gy-pruef"><span class="gy-m-ico">⏱</span><span><b>Prüfung mit Zeit</b><span class="gy-m-text">Wie an der echten Prüfung: ohne Tipps, mit Uhr. Am Schluss siehst du deine Punkte und alle Lösungswege.</span>
+      <button class="gy-modus" id="ueben" type="button"><span class="gy-m-ico">✏️</span><span><b>Üben</b><span class="gy-m-text">Eine Aufgabe nach der anderen – mit Tipps und Lösungsweg, ohne Zeitdruck.</span><span class="gy-m-kurz">Mit Tipps und Lösungsweg, ohne Zeitdruck.</span></span></button>
+      <div class="gy-modus gy-pruef"><span class="gy-m-ico">⏱</span><span><b>Prüfung mit Zeit</b><span class="gy-m-text">Wie an der echten Prüfung: ohne Tipps, mit Uhr. Am Schluss siehst du deine Punkte und alle Lösungswege.</span><span class="gy-m-kurz">Ohne Tipps, mit Uhr. Am Schluss: Punkte und Lösungswege.</span>
         <span class="gy-knoepfe">${offen ? `<button class="linkish" id="abbrechen" type="button">Angefangene Prüfung abbrechen</button>`
-          : `<button class="btn small" id="kurz" type="button">6 Aufgaben · 24 Min.</button><button class="btn small" id="lang" type="button">12 Aufgaben · 48 Min.</button>`}</span></span></div>
+          : `<button class="btn small" id="kurz" type="button">6 Aufgaben<span class="gy-trenn"> · </span>24 Min.</button><button class="btn small" id="lang" type="button">12 Aufgaben<span class="gy-trenn"> · </span>48 Min.</button>`}</span></span></div>
     </div>
     ${standHtml()}
-    <p class="gy-original">📄 <a href="${ORIGINAL_URL}" target="_blank" rel="noopener">Echte Gymiprüfungen mit Lösungen</a> (Kanton Zürich) – zum Ausdrucken und auf Papier lösen.</p>
+    <p class="gy-original">📄 <a href="${ORIGINAL_URL}" target="_blank" rel="noopener">Echte Gymiprüfungen mit Lösungen</a> (Kanton Zürich)<span class="gy-gross"> – zum Ausdrucken und auf Papier lösen</span>.</p>
   </div>`;
   document.getElementById("ueben").onclick = uebenStart;
   const k = document.getElementById("kurz"); if (k) k.onclick = () => pruefungStart("kurz");

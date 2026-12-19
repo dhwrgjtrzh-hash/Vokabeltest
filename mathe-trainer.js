@@ -358,8 +358,8 @@ function draw(){
         ${needsCheck?`<button class="btn" id="check">Prüfen</button>`:""}
         <button class="btn" id="nextBtn" hidden>Weiter →</button>
       </div>
-      <div class="nw" id="nw"></div>
-      <details class="help"${S.hilfeOffen?" open":""}><summary>💡 So geht's</summary>${g.help()}${g.tb?`<p class="buch">📖 Üben im Buch und Heft: <b>${buchText(g.tb)}</b></p>`:""}</details>
+      <div class="hilfen"><div class="nw" id="nw"></div>
+      <details class="help"${S.hilfeOffen?" open":""}><summary>💡 So geht's</summary>${g.help()}${g.tb?`<p class="buch">📖 Üben im Buch und Heft: <b>${buchText(g.tb)}</b></p>`:""}</details></div>
     </div>`;
   const inputs = [...app.querySelectorAll("input.ans")];
   inputs.forEach((el,j)=>el.addEventListener("keydown",e=>{
@@ -384,9 +384,11 @@ function draw(){
    Erst nach einer Rückfrage – damit ein versehentlicher Tipp nicht als Fehler zählt. */
 function nwKnopf(){
   const nw = document.getElementById("nw"); if(!nw) return;
+  nw.classList.remove("offen");
   nw.innerHTML = `<button class="nwknopf" id="nwBtn">🤔 Ich komme nicht weiter</button>`;
   document.getElementById("nwBtn").onclick = () => {
     if(S.done) return;
+    nw.classList.add("offen");          // Rückfrage braucht die ganze Breite (Handy: sonst neben «So geht's»)
     nw.innerHTML = `<p>Dann siehst du die Lösung. Die Aufgabe zählt als <b>falsch</b>.<br>Du musst dann <b>mindestens 2 Minuten warten</b>, bis es weitergeht. Schau dir in dieser Zeit den Lösungsweg genau an.</p>
       <div class="nwja"><button class="btn small" id="nwJa">Lösung zeigen</button><button class="btn small ghost" id="nwNein">Doch noch probieren</button></div>`;
     document.getElementById("nwJa").onclick = aufgeben;
