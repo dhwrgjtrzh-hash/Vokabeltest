@@ -281,7 +281,7 @@ const GOALS = [
 /* ---------- Mehrere Zahlen schriftlich (erweitert) ---------- */
 {id:"MZ", code:"", erw:true, title:"Mehrere Zahlen", ic:"📐", c:"#a05a00", info:"Mehrere Dezimalzahlen addieren oder subtrahieren", tb:"TB S. 50 · AH S. 6",
  help:()=>`<p>Schreibe alle Zahlen untereinander: die gleichen Stellen und die <b>Punkte genau untereinander</b>.</p>
-   <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p>
+   <p>Musst du mehrere Zahlen <b>subtrahieren</b>, geht es oft einfacher so: Addiere zuerst alle Zahlen, die du subtrahierst. Subtrahiere dann diese Summe auf einmal.</p>
    <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>`,
  gen(lv){
    for(let t=0; t<400; t++){
@@ -303,8 +303,8 @@ const GOALS = [
      if(ops[0]==="+") explain = `<p>Alle Zahlen untereinander, Punkt unter Punkt:</p>${untereinander(zahlen.map((z,i)=>({z, op: i ? "+" : ""})), erg)}`;
      else {
        const ab = zahlen.slice(1), S = plus(...ab);
-       explain = `<p>1. Zuerst alles zusammenzählen, was du abziehst: ${rz(ab, ab.slice(1).map(()=>"+"))} = <b>${zahl(S)}</b></p>${untereinander(ab.map((z,i)=>({z, op: i ? "+" : ""})), S)}
-         <p>2. Dann abziehen: ${zahl(zahlen[0])} − ${zahl(S)} = <b>${zahl(erg)}</b></p>${untereinander([{z:zahlen[0],op:""},{z:S,op:"-"}], erg)}`;
+       explain = `<p>1. Addiere zuerst alle Zahlen, die du subtrahierst: ${rz(ab, ab.slice(1).map(()=>"+"))} = <b>${zahl(S)}</b></p>${untereinander(ab.map((z,i)=>({z, op: i ? "+" : ""})), S)}
+         <p>2. Subtrahiere dann diese Summe: ${zahl(zahlen[0])} − ${zahl(S)} = <b>${zahl(erg)}</b></p>${untereinander([{z:zahlen[0],op:""},{z:S,op:"-"}], erg)}`;
      }
      return rechne(zahlen, ops, erg, lv===3 ? "Löse mit einer schriftlichen Rechnung." : "Rechne aus.", explain);
    }

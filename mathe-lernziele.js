@@ -37,7 +37,7 @@ window.MATHE_PLAENE = [
     "titel": "Mehrere Zahlen",
     "info": "Mehrere Dezimalzahlen addieren oder subtrahieren",
     "erw": true,
-    "hilfe": "<p>Schreibe alle Zahlen untereinander: die gleichen Stellen und die <b>Punkte genau untereinander</b>.</p> <p>Musst du mehrere Zahlen <b>abziehen</b>, geht es oft einfacher so: Zuerst alle Zahlen zusammenzählen, die du abziehst. Dann diese Summe auf einmal abziehen.</p> <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>",
+    "hilfe": "<p>Schreibe alle Zahlen untereinander: die gleichen Stellen und die <b>Punkte genau untereinander</b>.</p> <p>Musst du mehrere Zahlen <b>subtrahieren</b>, geht es oft einfacher so: Addiere zuerst alle Zahlen, die du subtrahierst. Subtrahiere dann diese Summe auf einmal.</p> <p><b>50 − 12.6 − 8.35</b>:<br>12.6 + 8.35 = 20.95<br>50 − 20.95 = <b>29.05</b></p>",
     "buch": "Buch S. 50 · Arbeitsheft S. 6"
    }
   ]
@@ -48,7 +48,7 @@ window.MATHE_PLAENE = [
   "ziele": [
    {
     "id": "MK",
-    "titel": "Im Kopf mal und durch",
+    "titel": "Im Kopf rechnen",
     "info": "Dezimalzahlen im Kopf multiplizieren und dividieren",
     "erw": false,
     "hilfe": "<p>Rechne vom <b>Einmaleins</b> aus und überlege, wie gross das Resultat sein muss.</p> <p><b>7 · 0.6</b>: 7 · 6 = 42 Zehntel = <b>4.2</b></p> <p><b>4 · 0.035</b>: 4 · 35 = 140 Tausendstel = <b>0.14</b></p> <p><b>4.2 : 7</b>: 42 Zehntel : 7 = 6 Zehntel = <b>0.6</b></p> <p><b>78 : 20</b>: zuerst durch 2 dividieren: 39<br>dann durch 10: <b>3.9</b></p>",
@@ -94,7 +94,7 @@ window.MATHE_PLAENE = [
   "ziele": [
    {
     "id": "UA",
-    "titel": "Plus und minus überschlagen",
+    "titel": "Beim Addieren und Subtrahieren",
     "info": "Mit gerundeten Zahlen das ungefähre Resultat finden",
     "erw": false,
     "hilfe": "<p>Beim Überschlagen rechnest du mit <b>gerundeten Zahlen</b>. So weisst du schnell, wie gross das Resultat ungefähr ist.</p> <p><b>4867 + 3120</b> ≈ 4900 + 3100 = <b>8000</b></p> <p><b>7.84 − 2.91</b> ≈ 7.8 − 2.9 = <b>4.9</b> → am nächsten liegt 5</p> <p>Runde so, dass du gut im Kopf rechnen kannst – aber nicht zu grob, sonst landest du bei der falschen Zahl.</p>",
@@ -102,7 +102,7 @@ window.MATHE_PLAENE = [
    },
    {
     "id": "UM",
-    "titel": "Mal und durch überschlagen",
+    "titel": "Beim Multiplizieren und Dividieren",
     "info": "Multiplikationen und Divisionen ungefähr ausrechnen",
     "erw": false,
     "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Beim <b>Dividieren</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.27 : 7</b> ≈ 4.2 : 7 = <b>0.6</b></p>",
