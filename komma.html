@@ -89,6 +89,7 @@ button:focus-visible{outline:3px solid var(--akzent);outline-offset:2px}
 .stufe.zu{cursor:default;border-style:dashed;opacity:.8}
 .stufe.zu:hover{border-color:var(--linie)}
 .stufe.zu .st{background:var(--bg);color:var(--leise)}
+.th-info{font-size:.9rem;margin:10px 2px 0}
 details.hilfe{margin-top:12px;background:var(--karte);border:1.5px solid var(--linie);border-radius:16px;padding:10px 14px}
 details.hilfe summary{cursor:pointer;font-weight:700;color:var(--akzent)}
 details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 0;line-height:1.45}
@@ -164,6 +165,7 @@ details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 
 .textk .nr{grid-row:1/3;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--gymi-soft);color:var(--gymi-ink);font:600 1.1rem/1 var(--titel)}
 .textk b{font:600 1.02rem/1.2 var(--titel)}
 .textk .txt{grid-column:2;font-size:.85rem;color:var(--leise)}
+.textk .t-kurz{display:none}
 .textk .st{grid-row:1/3;grid-column:3;font-weight:700;font-size:.82rem;border-radius:999px;padding:4px 10px;background:var(--bg);color:var(--leise);white-space:nowrap}
 .textk .st.gut{background:var(--gut-bg);color:var(--gut)}
 .textk .st.halb{background:var(--soft);color:var(--akzent)}
@@ -180,6 +182,61 @@ details.hilfe ul{margin:8px 0 2px;padding-left:20px}details.hilfe li{margin:5px 
   .satz{font-size:1.18rem;padding:12px 8px}
   .satz.text{font-size:1.06rem}
   .kontext{font-size:1.1rem}
+}
+/* Handy (19.12.2026): ohne Scrollen, auch auf kleinen Handys */
+@media (max-width:560px){
+  .wrap{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .niveau{font-size:.8rem;line-height:1.3;padding:6px 10px;margin-bottom:8px;border-width:1.5px}
+  .kopfzeile{margin:0 0 8px}
+  .frage-oben{font-size:1.05rem}
+  .themen{gap:6px}
+  .thema{padding:7px 9px 6px;gap:3px;border-radius:14px}
+  .thema .kopf{gap:7px}
+  .thema .zeichen{min-width:28px;height:28px;font-size:.86rem;border-radius:8px}
+  .thema .name{font-size:.96rem}
+  .thema .stand{font-size:.74rem;line-height:1.2}
+  .punkte i{height:6px;width:18px}
+}
+@media (max-width:560px){
+  .th-kopf{flex-wrap:nowrap;gap:8px;margin-bottom:8px}
+  .th-kopf .zeichen{min-width:36px;height:36px;font-size:1rem;border-radius:10px}
+  .th-kopf h2{font-size:1.2rem;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  .th-kopf .btn{flex:none;padding:7px 10px;font-size:.86rem;min-height:36px}
+  .stufen{gap:7px}
+  .stufe{padding:8px 10px;gap:2px 10px;border-radius:14px}
+  .stufe .nr{width:34px;height:34px;font-size:1.1rem;border-radius:10px}
+  .stufe b{font-size:1rem}
+  .stufe .txt{grid-column:2/4;font-size:.82rem;line-height:1.25}
+  .stufe .st{grid-row:1;font-size:.74rem;padding:3px 8px}
+  .th-info{font-size:.8rem;line-height:1.3;margin:8px 2px 0}
+  details.hilfe{margin-top:8px;padding:8px 12px}
+  details.hilfe li{font-size:.9rem;line-height:1.35;margin:4px 0}
+  /* Aufgaben: kompakter; «Prüfen»/«Weiter» bleibt unten sichtbar */
+  #aufgabe{padding:12px 10px}
+  .oben{margin-bottom:8px}
+  .auftrag{font-size:1rem;margin:2px 0}
+  .unterauftrag{font-size:.84rem;line-height:1.3;margin:0 0 8px}
+  .satz{row-gap:8px;padding:10px 8px}
+  .kontext{line-height:1.5;margin:0 0 10px;padding:10px 12px}
+  .opts{gap:6px}
+  .opt{font-size:.98rem;padding:8px 12px;min-height:44px}
+  .opts.zu .opt:not(.richtig):not(.falsch){display:none}
+  .meldung{margin-top:10px;padding:10px 12px}
+  .meldung .zus,.meldung li{font-size:.92rem;line-height:1.35}
+  .legende{font-size:.78rem;margin-top:4px}
+  #aufgabe > #aktionen{position:sticky;bottom:8px;z-index:5;margin-top:12px}
+  #meldung{scroll-margin:8px 0 76px}
+  /* Gymi-Texte: Liste zu zweit */
+  .schalter{padding:8px 12px;gap:10px;font-size:.92rem;margin-bottom:8px}
+  .schalter small{font-size:.76rem}
+  .texte{grid-template-columns:1fr 1fr;gap:6px}
+  .textk{grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:7px 8px;border-radius:12px;align-items:start}
+  .textk .nr{grid-row:1/4;width:26px;height:26px;font-size:.9rem;border-radius:8px}
+  .textk b{font-size:.86rem;line-height:1.15}
+  .textk .txt{font-size:.72rem;line-height:1.2;white-space:nowrap}
+  .textk .t-lang{display:none}
+  .textk .t-kurz{display:inline}
+  .textk .st{grid-row:auto;grid-column:2;justify-self:start;font-size:.7rem;padding:1px 7px}
 }
 </style>
 </head>
@@ -208,6 +265,7 @@ const K = window.KOMMA, {TEXTE} = K;
    Lehrplan 21 bis Ende Mittelstufe dazugehören (Aufzählung, übersichtliche Teilsätze, direkte Rede, Anrede/Ausruf).
    Ohne ?mittel: der ganze Kommatrainer auf Gymi- und Oberstufen-Niveau. Der Lernstand ist derselbe. */
 const MITTEL = /[?&]mittel/.test(location.search);
+const HANDY = matchMedia("(max-width:560px)");   // am Handy ist «So geht's» zu Beginn zu (sonst müsste man scrollen)
 const MITTEL_STUFEN = {aufzaehlung:2, nebensatz:1, einschub:1, rede:2};
 const MITTEL_REGELN = ["az", "gg", "hs", "ns", "an", "au", "dr"];
 const MITTEL_WEG = /sowohl|Steht er in der Mitte|Zwei Nebensätze|Beisatz|Nachtrag|Beinamen|In der Rede selbst/;
@@ -312,8 +370,8 @@ function themaSeite(t){
       return `<button class="stufe${auf ? "" : " zu"}" data-s="${n}" ${auf ? "" : 'aria-disabled="true"'}><span class="nr">${n}</span><b>${esc(s.titel)}</b>
         <span class="txt">${esc(s.text)}</span><span class="st${x && x.best >= BESTANDEN ? " gut" : ""}">${st}</span></button>`;
     }).join("")}</div>
-    <p class="leise" style="font-size:.9rem;margin:10px 2px 0">Eine Runde hat ${PRO_RUNDE} Aufgaben. Mit ${BESTANDEN} richtigen hast du die Stufe geschafft – dann geht die nächste auf.</p>
-    <details class="hilfe"${Object.keys(P.th[t.id] || {}).length ? "" : " open"}><summary>So geht's – ${esc(t.name)}</summary><ul>${t.hilfe.map(h => `<li>${h}</li>`).join("")}</ul>
+    <p class="leise th-info">Eine Runde hat ${PRO_RUNDE} Aufgaben. Mit ${BESTANDEN} richtigen hast du die Stufe geschafft – dann geht die nächste auf.</p>
+    <details class="hilfe"${Object.keys(P.th[t.id] || {}).length || HANDY.matches ? "" : " open"}><summary>So geht's – ${esc(t.name)}</summary><ul>${t.hilfe.map(h => `<li>${h}</li>`).join("")}</ul>
       <button class="btn zweit klein" id="regeln">📋 Alle Kommaregeln</button></details>`;
   $("#alle").onclick = () => { location.hash = ""; };
   $("#regeln").onclick = regelFenster;
@@ -509,9 +567,9 @@ function texteSeite(){
       const x = K.text(t.id), st = P.tx[t.id];
       const s = !st ? "neu" : st.best >= TEXT_GESCHAFFT ? `✓ ${st.best}&nbsp;%` : `bisher ${st.best}&nbsp;%`;
       return `<button class="textk" data-id="${t.id}"><span class="nr">${i + 1}</span><b>${esc(t.titel)}</b>
-        <span class="txt">${x.n} Kommas · ${x.minuten} Minuten</span><span class="st${st ? (st.best >= TEXT_GESCHAFFT ? " gut" : " halb") : ""}">${s}</span></button>`;
+        <span class="txt">${x.n} Kommas · ${x.minuten}<span class="t-lang"> Minuten</span><span class="t-kurz"> Min.</span></span><span class="st${st ? (st.best >= TEXT_GESCHAFFT ? " gut" : " halb") : ""}">${s}</span></button>`;
     }).join("")}</div>
-    <details class="hilfe"${Object.keys(P.tx).length ? "" : " open"}><summary>So geht's – Gymi-Texte</summary><ul>
+    <details class="hilfe"${Object.keys(P.tx).length || HANDY.matches ? "" : " open"}><summary>So geht's – Gymi-Texte</summary><ul>
       <li>In jedem Text fehlen alle Kommas. Lies den Text zuerst einmal ganz durch.</li>
       <li>Suche in jedem Satz die Personalformen. Wo zwei Personalformen sind, braucht es oft ein Komma.</li>
       <li>Achte auch auf Aufzählungen, Einschübe, Anreden und die direkte Rede.</li>

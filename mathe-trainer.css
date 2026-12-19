@@ -330,6 +330,7 @@ details.help .buch{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--l
   .anf.erw{background:#1d3d14;color:#b6eb98}
   .anf.aw{background:#4a1a14;color:#ffb3a8}
   .awinfo{background:#3a1a16;border-left-color:#ff7b6b}
+  .sesshead .qtype{filter:brightness(1.6)}   /* Lernziel-Farbe (inline) auf dunklem Grund besser lesbar */
 }
 
 /* «Ich komme nicht weiter» – bewusst unauffällig unter «Prüfen» */

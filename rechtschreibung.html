@@ -261,6 +261,11 @@ body.eingebettet header{display:none}
   body:not(.eingebettet) .explain h3{color:#f2b27a}
   body:not(.eingebettet) :is(.explain.ok, .assess){background:#12291b;border-color:#2c5a3b}
   body:not(.eingebettet) .wort.falsch{color:#ff9a8f}
+  /* 19.12.2026: diese Flächen waren im Dunkelmodus hell – die helle Schrift darauf war kaum lesbar */
+  body:not(.eingebettet) .etappe{background:#1d2638}
+  body:not(.eingebettet) .fix-card{background:var(--card)}
+  body:not(.eingebettet) .tok.fix{background:#1f4a2e}
+  body:not(.eingebettet) .rule h3{color:color-mix(in srgb, var(--c) 55%, #fff)}
   body:not(.eingebettet) :is(.zeit.mittel, .doppelt, .tag.half){background:#3a3013;color:#f0cf6a}
   body:not(.eingebettet) .zeit.wenig{background:#222d42;color:#aab6cc}
   body:not(.eingebettet) table.t tr.klick:hover td{background:#1d2638}
@@ -272,6 +277,65 @@ body.eingebettet header{display:none}
 .gzfrage .gzfair{background:#fff4d6;color:#5c4300;border-radius:14px;padding:12px 14px;margin:14px auto;max-width:460px;text-align:left;font-size:.98rem;line-height:1.4}
 .gzfrage .gzknoepfe{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 @media (prefers-color-scheme: dark){.gzfrage .gzfair{background:#3a3014;color:#f3dfa2}.gzfehler{color:#ff8a80}}
+/* Handy (19.12.2026): Startseite kompakter, damit man (fast) nicht scrollen muss */
+@media (max-width:560px){
+  .card[data-start]{padding:12px}
+  [data-start] .who{gap:6px 10px;margin-bottom:10px}
+  [data-start] .gzchip{padding:4px 10px;font-size:.82rem}
+  [data-start] .gzchip b{font-size:.95rem}
+  [data-start] .who .btn.small{padding:4px 10px;min-height:32px;font-size:.8rem}
+  [data-start] .linkish{font-size:.76rem;padding:2px}
+  [data-start] .path{margin-bottom:10px}
+  [data-start] .node b{width:34px;height:34px;font-size:.95rem;border-width:2px}
+  [data-start] .node.now b{box-shadow:0 0 0 4px var(--accent-soft)}
+  [data-start] .etappe{padding:10px;gap:8px;margin-bottom:8px;border-radius:16px}
+  [data-start] .dots i{width:14px;height:14px}
+  [data-start] .etappe .sub{font-size:.76rem;margin-top:3px!important}
+  [data-start] .who .nur-gross{display:none}
+  [data-start] .big-btn{padding:10px 16px;min-height:0;width:100%}
+  [data-start] .big-btn small{font-size:.76rem}
+  [data-start] .tiles{grid-template-columns:1fr 1fr;gap:6px}
+  [data-start] .tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px;align-items:center;align-content:start;min-height:0;padding:8px 10px;border-radius:14px}
+  [data-start] .tile#sb{grid-column:1/-1}
+  [data-start] .tile .ic{font-size:1.15rem}
+  [data-start] .tile b{font-size:.9rem;line-height:1.15;min-width:0;overflow-wrap:anywhere;hyphens:auto}
+  [data-start] .tile > span:last-child{grid-column:1/-1;font-size:.74rem;line-height:1.25;hyphens:auto}
+  [data-start] details.mine{margin-top:8px;padding:0 12px;border-radius:14px}
+  [data-start] details.mine summary{padding:7px 0;font-size:.78rem}
+  [data-start] .intro{padding:12px 14px}
+  [data-start] .intro h2{font-size:1.2rem}
+  [data-start] .intro p{font-size:.92rem;line-height:1.35;margin:4px 0 8px}
+  [data-start] .intro .row .btn{width:100%;padding:10px 16px}
+  /* Aufgaben */
+  .card.task{padding:12px}
+  .task .sesshead{flex-wrap:nowrap;gap:6px 8px;margin-bottom:8px}
+  .task .qtype{font-size:.8rem;padding:4px 10px;white-space:nowrap;flex:none}
+  .task .sesshead .grow{font-size:.78rem;line-height:1.25;min-width:0}
+  .task .sesshead .btn.small{padding:4px 10px;min-height:34px;font-size:.84rem;flex:none}
+  .task .progress{margin-bottom:10px}
+  .task .progress i{height:8px}
+  .task .hear{gap:8px;margin-bottom:10px}
+  .task .hear .btn{flex:1 1 auto;padding:10px 14px;min-height:48px;font-size:1rem}
+  .task .hint{font-size:.84rem;line-height:1.3;margin-bottom:6px}
+  .task input.ans,.task textarea.ans{padding:8px 12px}
+  .task .actions{margin-top:10px}
+  /* Korrektur nach einem Fehler: kompakter, «Ich habe es mir gemerkt» bleibt unten sichtbar */
+  .task .explain{margin-top:10px;padding:10px 12px}
+  .task .explain h3{font-size:.98rem}
+  .task .satz{font-size:1.1rem;line-height:1.7}
+  .task .fix-card{margin-top:10px;padding:10px 12px;border-width:2px;border-radius:14px}
+  .task .fix-titel{font-size:1rem;margin-bottom:4px}
+  .task .lab{margin:6px 0 0;font-size:.78rem}
+  .task .wort{font-size:1.5rem}
+  .task .rule{margin-top:8px;padding:7px 10px;border-left-width:4px}
+  .task .rule h3{font-size:.86rem}
+  .task .rule p{font-size:.84rem;line-height:1.35}
+  .task .fix-card .sub{font-size:.82rem;line-height:1.3;margin:8px 0 6px!important}
+  .task .fix-card .actions{flex-wrap:nowrap;position:sticky;bottom:8px;z-index:5;margin-top:8px}
+  .task .fix-card .actions .btn{min-height:48px;padding:10px 14px;font-size:.98rem}
+  .task .fix-card .actions .btn:first-child{flex:1 1 auto}
+  .task .fix-card .actions .btn.ghost{flex:none;background:var(--card)}
+}
 /* Während der Stand geladen wird: Startseite sichtbar, Knöpfe kurz gesperrt */
 </style>
 <link rel="stylesheet" href="lernportal.css">
@@ -1322,7 +1386,7 @@ function home(){
   app.innerHTML = `<div class="card" data-start>
     <div class="who">
       <span class="gzchip">Glückszahl <b>${esc(gz)}</b></span>
-      <button class="btn ghost small" id="ton2">🔊 Ton testen</button>
+      <button class="btn ghost small" id="ton2"><span>🔊 Ton<span class="nur-gross"> testen</span></span></button>
       <button class="linkish" id="gzneu">Andere Glückszahl</button>
     </div>
     ${!HOEREN?`<div class="warn">Auf diesem Gerät gibt es keine Sprachausgabe. Die Wörter werden darum kurz angezeigt und dann versteckt.</div>`:""}
