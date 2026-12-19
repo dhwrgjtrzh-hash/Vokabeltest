@@ -75,7 +75,7 @@ function zahl(x){
 }
 /* Geldbetrag: 7.50 Fr. */
 function chf(x){ const [w,f] = rund(x,2).toFixed(2).split("."); return w.replace(/\B(?=(\d{3})+(?!\d))/g,"’")+"."+f+" Fr."; }
-const chfZahl = x => rund(x,2).toFixed(2);
+const chfZahl = x => { const [w,f] = rund(x,2).toFixed(2).split("."); return w.replace(/\B(?=(\d{3})+(?!\d))/g,"’")+"."+f; };   // 3’474.70 (ohne «Fr.»)
 const km = x => zahl(x)+" km";
 /* Zeitdauer aus Sekunden: «1 h 20 min», «7 min 30 s» */
 function zeit(sec){
