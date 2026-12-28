@@ -26,7 +26,7 @@
    Seit 19.12.2026 meldet jede Seite zusätzlich einmal einen Seitenaufruf (Fach + Glückszahl, siehe unten) –
    der Dienst zählt nur die Anzahl pro Tag, für Renés iPhone-App «Lernportal».
 
-   Einbinden: <script src="lp-live.js?v=6" defer></script> in JEDER Seite (bei Änderungen an dieser Datei die Zahl erhöhen, damit die Tablets sofort die neue Fassung laden) des Portals (nicht in lernwoerter.html),
+   Einbinden: <script src="lp-live.js?v=7" defer></script> in JEDER Seite (bei Änderungen an dieser Datei die Zahl erhöhen, damit die Tablets sofort die neue Fassung laden) des Portals (nicht in lernwoerter.html),
    ausserhalb des Ordners mit voller Adresse (z. B. Wagenrennen). Neue Seite → Namen unten in SEITEN eintragen.
    ===================================================================== */
 (function(){
@@ -244,14 +244,28 @@
     const vorne = s.split(" · ")[0];
     return FACH_KURZ[vorne] ? vorne : "Andere";
   }
+  /* 28.12.2026 (René: «13 Aufrufe, 1 Kind» wirkt komisch): Die Startseite zählt nur einmal pro Besuch (pro Tab) –
+     jedes Zurück aus einem Trainer war vorher ein neuer Aufruf. Nicht gezählt werden ausserdem automatisch gesteuerte
+     Browser (navigator.webdriver) und Renés eigene Browser: einmal …/?nichtzaehlen öffnen, dann zählt dieser Browser nie
+     mehr (localStorage «lp.nichtzaehlen»; zurück mit ?zaehlen). */
+  try {
+    if (/[?&]nichtzaehlen/.test(location.search)) store.set("lp.nichtzaehlen", "1");
+    else if (/[?&]zaehlen(&|=|$)/.test(location.search)) store.del("lp.nichtzaehlen");
+  } catch(e){}
   function aufrufMelden(){
     try { if (window.top !== window) return; } catch(e){ return; }
     if (/[?&]eingebettet/.test(location.search) || /vorschau/.test(DATEI)) return;
     try { if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lernportalApp) return; } catch(e){}
-    beacon({ typ:"aufruf", v:1, fach:aufrufFach(), glueckszahl:glueckszahl() });
+    try { if (navigator.webdriver) return; } catch(e){}
+    if (store.get("lp.nichtzaehlen") === "1") return;
+    const fach = aufrufFach();
+    if (fach === "Portal") {
+      try { if (sessionStorage.getItem("lp.aufruf.start")) return; sessionStorage.setItem("lp.aufruf.start", "1"); } catch(e){}
+    }
+    beacon({ typ:"aufruf", v:1, fach, glueckszahl:glueckszahl() });
   }
   setTimeout(aufrufMelden, 300 + Math.floor(Math.random() * 1500));          // nicht alle Tablets im selben Augenblick
-  window.addEventListener("pageshow", e => { if (e.persisted) aufrufMelden(); });   // zurück zu einer Seite = neuer Aufruf
+  window.addEventListener("pageshow", e => { if (e.persisted) aufrufMelden(); });   // zurück zu einem Trainer = neuer Aufruf (Startseite nicht)
 
   window.LPLive = { version: 3, aufrufFach, zustand: () => ({ zustand, seit, ziel, seite: seite(), glueckszahl: glueckszahl(), pausiert: pausiert(), inst: INST, fokusWeg }) };
 })();
