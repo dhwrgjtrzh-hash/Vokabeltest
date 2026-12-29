@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><!-- Word-Übungsraum: eigenes Symbol im Stil der Startseite (Blatt mit Textzeilen, Buchstabe W) -->
+<defs>
+<linearGradient id="a" x2=".25" y2="1"><stop stop-color="#7cc8ff"/><stop offset="1" stop-color="#2b7de9"/></linearGradient>
+<linearGradient id="b" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#dcebff"/></linearGradient>
+<linearGradient id="c" x2=".3" y2="1"><stop stop-color="#3b82e6"/><stop offset="1" stop-color="#143f94"/></linearGradient>
+</defs>
+<ellipse cx="50" cy="89" rx="38" ry="4" fill="#24356a" opacity=".12"/>
+<path d="M34 7h34l18 18v54a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7V14a7 7 0 0 1 7-7z" fill="#1b57b8"/>
+<path d="M34 5h33l19 19v51a7 7 0 0 1-7 7H34a7 7 0 0 1-7-7V12a7 7 0 0 1 7-7z" fill="url(#a)"/>
+<path d="M36 10h29v11a5 5 0 0 0 5 5h11v48a3 3 0 0 1-3 3H36a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4z" fill="url(#b)"/>
+<path d="M67 5v13a6 6 0 0 0 6 6h13z" fill="#a9d8ff"/>
+<path d="M39 20h19M39 29h23" stroke="#2b7de9" stroke-width="4.500" stroke-linecap="round"/>
+<path d="M58 40h16M58 49h16M58 58h16M58 67h10" stroke="#7fb4f5" stroke-width="4.500" stroke-linecap="round"/>
+<rect x="6" y="37" width="46" height="46" rx="10" fill="#0e2f73"/>
+<rect x="6" y="34" width="46" height="46" rx="10" fill="url(#c)"/>
+<path d="M15.500 46.500l6.500 22 7-19 7 19 6.500-22" fill="none" stroke="#fff" stroke-width="5.400" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

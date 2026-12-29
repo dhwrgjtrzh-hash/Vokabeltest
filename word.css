@@ -3,7 +3,6 @@
    Gemeinsames Aussehen: uebungsraum.css. Hier steht nur, was Word betrifft: Blatt, Text, Tabellen, Bilder.
    Im Blatt gelten Punkte (pt) wie im echten Word.
    ===================================================================== */
-html.uebungsraum[data-trainer="word"] .wrap > .lp-kopf .lp-logo{background:#185abd}
 html[data-trainer="word"] .pp-reiter.kontext{color:var(--app)}
 
 .w-mitte{flex:1; min-width:0; position:relative; display:flex}
@@ -36,7 +35,8 @@ html[data-trainer="word"] .pp-reiter.kontext{color:var(--app)}
 .w-text p[data-liste]{padding-left:36pt; margin-bottom:2pt; text-indent:-18pt}
 .w-text p[data-liste]::before{display:inline-block; box-sizing:border-box; min-width:18pt; padding-right:.2em; text-indent:0; font-size:var(--nr, 1em)}
 .w-text p[data-liste="punkt"]::before{content:"•"}
-.w-text p:not([data-liste="nummer"]){counter-reset:nr}
+/* neue Liste = wieder ab 1 (counter-reset würde hier nur einen inneren Zähler anlegen, dann zählt die nächste Liste weiter) */
+.w-text p:not([data-liste="nummer"]){counter-set:nr 0}
 .w-text p[data-liste="nummer"]{counter-increment:nr}
 .w-text p[data-liste="nummer"]::before{content:counter(nr) "."}
 .w-text p[data-umbruch]::after{content:""}

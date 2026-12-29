@@ -145,6 +145,10 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer .t-ico{width:48px; height:48px; border-radius:14px; background:var(--soft); color:var(--c); display:grid; place-items:center;
   font-family:var(--display); font-weight:600; font-size:20px}
 .trainer .t-ico svg{width:28px; height:28px}
+/* Gezeichnete Symbole (Word, Excel, PowerPoint) im Stil der Startseite: etwas grösser, ohne farbigen Grund (29.12.2026) */
+.trainer .t-ico .t-bild{display:block; width:100%; height:100%}
+.trainer .t-ico:has(.t-bild), .im-fach .trainer .t-ico:has(.t-bild){background:none; border-radius:0; width:58px; height:58px}
+@media (max-width:560px){ .im-fach .trainer .t-ico:has(.t-bild){width:44px; height:44px} }
 .trainer .t-name{font-family:var(--display); font-weight:600; font-size:21px; line-height:1.15; margin:0}
 .trainer .t-text{margin:2px 0 0; color:var(--muted); font-size:15px}
 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
@@ -585,7 +589,7 @@ body.erkl-offen{overflow:hidden}
 <script src="winter.js?v=14"></script>
 <!-- Fragen-Helfer (Dezember 2026): Knopf «Hast du eine Frage?» und Fenster. Ganz entfernen: diese vier Zeilen löschen (die Knöpfe verschwinden von selbst). -->
 <link rel="stylesheet" href="fragen-helfer.css?v=1">
-<script src="fragen-helfer-inhalte.js?v=1"></script>
+<script src="fragen-helfer-inhalte.js?v=2"></script>
 <script src="agenda.js?v=1"></script>
 <script src="fragen-helfer.js?v=1"></script>
 <style>
@@ -748,10 +752,10 @@ const FAECHER = [
     trainer:[
       /* PowerPoint-Übungsraum (15.12.2026, seit 15.12. auf Renés Wunsch sichtbar, markiert als «Testphase» – zum Entfernen beta:'Testphase' löschen).
          Er speichert nur auf dem Tablet, schickt keine Ergebnisse und fragt nicht nach der Glückszahl. */
-      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:'P', url:BASIS+'powerpoint.html', chips:['9 Etappen', '7 Projekte'], beta:'Testphase' },
+      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:'<img class="t-bild" src="icons/symbol-powerpoint.svg?v=1" alt="" width="54" height="54">', url:BASIS+'powerpoint.html', chips:['9 Etappen', '7 Projekte'], beta:'Testphase' },
       /* Word- und Excel-Übungsraum (29.12.2026): gleich gebaut wie PowerPoint, speichern nur auf dem Tablet, keine Glückszahl, keine Ergebnisse. */
-      { name:'Word-Übungsraum', text:'Lerne Word Schritt für Schritt – und gestalte Stundenplan, Einladung oder Steckbrief.', zeichen:'W', url:BASIS+'word.html', chips:['9 Etappen', '8 Projekte'], beta:'Testphase' },
-      { name:'Excel-Übungsraum', text:'Lerne Excel Schritt für Schritt – mit Tabellen, Formeln und Diagrammen aus dem Schulalltag.', zeichen:'X', url:BASIS+'excel.html', chips:['10 Etappen', '8 Projekte'], beta:'Testphase' },
+      { name:'Word-Übungsraum', text:'Lerne Word Schritt für Schritt – und gestalte Stundenplan, Einladung oder Steckbrief.', zeichen:'<img class="t-bild" src="icons/symbol-word.svg?v=1" alt="" width="54" height="54">', url:BASIS+'word.html', chips:['9 Etappen', '9 Projekte'], beta:'Testphase' },
+      { name:'Excel-Übungsraum', text:'Lerne Excel Schritt für Schritt – mit Tabellen, Formeln und Diagrammen aus dem Schulalltag.', zeichen:'<img class="t-bild" src="icons/symbol-excel.svg?v=1" alt="" width="54" height="54">', url:BASIS+'excel.html', chips:['10 Etappen', '9 Projekte'], beta:'Testphase' },
       /* KI-Lernwerkstatt und KI-Test am 04.12.2026 aus dem Portal genommen (versteckt:true) – zum Wiedereinblenden versteckt:true entfernen.
          Solange kein Trainer sichtbar ist, erscheint das Fach «Medien und Informatik» auch nicht auf der Startseite. */
       { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'], versteckt:true },

@@ -2,7 +2,6 @@
    Excel-Übungsraum (Lernportal › Medien und Informatik) – 29.12.2026
    Gemeinsames Aussehen: uebungsraum.css. Hier steht nur, was Excel betrifft: Tabelle, Bearbeitungsleiste, Diagramme.
    ===================================================================== */
-html.uebungsraum[data-trainer="excel"] .wrap > .lp-kopf .lp-logo{background:#107c41}
 html[data-trainer="excel"] .pp-reiter.kontext{color:var(--app)}
 
 .x-mitte{flex:1; min-width:0; position:relative; display:flex; flex-direction:column}

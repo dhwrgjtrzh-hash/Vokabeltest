@@ -10,12 +10,13 @@ html.uebungsraum body{margin:0; overflow:hidden}
 html.uebungsraum .wrap{height:100vh; height:100dvh; display:flex; flex-direction:column; box-sizing:border-box;
   padding:8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px))}
 html.uebungsraum .wrap > .lp-kopf{margin:0 0 8px; max-width:none; flex:none}
-html.uebungsraum .wrap > .lp-kopf .lp-logo{min-width:40px; height:40px; border-radius:11px; background:#c43e1c; font-size:1.25rem}
+html.uebungsraum .wrap > .lp-kopf .lp-logo{min-width:40px; width:46px; height:46px; margin:-3px 0; padding:0; background:none}
+html.uebungsraum .wrap > .lp-kopf .lp-logo img{display:block; width:46px; height:46px}
 html.uebungsraum .lp-kopf .lp-titel{font-size:1.3rem}
 @media (max-height:640px){
   html.uebungsraum .wrap{padding-top:5px; padding-bottom:5px}
   html.uebungsraum .wrap > .lp-kopf{margin-bottom:5px}
-  html.uebungsraum .wrap > .lp-kopf .lp-logo{min-width:32px; height:32px; font-size:1rem}
+  html.uebungsraum .wrap > .lp-kopf .lp-logo, html.uebungsraum .wrap > .lp-kopf .lp-logo img{min-width:36px; width:36px; height:36px}
   html.uebungsraum .lp-kopf .lp-titel{font-size:1.1rem}
   html.uebungsraum .lp-kopf .lp-titel small{display:none}
   html.uebungsraum .lp-kopf .lp-zurueck{padding:6px 11px 6px 9px}

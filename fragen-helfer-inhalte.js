@@ -209,7 +209,7 @@
   window.LP_HELFER_INHALTE = {
     bauen,
     /* Dateien, die erst beim ersten Öffnen des Helfers geladen werden (die Startseite bleibt so schnell wie vorher) */
-    dateien: ['rs-regeln.js?v=1', 'grammatik-aufgaben.js', 'komma-saetze.js', 'englisch-vokabeln.js', 'powerpoint-daten.js?v=3', 'word-daten.js?v=1', 'excel-daten.js?v=1'],
+    dateien: ['rs-regeln.js?v=1', 'grammatik-aufgaben.js', 'komma-saetze.js', 'englisch-vokabeln.js', 'powerpoint-daten.js?v=3', 'word-daten.js?v=2', 'excel-daten.js?v=2'],
     /* Beispielfragen im leeren Fenster (pro Fach; '' = Startseite) */
     beispiele: {
       '': ['Wie dividiere ich schriftlich?', 'das oder dass?', 'Was heisst Honig auf Englisch?'],
