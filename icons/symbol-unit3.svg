@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><!-- Unit 3 Früher und heute, Erfindungen (Glühbirne): eigenes Symbol im Stil der Startseite -->
+<defs><linearGradient id="a" x2=".25" y2="1"><stop stop-color="#fff3b0"/><stop offset="1" stop-color="#ffc52e"/></linearGradient><linearGradient id="m" x2="1" y2="0"><stop stop-color="#dfe6f0"/><stop offset="1" stop-color="#8b98ad"/></linearGradient></defs>
+<ellipse cx="48" cy="89" rx="22" ry="4" fill="#24356a" opacity=".12"/>
+<path d="M48 3v6M15 17l4.500 4.500M81 17l-4.500 4.500M5 46h6M85 46h6" fill="none" stroke="#f7a823" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 14a28 28 0 0 1 17 50c-3 2.500-4 5-4 8H35c0-3-1-5.500-4-8a28 28 0 0 1 17-50z" fill="#e79a12" transform="translate(0 2)"/>
+<path d="M48 14a28 28 0 0 1 17 50c-3 2.500-4 5-4 8H35c0-3-1-5.500-4-8a28 28 0 0 1 17-50z" fill="url(#a)"/>
+<path d="M41 71V54l-5-8M55 71V54l5-8M41 54h14" fill="none" stroke="#d9781a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 38a19 19 0 0 1 9-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="35" y="71" width="26" height="12" rx="3.5" fill="url(#m)"/>
+<path d="M37 77h22" fill="none" stroke="#6f7c92" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M40 83h16l-3 5h-10z" fill="#4b5670"/>
+</svg>

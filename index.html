@@ -145,10 +145,23 @@ h1{font-family:var(--display); font-weight:600; font-size:clamp(28px, 6vw, 38px)
 .trainer .t-ico{width:48px; height:48px; border-radius:14px; background:var(--soft); color:var(--c); display:grid; place-items:center;
   font-family:var(--display); font-weight:600; font-size:20px}
 .trainer .t-ico svg{width:28px; height:28px}
-/* Gezeichnete Symbole (Word, Excel, PowerPoint) im Stil der Startseite: etwas grösser, ohne farbigen Grund (29.12.2026) */
-.trainer .t-ico .t-bild{display:block; width:100%; height:100%}
-.trainer .t-ico:has(.t-bild), .im-fach .trainer .t-ico:has(.t-bild){background:none; border-radius:0; width:58px; height:58px}
-@media (max-width:560px){ .im-fach .trainer .t-ico:has(.t-bild){width:44px; height:44px} }
+/* Gezeichnete Trainer-Symbole im Stil der Startseite: etwas grösser, ohne farbigen Grund (29.12.2026).
+   Die negativen Ränder sorgen dafür, dass die Zeilen gleich hoch bleiben wie vorher (kein zusätzliches Scrollen). */
+.t-bild{display:block; width:100%; height:100%}
+.trainer .t-ico:has(.t-bild), .im-fach .trainer .t-ico:has(.t-bild){background:none; border-radius:0; width:58px; height:58px; margin-block:-8px}
+.extra-knopf .x-ico:has(.t-bild), .im-fach .extra-knopf .x-ico:has(.t-bild){background:none; border-radius:0; width:54px; height:54px; margin:-4px}
+.vokabeln .v-ico:has(.t-bild){background:none; border-radius:0; width:44px; height:44px; margin-block:-3px}
+/* in den kleinen Kacheln (Mathepläne, Units): rechts neben dem Namen */
+.v-oben{display:flex; align-items:flex-start; justify-content:space-between; gap:6px}
+.v-oben .v-name{min-width:0}
+.v-oben .t-bild{flex:none; width:40px; height:40px; margin:-3px -3px -2px 0}
+.plaene .v-oben{gap:3px} .plaene .v-oben .v-name{font-size:17px} .plaene .v-oben .t-bild{width:37px; height:37px; margin:-1px -5px -2px 0}
+@media (max-height:660px){ .plaene .v-oben .v-name{font-size:16px} .plaene .v-oben .t-bild{width:33px; height:33px} .vokabeln .v-oben .t-bild{width:32px; height:32px; margin:-5px -3px -6px 0} }
+@media (max-width:840px){ .plaene .v-oben .v-name{font-size:16px} .plaene .v-oben .t-bild{width:30px; height:30px} }
+@media (max-width:560px){ .im-fach .trainer .t-ico:has(.t-bild){width:46px; height:46px; margin:-2px}
+  .plaene .v-oben .v-name{font-size:15.5px} .plaene .v-oben .t-bild{display:none}
+  .vokabeln .v-oben{align-items:center; gap:4px} .vokabeln .v-oben .v-name{white-space:nowrap; font-size:17px} .vokabeln .v-oben .t-bild{width:26px; height:26px; margin:-4px 0} }
+@media (max-width:374px){ .vokabeln .v-oben .t-bild{display:none} }
 .trainer .t-name{font-family:var(--display); font-weight:600; font-size:21px; line-height:1.15; margin:0}
 .trainer .t-text{margin:2px 0 0; color:var(--muted); font-size:15px}
 .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:7px}
@@ -677,6 +690,8 @@ const ICONS = {
   uhr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>'
 };
 const BASIS = 'https://dhwrgjtrzh-hash.github.io/Vokabeltest/';
+/* Gezeichnete Trainer-Symbole (icons/symbol-….svg, 29.12.2026, Wunsch René: Symbole passend zum Thema, im Stil der Startseite) */
+const SYMBOL = n => `<img class="t-bild" src="icons/symbol-${n}.svg?v=1" alt="" width="54" height="54">`;
 const FAECHER = [
   { id:'mathe', name:'Mathe',
     tipp:'Tippe beim Start immer <b>deine Zahl</b> ein. Dann machst du genau dort weiter, wo du aufgehört hast.',
@@ -684,25 +699,25 @@ const FAECHER = [
       /* Mathepläne 12–15 (LZK 6.5), seit 01.12.2026 für die Kinder offen. Die Pläne der LZK 6.4 (Proportionalität,
          Umgekehrte Proportionalität, Wertepaare und Wertetabellen) sind abgeschlossen – ihre Seiten leiten hierher um.
          gruppe:'plaene' (seit 17.12.2026) = zusammen in der farbigen Box «Mathepläne» zuoberst, eine Kachel pro Plan (wie die Vokabeln in Englisch). */
-      { name:'Addieren und Subtrahieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:'+ −', url:BASIS+'addieren-subtrahieren.html', chips:[] },
-      { name:'Multiplizieren und Dividieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und wo kommt der Punkt hin?', zeichen:'· :', url:BASIS+'multiplizieren-dividieren.html', chips:[] },
-      { name:'Überschlagen', gruppe:'plaene', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:'≈', url:BASIS+'ueberschlagen.html', chips:[] },
-      { name:'Flexibel rechnen', gruppe:'plaene', text:'Geschickt addieren und multiplizieren – mit Partnern und runden Zahlen.', zeichen:'⇄', url:BASIS+'flexibel-rechnen.html', chips:[] },
-      { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:'1×1', url:BASIS+'einmaleins.html', chips:[] },
+      { name:'Addieren und Subtrahieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und Dezimalpunkte setzen.', zeichen:SYMBOL('addieren-subtrahieren'), url:BASIS+'addieren-subtrahieren.html', chips:[] },
+      { name:'Multiplizieren und Dividieren', gruppe:'plaene', text:'Im Kopf, mit Notizen oder schriftlich – und wo kommt der Punkt hin?', zeichen:SYMBOL('multiplizieren-dividieren'), url:BASIS+'multiplizieren-dividieren.html', chips:[] },
+      { name:'Überschlagen', gruppe:'plaene', text:'Ungefähr rechnen: Welche Zahl liegt am nächsten? Kann das stimmen?', zeichen:SYMBOL('ueberschlagen'), url:BASIS+'ueberschlagen.html', chips:[] },
+      { name:'Flexibel rechnen', gruppe:'plaene', text:'Geschickt addieren und multiplizieren – mit Partnern und runden Zahlen.', zeichen:SYMBOL('flexibel-rechnen'), url:BASIS+'flexibel-rechnen.html', chips:[] },
+      { name:'Einmaleins-Trainer', plan:'Einmaleins', extra:true, text:'Kleines und grosses 1×1 – schnell und sicher.', zeichen:SYMBOL('einmaleins'), url:BASIS+'einmaleins.html', chips:[] },
       /* Gymi-Training (Beta, 19.11.2026): Aufgaben im Stil der Gymiprüfung – üben oder als Prüfung mit Zeit */
-      { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:'Gymi', url:BASIS+'gymi.html', chips:[] }
+      { name:'Gymi-Training', plan:'Gymi-Training', extra:true, stil:'gymi', beta:true, text:'Aufgaben wie an der Gymiprüfung – üben oder mit Zeit.', zeichen:SYMBOL('gymi'), url:BASIS+'gymi.html', chips:[] }
     ]},
   { id:'deutsch', name:'Deutsch',
     tipp:'Tippe beim Start immer <b>deine Glückszahl</b> ein. Dann machst du dort weiter, wo du aufgehört hast.',
     trainer:[
-      { name:'Rechtschreibung', text:'Du hörst Wörter und Sätze und schreibst sie auf.', zeichen:'Abc', url:BASIS+'rechtschreibung.html', kopfhoerer:true, chips:[] },
+      { name:'Rechtschreibung', text:'Du hörst Wörter und Sätze und schreibst sie auf.', zeichen:SYMBOL('rechtschreibung'), url:BASIS+'rechtschreibung.html', kopfhoerer:true, chips:[] },
       /* Grammatik (20.11.2026, Beta-Hinweis am 10.12.2026 entfernt): Wortarten, Zeitformen (seit 04.12.2026), Kreisel, Morpheme, Sätze bauen – je 3 Stufen (Grundlagen, Vertiefung, Knacknüsse) */
-      { name:'Grammatik', text:'Wortarten, Zeitformen, Kreisel, Morpheme und Sätze bauen.', zeichen:'NVA', url:BASIS+'grammatik.html', chips:[] },
-      { name:'Leseverstehen', text:'Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:'Aa', url:BASIS+'lesen.html', chips:[] },
+      { name:'Grammatik', text:'Wortarten, Zeitformen, Kreisel, Morpheme und Sätze bauen.', zeichen:SYMBOL('grammatik'), url:BASIS+'grammatik.html', chips:[] },
+      { name:'Leseverstehen', text:'Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:SYMBOL('lesen'), url:BASIS+'lesen.html', chips:[] },
       /* Hörverstehen (24.11.2026, Beta-Hinweis am 10.12.2026 entfernt): Hörtexte mit Azure-Stimmen, Stufen 1–3 */
-      { name:'Hörverstehen', text:'Durchsagen, Gespräche und Geschichten anhören und Fragen beantworten.', zeichen:'🎧', url:BASIS+'hoeren.html', kopfhoerer:true, chips:[] },
+      { name:'Hörverstehen', text:'Durchsagen, Gespräche und Geschichten anhören und Fragen beantworten.', zeichen:SYMBOL('hoeren'), url:BASIS+'hoeren.html', kopfhoerer:true, chips:[] },
       /* Kommatrainer (04.12.2026, Beta-Hinweis am 10.12.2026 entfernt; seit 10.12.2026 deutlich als «Gymi- und Oberstufen-Niveau» beschriftet; die einfacheren Kommaregeln üben die Kinder in Rechtschreibung › Regeltraining › Kommas = komma.html?mittel): Kommas auf Gymi-Niveau – 6 Themen mit je 3 Stufen, gemischt und ganze Gymi-Texte (auf Wunsch mit Zeit) */
-      { name:'Kommatrainer', extra:true, stil:'gymi', niveau:'Gymi- und Oberstufen-Niveau', text:'Schwierige Kommas – Sätze und ganze Texte, auch mit Zeit.', zeichen:'a, b', url:BASIS+'komma.html', chips:[] }
+      { name:'Kommatrainer', extra:true, stil:'gymi', niveau:'Gymi- und Oberstufen-Niveau', text:'Schwierige Kommas – Sätze und ganze Texte, auch mit Zeit.', zeichen:SYMBOL('komma'), url:BASIS+'komma.html', chips:[] }
     ]},
   { id:'englisch', name:'Englisch',
     tipp:'Übe die Wörter so lange, bis du sie <b>ohne Fehler</b> schreiben kannst.',
@@ -711,15 +726,15 @@ const FAECHER = [
       { name:'Kurzüberprüfung Unit 2', text:'10 zufällige Wörter auf Englisch schreiben – in höchstens 10 Minuten.', zeichen:'10′', url:BASIS+'kurzueberpruefung-unit2.html', chips:['Vokabeln','10 Minuten'], stil:'pruefung', versteckt:true },
       /* Vokabeln Unit 1–5 (10.12.2026): ein Trainer (tierwoerter.html?unit=N), Wörter aus englisch-vokabeln.js (Class vocabulary Young World 4).
          gruppe:'vokabeln' = zusammen in der farbigen Vokabel-Box zuoberst; Unit 2 behält den Lernstand des bisherigen «Vokabeln Unit 2». */
-      { name:'Unit 1', gruppe:'vokabeln', text:'Frühstück, wie oft, Essen und Umwelt', url:BASIS+'tierwoerter.html?unit=1' },
-      { name:'Unit 2', gruppe:'vokabeln', text:'Tiere, Tierfakten und Verben', url:BASIS+'tierwoerter.html?unit=2' },
-      { name:'Unit 3', gruppe:'vokabeln', text:'Früher und heute, Erfindungen', url:BASIS+'tierwoerter.html?unit=3' },
-      { name:'Unit 4', gruppe:'vokabeln', text:'Aktivitäten, Ferien in den Bergen', url:BASIS+'tierwoerter.html?unit=4' },
-      { name:'Unit 5', gruppe:'vokabeln', text:'Schokolade, Anbau und Rezept', url:BASIS+'tierwoerter.html?unit=5' },
+      { name:'Unit 1', gruppe:'vokabeln', text:'Frühstück, wie oft, Essen und Umwelt', zeichen:SYMBOL('unit1'), url:BASIS+'tierwoerter.html?unit=1' },
+      { name:'Unit 2', gruppe:'vokabeln', text:'Tiere, Tierfakten und Verben', zeichen:SYMBOL('unit2'), url:BASIS+'tierwoerter.html?unit=2' },
+      { name:'Unit 3', gruppe:'vokabeln', text:'Früher und heute, Erfindungen', zeichen:SYMBOL('unit3'), url:BASIS+'tierwoerter.html?unit=3' },
+      { name:'Unit 4', gruppe:'vokabeln', text:'Aktivitäten, Ferien in den Bergen', zeichen:SYMBOL('unit4'), url:BASIS+'tierwoerter.html?unit=4' },
+      { name:'Unit 5', gruppe:'vokabeln', text:'Schokolade, Anbau und Rezept', zeichen:SYMBOL('unit5'), url:BASIS+'tierwoerter.html?unit=5' },
       /* Englisch Lesen, Hören, Schreiben (24.11.2026, Beta-Hinweis am 10.12.2026 entfernt): allgemein über Young World 4, nach Stufen statt Units */
-      { name:'Leseverstehen', text:'Englische Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:'Aa', url:BASIS+'englisch-lesen.html', chips:[] },
-      { name:'Hörverstehen', text:'Englisch hören: Durchsagen, Gespräche, Geschichten – Stufe für Stufe, auch langsamer.', zeichen:'🎧', url:BASIS+'englisch-hoeren.html', kopfhoerer:true, chips:[] },
-      { name:'Schreiben', text:'Sätze bauen, Wörter einsetzen, Sätze schreiben – gemischt. Dazu eigene Texte.', zeichen:'✏️', url:BASIS+'englisch-schreiben.html', chips:[] }
+      { name:'Leseverstehen', text:'Englische Texte lesen und Fragen beantworten – Stufe für Stufe.', zeichen:SYMBOL('englisch-lesen'), url:BASIS+'englisch-lesen.html', chips:[] },
+      { name:'Hörverstehen', text:'Englisch hören: Durchsagen, Gespräche, Geschichten – Stufe für Stufe, auch langsamer.', zeichen:SYMBOL('englisch-hoeren'), url:BASIS+'englisch-hoeren.html', kopfhoerer:true, chips:[] },
+      { name:'Schreiben', text:'Sätze bauen, Wörter einsetzen, Sätze schreiben – gemischt. Dazu eigene Texte.', zeichen:SYMBOL('englisch-schreiben'), url:BASIS+'englisch-schreiben.html', chips:[] }
     ]},
   /* Französisch (Vocabulaire Unité 1, franzoesisch.html) am 24.11.2026 herausgenommen – kann später wieder rein:
        { id:'franzoesisch', name:'Französisch',
@@ -730,14 +745,14 @@ const FAECHER = [
   { id:'nmg', name:'NMG',
     tipp:'Den Römer-Trainer kannst du <b>so oft du willst</b> wiederholen. Beim <b>Spaziergang durch Rom</b> wird dein Stand gespeichert.',
     trainer:[
-      { name:'Römer-Trainer', text:'Zu jedem Kapitel im Dossier eine Übung, dazu vier Repetitionen.', zeichen:'XII', url:BASIS+'roemer.html', chips:['Die Römer'] },
+      { name:'Römer-Trainer', text:'Zu jedem Kapitel im Dossier eine Übung, dazu vier Repetitionen.', zeichen:SYMBOL('roemer'), url:BASIS+'roemer.html', chips:['Die Römer'] },
       /* Spaziergang durch Rom (14.12.2026): 3D-Rundgang ums Kolosseum, 320 n. Chr., seit 15.12. mit Forum und Circus Maximus, Aufträge selbst starten (Gesellschaftsschichten, Bauwerke), Stand bleibt auf dem Gerät.
          Quelle (lesbar) und Werkzeuge: Projektdateien roemer-rundgang/quelle/ – rom-rundgang.js ist die gebündelte Fassung. */
-      { name:'Spaziergang durch Rom', text:'Ein 3D-Rundgang durch Rom im Jahr 320 n. Chr.: Kolosseum, Forum und Circus Maximus. Finde alle Gesellschaftsschichten und entdecke die Bauwerke.', zeichen:'🏛️', url:BASIS+'rom-rundgang.html', chips:['Die Römer','Rundgang'] },
+      { name:'Spaziergang durch Rom', text:'Ein 3D-Rundgang durch Rom im Jahr 320 n. Chr.: Kolosseum, Forum und Circus Maximus. Finde alle Gesellschaftsschichten und entdecke die Bauwerke.', zeichen:SYMBOL('rundgang'), url:BASIS+'rom-rundgang.html', chips:['Die Römer','Rundgang'] },
       /* Wagenrennen durch Rom (01.12.2026): Klassenrennen mit Code, eigenes Repo «Wagenrennen» – Lehrperson steuert es über die Zentrale.
          Seit 04.12.2026 etwas abgesetzt (Abstand) mit grünem Rand – ein Spiel, kein Trainer.
          Seit 29.12.2026 zuunterst unter der Zwischenzeile «Extra – zum Spielen» (extraTitel): gehört nicht zum Unterricht. Neue NMG-Trainer darüber einfügen. */
-      { name:'Wagenrennen', text:'Mit dem Streitwagen durch Rom, den Hafen Ostia oder über den Pont du Gard in Gallien – im Klassenrennen gegen alle.', zeichen:'🏇', url:'https://dhwrgjtrzh-hash.github.io/Wagenrennen/', chips:['Spiel'], hinweisSatz:'Mit Code von deiner Lehrperson', stil:'spiel', abstand:true, extraTitel:'Extra – zum Spielen' },
+      { name:'Wagenrennen', text:'Mit dem Streitwagen durch Rom, den Hafen Ostia oder über den Pont du Gard in Gallien – im Klassenrennen gegen alle.', zeichen:SYMBOL('wagenrennen'), url:'https://dhwrgjtrzh-hash.github.io/Wagenrennen/', chips:['Spiel'], hinweisSatz:'Mit Code von deiner Lehrperson', stil:'spiel', abstand:true, extraTitel:'Extra – zum Spielen' },
       /* ZVV-Reise (27.11.2026): Training Fahrplan lesen + Reiseplanung der Reisegruppen. Seit 05.12.2026 eigene Seite zvv-reise.html
          (vorher Artefakt auf claude.ai): Die Pläne gehen automatisch an «Übungen – Resultate» (ohne Namen), Station › Reiter «ZVV-Pläne».
          Seit 04.12.2026 abgesetzt mit blauem Rand: gehört zu NMG, aber nicht zum Thema Römer. */
@@ -750,10 +765,10 @@ const FAECHER = [
     trainer:[
       /* PowerPoint-Übungsraum (15.12.2026, seit 15.12. auf Renés Wunsch sichtbar, markiert als «Testphase» – zum Entfernen beta:'Testphase' löschen).
          Er speichert nur auf dem Tablet, schickt keine Ergebnisse und fragt nicht nach der Glückszahl. */
-      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:'<img class="t-bild" src="icons/symbol-powerpoint.svg?v=1" alt="" width="54" height="54">', url:BASIS+'powerpoint.html', chips:['9 Etappen', '7 Projekte'], beta:'Testphase' },
+      { name:'PowerPoint-Übungsraum', text:'Lerne PowerPoint Schritt für Schritt – dann arbeitest du im echten PowerPoint weiter.', zeichen:SYMBOL('powerpoint'), url:BASIS+'powerpoint.html', chips:['9 Etappen', '7 Projekte'], beta:'Testphase' },
       /* Word- und Excel-Übungsraum (29.12.2026): gleich gebaut wie PowerPoint, speichern nur auf dem Tablet, keine Glückszahl, keine Ergebnisse. */
-      { name:'Word-Übungsraum', text:'Lerne Word Schritt für Schritt – und gestalte Stundenplan, Einladung oder Steckbrief.', zeichen:'<img class="t-bild" src="icons/symbol-word.svg?v=1" alt="" width="54" height="54">', url:BASIS+'word.html', chips:['9 Etappen', '9 Projekte'], beta:'Testphase' },
-      { name:'Excel-Übungsraum', text:'Lerne Excel Schritt für Schritt – mit Tabellen, Formeln und Diagrammen aus dem Schulalltag.', zeichen:'<img class="t-bild" src="icons/symbol-excel.svg?v=1" alt="" width="54" height="54">', url:BASIS+'excel.html', chips:['10 Etappen', '9 Projekte'], beta:'Testphase' },
+      { name:'Word-Übungsraum', text:'Lerne Word Schritt für Schritt – und gestalte Stundenplan, Einladung oder Steckbrief.', zeichen:SYMBOL('word'), url:BASIS+'word.html', chips:['9 Etappen', '9 Projekte'], beta:'Testphase' },
+      { name:'Excel-Übungsraum', text:'Lerne Excel Schritt für Schritt – mit Tabellen, Formeln und Diagrammen aus dem Schulalltag.', zeichen:SYMBOL('excel'), url:BASIS+'excel.html', chips:['10 Etappen', '9 Projekte'], beta:'Testphase' },
       /* KI-Lernwerkstatt und KI-Test am 04.12.2026 aus dem Portal genommen (versteckt:true) – zum Wiedereinblenden versteckt:true entfernen.
          Solange kein Trainer sichtbar ist, erscheint das Fach «Medien und Informatik» auch nicht auf der Startseite. */
       { name:'KI-Lernwerkstatt', text:'Acht Kapitel zum Lernen und Üben, am Schluss der Lernstand-Check.', zeichen:'KI', url:BASIS+'ki-lernwerkstatt.html', chips:['8 Kapitel'], versteckt:true },
@@ -894,9 +909,9 @@ function vokabelBox(f){
   const v = f.trainer.filter(t => t.gruppe === 'vokabeln' && sichtbar(t));
   if (!v.length) return '';
   return `<section class="vokabeln" aria-labelledby="vok-titel">
-      <p class="v-kopf" id="vok-titel"><span class="v-ico">ABC</span>Vokabeln <span class="v-leise">Young World 4</span></p>
+      <p class="v-kopf" id="vok-titel"><span class="v-ico">${SYMBOL('vokabeln')}</span>Vokabeln <span class="v-leise">Young World 4</span></p>
       <div class="v-units">${v.map(t => `
-        <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span></a>`).join('')}
+        <a class="v-unit" href="${esc(t.url)}"><span class="v-oben"><span class="v-name">${esc(t.name)}</span>${t.zeichen || ''}</span><span class="v-text">${esc(t.text)}</span></a>`).join('')}
       </div>
     </section>`;
 }
@@ -910,7 +925,7 @@ function planBox(f){
       <p class="v-kopf" id="plaene-titel"><span class="v-ico">${ICONS.mathe}</span>Mathepläne</p>
       <div class="v-units">${p.map(t => `
         <div class="m-kachel${erkl(t) ? ' mit-info' : ''}">
-          <a class="v-unit" href="${esc(t.url)}"><span class="v-name">${esc(t.name)}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>
+          <a class="v-unit" href="${esc(t.url)}"><span class="v-oben"><span class="v-name">${esc(t.name)}</span>${t.zeichen || ''}</span><span class="v-text">${esc(t.text)}</span><span class="u-status" data-plan="${esc(t.name)}"></span></a>
           ${erkl(t) ? `<button class="m-info" type="button" data-erkl="${esc(t.name)}" aria-label="So geht's: ${esc(t.name)}"><span class="m-birne" aria-hidden="true">💡</span>So geht's</button>` : ''}
         </div>`).join('')}
       </div>

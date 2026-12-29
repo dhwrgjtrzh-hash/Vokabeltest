@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><!-- Leseverstehen (offenes Buch mit Lupe): eigenes Symbol im Stil der Startseite -->
+<defs><linearGradient id="a" x2=".25" y2="1"><stop stop-color="#ff7fa6"/><stop offset="1" stop-color="#cf2a62"/></linearGradient><linearGradient id="b" x2=".25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ffeaf1"/></linearGradient><linearGradient id="c" x2="1" y2=".2"><stop stop-color="#ffe6ee"/><stop offset="1" stop-color="#fff"/></linearGradient><linearGradient id="l" x2=".25" y2="1"><stop stop-color="#eaf6ff"/><stop offset="1" stop-color="#b9dcff"/></linearGradient></defs>
+<ellipse cx="48" cy="89" rx="40" ry="4" fill="#24356a" opacity=".12"/>
+<path d="M4 25a5 5 0 0 1 5-5h30q7 0 9 5 2-5 9-5h30a5 5 0 0 1 5 5v50a5 5 0 0 1-5 5H57q-6 0-9 5-3-5-9-5H9a5 5 0 0 1-5-5z" fill="#9c1746" transform="translate(0 3)"/>
+<path d="M4 25a5 5 0 0 1 5-5h30q7 0 9 5 2-5 9-5h30a5 5 0 0 1 5 5v50a5 5 0 0 1-5 5H57q-6 0-9 5-3-5-9-5H9a5 5 0 0 1-5-5z" fill="url(#a)"/>
+<path d="M11 17q22-9 37 4v55q-15-12-37-4z" fill="url(#b)" stroke="#e7a3b9" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M85 17q-22-9-37 4v55q15-12 37-4z" fill="url(#c)" stroke="#e7a3b9" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M19 27q11-3 21 3M19 38q11-3 21 3M19 49q11-3 21 3M19 60q6-2 12-.5" fill="none" stroke="#f3a5be" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56 30q10-6 21-3M56 41q8-4 14-4" fill="none" stroke="#f3a5be" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M77 72l10 12" fill="none" stroke="#6b3f16" stroke-width="8.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M77 72l9.500 11.400" fill="none" stroke="#d59a4c" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="67" cy="60" r="16" fill="#24356a"/>
+<circle cx="67" cy="59" r="11.5" fill="url(#l)"/>
+<path d="M60 56.500a7.500 7.500 0 0 1 5-4.500" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -83,6 +83,10 @@ html[data-fach] .lp-kopf .lp-logo{flex:none; min-width:48px; height:48px; paddin
 html[data-fach] .lp-kopf .lp-titel{flex:1; min-width:0; margin:0; font:600 1.55rem/1.1 var(--lp-titel); color:var(--lp-ink)}
 html[data-fach] .lp-kopf .lp-titel small{display:block; margin-bottom:2px; font:700 .78rem/1.2 var(--lp-text);
   letter-spacing:.04em; text-transform:uppercase; color:var(--lp-leise)}
+/* gezeichnetes Symbol (icons/symbol-….svg, 29.12.2026): gleich wie auf der Fach-Seite im Portal, ohne farbigen Grund */
+html[data-fach] .lp-kopf .lp-logo:has(img){min-width:0; width:50px; height:50px; margin:-1px 0; padding:0; border-radius:0; background:none}
+html[data-fach] .lp-kopf .lp-logo img{display:block; width:100%; height:100%}
+@media (max-width:560px){ html[data-fach] .lp-kopf .lp-logo:has(img){width:42px; height:42px} }
 .lp-kopf .lp-rechts{flex:none; display:flex; align-items:center; gap:8px}
 .lp-kopf .pill{font-family:var(--lp-text)}
 @media (max-width:560px){
