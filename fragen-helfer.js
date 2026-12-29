@@ -194,8 +194,8 @@
      Geschickt werden nur Frage, Fach und was der Helfer gezeigt hat – kein Name, keine Glückszahl, keine Gerätekennung.
      Empfänger: Google-Skript «Lernportal Live» (google-skript/live.gs, typ «frage»), lesbar nur mit Renés Schlüssel. */
   const DIENST = 'https://script.google.com/macros/s/AKfycbwwBTpi7L1zrtRREM_a5bcRHOPVKGktTxfObvu09NrDnUDfJJWtf8r1phqbAJ6cmMEd/exec';
-  const PROBE = /[?&]vorschau/.test(location.search) || !/github\.io$/.test(location.hostname) || navigator.webdriver;   // hier wird nur so getan
-  const PRO_TAG = 5, GEMERKT = 'lp.fragen';
+  const PROBE = !/github\.io$/.test(location.hostname) || navigator.webdriver;   // automatische Prüfung oder Kopie: nichts geht hinaus. Mit ?vorschau wird echt gesendet (René probiert es so aus)
+  const PRO_TAG = 5, GEMERKT = 'lp.gefragt';
   const BRIEF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>';
   const FACH_LANG = f => f ? FACH[f] : '';
   const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -223,7 +223,7 @@
       ? `<div class="fh-an gross"><p><b>Schick deine Frage an Herrn Amro.</b> Er beantwortet sie, sobald es im Unterricht passt. Er sieht nicht, von wem die Frage ist.</p><button class="fh-senden" type="button">${BRIEF}An Herrn Amro senden</button></div>`
       : `<div class="fh-an"><span>Nicht das, was du suchst?</span><button class="fh-senden" type="button">${BRIEF}An Herrn Amro senden</button></div>`;
   }
-  const GESENDET = '<p class="fh-da" role="status"><b>Gesendet! Herr Amro hat deine Frage bekommen.</b> Er beantwortet sie, sobald es im Unterricht passt. Ist es dringend? Dann frag ihn direkt.</p>';
+  const GESENDET = PROBE ? '<p class="fh-da" role="status"><b>Nur zum Testen: Hier wird nichts gesendet.</b> Im echten Lernportal bekommt Herr Amro die Frage.</p>' : '<p class="fh-da" role="status"><b>Gesendet! Herr Amro hat deine Frage bekommen.</b> Er beantwortet sie, sobald es im Unterricht passt. Ist es dringend? Dann frag ihn direkt.</p>';
 
   /* ---------------------------------------------------------------- Fenster */
   let geladen = null, HG = null;
@@ -306,10 +306,10 @@
       const s = ev.target.closest('.fh-senden');
       if (s) {
         const ort = s.closest('.fh-an'), frage = letzte, nein = einwand(frage);
-        if (nein) { ort.className = 'fh-an gross'; ort.innerHTML = `<p class="fh-nein" role="status">${e(nein)}</p>`; kuerzen(); return; }
+        if (nein) { ort.className = 'fh-an gross'; ort.innerHTML = `<p class="fh-nein" role="status"><b>Nicht gesendet.</b> ${e(nein)}</p>`; kuerzen(); return; }
         s.disabled = true; s.lastChild.textContent = 'Wird gesendet …';
         senden(frage, fach, gezeigt).then(ok => {
-          if (ok) { try { localStorage.setItem(GEMERKT, JSON.stringify({ tag: tagHeute(), f: gemerkt().concat(klein(frage)) })); } catch(x) {} }
+          if (ok && !PROBE) { try { localStorage.setItem(GEMERKT, JSON.stringify({ tag: tagHeute(), f: gemerkt().concat(klein(frage)) })); } catch(x) {} }
           if (!ort.isConnected) return;
           if (ok) { ort.className = 'fh-an gross'; ort.innerHTML = GESENDET; kuerzen(); return; }
           s.disabled = false; s.lastChild.textContent = 'Nochmals senden';
