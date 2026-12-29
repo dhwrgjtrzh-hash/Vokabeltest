@@ -163,7 +163,7 @@
     if (/umbringen|nicht mehr leben|\bsuizid|selbstmord/.test(r) || (ich && /(will|moechte) sterben|traurig|angst|gemobbt|mobb|schlaegt mich|schlagen mich|geschlagen|ritze|verletze mich|einsam|\ballein\b|(niemand|keiner) mag|hasst|hassen|weine|geht es (nicht gut|schlecht)|geht'?s (nicht gut|schlecht)/.test(r)))
       return { sorge: true, titel: 'Damit musst du nicht allein sein', text: 'Sprich mit einer erwachsenen Person, der du vertraust: mit deinen Eltern, deiner Lehrperson oder jemandem in der Schule.<br>Beim Sorgentelefon <b>147</b> von Pro Juventute kannst du jederzeit gratis anrufen – Tag und Nacht. Ich bin nur ein Programm und kann dir dabei nicht helfen.' };
     if (/ich heisse|mein name|ich bin (der|die) /.test(r)) return { titel: 'Bitte schreib keinen Namen', text: 'Ich brauche deinen Namen nicht. Stell mir einfach eine Frage zum Lernstoff.' };
-    if (/wer bist du|was bist du|bist du (eine? )?(echte? )?(ki|roboter|mensch|chatgpt|claude|computer)|wie heisst du|was kannst du/.test(r)) return { titel: 'Ich bin der Fragen-Helfer', text: 'Ich bin keine echte KI. Ich suche in den Erklärungen des Lernportals und zeige dir, was am besten passt. Deine Fragen werden nicht gespeichert.' };
+    if (/wer bist du|was bist du|bist du (eine? )?(echte? )?(ki|roboter|mensch|chatgpt|claude|computer)|wie heisst du|was kannst du/.test(r)) return { titel: 'Ich bin der Fragen-Helfer', text: 'Ich bin keine echte KI. Ich suche in den Erklärungen des Lernportals und zeige dir, was am besten passt. Herr Amro bekommt deine Frage nur, wenn du auf «An Herrn Amro senden» tippst.' };
     if (/wer hat (dich|das lernportal|das portal) (gemacht|gebaut|erfunden|programmiert)/.test(r)) return { titel: 'Wer hat mich gemacht?', text: 'Das Lernportal hat Herr Amro gestaltet. Gebaut haben es Claude und ChatGPT.' };
     if (/^(hallo|hoi|hey|hi|guten (tag|morgen)|gruezi|salue|sali)\b[\s!.]*(du|helfer)?[\s!.]*$/.test(r)) return { titel: 'Hallo!', text: 'Was möchtest du wissen? Stell mir eine Frage zum Lernstoff.' };
     if (/^(danke|merci|vielen dank|super|cool|ok|okay)\b.{0,20}$/.test(r)) return { titel: 'Gern geschehen!', text: 'Hast du noch eine Frage?' };
@@ -188,6 +188,42 @@
     const oben = s[0], weitere = oben.x.weitere ? oben.x.weitere.map(von).filter(Boolean) : s.slice(1).filter(r => r.wert >= oben.wert * .35 && !(r.x.trainer && r.x.url === oben.x.url)).slice(0, 3).map(r => r.x);
     return { art:'treffer', x: oben.x, weitere, wert: oben.wert };
   }
+
+  /* ---------------------------------------------------------------- «An Herrn Amro senden» (29.12.2026, Wunsch René)
+     Findet der Helfer nichts oder passt die Antwort nicht, kann das Kind die Frage schicken. René liest sie in seiner iPhone-App «Lernportal».
+     Geschickt werden nur Frage, Fach und was der Helfer gezeigt hat – kein Name, keine Glückszahl, keine Gerätekennung.
+     Empfänger: Google-Skript «Lernportal Live» (google-skript/live.gs, typ «frage»), lesbar nur mit Renés Schlüssel. */
+  const DIENST = 'https://script.google.com/macros/s/AKfycbwwBTpi7L1zrtRREM_a5bcRHOPVKGktTxfObvu09NrDnUDfJJWtf8r1phqbAJ6cmMEd/exec';
+  const PROBE = /[?&]vorschau/.test(location.search) || !/github\.io$/.test(location.hostname) || navigator.webdriver;   // hier wird nur so getan
+  const PRO_TAG = 5, GEMERKT = 'lp.fragen';
+  const BRIEF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg>';
+  const FACH_LANG = f => f ? FACH[f] : '';
+  const tagHeute = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  function gemerkt(){ try { const g = JSON.parse(localStorage.getItem(GEMERKT) || 'null'); return g && g.tag === tagHeute() && Array.isArray(g.f) ? g.f : []; } catch(x) { return []; } }   // nur auf diesem Gerät, nur für heute
+  const schonGesendet = frage => gemerkt().includes(klein(frage));
+  /* Darf diese Frage geschickt werden? '' = ja, sonst ein Hinweis fürs Kind */
+  function einwand(frage){
+    const r = klein(frage);
+    if (/\b(fick\w*|fuck\w*|arsch\w*|hurensohn\w*|wichs\w*|nutte\w*|bitch\w*|scheiss\w*|missgeburt\w*|spast\w*|schlampe\w*)\b/.test(r)) return 'Schreib deine Frage bitte freundlich.';
+    if (/\b(ich heisse|mein name ist|my name is) (?!auf |in )[a-z]/.test(r)) return 'Schreib deine Frage bitte ohne Namen.';
+    if (!/[a-z]{3}/.test(r) || r.length < 6) return 'Schreib deine Frage bitte als ganzen Satz.';
+    if (gemerkt().length >= PRO_TAG) return 'Du hast heute schon ' + PRO_TAG + ' Fragen gesendet. Morgen geht es wieder.';
+    return '';
+  }
+  function senden(frage, fach, gezeigt){
+    if (PROBE) return new Promise(ok => setTimeout(() => ok(true), 500));
+    const abbruch = new AbortController(), uhr = setTimeout(() => abbruch.abort(), 20000);
+    return fetch(DIENST, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ typ:'frage', v:1, frage: frage.slice(0, 160), fach: FACH_LANG(fach), gezeigt: String(gezeigt || '').slice(0, 60) }), signal: abbruch.signal })
+      .then(r => r.json()).then(a => !!(a && a.ok)).catch(() => false).finally(() => clearTimeout(uhr));
+  }
+  /* Der Platz zum Senden unter einer Antwort: gross, wenn der Helfer nichts fand, sonst eine kleine Zeile */
+  function anAmro(frage, gross){
+    if (schonGesendet(frage)) return gross ? `<div class="fh-an gross">${GESENDET}</div>` : '';
+    return gross
+      ? `<div class="fh-an gross"><p><b>Schick deine Frage an Herrn Amro.</b> Er beantwortet sie, sobald es im Unterricht passt. Er sieht nicht, von wem die Frage ist.</p><button class="fh-senden" type="button">${BRIEF}An Herrn Amro senden</button></div>`
+      : `<div class="fh-an"><span>Nicht das, was du suchst?</span><button class="fh-senden" type="button">${BRIEF}An Herrn Amro senden</button></div>`;
+  }
+  const GESENDET = '<p class="fh-da" role="status"><b>Gesendet! Herr Amro hat deine Frage bekommen.</b> Er beantwortet sie, sobald es im Unterricht passt. Ist es dringend? Dann frag ihn direkt.</p>';
 
   /* ---------------------------------------------------------------- Fenster */
   let geladen = null, HG = null;
@@ -225,9 +261,12 @@
     else if (a.art === 'agenda') t = karte('', 'Agenda', e(a.titel), a.liste.length ? `<ul class="fh-agenda">${a.liste.map(({ t, tage }) => { const d = datum(t.datum), f = { weekday:'long', day:'numeric', month:'long' };
         return `<li${t.fach ? ` data-fach="${e(t.fach)}"` : ''}><b>${e(d.toLocaleDateString('de-CH', f))}${t.bis ? ' bis ' + e(datum(t.bis).toLocaleDateString('de-CH', { day:'numeric', month:'long' })) : ''}</b><span>${e(t.was)}</span><em>${tage < 0 ? 'jetzt' : tage === 0 ? 'heute' : tage === 1 ? 'morgen' : 'in ' + tage + ' Tagen'}</em></li>`; }).join('')}</ul>`
       : '<div class="fh-text">Dazu ist im Moment kein Termin eingetragen. Schau in der Agenda auf Schabi nach oder frag deine Lehrperson.</div>');
-    else t = karte('', '', 'Dazu finde ich im Lernportal nichts', `<div class="fh-text">${a.englisch ? 'Dieses Wort kommt in den Vokabeln von Unit 1 bis 5 nicht vor. Schau im Wörterbuch nach oder frag deine Lehrperson.' : 'Versuch es mit einem Stichwort, zum Beispiel «dividieren» oder «Adjektiv». Oder <b>frag deine Lehrperson</b>.'}</div>`);
-    if (a.art === 'meinst') return `<p class="fh-frage"><span>${e(frage)}</span></p>` + karte('', '', 'Meinst du vielleicht das?', `<div class="fh-chips">${chips(a.weitere, 'eintrag')}</div>`) + '<p class="fh-klein fh-sonst">Nicht dabei? Schreib die Frage nochmals mit anderen Wörtern oder frag deine Lehrperson.</p>';
-    const mehr = (a.weitere || []).length ? `<div class="fh-mehr"><p class="fh-klein">Oder meinst du das?</p><div class="fh-chips">${chips(a.weitere, 'eintrag')}</div></div>` : '';
+    else t = karte('', '', 'Dazu finde ich im Lernportal nichts', `<div class="fh-text">${a.englisch ? 'Dieses Wort kommt in den Vokabeln von Unit 1 bis 5 nicht vor. Schau im Wörterbuch nach.' : 'Versuch es mit einem Stichwort, zum Beispiel «dividieren» oder «Adjektiv».'}</div>`);
+    if (a.art === 'meinst') return `<p class="fh-frage"><span>${e(frage)}</span></p>` + karte('', '', 'Meinst du vielleicht das?', `<div class="fh-chips">${chips(a.weitere, 'eintrag')}</div>`) + anAmro(frage);
+    /* Senden: gross bei «nichts gefunden», klein unter Antworten; nicht bei Gesprächen, Sorgen (dort steht, mit wem man reden kann), Terminen und eigenen Rechnungen.
+       Die kleine Zeile liegt bei den anderen Vorschlägen: am Handy ist sie einfach der letzte Knopf in der Reihe (kein Scrollen) */
+    const an = a.art === 'nichts' ? anAmro(frage, true) : (a.art === 'treffer' && !a.vorsatz) || a.art === 'vokabel' || (a.art === 'agenda' && !a.liste.length) ? anAmro(frage) : '';
+    const mehr = (a.weitere || []).length ? `<div class="fh-mehr"><p class="fh-klein">Oder meinst du das?</p><div class="fh-chips">${chips(a.weitere, 'eintrag')}${an}</div></div>` : an;
     return `<p class="fh-frage"><span>${e(frage)}</span></p>${t}${mehr}`;
   }
   function auf(fach, ausloeser){
@@ -238,27 +277,49 @@
       <div class="fh-kopf"><span class="fh-ico">${BILD}</span><h3 id="fh-titel">Fragen-Helfer${fach ? `<small>${e(FACH[fach])}</small>` : ''}</h3><button class="fh-zu" type="button" aria-label="Schliessen">×</button></div>
       <form class="fh-form" autocomplete="off"><input id="fh-eingabe" type="text" maxlength="120" enterkeyhint="search" autocapitalize="sentences" spellcheck="false" placeholder="Schreib deine Frage …" aria-label="Deine Frage"><button class="fh-ab" type="submit" aria-label="Fragen">${PFEIL}<span>Fragen</span></button></form>
       <div class="fh-antwort" aria-live="polite">${start(fach)}</div>
-      <p class="fh-hinweis">Keine echte KI: Ich suche nur in den Erklärungen des Lernportals. Schreib keinen Namen. Deine Fragen werden nicht gespeichert.</p>
+      <p class="fh-hinweis">Keine echte KI: Ich suche nur in den Erklärungen des Lernportals. Schreib keinen Namen. Gespeichert wird nur, was du an Herrn Amro sendest.</p>
     </div>`;
     document.body.appendChild(HG);
     document.body.classList.add('erkl-offen');
     const hg = HG, feld = hg.querySelector('input'), platz = hg.querySelector('.fh-antwort');
     hg._knopf = ausloeser;
-    const zeige = h => { platz.innerHTML = h; platz.scrollTop = 0; hg.querySelector('.fh-fenster').scrollTop = 0; hg.classList.toggle('mit-antwort', !platz.querySelector('.fh-start')); };
-    let lauf = 0;
+    /* Zu wenig Platz: lieber einen Vorschlag weniger zeigen, als dass das Kind scrollen muss (ist die Antwort ohnehin viel zu lang, bleibt alles stehen) */
+    const kuerzen = () => {
+      const f = hg.querySelector('.fh-fenster'), zuHoch = () => f.scrollHeight > f.clientHeight, titel = platz.querySelector('.fh-mehr .fh-klein');
+      const reihe = [...platz.querySelectorAll('.fh-mehr .fh-chip')].reverse(), weg = [];
+      while (zuHoch() && reihe.length) { const c = reihe.shift(); c.hidden = true; weg.push(c); if (!reihe.length && titel) { titel.hidden = true; weg.push(titel); } }
+      if (f.scrollHeight - f.clientHeight > 40) weg.forEach(c => { c.hidden = false; });
+    };
+    const zeige = h => { platz.innerHTML = h; platz.scrollTop = 0; hg.querySelector('.fh-fenster').scrollTop = 0; hg.classList.toggle('mit-antwort', !platz.querySelector('.fh-start')); kuerzen(); };
+    let lauf = 0, letzte = '', gezeigt = '';
     const frag = text => {
       const t = String(text).trim(); if (!t) { feld.focus(); return; }
       const nr = ++lauf;
       if (!EINTR) zeige(`<p class="fh-frage"><span>${e(t)}</span></p><p class="fh-klein">Einen Moment …</p>`);
-      laden().then(() => { if (hg !== HG || nr !== lauf) return; zeige(html(t, antworte(t, fach))); feld.value = ''; feld.placeholder = 'Noch eine Frage …'; });
+      laden().then(() => { if (hg !== HG || nr !== lauf) return; const a = antworte(t, fach); letzte = t; gezeigt = a.x ? a.x.titel : a.art === 'vokabel' ? 'Vokabel' : ''; zeige(html(t, a)); feld.value = ''; feld.placeholder = 'Noch eine Frage …'; });
       if (!matchMedia('(hover:hover) and (pointer:fine)').matches) feld.blur();   // Tablet/Handy: Tastatur weg, damit man die Antwort sieht
     };
     hg.querySelector('form').addEventListener('submit', ev => { ev.preventDefault(); frag(feld.value); });
     hg.addEventListener('click', ev => {
       if (ev.target === hg || ev.target.closest('.fh-zu')) { zu(); return; }
       const f = ev.target.closest('[data-frage]'); if (f) { frag(f.dataset.frage); return; }
+      const s = ev.target.closest('.fh-senden');
+      if (s) {
+        const ort = s.closest('.fh-an'), frage = letzte, nein = einwand(frage);
+        if (nein) { ort.className = 'fh-an gross'; ort.innerHTML = `<p class="fh-nein" role="status">${e(nein)}</p>`; kuerzen(); return; }
+        s.disabled = true; s.lastChild.textContent = 'Wird gesendet …';
+        senden(frage, fach, gezeigt).then(ok => {
+          if (ok) { try { localStorage.setItem(GEMERKT, JSON.stringify({ tag: tagHeute(), f: gemerkt().concat(klein(frage)) })); } catch(x) {} }
+          if (!ort.isConnected) return;
+          if (ok) { ort.className = 'fh-an gross'; ort.innerHTML = GESENDET; kuerzen(); return; }
+          s.disabled = false; s.lastChild.textContent = 'Nochmals senden';
+          if (!ort.querySelector('.fh-nein')) ort.insertAdjacentHTML('afterbegin', '<p class="fh-nein" role="status">Das hat nicht geklappt. Prüfe das Internet und versuch es nochmals.</p>');
+          kuerzen();
+        });
+        return;
+      }
       const x = ev.target.closest('[data-eintrag]');
-      if (x) { const y = EINTR.find(z => z.id === x.dataset.eintrag); if (y) zeige(`<p class="fh-frage"><span>${e(y.titel)}</span></p>` + eintrag(y)); }
+      if (x) { const y = EINTR.find(z => z.id === x.dataset.eintrag); if (y) { gezeigt = y.titel; zeige(`<p class="fh-frage"><span>${e(y.titel)}</span></p>` + eintrag(y) + (letzte ? anAmro(letzte) : '')); } }
     });
     feld.focus();   // direkt schreiben können; am Tablet und Handy geht die Tastatur auf (das Fenster ist oben, die Beispiele bleiben sichtbar)
     laden();
@@ -274,7 +335,7 @@
     if (!HG) return;
     if (ev.key === 'Escape') { ev.preventDefault(); zu(); return; }
     if (ev.key === 'Tab') {
-      const f = [...HG.querySelectorAll('button, input, a[href]')], i = f.indexOf(document.activeElement);
+      const f = [...HG.querySelectorAll('button:not(:disabled), input, a[href]')], i = f.indexOf(document.activeElement);
       if (ev.shiftKey && i <= 0) { ev.preventDefault(); f[f.length - 1].focus(); }
       else if (!ev.shiftKey && i === f.length - 1) { ev.preventDefault(); f[0].focus(); }
     }
