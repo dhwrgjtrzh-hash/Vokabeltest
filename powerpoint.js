@@ -8,10 +8,12 @@
    Datenschutz: Es wird nichts verschickt. Die Folien bleiben nur auf dem Gerät (localStorage),
    es gibt keine Glückszahl und keinen Namen.
    Inhalte (Texte der Aufträge, Designs …): powerpoint-daten.js · Datei-Export: powerpoint-export.js
+   Seit 29.12.2026: Anleitung, Schritt-für-Schritt-Hilfe und Projekte kommen aus uebungsraum.js (gleich wie bei Word und Excel).
+   Die Etappen haben die eine Präsentation wie bisher (lp.powerpoint.v1), jedes Projekt hat eine eigene (lp.powerpoint.v1.d.<Projekt>).
    ===================================================================== */
 (function(){
   'use strict';
-  const P = window.PP;
+  const P = window.PP, U = window.UR;
   const SPEICHER = 'lp.powerpoint.v1';
   const SPEICHER_MAX = 2500000;             // höchstens etwa die Hälfte des Browser-Speichers – die anderen Trainer brauchen auch Platz
   const FW = 960, FH = 540;                 // Foliengrösse in Punkten (16:9)
@@ -24,10 +26,11 @@
 
   /* ---------- Zustand ---------- */
   let pres = null, flags = {}, erledigt = new Set();
-  const ui = { folie:0, auswahl:null, bearbeiten:null, reiter:'start', etappe:0, auftrag:null, anleitung:true, ansicht:'auftraege',
+  const ui = { folie:0, auswahl:null, bearbeiten:null, reiter:'start', etappe:0, auftrag:null, anleitung:true, ansicht:'auftraege', projekt:null, dok:'kurs',
                willkommen:true, s:0.6, ox:0, oy:0, fokus:'folie', range:null, tippNr:0 };
   const verlauf = { zurueck:[], vor:[] };
-  let ablage = null;
+  let ablage = null, anl = null;
+  let kurs = null;                          // Präsentation der Etappen, solange ein Projekt offen ist: { json, flags, folie }
 
   function feldElement(f){
     return { id:neueId(), typ:'text', rolle:f.rolle, x:f.x, y:f.y, w:f.w, h:f.h, html:'', gr:f.gr, std:f.gr, ausr:f.ausr, vert:f.vert, vert0:f.vert, aufz:!!f.aufz };
@@ -39,6 +42,7 @@
   const elVon = id => folie().els.find(e => e.id === id);
   const aktEl = () => ui.auswahl ? elVon(ui.auswahl) : null;
   const hatText = html => /\S/.test(P.klartext(html || ''));
+  const schreibbar = el => !!el && (el.typ === 'text' || el.typ === 'form');            // auch in Formen kann man schreiben
   P.titelVon = p => { for (const f of p.folien){ const t = f.els.find(e => e.rolle === 'titel' && hatText(e.html)); if (t) return P.klartext(t.html).replace(/\s+/g, ' ').trim(); } return 'Meine Präsentation'; };
 
   /* ---------- Speichern auf dem Gerät ---------- */
@@ -51,7 +55,10 @@
         ['folie', 'etappe'].forEach(k => { if (Number.isFinite(u[k])) ui[k] = u[k]; });
         if (REITER.some(r => r[0] === u.reiter && r[0] !== 'datei')) ui.reiter = u.reiter;
         ['anleitung', 'willkommen'].forEach(k => { if (typeof u[k] === 'boolean') ui[k] = u[k]; });
-        if (u.ansicht === 'nachschlagen' || u.ansicht === 'auftraege') ui.ansicht = u.ansicht;
+        if (['nachschlagen', 'auftraege', 'projekte'].includes(u.ansicht)) ui.ansicht = u.ansicht;
+        if (P.PROJEKTE.some(x => x.id === u.projekt)) ui.projekt = u.projekt;
+        ui.dok = P.PROJEKTE.some(x => x.id === u.dok) ? u.dok : 'kurs';
+        if (ui.ansicht === 'auftraege') ui.dok = 'kurs'; else if (ui.ansicht === 'projekte' && ui.projekt) ui.dok = ui.projekt;
       }
     } catch (e) { pres = null; }
     if (!Array.isArray(flags.erledigt)) flags.erledigt = [];
@@ -60,7 +67,28 @@
     erledigt = new Set(flags.erledigt || []);
     ui.folie = Math.max(0, Math.min(ui.folie || 0, pres.folien.length - 1));
     ui.auswahl = null; ui.bearbeiten = null;
+    if (ui.dok !== 'kurs'){ const id = ui.dok; ui.dok = 'kurs'; kursWeg(); ui.dok = id; projektLaden(id); }
   }
+  /* ---------- Etappen und jedes Projekt haben eine eigene Präsentation ---------- */
+  const projektSchl = id => SPEICHER + '.d.' + id;
+  function kursWeg(){ flags.erledigt = [...erledigt]; kurs = { json:JSON.stringify(pres), flags, folie:ui.folie }; }
+  function projektLaden(id){
+    let d = null; pres = null; flags = {}; ui.folie = 0;
+    try { d = JSON.parse(localStorage.getItem(projektSchl(id)) || 'null'); if (d && d.pres && Array.isArray(d.pres.folien)){ pres = repariere(d.pres); flags = d.flags && typeof d.flags === 'object' ? d.flags : {}; ui.folie = +d.folie || 0; } } catch (e) { pres = null; }
+    if (!pres){ pres = leerePraesentation(); flags = {}; }
+    ui.folie = Math.max(0, Math.min(ui.folie, pres.folien.length - 1));
+  }
+  function dokument(id){
+    beendeBearbeiten(); schreiben(); schliesseMenue();
+    if (ui.dok === 'kurs') kursWeg();
+    ui.dok = id;
+    if (id === 'kurs'){ pres = JSON.parse(kurs.json); flags = kurs.flags; ui.folie = kurs.folie; kurs = null; } else projektLaden(id);
+    dokGewechselt();
+  }
+  function neuBeginnen(){ beendeBearbeiten(); pres = leerePraesentation(); flags = {}; ui.folie = 0; dokGewechselt(); }
+  function dokGewechselt(){ verlauf.zurueck = []; verlauf.vor = []; ui.auswahl = null; if (ui.reiter === 'datei') ui.reiter = 'start'; alles(); speichern(); anl.spaeterPruefen(); }
+  /* Platz, den die anderen Präsentationen brauchen */
+  function andereGroesse(){ let n = kurs ? kurs.json.length : 0; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(SPEICHER + '.d.') && k !== projektSchl(ui.dok)) n += localStorage.getItem(k).length; } } catch (e) {} return n; }
   /* Gespeicherten Stand prüfen: Kaputtes weglassen, damit der Übungsraum sicher startet */
   function repariere(p){
     const zahl = (v, d, min, max) => Number.isFinite(+v) ? Math.max(min, Math.min(max, +v)) : d;
@@ -71,6 +99,7 @@
         n.id = typeof e.id === 'string' && e.id ? e.id : neueId();
         n.w = zahl(e.w, 200, 4, 4000); n.h = zahl(e.h, 60, 4, 4000);
         n.x = zahl(e.x, 100, 20 - n.w, FW - 20); n.y = zahl(e.y, 100, 20 - n.h, FH - 20);    // immer noch ein Stück sichtbar
+        if (n.typ === 'form'){ n.html = typeof e.html === 'string' ? saeubern(e.html.slice(0, 200000)) : ''; n.gr = zahl(e.gr, 18, 1, 400); n.ausr = ['l', 'c', 'r'].includes(e.ausr) ? e.ausr : 'c'; }
         if (n.typ === 'text'){ n.html = typeof e.html === 'string' ? saeubern(e.html.slice(0, 200000)) : ''; n.gr = zahl(e.gr, 18, 1, 400); }
         if (n.typ === 'bild' && !(typeof e.src === 'string' && /^data:image\//.test(e.src))) return null;
         if (n.typ === 'picto' && typeof e.zeichen !== 'string') return null;
@@ -85,10 +114,14 @@
   let speicherUhr = null;
   function speichern(){ clearTimeout(speicherUhr); speicherUhr = setTimeout(schreiben, 350); }
   function schreiben(){
+    clearTimeout(speicherUhr);
     try {
-      flags.erledigt = [...erledigt];
-      const text = JSON.stringify({ pres, flags, ui:{ folie:ui.folie, reiter:ui.reiter, etappe:ui.etappe, anleitung:ui.anleitung, ansicht:ui.ansicht, willkommen:ui.willkommen } });
-      if (text.length > SPEICHER_MAX) throw new Error('zu gross');
+      const haupt = kurs || { json:JSON.stringify(pres), flags, folie:ui.folie };
+      haupt.flags.erledigt = [...erledigt];
+      const text = `{"pres":${haupt.json},"flags":${JSON.stringify(haupt.flags)},"ui":${JSON.stringify({ folie:haupt.folie, reiter:ui.reiter, etappe:ui.etappe, anleitung:ui.anleitung, ansicht:ui.ansicht, willkommen:ui.willkommen, projekt:ui.projekt, dok:ui.dok })}}`;
+      const projekt = kurs ? JSON.stringify({ pres, flags, folie:ui.folie }) : '';
+      if ((kurs ? projekt.length : text.length) + andereGroesse() > SPEICHER_MAX) throw new Error('zu gross');
+      if (kurs) localStorage.setItem(projektSchl(ui.dok), projekt);
       localStorage.setItem(SPEICHER, text);
       statusGespeichert(true);
     } catch (e) {
@@ -133,7 +166,7 @@
   function textStil(el, d){
     const name = el.schrift || (el.rolle === 'titel' ? d.titelSchrift : d.textSchrift);
     return `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px;font-size:${el.gr}px;font-family:${SCHRIFT(name)};`
-      + `color:#${el.rolle === 'titel' ? d.titel : d.text};text-align:${({ l:'left', c:'center', r:'right' })[el.ausr || 'l']};font-weight:${/Light/.test(name) ? 300 : 400}`;
+      + `color:#${el.typ === 'form' ? P.formTextFarbe(el.fuell || d.akzente[0]) : el.rolle === 'titel' ? d.titel : d.text};text-align:${({ l:'left', c:'center', r:'right' })[el.ausr || 'l']};font-weight:${/Light/.test(name) ? 300 : 400}`;
   }
   const box = el => `left:${el.x}px;top:${el.y}px;width:${el.w}px;height:${el.h}px`;
   function formPfad(form, w, h){
@@ -180,7 +213,7 @@
     }
     if (el.typ === 'bild') return `<div class="pp-el bild" data-id="${el.id}" style="${box(el)}"><img src="${esc(el.src)}" alt="" draggable="false"></div>`;
     if (el.typ === 'picto') return `<div class="pp-el picto" data-id="${el.id}" style="${box(el)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" font-size="86">${esc(el.zeichen)}</text></svg></div>`;
-    if (el.typ === 'form') return `<div class="pp-el form" data-id="${el.id}" style="${box(el)}"><svg viewBox="0 0 ${el.w} ${el.h}" preserveAspectRatio="none" overflow="visible"><path d="${formPfad(el.form, el.w, el.h)}" fill="#${el.fuell || design().akzente[0]}"/></svg></div>`;
+    if (el.typ === 'form') return `<div class="pp-el form${el.aufz ? ' aufz' : ''}" data-id="${el.id}" style="${esc(textStil(el, d))}"><svg viewBox="0 0 ${el.w} ${el.h}" preserveAspectRatio="none" overflow="visible"><path d="${formPfad(el.form, el.w, el.h)}" fill="#${el.fuell || design().akzente[0]}"/></svg><div class="tx${hatText(el.html) ? '' : ' ohne'}">${el.html || ''}</div></div>`;
     return '';
   }
   function folieHTML(f, modus, s, extra){
@@ -263,7 +296,7 @@
     const el = aktEl(), d = design(), f = folie();
     switch (ui.reiter){
       case 'start': {
-        const istText = el && el.typ === 'text';
+        const istText = schreibbar(el);
         const schriftName = istText ? (el.schrift || (el.rolle === 'titel' ? d.titelSchrift : d.textSchrift)) : '';
         const optSchrift = P.SCHRIFTLISTE.map(n => `<option value="${esc(n)}"${n === schriftName ? ' selected' : ''} style="font-family:${esc(SCHRIFT(n))}">${esc(n)}</option>`).join('');
         const grade = P.GRADE.slice();
@@ -331,7 +364,7 @@
       if (ui.bearbeiten){ try { an = document.queryCommandState(map[k]); } catch (e) {} }
       b.classList.toggle('an', an);
     }
-    if (el && el.typ === 'text'){
+    if (schreibbar(el)){
       const a = { l:'links', c:'zentriert', r:'rechts' }[el.ausr || 'l'];
       ['links', 'zentriert', 'rechts'].forEach(k => { const b = $(`#band [data-cmd="${k}"]`); if (b) b.classList.toggle('an', k === a); });
       const b = $('#band [data-cmd="aufzaehlung"]'); if (b) b.classList.toggle('an', !!el.aufz);
@@ -378,6 +411,7 @@
     if (ui.bearbeiten === el.id){
       const d = design();
       alt.style.cssText = textStil(el, d);
+      if (el.typ === 'form'){ alt.className = `pp-el form${el.aufz ? ' aufz' : ''} bearbeiten`; const pf = $('svg path', alt); if (pf) pf.setAttribute('fill', '#' + (el.fuell || d.akzente[0])); return; }
       alt.className = ['pp-el', 'text', 'v-' + (el.vert || 't'), el.aufz ? 'aufz' : '', /^inhalt/.test(el.rolle || '') ? 'absatz' : '', el.rolle ? 'ph' : '', 'bearbeiten'].filter(Boolean).join(' ');
       return;
     }
@@ -419,7 +453,7 @@
   let vorBearbeiten = null;
   function starteBearbeiten(id, px, py){
     const el = elVon(id);
-    if (!el || el.typ !== 'text') return;
+    if (!schreibbar(el)) return;
     if (ui.bearbeiten && ui.bearbeiten !== id) beendeBearbeiten();
     ui.auswahl = id;
     if (ui.bearbeiten !== id){
@@ -493,7 +527,7 @@
       el.html = hatText(tx.innerHTML) ? saeubern(tx.innerHTML) : '';
       tx.contentEditable = 'false';
       const f = pres.folien.find(fo => fo.els.includes(el));
-      if (!el.rolle && !el.html && f){ f.els.splice(f.els.indexOf(el), 1); if (ui.auswahl === id) ui.auswahl = null; }
+      if (el.typ === 'text' && !el.rolle && !el.html && f){ f.els.splice(f.els.indexOf(el), 1); if (ui.auswahl === id) ui.auswahl = null; }
       if (vorher !== el.html || !f.els.includes(el)){ if (vorBearbeiten) merke(vorBearbeiten); }
       if (el.html && vorBearbeiten && ausSchnappschuss(vorBearbeiten).pres.folien.flatMap(x => x.els).find(x => x.id === id && x.html === el.html)){ /* unverändert */ }
     }
@@ -506,7 +540,7 @@
   }
   /* Textfelder wachsen mit dem Text (wie im echten PowerPoint) */
   function passeHoeheAn(el){
-    if (el.rolle) return;
+    if (el.rolle || el.typ !== 'text') return;
     const dom = elDom(el.id), tx = dom && $('.tx', dom);
     if (!tx) return;
     const noetig = runde(tx.offsetHeight + 7.2);
@@ -524,7 +558,7 @@
   }
   function brauchtText(){
     const el = aktEl();
-    if (!el || el.typ !== 'text'){ hinweis('Tippe zuerst auf einen Text auf der Folie.'); return null; }
+    if (!schreibbar(el)){ hinweis('Tippe zuerst auf einen Text auf der Folie.'); return null; }
     return el;
   }
   function textBefehl(befehl, wert){
@@ -532,7 +566,7 @@
     const dom = elDom(el.id), tx = dom && $('.tx', dom);
     if (!tx) return;
     const warAn = ui.bearbeiten === el.id;
-    if (!warAn && !hatText(el.html)){ hinweis('Schreibe zuerst etwas in das Feld.'); return; }
+    if (!warAn && !hatText(el.html)){ hinweis(el.typ === 'form' ? 'In dieser Form steht noch kein Text. Schreibe zuerst etwas hinein.' : 'Schreibe zuerst etwas in das Feld.'); return; }
     const vorher = schnappschuss();
     const sel = getSelection();
     const ganz = !warAn || !ui.range || ui.range.collapsed;
@@ -566,7 +600,7 @@
     if (ui.reiter === 'start'){ const b = $('#band'); const sel1 = $('select.schrift', b), sel2 = $('select.grad', b); renderBand(); if (!sel1 || !sel2) return; }
   }
   function passeHoeheFrei(el){
-    if (el.rolle) return;
+    if (el.rolle || el.typ !== 'text') return;
     const dom = elDom(el.id), tx = dom && $('.tx', dom);
     if (tx){ el.h = runde(tx.offsetHeight + 7.2); dom.style.height = el.h + 'px'; }
   }
@@ -721,7 +755,7 @@
     g.drawImage(img, 0, 0, c.width, c.height);
     let src;
     try { src = png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', 0.8); } catch (e) { return false; }   // fremdes Bild ohne Erlaubnis
-    if (JSON.stringify(pres).length + src.length > SPEICHER_MAX - 50000){
+    if (JSON.stringify(pres).length + andereGroesse() + src.length > SPEICHER_MAX - 50000){
       hinweis('Im Übungsraum hat es keinen Platz mehr für noch ein Foto. Lösche ein Foto oder nimm ein Piktogramm.', 6000);
       return false;
     }
@@ -818,7 +852,7 @@
     const quadrat = ['stern', 'herz', 'ellipse'].includes(id);
     const w = quadrat ? 150 : 200, h = quadrat ? 150 : 120;
     const n = folie().els.filter(e => e.typ === 'form').length;
-    fuegeEin({ id:neueId(), typ:'form', form:id, fuell:design().akzente[0], x:(FW - w) / 2 + n * 16, y:(FH - h) / 2 + n * 12, w, h });
+    fuegeEin({ id:neueId(), typ:'form', form:id, fuell:design().akzente[0], html:'', gr:18, ausr:'c', x:(FW - w) / 2 + n * 16, y:(FH - h) / 2 + n * 12, w, h });
   }
 
   /* ---------- Ebenen, Ablage, Löschen ---------- */
@@ -965,7 +999,8 @@
     });
   }
   /* Vorschau auf der Bühne (Übergänge → Vorschau, Animationen → Vorschau) */
-  let vorschauLaeuft = false;
+  let vorschauLaeuft = null;                                    // solange eine Vorschau läuft: ihr Behälter
+  function stoppeVorschau(){ if (vorschauLaeuft){ vorschauLaeuft.remove(); vorschauLaeuft = null; } }
   function vorschauBehaelter(){
     const v = document.createElement('div');
     v.className = 'pp-vorschau';
@@ -978,8 +1013,7 @@
     beendeBearbeiten();
     const f = folie();
     if (!f.uebergang || f.uebergang === 'ohne'){ hinweis('Diese Folie hat noch keinen Übergang. Wähle zuerst einen aus.'); return; }
-    vorschauLaeuft = true;
-    const v = vorschauBehaelter();
+    const v = vorschauLaeuft = vorschauBehaelter();
     const vorher = pres.folien[ui.folie - 1];
     const alt = vorher ? ebeneFuer(vorher, ui.s, false) : document.createElement('div');
     if (!vorher){ alt.className = 'pp-ebene'; alt.style.cssText = `width:${FW * ui.s}px;height:${FH * ui.s}px;background:#000`; }
@@ -989,7 +1023,7 @@
     v.appendChild(neu);
     await uebergang(v, alt, neu, f.uebergang);
     await new Promise(r => setTimeout(r, 300));
-    v.remove(); vorschauLaeuft = false;
+    v.remove(); if (vorschauLaeuft === v) vorschauLaeuft = null;
   }
   async function spieleAnimationVorschau(nurIds){
     if (vorschauLaeuft) return;
@@ -998,15 +1032,14 @@
     let gruppen = gruppenVon(f);
     if (nurIds) gruppen = [{ pars:[f.els.filter(e => nurIds.includes(e.id) && e.anim)] }];
     if (!gruppen.length || !gruppen[0].pars[0].length){ hinweis('Auf dieser Folie gibt es noch keine Animation.'); return; }
-    vorschauLaeuft = true;
-    const v = vorschauBehaelter();
+    const v = vorschauLaeuft = vorschauBehaelter();
     const e = ebeneFuer(f, ui.s, true);
     if (nurIds) f.els.forEach(el => { if (!nurIds.includes(el.id)){ const d = $(`.pp-el[data-id="${el.id}"]`, e); if (d) d.classList.remove('wartet'); } });
     v.appendChild(e);
     await new Promise(r => setTimeout(r, 300));
-    for (const g of gruppen){ await spieleGruppe(e, g); await new Promise(r => setTimeout(r, 350)); }
+    for (const g of gruppen){ if (vorschauLaeuft !== v) return; await spieleGruppe(e, g); await new Promise(r => setTimeout(r, 350)); }
     await new Promise(r => setTimeout(r, 400));
-    v.remove(); vorschauLaeuft = false;
+    v.remove(); if (vorschauLaeuft === v) vorschauLaeuft = null;
   }
 
   /* Bildschirmpräsentation */
@@ -1088,7 +1121,7 @@
     show.an = false;
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
     show.el.remove(); show.el = null; show.ebene = null;
-    renderAnleitung();
+    anl.pruefe();
   }
 
   /* ---------- Herunterladen ---------- */
@@ -1220,247 +1253,127 @@
     };
   }
 
-  /* ---------- Hinweise und «Zeig mir wo» ---------- */
+  /* ---------- Hinweise ---------- */
   let hinweisUhr = null;
   function hinweis(text, dauer){
-    const h = $('#hinweis');
+    const h = $('#hinweis'); if (!h) return;
     h.textContent = text; h.classList.add('an');
     clearTimeout(hinweisUhr); hinweisUhr = setTimeout(() => h.classList.remove('an'), dauer || 3500);
   }
-  function versteckeHinweis(){ clearTimeout(hinweisUhr); const h = $('#hinweis'); if (h) h.classList.remove('an'); }
-  /* Jedes Element hat seine eigene Uhr – sonst löscht ein früheres «Zeig mir wo» das Leuchten zu früh */
   const zeigUhren = new WeakMap();
   function leuchte(el){
     if (!el) return;
     clearTimeout(zeigUhren.get(el));
     el.classList.remove('pp-zeig'); void el.offsetWidth; el.classList.add('pp-zeig');
     zeigUhren.set(el, setTimeout(() => el.classList.remove('pp-zeig'), 4200));
-    machePlatz(el);
-  }
-  /* Liegt das Ziel unter der Anleitung (kleiner Bildschirm), wird die Anleitung kurz durchsichtig */
-  let durchUhr = null;
-  function machePlatz(el){
-    const a = $('#anleitung');
-    if (!a || !ui.anleitung || getComputedStyle(a).position !== 'absolute') return;
-    const r = el.getBoundingClientRect(), q = a.getBoundingClientRect();
-    if (r.right <= q.left || r.left >= q.right || r.bottom <= q.top || r.top >= q.bottom) return;
-    a.classList.add('durch');
-    clearTimeout(durchUhr); durchUhr = setTimeout(() => a.classList.remove('durch'), 3500);
-  }
-  function woElement(wo){
-    if (!wo) return null;
-    if (wo === 'folienliste') return $('#liste');
-    if (wo === 'rueckgaengig') return $('[data-cmd="rueckgaengig"]');
-    if (wo === 'datei') return $('.pp-reiter[data-reiter="datei"]');
-    const [reiter, cmd] = wo.split(':');
-    return $(`#band [data-wo="${wo}"]`) || $(`#band [data-cmd="${cmd}"]`);
-  }
-  function oeffneReiter(reiter){
-    if (ui.reiter === reiter) return null;
-    ui.reiter = reiter; renderBand(); renderAuswahl(); speichern();
-    return $(`.pp-reiter[data-reiter="${reiter}"]`);
-  }
-  /* Knopf im Menüband zeigen: Reiter öffnen (und kurz mitleuchten lassen), dann den Knopf */
-  function zeigeKnopf(wo, text){
-    const tab = oeffneReiter(wo.split(':')[0]);
-    const el = woElement(wo);
-    if (tab) leuchte(tab);
-    if (el) leuchte(el);
-    const aus = el && (el.matches(':disabled') || el.classList.contains('aus') || el.querySelector('select:disabled'));
-    if (text) hinweis(text, 5000);
-    else if (aus) hinweis(/^animationen/.test(wo) ? 'Tippe zuerst auf der Folie auf ein Bild oder einen Text – dann geht das.' : 'Tippe zuerst auf der Folie auf einen Text – dann geht das.', 5000);
-    else if (tab) hinweis(`Ich habe oben «${tab.textContent}» geöffnet. Der Knopf blinkt.`, 4500);
-    else versteckeHinweis();
-  }
-  /* Feld auf einer Folie zeigen – wenn nötig zuerst zur passenden Folie wechseln */
-  function zeigePlatz(art){
-    const r = art.replace(/2$/, '');
-    const feld = f => f.els.find(e => e.rolle === r) || f.els.find(e => e.rolle && e.rolle.startsWith(r));
-    const passt = i => !!feld(pres.folien[i]) && (art === 'titel' ? i === 0 : art === 'titel2' ? i > 0 : true);
-    let nr = passt(ui.folie) ? ui.folie : pres.folien.findIndex((f, i) => passt(i));
-    if (nr < 0){
-      if (art === 'titel2' || r === 'inhalt') zeigeKnopf('start:neueFolieMenu', 'Dafür brauchst du eine neue Folie mit «Titel und Inhalt». Tippe auf den blinkenden Knopf.');
-      else zeigeKnopf('start:layout', 'Diese Folie hat kein solches Feld. Wähle ein anderes Layout.');
-      return;
-    }
-    if (nr !== ui.folie){ beendeBearbeiten(); zeigeFolie(nr); hinweis(`Hier, auf Folie ${nr + 1}.`, 3000); }
-    else versteckeHinweis();
-    const el = feld(pres.folien[nr]);
-    setTimeout(() => leuchte(elDom(el.id)), 60);
-  }
-  /* Bild auf der Folie zeigen (zum Verschieben und Grösse ändern) */
-  function zeigeBild(){
-    const istBild = e => e.typ === 'bild' || e.typ === 'picto' || e.typ === 'form';
-    const a = aktEl();
-    if (a && istBild(a)){ versteckeHinweis(); leuchte($('#auswahl .pp-sel')); return; }
-    let nr = folie().els.some(istBild) ? ui.folie : pres.folien.findIndex(f => f.els.some(istBild));
-    if (nr < 0){ zeigeKnopf('einfuegen:bilder', 'Füge zuerst ein Bild ein. Der Knopf blinkt.'); return; }
-    const gewechselt = nr !== ui.folie;
-    if (gewechselt){ beendeBearbeiten(); zeigeFolie(nr); }
-    const el = pres.folien[nr].els.find(istBild);
-    hinweis((gewechselt ? `Hier, auf Folie ${nr + 1}: ` : '') + 'Tippe auf das Bild. Dann erscheinen die Punkte zum Ziehen.', 4500);
-    setTimeout(() => leuchte(elDom(el.id)), 60);
-  }
-  function zeigeWo(wo){
-    if (!wo) return;
-    schliesseMenue();
-    /* Die Datei-Ansicht verdeckt alles andere */
-    if (wo !== 'datei' && $('.pp-datei')){ $('.pp-datei').remove(); if (ui.reiter === 'datei') ui.reiter = 'start'; renderBand(); }
-    if (wo.startsWith('platz:')) return zeigePlatz(wo.slice(6));
-    if (wo === 'auswahl') return zeigeBild();
-    if (wo.includes(':')) return zeigeKnopf(wo);
-    versteckeHinweis();
-    leuchte(woElement(wo));
   }
 
-  /* ---------- Anleitung (rechts) ---------- */
+  /* ---------- Was die Aufträge und die Hilfe wissen müssen ---------- */
+  const absaetze = e => P.absaetzeAus(e.html).filter(a => a.runs.some(r => r.t && /\S/.test(r.t))).length;
+  const istBild = e => e.typ === 'bild' || e.typ === 'picto';
   function helfer(){
     const folien = pres.folien;
     const alle = [];
     folien.forEach((f, i) => f.els.forEach(e => alle.push({ e, i })));
-    const absaetze = e => P.absaetzeAus(e.html).filter(a => a.runs.some(r => r.t && /\S/.test(r.t))).length;
+    const F = i => folien[i] || { els:[] }, klar = e => P.klartext(e.html || '').replace(/\s+/g, ' ').trim();
+    const titel = i => { const t = F(i).els.find(e => e.rolle === 'titel'); return t ? klar(t) : ''; };
+    const stichworte = i => F(i).els.filter(e => e.typ === 'text' && e.rolle !== 'titel').reduce((n, e) => n + (hatText(e.html) ? absaetze(e) : 0), 0);
     return {
-      folien, flags,
+      folien, flags, nr:ui.folie,
       elemente: fn => alle.filter(o => fn(o.e, o.i)).map(o => o.e),
       texte: () => alle.filter(o => o.e.typ === 'text').map(o => o.e),
-      hatText: e => hatText(e.html),
-      absaetze,
+      hatText: e => hatText(e.html), text:klar, absaetze, titel, stichworte,
       irgendeinText: (fFn, rolle) => alle.some(o => (!fFn || fFn(o.i)) && o.e.rolle === rolle && hatText(o.e.html)),
       flag: n => !!flags[n],
-      standardGrad: e => e.std || 18
+      standardGrad: e => e.std || 18,
+      /* Folien (ohne die erste), die einen Titel und mindestens n Stichworte haben */
+      volle: n => folien.filter((f, i) => i > 0 && titel(i).length > 1 && stichworte(i) >= n).length,
+      /* Erste Folie (ohne die Titelfolie), auf der noch Titel oder Stichworte fehlen – oder -1 */
+      offen: n => folien.findIndex((f, i) => i > 0 && f.els.some(e => e.rolle === 'titel') && (titel(i).length < 2 || (stichworte(i) < n && f.els.some(e => /^inhalt/.test(e.rolle || ''))))),
+      hatBild: i => F(i).els.some(istBild), mitBild: () => folien.filter(f => f.els.some(istBild)).length,
+      hat: (i, fn) => F(i).els.some(fn), auf: i => F(i).els,
+      mit: fn => folien.filter((f, i) => fn(f, i)).length,
+      gewaehlt: () => aktEl(), schreibt: () => (ui.bearbeiten ? elVon(ui.bearbeiten) : null),
+      markiert: () => !!(ui.bearbeiten && ui.range && !ui.range.collapsed && /\S/.test(ui.range.toString())),
+      markiertFett: () => { try { return document.queryCommandState('bold'); } catch (e) { return false; } },
+      menue: () => !!$('.pp-menue'), dialog: () => !!$('.pp-dialog'),
+      dialogWahl: () => !!$('.pp-dialog [data-d="ok"]:not(:disabled)')
     };
   }
-  let pruefUhr = null;
-  function spaeterPruefen(){ clearTimeout(pruefUhr); pruefUhr = setTimeout(pruefe, 250); }
-  function pruefe(){
-    const H = helfer();
-    const neu = [];
-    P.ETAPPEN.forEach(et => et.auftraege.forEach(a => {
-      const k = et.id + '.' + a.id;
-      if (erledigt.has(k)) return;
-      let ok = false;
-      try { ok = !!a.test(H); } catch (e) {}
-      if (ok){ erledigt.add(k); neu.push({ et, a }); }
-    }));
-    if (neu.length){
-      speichern();
-      const et = P.ETAPPEN[ui.etappe];
-      const grundFertigVorher = et && et.auftraege.filter(a => !a.profi).every(a => erledigt.has(et.id + '.' + a.id) && !neu.some(n => n.et === et && n.a === a));
-      ui.auftrag = null;
-      renderAnleitung();
-      const n = neu[neu.length - 1];
-      const fertig = et && et.auftraege.filter(a => !a.profi).every(a => erledigt.has(et.id + '.' + a.id));
-      if (fertig && !grundFertigVorher && neu.some(x => x.et === et)) feiere(et);
-      else lob(n.a.profi ? '⭐ Profi-Auftrag geschafft!' : 'Super, erledigt!');
-    } else renderAnleitungLeicht();
+  /* Ziele der Hilfe auf den Folien */
+  function ziel(z){
+    if (z === 'liste') return $('#liste');
+    if (z === 'flaeche') return $('#rahmen');
+    if (z === 'sel') return $('#auswahl .pp-sel');
+    if (z === 'griff') return $('#auswahl .pp-griff.g-se');
+    if (/^ding:/.test(z)) return elDom(z.slice(5));
+    if (z === 'selrand'){ const k = $('#auswahl .pp-kante.ko'); if (!k) return null; const r = k.getBoundingClientRect(), x = r.left + r.width * .18; return { left:x, top:r.top, right:x + r.width * .14, bottom:r.bottom, width:r.width * .14, height:r.height }; }      // neben dem Punkt in der Mitte
+    let m;
+    if ((m = /^griffwei(ter|t)$/.exec(z))){ const g = $('#auswahl .pp-griff.g-se'); if (!g) return null; const r = g.getBoundingClientRect(), v = Math.round((m[1] === 't' ? 130 : 60) * ui.s); return { left:r.left + v, top:r.top + v, right:r.right + v, bottom:r.bottom + v, width:r.width, height:r.height }; }
+    if ((m = /^vor:(\d+)$/.exec(z))){ const e = $(`#liste .pp-mini-zeile[data-nr="${+m[1] - 1}"]`); if (!e) return null; const r = e.getBoundingClientRect(); return { left:r.left + 30, top:r.top - 4, right:r.right, bottom:r.top + 6, width:r.width - 30, height:10 }; }
+    if ((m = /^folie:(\d+)$/.exec(z))) return $(`#liste .pp-mini-zeile[data-nr="${+m[1] - 1}"] .pp-mini`);
+    if ((m = /^platz:(.+)$/.exec(z))){ const L = folie().els.filter(e => e.rolle && e.rolle.startsWith(m[1])), e = L.find(x => !hatText(x.html)) || L[0]; return e && elDom(e.id); }
+    if ((m = /^text:(.+)$/.exec(z))){ const e = folie().els.find(x => x.rolle && x.rolle.startsWith(m[1]) && hatText(x.html)); const d = e && elDom(e.id); return d && ($('.tx', d) || d); }
+    if (z === 'bild'){ const e = folie().els.filter(istBild).pop(); return e && elDom(e.id); }
+    if (z === 'form'){ const e = folie().els.filter(x => x.typ === 'form').pop(); return e && elDom(e.id); }
+    if (z === 'feld'){ const e = folie().els.filter(x => x.typ === 'text' && !x.rolle).pop(); return e && elDom(e.id); }
+    if (z === 'animiert'){ const e = folie().els.filter(x => x.anim).sort((a, b) => b.anim.nr - a.anim.nr)[0]; return e && elDom(e.id); }
+    if ((m = /^punkt:(\d+),(\d+)$/.exec(z))){ const r = $('#rahmen').getBoundingClientRect(), x = r.left + r.width * m[1] / 100, y = r.top + r.height * m[2] / 100; return { left:x - 5, top:y - 5, right:x + 5, bottom:y + 5, width:10, height:10 }; }
+    return null;
   }
-  function lob(text){
-    const l = $('#anl-lob');
-    if (!l) return;
-    l.textContent = text; l.classList.remove('an'); void l.offsetWidth; l.classList.add('an');
+  /* Liegt etwas über dem Ding, das man antippen soll? Dann zuerst zur Seite ziehen */
+  function hindernis(z){
+    if (!/^(bild|form|feld|animiert|platz:|text:)/.test(z || '') || ui.bearbeiten || druck || vorschauLaeuft || $('.pp-menue, .pp-dialog, .pp-datei')) return null;
+    const d = ziel(z), pp = d && d.closest && d.closest('.pp-el'); if (!pp) return null;
+    const r = d.getBoundingClientRect(), davor = new Map(); let frei = 0, mitte = false;
+    [.15, .5, .85].forEach(a => [.2, .5, .8].forEach(b => { const e = document.elementsFromPoint(r.left + r.width * a, r.top + r.height * b).map(x => x.closest('#folie .pp-el')).find(Boolean); if (!e || e === pp){ frei++; if (a === .5 && b === .5) mitte = true; } else davor.set(e, (davor.get(e) || 0) + 1); }));
+    if ((mitte && frei >= 3) || !davor.size) return null;
+    const id = [...davor.entries()].sort((a, b) => b[1] - a[1])[0][0].dataset.id, el = elVon(id), da = elVon(pp.dataset.id); if (!el || !da) return null;
+    const trifft = (x, y, e) => x - el.w / 2 < e.x + e.w && x + el.w / 2 > e.x && y - el.h / 2 < e.y + e.h && y + el.h / 2 > e.y;
+    const P9 = [[85, 72], [15, 72], [85, 28], [15, 28], [50, 84], [50, 14]].map(([a, b]) => ({ a, b, n:folie().els.filter(e => e.id !== id && trifft(a * 9.6, b * 5.4, e)).length + (trifft(a * 9.6, b * 5.4, da) ? 10 : 0) })).sort((p, q) => p.n - q.n)[0];
+    return { z:'ding:' + id, zug:['ding:' + id, `punkt:${P9.a},${P9.b}`], t:`Hier liegt ${el.typ === 'text' ? 'ein Text' : el.typ === 'form' ? 'eine Form' : 'ein Bild'} im Weg. Drücke darauf, halte gedrückt und ziehe es zur Seite.` };
   }
-  function feiere(et){
-    const b = $('#anl-banner');
-    if (!b) return;
-    const naechste = P.ETAPPEN[P.ETAPPEN.indexOf(et) + 1];
-    const profiOffen = et.auftraege.some(a => a.profi && !erledigt.has(et.id + '.' + a.id));
-    b.innerHTML = `<b>🎉 Etappe geschafft!</b><span>${profiOffen ? 'Willst du noch einen ⭐ Profi-Auftrag? Oder weiter:' : 'Weiter geht\'s:'}</span><button type="button" data-anl="etappe" data-nr="${naechste ? P.ETAPPEN.indexOf(naechste) : P.ETAPPEN.length}">${naechste ? esc(naechste.titel) : 'Präsentations-Check'} ›</button>`;
-    b.classList.add('an');
+  /* Beim Nachschlagen: zur passenden Folie wechseln, wenn das Gesuchte auf einer anderen Folie ist */
+  function vorbereiten(z){
+    if (z !== 'bild' && z !== 'form') return;
+    const passt = e => z === 'form' ? e.typ === 'form' : istBild(e);
+    if (folie().els.some(passt)) return;
+    const nr = pres.folien.findIndex(f => f.els.some(passt)); if (nr >= 0) zeigeFolie(nr);
   }
-  function etappeFertig(et){ return et.auftraege.filter(a => !a.profi).every(a => erledigt.has(et.id + '.' + a.id)); }
-  function renderAnleitung(){
-    const a = $('#anleitung');
-    $('#pp').classList.toggle('anl-zu', !ui.anleitung);
-    if (!ui.anleitung){ a.innerHTML = ''; masse(); renderAuswahl(); return; }
-    const anz = P.ETAPPEN.length;
-    const nav = P.ETAPPEN.map((et, i) => `<button type="button" class="anl-pille${i === ui.etappe ? ' an' : ''}${etappeFertig(et) ? ' fertig' : ''}" data-anl="etappe" data-nr="${i}" title="${esc(et.titel)}">${etappeFertig(et) ? '✓' : i + 1}</button>`).join('')
-      + `<button type="button" class="anl-pille check${ui.etappe === anz ? ' an' : ''}" data-anl="etappe" data-nr="${anz}" title="Präsentations-Check">★</button>`;
-    let inhalt;
-    if (ui.ansicht === 'nachschlagen') inhalt = nachschlagenHTML();
-    else if (ui.etappe >= anz) inhalt = checkHTML();
-    else inhalt = etappeHTML(P.ETAPPEN[ui.etappe]);
-    a.innerHTML = `<div class="anl-kopf"><div class="anl-umschalt"><button type="button" data-anl="ansicht" data-w="auftraege" class="${ui.ansicht !== 'nachschlagen' ? 'an' : ''}">Aufträge</button><button type="button" data-anl="ansicht" data-w="nachschlagen" class="${ui.ansicht === 'nachschlagen' ? 'an' : ''}">Nachschlagen</button></div><button type="button" class="anl-zu" data-anl="zu" title="Anleitung ausblenden">${ICON.zu}</button></div>
-      ${ui.ansicht === 'nachschlagen' ? '' : `<nav class="anl-etappen">${nav}</nav>`}
-      <div class="anl-inhalt">${inhalt}</div>
-      <div class="anl-banner" id="anl-banner"></div><div class="anl-lob" id="anl-lob"></div>`;
-  }
-  function renderAnleitungLeicht(){ if (ui.etappe >= P.ETAPPEN.length && ui.ansicht !== 'nachschlagen'){ const i = $('#anleitung .anl-inhalt'); if (i) i.innerHTML = checkHTML(); } }
-  function etappeHTML(et){
-    const i = P.ETAPPEN.indexOf(et);
-    const offen = et.auftraege.find(a => !erledigt.has(et.id + '.' + a.id) && !a.profi) || et.auftraege.find(a => !erledigt.has(et.id + '.' + a.id));
-    const fokus = (ui.auftrag && et.auftraege.find(a => a.id === ui.auftrag)) || offen;
-    const zeile = a => {
-      const ok = erledigt.has(et.id + '.' + a.id), f = a === fokus;
-      return `<li class="anl-a${ok ? ' ok' : ''}${f ? ' fokus' : ''}${a.profi ? ' profi' : ''}" data-anl="auftrag" data-id="${a.id}">
-        <span class="anl-mark">${ok ? ICON.haken : a.profi ? '⭐' : ''}</span><div class="anl-text"><b>${esc(a.text)}</b>
-        ${f ? `<p>${esc(a.wie)}</p><div class="anl-knoepfe">${a.wo ? `<button type="button" data-anl="zeig" data-wo="${a.wo}">${ICON.zeig}Zeig mir wo</button>` : ''}${a.knopf && !ok ? `<button type="button" class="haupt" data-anl="knopf" data-id="${a.id}">${esc(a.knopf)}</button>` : ''}</div>` : ''}</div></li>`;
-    };
-    const grund = et.auftraege.filter(a => !a.profi), profi = et.auftraege.filter(a => a.profi);
-    return `<h3><small>Etappe ${i + 1} von ${P.ETAPPEN.length}</small>${esc(et.titel)}</h3>
-      <ol class="anl-liste">${grund.map(zeile).join('')}</ol>
-      ${profi.length ? `<p class="anl-profi-titel">⭐ Für Profis</p><ol class="anl-liste">${profi.map(zeile).join('')}</ol>` : ''}
-      ${et.tipp ? `<p class="anl-tipp">💡 ${esc(et.tipp)}</p>` : ''}
-      <div class="anl-fuss">${i > 0 ? `<button type="button" data-anl="etappe" data-nr="${i - 1}">‹ Zurück</button>` : '<span></span>'}<button type="button" data-anl="etappe" data-nr="${i + 1}">${i + 1 < P.ETAPPEN.length ? 'Weiter ›' : 'Check ›'}</button></div>`;
+  function dateiZu(){ const d = $('.pp-datei'); if (d) d.remove(); if (ui.reiter === 'datei') ui.reiter = 'start'; renderBand(); }
+  const spaeterPruefen = ms => anl && anl.spaeterPruefen(ms);
+  /* Knöpfe wie «Geprüft» und «Kontrolliert»: zuerst wirklich prüfen */
+  function auftragKnopf(x, a){
+    if (!a.pruefe) return true;
+    beendeBearbeiten();
+    const r = pruefungen().find(q => !q.ok && (a.pruefe === 'alles' || q.id === a.pruefe));
+    return r ? r.f : true;
   }
   function pruefungen(){
     const d = design(), F = pres.folien;
-    const nrn = arr => arr.map(i => i + 1).join(', ');
+    const nrn = arr => (arr.length > 1 ? 'Folien ' : 'Folie ') + arr.map(i => i + 1).join(', ');
     const res = [];
     const ohneTitel = F.map((f, i) => (f.layout !== 'leer' && !f.els.some(e => e.rolle === 'titel' && hatText(e.html))) ? i : -1).filter(i => i >= 0);
-    res.push({ ok:!ohneTitel.length, t:'Jede Folie hat einen Titel.', f:`Folie ${nrn(ohneTitel)}: Titel fehlt.` });
-    const vielText = F.map((f, i) => { const T = f.els.filter(e => e.typ === 'text' && e.rolle !== 'titel'); const abs = T.reduce((s, e) => s + P.absaetzeAus(e.html).filter(a => a.runs.some(r => r.t && /\S/.test(r.t))).length, 0); const w = T.reduce((s, e) => s + (P.klartext(e.html).match(/\S+/g) || []).length, 0); return abs > 6 || w > 40 ? i : -1; }).filter(i => i >= 0);
-    res.push({ ok:!vielText.length, t:'Wenig Text: höchstens 6 Stichworte pro Folie.', f:`Folie ${nrn(vielText)}: viel Text. Kürze ihn auf Stichworte.` });
-    const klein = F.map((f, i) => f.els.some(e => e.typ === 'text' && hatText(e.html) && e.gr < 20) ? i : -1).filter(i => i >= 0);
-    res.push({ ok:!klein.length, t:'Schrift gross genug: mindestens 20 Punkt.', f:`Folie ${nrn(klein)}: Schrift kleiner als 20.` });
-    const mitBild = F.filter(f => f.els.some(e => e.typ === 'bild' || e.typ === 'picto')).length;
+    res.push({ id:'titel', ok:!ohneTitel.length, t:'Jede Folie hat einen Titel.', f:`${nrn(ohneTitel)}: Der Titel fehlt.` });
+    const vielText = F.map((f, i) => { const T = f.els.filter(e => e.typ === 'text' && e.rolle !== 'titel'); const abs = T.reduce((s, e) => s + absaetze(e), 0); const w = T.reduce((s, e) => s + (P.klartext(e.html).match(/\S+/g) || []).length, 0); return abs > 6 || w > 40 ? i : -1; }).filter(i => i >= 0);
+    res.push({ id:'text', ok:!vielText.length, t:'Wenig Text: höchstens 6 Stichworte pro Folie.', f:`${nrn(vielText)}: Hier hat es viel Text. Kürze ihn auf Stichworte.` });
+    const klein = F.map((f, i) => f.els.some(e => schreibbar(e) && hatText(e.html) && e.gr < 20) ? i : -1).filter(i => i >= 0);
+    res.push({ id:'gross', ok:!klein.length, t:'Schrift gross genug: mindestens Schriftgrad 20.', f:`${nrn(klein)}: Eine Schrift ist kleiner als 20.` });
+    const mitBild = F.filter(f => f.els.some(istBild)).length;
     const brauch = Math.ceil(F.length / 2);
-    res.push({ ok:mitBild >= brauch && F.length > 1, t:'Bilder helfen: mindestens auf jeder zweiten Folie ein Bild.', f:F.length < 2 ? 'Du hast erst eine Folie.' : `Erst auf ${mitBild} von ${F.length} Folien ein Bild.` });
+    res.push({ id:'bilder', ok:mitBild >= brauch && F.length > 1, t:'Bilder helfen: mindestens auf jeder zweiten Folie ein Bild.', f:F.length < 2 ? 'Du hast erst eine Folie.' : `Erst ${mitBild} von ${F.length} Folien haben ein Bild. Es sollten mindestens ${brauch} sein.` });
     const schlecht = F.map((f, i) => f.els.some(e => {
-      if (e.typ !== 'text' || !hatText(e.html)) return false;
-      const grund = e.rolle === 'titel' ? d.titel : d.text;
+      if (!schreibbar(e) || !hatText(e.html)) return false;
+      const inForm = e.typ === 'form', hinten = inForm ? e.fuell || d.akzente[0] : d.bg, grund = inForm ? P.formTextFarbe(hinten) : e.rolle === 'titel' ? d.titel : d.text;
       const farben = [grund].concat(P.absaetzeAus(e.html).flatMap(a => a.runs.map(r => r.farbe).filter(Boolean)));
-      return farben.some(c => P.kontrast(c, d.bg) < (e.gr >= 24 ? 3 : 4.5));
+      return farben.some(c => P.kontrast(c, hinten) < (e.gr >= 24 ? 3 : 4.5));
     }) ? i : -1).filter(i => i >= 0);
-    res.push({ ok:!schlecht.length, t:'Gut lesbar: Die Schrift hebt sich vom Hintergrund ab.', f:`Folie ${nrn(schlecht)}: eine Farbe ist schlecht lesbar.` });
+    res.push({ id:'lesbar', ok:!schlecht.length, t:'Gut lesbar: Die Schrift hebt sich vom Hintergrund ab.', f:`${nrn(schlecht)}: Eine Farbe ist schlecht lesbar. Ändere die Farbe oder wähle ein anderes Design.` });
     const vielAnim = F.map((f, i) => f.els.filter(e => e.anim).length > 3 ? i : -1).filter(i => i >= 0);
-    res.push({ ok:!vielAnim.length, t:'Ruhig: höchstens 3 Animationen pro Folie.', f:`Folie ${nrn(vielAnim)}: viele Animationen.` });
+    res.push({ id:'ruhig', ok:!vielAnim.length, t:'Ruhig: höchstens 3 Animationen pro Folie.', f:`${nrn(vielAnim)}: Hier hat es viele Animationen.` });
     const ueb = new Set(F.map(f => f.uebergang).filter(u => u && u !== 'ohne'));
-    res.push({ ok:ueb.size <= 2, t:'Höchstens 2 verschiedene Übergänge.', f:`Du hast ${ueb.size} verschiedene Übergänge.` });
+    res.push({ id:'uebergang', ok:ueb.size <= 2, t:'Höchstens 2 verschiedene Übergänge.', f:`Du hast ${ueb.size} verschiedene Übergänge. Wähle einen aus und tippe auf «Für alle übernehmen».` });
     return res;
-  }
-  function checkHTML(){
-    const r = pruefungen();
-    const ok = r.filter(x => x.ok).length;
-    const tipp = P.TIPPS[ui.tippNr % P.TIPPS.length];
-    return `<h3><small>Präsentations-Check</small>Ist deine Präsentation gut?</h3>
-      <p class="anl-check-stand">${ok} von ${r.length} Punkten erfüllt</p>
-      <ul class="anl-check">${r.map(x => `<li class="${x.ok ? 'ok' : 'nein'}"><span class="anl-mark">${x.ok ? ICON.haken : '!'}</span><div><b>${esc(x.t)}</b>${x.ok ? '' : `<p>${esc(x.f)}</p>`}</div></li>`).join('')}</ul>
-      <p class="anl-tipp">💡 ${esc(tipp)} <button type="button" class="anl-link" data-anl="tipp">Nächster Tipp</button></p>
-      <div class="anl-fuss"><button type="button" data-anl="etappe" data-nr="${P.ETAPPEN.length - 1}">‹ Zurück</button><span></span></div>`;
-  }
-  function nachschlagenHTML(){
-    return `<h3><small>So geht es im echten PowerPoint</small>Nachschlagen</h3>` + P.NACHSCHLAGEN.map(g => `<details class="anl-ns"${ui.nsOffen === g.gruppe ? ' open' : ''} data-g="${esc(g.gruppe)}"><summary>${esc(g.gruppe)}</summary><ul>${g.eintraege.map(e => `<li><b>${esc(e.t)}</b><p>${esc(e.w)}</p>${e.wo ? `<button type="button" class="anl-link" data-anl="zeig" data-wo="${e.wo}">Zeig mir wo</button>` : ''}</li>`).join('')}</ul></details>`).join('');
-  }
-  function anleitungKlick(e){
-    const b = e.target.closest('[data-anl]');
-    if (!b) return;
-    const w = b.dataset.anl;
-    if (w === 'etappe'){ ui.etappe = +b.dataset.nr; ui.auftrag = null; ui.ansicht = 'auftraege'; renderAnleitung(); speichern(); }
-    else if (w === 'auftrag'){ if (e.target.closest('button')) return; ui.auftrag = b.dataset.id; renderAnleitung(); }
-    else if (w === 'zeig') zeigeWo(b.dataset.wo);
-    else if (w === 'knopf'){
-      const id = b.dataset.id;
-      if (id === 'lesbar'){
-        const r = pruefungen().find(x => /lesbar/.test(x.t));
-        if (r && !r.ok){ hinweis(r.f + ' Ändere die Farbe oder wähle ein anderes Design.', 6000); return; }
-        flags.lesbarGeprueft = true;
-      }
-      if (id === 'oeffnen') flags.geoeffnet = true;
-      speichern(); pruefe();
-    }
-    else if (w === 'ansicht'){ ui.ansicht = b.dataset.w; renderAnleitung(); speichern(); }
-    else if (w === 'zu'){ ui.anleitung = false; renderAnleitung(); masse(); renderBuehne(); renderListe(); speichern(); }
-    else if (w === 'tipp'){ ui.tippNr++; renderAnleitung(); }
   }
 
   /* ---------- Statusleiste ---------- */
@@ -1471,7 +1384,7 @@
   function statusGespeichert(ok){ const s = $('#status-gesp'); if (s){ s.textContent = ok ? 'Auf diesem Gerät gespeichert ✓' : 'Nicht gespeichert!'; s.classList.toggle('warn', !ok); } }
 
   function alles(){
-    renderBand(); renderListe(); renderBuehne(); renderAnleitung(); renderStatus();
+    renderBand(); renderListe(); renderBuehne(); if (anl) anl.zeichne(); renderStatus();
   }
 
   /* ---------- Befehle aus dem Menüband ---------- */
@@ -1531,24 +1444,25 @@
       case 'spaeter': animReihenfolge('spaeter'); break;
       case 'vonBeginn': starteShow(0); break;
       case 'abAktueller': starteShow(ui.folie); break;
-      case 'anleitung': ui.anleitung = true; renderAnleitung(); masse(); renderBuehne(); renderListe(); speichern(); break;
     }
   }
   function fuelle(f){
     const el = aktEl();
     if (!el || el.typ !== 'form'){ hinweis('Tippe zuerst auf eine Form (Einfügen → Formen).'); return; }
-    aendere(() => { el.fuell = f; if (f !== design().akzente[0]) flags.formGefaerbt = true; }, { render:false });
+    aendere(() => { el.fuell = f; el.gefaerbt = true; if (f !== design().akzente[0]) flags.formGefaerbt = true; }, { render:false });
     aktualisiereEl(el); miniSpaeter();
   }
 
   /* ---------- Ziehen auf der Folie ---------- */
   let druck = null;
   function bühneDown(e){
-    if (show.an || vorschauLaeuft) return;
+    if (show.an) return;
+    let getroffen = e.target;
+    if (vorschauLaeuft){ stoppeVorschau(); getroffen = document.elementFromPoint(e.clientX, e.clientY) || e.target; }      // wer weiterarbeitet, beendet die Vorschau
     schliesseMenue();
     ui.fokus = 'folie';
     if (e.button === 2) return;
-    const griff = e.target.closest('.pp-griff, .pp-kante');
+    const griff = getroffen.closest('.pp-griff, .pp-kante');
     const el = aktEl();
     if (griff && el){
       e.preventDefault();
@@ -1556,19 +1470,19 @@
       $('#buehne').setPointerCapture(e.pointerId);
       return;
     }
-    const icon = e.target.closest('[data-act]');
+    const icon = getroffen.closest('[data-act]');
     if (icon){
       e.preventDefault();
-      const id = e.target.closest('.pp-el').dataset.id;
+      const id = getroffen.closest('.pp-el').dataset.id;
       platzZiel = id;
       if (icon.dataset.act === 'platzBild') oeffneMenue(icon, `<p class="m-titel">Bild einfügen von</p><button type="button" class="m-zeile" data-w="geraet">${ICON.bilder}Dieses Gerät …</button><button type="button" class="m-zeile" data-w="stock">${ICON.piktogramme}Stockbilder …</button>`, w => { if (w === 'geraet') fotoWaehlen(); else piktoDialog(); });
       else piktoDialog();
       return;
     }
-    const d = e.target.closest('#folie .pp-el');
+    const d = getroffen.closest('#folie .pp-el');
     if (d){
       const id = d.dataset.id;
-      if (ui.bearbeiten === id && e.target.closest('.tx')) return;      // Schreibmarke setzen, markieren
+      if (ui.bearbeiten === id && getroffen.closest('.tx')) return;      // Schreibmarke setzen, markieren
       e.preventDefault();
       const x = elVon(id);
       druck = { art:'move', id, x0:e.clientX, y0:e.clientY, start:{ x:x.x, y:x.y, w:x.w, h:x.h }, bewegt:false, pt:e.pointerType };
@@ -1626,10 +1540,14 @@
   function bühneUp(e){
     if (!druck) return;
     const d = druck; druck = null;
-    const el = elVon(d.id);
+    let el = elVon(d.id);
     if (!d.bewegt){
+      if (d.g && el){                                                  // nur knapp neben den Rahmen getippt: das Ding darunter meinen
+        const r = elDom(el.id).getBoundingClientRect(), drunter = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('#folie .pp-el')).find(Boolean);
+        if (drunter && drunter.dataset.id !== el.id && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)){ el = elVon(drunter.dataset.id); d.art = 'move'; }
+      }
       if (!el) return;
-      if (d.art === 'move' && el.typ === 'text'){ waehle(el.id); starteBearbeiten(el.id, e.clientX, e.clientY); }
+      if (d.art === 'move' && (el.typ === 'text' || (el.typ === 'form' && ui.auswahl === el.id && hatText(el.html)))){ waehle(el.id); starteBearbeiten(el.id, e.clientX, e.clientY); }
       else { if (ui.bearbeiten && ui.bearbeiten !== el.id) beendeBearbeiten(); waehle(el.id); }
       return;
     }
@@ -1773,7 +1691,7 @@
     if (strg && kl === 'm'){ e.preventDefault(); neueFolie(); return; }
     const el = aktEl();
     /* Text gestalten: beim Schreiben für die Markierung, sonst für das ganze Textfeld */
-    if (strg && (ui.bearbeiten || (el && el.typ === 'text'))){
+    if (strg && (ui.bearbeiten || schreibbar(el))){
       const cmd = textKuerzel(e);
       if (cmd){
         if (ui.bearbeiten && !e.shiftKey && ['fett', 'kursiv', 'unterstrichen'].includes(cmd)) return;   // macht der Browser selbst (wie PowerPoint: nur die Markierung)
@@ -1792,7 +1710,8 @@
     if (strg && kl === 'y'){ e.preventDefault(); wiederholen(); return; }
     if (strg && kl === 'a'){ e.preventDefault(); return; }                 // nicht die ganze Seite markieren
     if (strg && kl === 'd'){ e.preventDefault(); if (el) dupliziereEl(); else if (ui.fokus === 'liste') folieDuplizieren(ui.folie); return; }
-    if (el && el.typ === 'text' && (k === 'Enter' || k === 'F2')){ e.preventDefault(); starteBearbeiten(el.id); return; }
+    if (schreibbar(el) && (k === 'Enter' || k === 'F2')){ e.preventDefault(); starteBearbeiten(el.id); return; }
+    if (el && el.typ === 'form' && k.length === 1 && !strg && !e.altKey){ starteBearbeiten(el.id); return; }      // Form gewählt und einfach losschreiben
     if (k === 'Tab' && !strg){ e.preventDefault(); naechstesEl(e.shiftKey ? -1 : 1); return; }
     if ((k === 'Delete' || k === 'Backspace')){
       if (el){ e.preventDefault(); loescheEl(); }
@@ -1816,12 +1735,13 @@
   function willkommen(){
     const h = dialog('Willkommen im PowerPoint-Übungsraum!', `<div class="d-willk">
       <p>Hier sieht fast alles aus wie im <b>echten PowerPoint</b>: oben das Menüband, links deine Folien, in der Mitte die Folie.</p>
-      <p><b>Rechts in der Anleitung</b> steht, was du tun sollst. Erledigte Aufträge haken sich von selbst ab. ⭐ Profi-Aufträge sind für alle, die schon mehr können.</p>
-      <p>Überlege dir ein <b>Thema</b> für deine Präsentation – zum Beispiel ein Tier, ein Land, ein Hobby oder eine Erfindung.</p>
-      <p>Am Schluss speicherst du deine Folien als PowerPoint-Datei und machst im echten PowerPoint weiter.</p></div>
+      <p><b>Rechts</b> steht, was du tun sollst. Zuerst lernst du in den <b>Etappen</b>, wie PowerPoint funktioniert. Danach machst du <b>Projekte</b>: zum Beispiel eine Buchvorstellung oder ein Quiz für die Klasse.</p>
+      <p>Weisst du nicht weiter? Tippe auf <b class="d-hilfe">? Hilfe</b>. Dann zeigt dir der Übungsraum Schritt für Schritt, wo du tippen musst.</p>
+      <p>Überlege dir jetzt ein <b>Thema</b> für deine erste Präsentation – zum Beispiel ein Tier, ein Land, ein Hobby oder eine Erfindung.</p></div>
       <div class="d-fuss"><span class="d-leise">Deine Folien bleiben nur auf diesem Gerät.</span><button type="button" class="d-knopf haupt" data-d="los">Los geht's</button></div>`, 'willk');
-    $('[data-d="los"]', h).onclick = () => { ui.willkommen = false; speichern(); schliesseDialog(); setTimeout(() => zeigeWo('platz:titel'), 300); };
-    $('[data-d="zu"]', h).onclick = () => { ui.willkommen = false; speichern(); schliesseDialog(); };
+    const zu = () => { ui.willkommen = false; speichern(); schliesseDialog(); };
+    $('[data-d="los"]', h).onclick = () => { zu(); setTimeout(() => anl.hilfe(), 250); };
+    $('[data-d="zu"]', h).onclick = zu;
   }
 
   /* ---------- Start ---------- */
@@ -1831,8 +1751,9 @@
       <div class="pp-reiterzeile" role="tablist">
         <div class="pp-schnell"><button type="button" data-cmd="rueckgaengig" title="Rückgängig (Strg + Z)">${ICON.rueck}</button><button type="button" data-cmd="wiederholen" title="Wiederholen (Strg + Y)">${ICON.vor}</button></div>
         ${REITER.map(([id, n]) => `<button type="button" class="pp-reiter${id === 'datei' ? ' datei' : ''}" role="tab" data-reiter="${id}">${n}</button>`).join('')}
-        <span class="pp-flex"></span>
-        <button type="button" class="pp-anl-auf" data-cmd="anleitung">${ICON.zeig}<span>Anleitung</span></button>
+        <span class="pp-dokname" id="dokname"></span>
+        <button type="button" class="pp-anl-auf">${ICON.zeig}<span>Anleitung</span></button>
+        <button type="button" class="pp-hilfe" title="Zeigt dir Schritt für Schritt, wo du tippen musst"><i>?</i>Hilfe</button>
       </div>
       <div class="pp-band" id="band"></div>
       <div class="pp-arbeit">
@@ -1883,12 +1804,12 @@
     b.addEventListener('pointermove', bühneMove);
     b.addEventListener('pointerup', bühneUp);
     b.addEventListener('pointercancel', () => { druck = null; });
-    b.addEventListener('dblclick', e => { const d = e.target.closest('#folie .pp-el'); if (d && elVon(d.dataset.id) && elVon(d.dataset.id).typ === 'text' && ui.bearbeiten !== d.dataset.id) starteBearbeiten(d.dataset.id, e.clientX, e.clientY); });
+    b.addEventListener('dblclick', e => { const d = e.target.closest('#folie .pp-el'); if (d && schreibbar(elVon(d.dataset.id)) && ui.bearbeiten !== d.dataset.id) starteBearbeiten(d.dataset.id, e.clientX, e.clientY); });
     b.addEventListener('input', e => {
       const tx = e.target.closest('.tx'); if (!tx || !ui.bearbeiten) return;
       const el = elVon(ui.bearbeiten); if (!el) return;
       el.html = tx.innerHTML;
-      passeHoeheAn(el); miniSpaeter(); speichern(); spaeterPruefen();
+      passeHoeheAn(el); miniSpaeter(); speichern(); spaeterPruefen(1300);        // beim Schreiben nicht schon nach dem ersten Buchstaben loben
     });
     document.addEventListener('copy', e => kopierEreignis(e, false));
     document.addEventListener('cut', e => kopierEreignis(e, true));
@@ -1912,8 +1833,6 @@
     L.addEventListener('pointerup', listeUp);
     L.addEventListener('pointercancel', () => { listeDruck = null; renderListe(); });
     pp.addEventListener('contextmenu', kontextmenue);
-    $('#anleitung').addEventListener('click', anleitungKlick);
-    $('#anleitung').addEventListener('toggle', e => { const d = e.target.closest && e.target.closest('details'); if (d && d.open) ui.nsOffen = d.dataset.g; }, true);
     document.addEventListener('keydown', taste);
     document.addEventListener('selectionchange', () => { if (ui.bearbeiten){ sichereAuswahl(); zustandFormat(); } });
     new ResizeObserver(() => { masse(); renderAuswahl(); }).observe(b);
@@ -1921,42 +1840,18 @@
     new ResizeObserver(() => { const w = L.clientWidth; if (Math.abs(w - breite) > 2){ breite = w; renderListe(); } }).observe(L);
     addEventListener('resize', showMasse);
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && show.an) setTimeout(showMasse, 50); });
+    addEventListener('pagehide', () => { if (ui.bearbeiten) beendeBearbeiten(); schreiben(); });
+    anl = U.anleitung({ app:'PowerPoint', ding:'Fenster', dingText:'Jedes Projekt ist eine eigene Präsentation.', ui, daten:P, erledigt:() => erledigt, helfer, speichern, ziel, vorbereiten, hindernis, reiter:() => ui.reiter, dokument, neuBeginnen, herunterladen:() => dateiAnsicht(), dateiZu, knopf:auftragKnopf,
+      groesse:() => { masse(); renderAuswahl(); },
+      check:{ kurz:'Präsentations-Check', titel:'Ist deine Präsentation gut?', pruefungen, tipps:P.TIPPS } });
   }
 
-  const START_MARKE = SPEICHER + '.start';
-  function rettung(text, erklaerung){
-    const pp = $('#pp');
-    pp.innerHTML = `<div class="pp-rettung"><h2>${esc(text)}</h2>
-      <p>${esc(erklaerung || 'Versuche es nochmals. Wenn es nicht klappt, fängst du neu an – deine alten Folien sind dann weg.')}</p>
-      <div><button type="button" data-r="normal" class="haupt">Nochmals öffnen</button><button type="button" data-r="neu">Neu anfangen</button></div></div>`;
-    pp.onclick = e => {
-      const b = e.target.closest('[data-r]'); if (!b) return;
-      try {
-        localStorage.removeItem(START_MARKE);
-        if (b.dataset.r === 'neu') localStorage.removeItem(SPEICHER);
-      } catch (x) {}
-      location.replace(location.pathname);
-    };
-  }
-  let startHing = false;
-  try { startHing = !!localStorage.getItem(START_MARKE); localStorage.setItem(START_MARKE, String(Date.now())); } catch (e) {}
-  if (/[?&]neu\b/.test(location.search)) rettung('Möchtest du im Übungsraum neu anfangen?', 'Mit «Neu anfangen» werden deine jetzigen Folien gelöscht.');
-  else if (startHing) rettung('Der Übungsraum ist beim letzten Öffnen hängen geblieben.');
-  else {
-    try {
-      laden();
-      aufbau();
-      alles();
-      if (ui.willkommen) willkommen();
-      pruefe();
-    } catch (e) {
-      console.error(e);
-      rettung('Der Übungsraum konnte deine Folien nicht öffnen.');
-    }
-  }
-  /* Ging der Start gut, Marke wieder weg (bleibt sie stehen, hat der Start gehangen) */
-  setTimeout(() => { try { localStorage.removeItem(START_MARKE); } catch (e) {} }, 400);
+  U.start({ speicher:SPEICHER, los(){
+    laden(); aufbau(); alles();
+    if (ui.willkommen) willkommen();
+    anl.pruefe();
+  } });
 
   /* Für Tests (z. B. automatisches Prüfen der Seite) */
-  window.__pp = { get pres(){ return pres; }, set pres(p){ pres = p; ui.folie = 0; ui.auswahl = null; alles(); }, ui, flags:() => flags, erledigt:() => [...erledigt], befehl, alles, waehle, starteBearbeiten, beendeBearbeiten, zeigeFolie, herunterladen, pruefungen, exportiere:() => P.exportiere(pres), starteShow, showWeiter, beendeShow, layoutAendern, neueFolie };
+  window.__pp = { anl:() => anl, helfer, ziel, dokument, get pres(){ return pres; }, set pres(p){ pres = p; ui.folie = 0; ui.auswahl = null; alles(); }, ui, flags:() => flags, erledigt:() => [...erledigt], befehl, alles, waehle, starteBearbeiten, beendeBearbeiten, zeigeFolie, herunterladen, pruefungen, exportiere:() => P.exportiere(pres), starteShow, showWeiter, beendeShow, layoutAendern, neueFolie };
 })();

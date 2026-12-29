@@ -41,6 +41,7 @@
   PP.hex6 = hex6;
   PP.kontrast = (a, b) => { const l1 = luminanz(a), l2 = luminanz(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); };
   PP.istDunkel = h => luminanz(h) < 0.2;
+  PP.formTextFarbe = fuell => PP.kontrast('FFFFFF', fuell) >= 3 ? 'FFFFFF' : '1F1F1F';      // Text in einer Form: weiss oder dunkel, je nach Farbe der Form
 
   /* ---------- Text aus dem Übungsraum (HTML) in Absätze und Textstücke zerlegen ---------- */
   function absaetzeAus(html){
@@ -171,7 +172,7 @@
   }
 
   /* ---------- Text eines Elements ---------- */
-  function textKoerper(el, platzhalter, design){
+  function textKoerper(el, platzhalter, design, inForm){
     const abs = absaetzeAus(el.html);
     if (!abs.length) abs.push({ runs:[] });
     const sz = Math.max(100, Math.min(400000, Math.round((+el.gr || 18) * 100)));
@@ -186,7 +187,7 @@
       pPr = el.aufz ? `<a:pPr marL="228600" indent="-228600" algn="${algn}"><a:buFont typeface="Arial" panose="020B0604020202020204" pitchFamily="34" charset="0"/><a:buChar char="•"/></a:pPr>` : `<a:pPr algn="${algn}"/>`;
     }
     const rPr = r => {
-      const farbe = r.farbe ? `<a:solidFill><a:srgbClr val="${r.farbe}"/></a:solidFill>` : '';
+      const c = r.farbe || inForm, farbe = c ? `<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>` : '';
       return `<a:rPr lang="de-CH" sz="${sz}"${r.b ? ' b="1"' : ''}${r.i ? ' i="1"' : ''}${r.u ? ' u="sng"' : ''} dirty="0">${farbe}${latin}</a:rPr>`;
     };
     const ps = abs.map(a => {
@@ -195,7 +196,7 @@
     }).join('');
     const body = platzhalter
       ? `<a:bodyPr${el.vert && el.vert !== el.vert0 ? ` anchor="${anker}"` : ''}><a:normAutofit/></a:bodyPr>`
-      : `<a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anker}"><a:spAutoFit/></a:bodyPr>`;
+      : `<a:bodyPr wrap="square" lIns="91440" tIns="45720" rIns="91440" bIns="45720" rtlCol="0" anchor="${anker}">${inForm ? '<a:noAutofit/>' : '<a:spAutoFit/>'}</a:bodyPr>`;
     return `<p:txBody>${body}<a:lstStyle/>${ps}</p:txBody>`;
   }
 
@@ -293,6 +294,7 @@
     if (!window.JSZip) throw new Error('JSZip fehlt');
     const d = PP.DESIGNS.find(z => z.id === pres.design) || PP.DESIGNS[0];
     const dunkel = PP.istDunkel(d.bg);
+    window.JSZip.defaults.createFolders = false;      // keine leeren Ordner in der Datei (sonst mögen OneDrive und Teams sie nicht)
     const zip = new JSZip();
     const layouts = PP.LAYOUT_REIHE;
     const folien = pres.folien;
@@ -333,7 +335,7 @@
           const fuell = hex6(el.fuell) || d.akzente[0];
           return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${x(F.name.split(':')[0])} ${id - 1}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>`
             + `<p:spPr>${xfrm(el)}<a:prstGeom prst="${F.prst}"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${fuell}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr>`
-            + `<p:txBody><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:endParaRPr lang="de-CH" dirty="0"/></a:p></p:txBody></p:sp>`;
+            + `${textKoerper(Object.assign({}, el, { ausr:el.ausr || 'c', vert:'m' }), false, d, PP.formTextFarbe(fuell))}</p:sp>`;
         }
         delete spid[el.id];
         return '';

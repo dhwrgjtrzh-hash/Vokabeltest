@@ -1,0 +1,104 @@
+/* =====================================================================
+   Word-Übungsraum (Lernportal › Medien und Informatik) – 29.12.2026
+   Gemeinsames Aussehen: uebungsraum.css. Hier steht nur, was Word betrifft: Blatt, Text, Tabellen, Bilder.
+   Im Blatt gelten Punkte (pt) wie im echten Word.
+   ===================================================================== */
+html.uebungsraum[data-trainer="word"] .wrap > .lp-kopf .lp-logo{background:#185abd}
+html[data-trainer="word"] .pp-reiter.kontext{color:var(--app)}
+
+.w-mitte{flex:1; min-width:0; position:relative; display:flex}
+.w-buehne{flex:1; min-width:0; overflow:auto; background:#e4e2e0; padding:10px 12px; box-sizing:border-box; scrollbar-width:thin}
+.w-buehne.schiebt{cursor:grabbing}
+#skala{margin:0 auto; position:relative}
+#doc{position:absolute; left:0; top:0; transform-origin:0 0}
+#seiten{position:absolute; inset:0}
+.w-blatt{position:absolute; left:0; right:0; box-shadow:0 0 0 1px #c9c7c5, 0 2px 6px rgba(0,0,0,.14); box-sizing:border-box}
+.w-rahmen{position:absolute; inset:20pt; border:2.25pt solid; pointer-events:none}
+.w-kf{position:absolute; font:11pt/1.2 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color:#595959; min-height:14pt}
+.w-kf .w-kft{min-height:14pt; outline:0; white-space:pre-wrap}
+.w-kf .w-nr{min-height:14pt}
+.w-kf i{display:none; position:absolute; left:-2pt; padding:1px 7px; border-radius:3px; background:#dbe6f5; color:#185abd; font:600 9pt "Segoe UI", sans-serif}
+.w-kf.kopf i{top:100%; margin-top:4pt} .w-kf.fuss i{bottom:100%; margin-bottom:4pt}
+.kf-an .w-kf{color:#000; outline:1px dashed #185abd; outline-offset:3pt; z-index:3; cursor:text}
+.kf-an .w-kf i{display:block}
+.kf-an .w-text{opacity:.35; pointer-events:none}
+.kf-an #seiten{z-index:3}
+
+/* ---------- Text ---------- */
+.w-text{position:absolute; outline:0; user-select:text; -webkit-user-select:text; cursor:text; font:12pt/1.32 Calibri, Carlito, "Segoe UI", Arial, sans-serif; color:#000; counter-reset:nr; overflow-wrap:break-word; white-space:pre-wrap; tab-size:35.4pt}
+.w-text > *{margin-top:var(--schub, 0)}
+.w-text p{margin:var(--schub, 0) 0 8pt; line-height:1.32; min-height:1.32em}
+.w-text p[data-za="1"]{line-height:1.22} .w-text p[data-za="1.15"]{line-height:1.4} .w-text p[data-za="1.5"]{line-height:1.83} .w-text p[data-za="2"]{line-height:2.44} .w-text p[data-za="2.5"]{line-height:3.05} .w-text p[data-za="3"]{line-height:3.66}
+.w-text p.fv-titel{font:400 28pt/1.22 "Calibri Light", Calibri, Carlito, "Segoe UI Light", "Segoe UI", Arial, sans-serif; letter-spacing:-.4pt; margin-bottom:4pt}
+.w-text p.fv-unter{font-size:14pt; color:#5a5a5a; letter-spacing:.7pt}
+.w-text p.fv-u1{font:400 18pt/1.22 "Calibri Light", Calibri, Carlito, "Segoe UI Light", "Segoe UI", Arial, sans-serif; color:#2f5496; margin-bottom:3pt; padding-top:8pt}
+.w-text p.fv-u2{font:400 14pt/1.22 "Calibri Light", Calibri, Carlito, "Segoe UI Light", "Segoe UI", Arial, sans-serif; color:#2f5496; margin-bottom:2pt; padding-top:4pt}
+.w-text p[data-liste]{padding-left:36pt; margin-bottom:2pt; text-indent:-18pt}
+.w-text p[data-liste]::before{display:inline-block; box-sizing:border-box; min-width:18pt; padding-right:.2em; text-indent:0; font-size:var(--nr, 1em)}
+.w-text p[data-liste="punkt"]::before{content:"•"}
+.w-text p:not([data-liste="nummer"]){counter-reset:nr}
+.w-text p[data-liste="nummer"]{counter-increment:nr}
+.w-text p[data-liste="nummer"]::before{content:counter(nr) "."}
+.w-text p[data-umbruch]::after{content:""}
+.w-text ::selection{background:#b4d5fe}
+.w-text table.mehr ::selection{background:transparent}
+
+/* Rechtschreibfehler im vorbereiteten Text */
+.w-text .rf{text-decoration:underline wavy #d13438 1px; text-underline-offset:2px; cursor:pointer}
+
+/* ---------- Tabellen ---------- */
+.w-tab{border-collapse:collapse; table-layout:fixed; width:auto; --l:#000}
+.w-text > .w-tab{margin-bottom:0}
+.w-tab td{border:.75pt solid var(--l); padding:0 5.4pt; vertical-align:top; height:14.6pt; box-sizing:border-box; position:relative; overflow-wrap:anywhere}
+.w-tab td[data-dunkel]{color:#fff}
+.w-tab td p{margin:0; line-height:1.22; min-height:1.22em}
+.w-tab td p[data-liste]{padding-left:16pt; text-indent:-12pt} .w-tab td p[data-liste]::before{min-width:12pt}
+.w-tab td.zsel::after{content:""; position:absolute; inset:0; background:rgba(24,90,189,.22); pointer-events:none}
+.w-tab[data-fv="hell"]{--l:#7f7f7f} .w-tab[data-fv="blau"]{--l:#8eaadb} .w-tab[data-fv="orange"]{--l:#f4b083} .w-tab[data-fv="gold"]{--l:#ffd966} .w-tab[data-fv="gruen"]{--l:#a8d08d}
+.w-tab[data-fv]:not([data-fv="raster"]) tr:first-child td{font-weight:700}
+.w-tab[data-fv="hell"] tr:first-child td{background-color:#d9d9d9} .w-tab[data-fv="hell"] tr:nth-child(2n+3) td, .w-tab[data-fv="hell"] tr:nth-child(2n+3) td{background-color:#f2f2f2}
+.w-tab[data-fv="blau"] tr:first-child td{background-color:#4472c4; color:#fff} .w-tab[data-fv="blau"] tr:nth-child(2n+2) td{background-color:#d9e2f3}
+.w-tab[data-fv="orange"] tr:first-child td{background-color:#ed7d31; color:#fff} .w-tab[data-fv="orange"] tr:nth-child(2n+2) td{background-color:#fbe4d5}
+.w-tab[data-fv="gold"] tr:first-child td{background-color:#ffc000; color:#000} .w-tab[data-fv="gold"] tr:nth-child(2n+2) td{background-color:#fff2cc}
+.w-tab[data-fv="gruen"] tr:first-child td{background-color:#70ad47; color:#fff} .w-tab[data-fv="gruen"] tr:nth-child(2n+2) td{background-color:#e2efd9}
+.w-tab[data-rahmen="keine"] td{border:.75pt dashed #c4d3ea}
+.w-tab[data-rahmen="aussen"]{border:.75pt solid var(--l)} .w-tab[data-rahmen="aussen"] td{border:.75pt dashed #c4d3ea}
+
+/* ---------- Bilder ---------- */
+.w-text img{vertical-align:bottom; cursor:move; max-width:100%; -webkit-user-drag:none}
+.w-text img[data-um="quadrat"]{float:left; margin:2pt 10pt 4pt 0}
+.w-text img[data-um="quadrat"][data-seite="r"]{float:right; margin:2pt 0 4pt 10pt}
+.w-text img[data-um="obenunten"]{display:block; margin:4pt auto 6pt}
+.w-text img[data-um="obenunten"][data-seite="l"]{margin-left:0} .w-text img[data-um="obenunten"][data-seite="r"]{margin-right:0}
+#rahmen{position:absolute; inset:0; pointer-events:none}
+#rahmen .pp-griff{pointer-events:auto}
+#marke{display:none; position:absolute; width:3px; margin-left:-1px; background:#185abd; border-radius:2px; pointer-events:none}
+
+/* ---------- Menüband ---------- */
+.w-fv .g-kachel{width:auto; min-width:66px; padding:5px 7px 3px}
+.w-fv .g-kachel b{height:26px; line-height:26px; font:400 14px/26px Calibri, Carlito, "Segoe UI", sans-serif; color:#000; white-space:nowrap}
+.w-fv .g-kachel b.fv-titel{font-size:21px; letter-spacing:-.4px} .w-fv .g-kachel b.fv-unter{font-size:14px; color:#5a5a5a; letter-spacing:.6px}
+.w-fv .g-kachel b.fv-u1{font-size:18px; color:#2f5496} .w-fv .g-kachel b.fv-u2{font-size:15.5px; color:#2f5496}
+.w-tv{display:grid; grid-template-columns:repeat(4, 1fr); width:46px; height:30px; border:1px solid var(--l)}
+.w-tv i{border:.5px solid var(--l); background:#fff} .w-tv i:nth-child(-n+4){background:var(--k)} .w-tv i:nth-child(n+5):nth-child(-n+8){background:var(--b)}
+.w-zahl{width:58px}
+.w-lab{min-width:36px}
+.w-neun{display:grid; grid-template-columns:repeat(3, 24px); gap:1px; padding-top:2px}
+.w-neun button{width:24px; height:20px; padding:0; border:1px solid transparent; background:transparent; border-radius:3px; cursor:pointer}
+.w-neun button:hover{background:var(--grau); border-color:var(--linie)}
+.w-neun svg{width:17px; height:17px; display:block; margin:auto}
+.w-gitter{display:grid; grid-template-columns:repeat(10, 21px); gap:2px; padding:0 4px 4px; touch-action:none}
+.w-gitter button{width:21px; height:21px; padding:0; border:1px solid #b9b7b5; background:#fff; cursor:pointer}
+.w-gitter button.an{background:#cfe0f7; border-color:var(--app)}
+.w-symbole{display:grid; grid-template-columns:repeat(9, 32px); gap:2px; padding:2px}
+.w-symbole button{width:32px; height:32px; padding:0; border:1px solid var(--linie); background:#fff; border-radius:3px; font:18px/1 "Segoe UI Symbol", "Segoe UI", Arial, sans-serif; cursor:pointer}
+.w-symbole button:hover{border-color:var(--app); background:var(--app-hell)}
+.w-suche{display:flex; flex-direction:column; gap:10px; padding-top:4px}
+.w-suche label{display:grid; grid-template-columns:130px 1fr; align-items:center; font-size:14px}
+.w-suche input{height:32px; padding:0 9px; border:1px solid #8a8886; border-radius:4px; font:15px "Segoe UI", system-ui, sans-serif; background:#fff; color:#111}
+.w-daten{display:flex; flex-direction:column; gap:4px}
+.w-daten button{padding:9px 12px; border:1px solid var(--linie); background:#fff; border-radius:4px; font-size:14px; text-align:left; cursor:pointer}
+.w-daten button:hover{border-color:var(--app); background:var(--app-hell)}
+.pp-dialog.schmal{width:min(420px, 94%)}
+@media (max-width:1180px){ .pp-status-sprache{display:none} }
+@media (max-width:940px){ #band .b-gruppe{padding:0 4px} #band .b-wahl.schrift{width:92px} #band .b-wahl.grad{width:48px} #band .b-klein.nur-icon{width:25px} .w-fv .g-kachel{min-width:54px; padding:5px 3px 3px} #band .b-gross{min-width:44px; padding:4px 2px} }

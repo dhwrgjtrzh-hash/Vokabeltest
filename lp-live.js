@@ -67,7 +67,7 @@
     "tierwoerter.html":"Englisch · Vokabeln", "kurzueberpruefung-unit2.html":"Englisch · Kurzüberprüfung Unit 2",
     "englisch-lesen.html":"Englisch · Leseverstehen",
     "englisch-hoeren.html":"Englisch · Hörverstehen", "englisch-schreiben.html":"Englisch · Schreiben",
-    "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "zvv-reise.html":"NMG · ZVV-Reise", "rom-rundgang.html":"NMG · Rundgang durch Rom", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt", "powerpoint.html":"M&I · PowerPoint-Übungsraum",
+    "franzoesisch.html":"Französisch · Vokabeln", "roemer.html":"NMG · Römer-Trainer", "zvv-reise.html":"NMG · ZVV-Reise", "rom-rundgang.html":"NMG · Rundgang durch Rom", "ki-lernwerkstatt.html":"M&I · KI-Lernwerkstatt", "powerpoint.html":"M&I · PowerPoint-Übungsraum", "word.html":"M&I · Word-Übungsraum", "excel.html":"M&I · Excel-Übungsraum",
     "filme.html":"Filmrangliste"
   };
   const ORDNER = { "/Wagenrennen/":"NMG · Wagenrennen durch Rom" };   // Seiten ausserhalb des Portal-Ordners
