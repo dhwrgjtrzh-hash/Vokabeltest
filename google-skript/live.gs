@@ -1,16 +1,19 @@
 /**
- * Lernportal Live (01.12.2026, Version 2 ab 01.12.2026 nachmittags, Version 3 ab 19.12.2026)
+ * Lernportal Live (01.12.2026, Version 2 ab 01.12.2026 nachmittags, Version 3 ab 19.12.2026, Version 4 ab 29.12.2026)
  * Zeigt der Station während der Lektion, wer gerade im Lernportal übt, wer es verlassen hat
  * und wer seit ein paar Minuten nichts mehr eingibt.
  * Version 3 (19.12.2026, Wunsch René): zählt zusätzlich die Seitenaufrufe pro Tag für Renés iPhone-App «Lernportal»
  * (siehe unten «Seitenaufrufe pro Tag»).
+ * Version 4 (29.12.2026, Wunsch René): nimmt Fragen an, die Kinder im Fragen-Helfer «An Herrn Amro senden»
+ * (siehe unten «Fragen der Kinder»). Lesen kann sie nur Renés iPhone-App «Lernportal» oder die Station.
  *
  * Datenschutz:
  * - Die Tablets schicken nur ihre Glückszahl (nie einen Namen), den Zustand und den Namen des Trainers.
  * - Live speichert NICHTS dauerhaft: keine Tabelle, nur der Zwischenspeicher (CacheService).
  *   Einträge verfallen nach höchstens 3 Stunden von selbst.
  * - Dauerhaft bleibt nur die Zählung der Seitenaufrufe: pro Tag, Fach und Glückszahl eine Anzahl
- *   (keine Uhrzeit, keine Gerätekennung, kein Trainer), nach AUFRUFE_TAGE Tagen gelöscht.
+ *   (keine Uhrzeit, keine Gerätekennung, kein Trainer), nach AUFRUFE_TAGE Tagen gelöscht –
+ *   und die gesendeten Fragen: nur Text, Fach und Tag, nie wer gefragt hat, nach FRAGEN_TAGE Tagen gelöscht.
  * - Angenommen wird nur, solange die Lehrperson in der Station «Live» gestartet hat. Sonst verwirft das Skript
  *   die Meldungen sofort (z. B. bei den Hausaufgaben zu Hause).
  * - «Live beenden» in der Station löscht alles sofort.
@@ -95,6 +98,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (x) { return liveJson_({ ok: false, fehler: "Ungültige Anfrage" }); }
   if (d && d.typ === "aufruf") return liveJson_(aufrufZaehlen_(d));
+  if (d && d.typ === "frage") return liveJson_(frageMerken_(d));
   if (!d || d.typ !== "live") return liveJson_({ ok: false, fehler: "Unbekannter Typ" });
   const g = String(d.glueckszahl || "").replace(/\D/g, "");
   if (g && (+g < 1 || +g > LIVE_ZAHLEN)) return liveJson_({ ok: false, fehler: "Glückszahl ungültig" });
@@ -141,7 +145,8 @@ function doPost(e) {
  *   aktion=status              → Live an/aus und alle Meldungen
  *   aktion=start&minuten=60    → Live starten bzw. verlängern
  *   aktion=stop                → Live beenden und alles löschen
- *   aktion=aufrufe&tage=31     → Seitenaufrufe pro Tag (auch mit dem Schlüssel der iPhone-App, siehe unten) */
+ *   aktion=aufrufe&tage=31     → Seitenaufrufe pro Tag (auch mit dem Schlüssel der iPhone-App, siehe unten)
+ *   aktion=fragen              → Fragen der Kinder (ebenso, siehe unten); dazu frage-erledigt, frage-offen, frage-loeschen mit &nr=… */
 function doGet(e) {
   const p = (e && e.parameter) || {};
   const cb = String(p.callback || "");
@@ -152,13 +157,13 @@ function doGet(e) {
     return liveJson_(obj);
   };
   const aktion = String(p.aktion || "");
-  if (!aktion) return liveJson_({ ok: true, bereit: true, dienst: "lernportal-live", version: 3, aufrufe: true, eingerichtet: !!PropertiesService.getScriptProperties().getProperty("SCHLUESSEL") });
-  /* Seitenaufrufe: Station oder iPhone-App (eigener Schlüssel, gilt nur hierfür) – vor dem Live-Zugang,
+  if (!aktion) return liveJson_({ ok: true, bereit: true, dienst: "lernportal-live", version: 4, aufrufe: true, fragen: true, eingerichtet: !!PropertiesService.getScriptProperties().getProperty("SCHLUESSEL") });
+  /* Seitenaufrufe und Fragen: Station oder iPhone-App (eigener Schlüssel, gilt nur hierfür) – vor dem Live-Zugang,
      damit sich der Schlüssel der App nie als Schlüssel der Station anmelden kann */
-  if (aktion === "aufrufe") {
+  if (aktion === "aufrufe" || FRAGEN_AKTIONEN.indexOf(aktion) >= 0) {
     const za = liveZugang_(p.schluessel, false) === "ok" ? "ok" : appZugang_(p.schluessel, p.einrichten === "1");
     if (za !== "ok") return antwort({ ok: false, grund: za, fehler: za === "falsch" ? "Der Schlüssel dieser App passt nicht zum Live-Dienst." : LIVE_MELDUNG.fehlt });
-    try { return antwort(aufrufeLesen_(p.tage)); } catch (err) { return antwort({ ok: false, fehler: String(err) }); }
+    try { return antwort(aktion === "aufrufe" ? aufrufeLesen_(p.tage) : fragen_(aktion, p.nr)); } catch (err) { return antwort({ ok: false, fehler: String(err) }); }
   }
   const z = liveZugang_(p.schluessel, p.einrichten === "1");
   if (z !== "ok") return antwort({ ok: false, grund: z, fehler: LIVE_MELDUNG[z] });
@@ -278,4 +283,83 @@ function aufrufeLesen_(tage) {
     try { aus[tag] = JSON.parse(alle[k]) || {}; } catch (x) {}
   });
   return { ok: true, version: 3, heute: aufrufTag_(jetzt), von: von, tage: aus };
+}
+
+/* =====================================================================
+ * Fragen der Kinder an Herrn Amro (Version 4, 29.12.2026, Wunsch René)
+ * - Findet der Fragen-Helfer (fragen-helfer.js) nichts, kann das Kind die Frage senden: {typ:"frage", frage, fach, gezeigt}.
+ *   Kein Name, keine Glückszahl, keine Gerätekennung, keine Uhrzeit – nur der Tag.
+ * - Gespeichert als Skripteigenschaft «frage:00001» = {t: Tag, f: Frage, a: Fach, g: vom Helfer gezeigt, n: wie oft gefragt, e: erledigt am}.
+ *   Dieselbe Frage nochmals: nur n + 1.
+ * - Gelöscht wird von selbst: offene nach FRAGEN_TAGE, erledigte nach FRAGEN_ERLEDIGT_TAGE Tagen.
+ * - Lesen, erledigen, löschen: ?aktion=fragen | frage-erledigt&nr=… | frage-offen&nr=… | frage-loeschen&nr=…, je mit Schlüssel
+ *   → immer {ok, heute, fragen:[{nr, tag, frage, fach, gezeigt, anzahl, erledigt}]}, neueste zuerst
+ * ===================================================================== */
+const FRAGEN_TAGE = 60, FRAGEN_ERLEDIGT_TAGE = 14;
+const FRAGEN_MAX = 200, FRAGEN_PRO_TAG = 80;   // Schutz, falls jemand den Dienst zumüllt (für die ganze Klasse zusammen)
+const FRAGEN_PREFIX = "frage:";
+const FRAGEN_AKTIONEN = ["fragen", "frage-erledigt", "frage-offen", "frage-loeschen"];
+const FRAGEN_FAECHER = ["Mathe", "Deutsch", "Englisch", "NMG", "Medien und Informatik"];
+
+const frageText_ = function (v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n); };
+const frageGleich_ = function (v) { return String(v).toLowerCase().replace(/[^a-z0-9äöüàâéèêëïîôùûç]+/g, " ").trim(); };
+
+/* Alle gespeicherten Fragen nach Nummer; abgelaufene werden gleich gelöscht */
+function fragenAlle_(props) {
+  const alle = props.getProperties(), aus = [];
+  const alt = aufrufTag_(Date.now() - FRAGEN_TAGE * 864e5), altErledigt = aufrufTag_(Date.now() - FRAGEN_ERLEDIGT_TAGE * 864e5);
+  Object.keys(alle).forEach(function (k) {
+    if (k.indexOf(FRAGEN_PREFIX) !== 0) return;
+    let x = null;
+    try { x = JSON.parse(alle[k]); } catch (err) {}
+    if (!x || !x.f || x.t < alt || (x.e && x.e < altErledigt)) { props.deleteProperty(k); return; }
+    x.nr = +k.slice(FRAGEN_PREFIX.length);
+    aus.push(x);
+  });
+  return aus.sort(function (a, b) { return a.nr - b.nr; });
+}
+
+const frageKey_ = function (nr) { return FRAGEN_PREFIX + ("0000" + nr).slice(-5); };
+function frageSichern_(props, x) {
+  props.setProperty(frageKey_(x.nr), JSON.stringify({ t: x.t, f: x.f, a: x.a, g: x.g, n: x.n, e: x.e || "" }));
+}
+
+/* Eine Frage annehmen. ok:false → das Kind sieht «Das hat nicht geklappt» und kann es nochmals versuchen. */
+function frageMerken_(d) {
+  const text = frageText_(d.frage, 160);
+  if (frageGleich_(text).length < 3) return { ok: false, fehler: "Leere Frage" };
+  const fach = FRAGEN_FAECHER.indexOf(String(d.fach || "")) >= 0 ? String(d.fach) : "";
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  let gesperrt = false;
+  try { gesperrt = lock.tryLock(10000); } catch (x) {}
+  if (!gesperrt) return { ok: false, fehler: "Besetzt" };
+  try {
+    const heute = aufrufTag_(Date.now()), alle = fragenAlle_(props);
+    if (alle.reduce(function (s, x) { return s + (x.t === heute ? x.n : 0); }, 0) >= FRAGEN_PRO_TAG) return { ok: false, fehler: "Heute sind schon sehr viele Fragen gekommen" };
+    const gleich = alle.filter(function (x) { return !x.e && frageGleich_(x.f) === frageGleich_(text); })[0];
+    if (gleich) { gleich.n = (Number(gleich.n) || 1) + 1; gleich.t = heute; frageSichern_(props, gleich); return { ok: true }; }
+    /* voll: zuerst die älteste erledigte, sonst die älteste Frage löschen */
+    if (alle.length >= FRAGEN_MAX) props.deleteProperty(frageKey_((alle.filter(function (x) { return x.e; })[0] || alle[0]).nr));
+    const nr = Math.max(Number(props.getProperty("fragen-nr")) || 0, alle.length ? alle[alle.length - 1].nr : 0) % 99999 + 1;
+    frageSichern_(props, { nr: nr, t: heute, f: text, a: fach, g: frageText_(d.gezeigt, 60), n: 1 });
+    props.setProperty("fragen-nr", String(nr));
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+/* Lesen, erledigen, wieder öffnen, löschen – die Antwort ist immer die aktuelle Liste */
+function fragen_(aktion, nr) {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    let alle = fragenAlle_(props);
+    const heute = aufrufTag_(Date.now()), x = alle.filter(function (y) { return y.nr === Number(nr); })[0];
+    if (aktion === "frage-loeschen" && x) { props.deleteProperty(frageKey_(x.nr)); alle = alle.filter(function (y) { return y !== x; }); }
+    if ((aktion === "frage-erledigt" || aktion === "frage-offen") && x) { x.e = aktion === "frage-erledigt" ? heute : ""; frageSichern_(props, x); }
+    return { ok: true, version: 4, heute: heute, fragen: alle.reverse().map(function (y) {
+      return { nr: y.nr, tag: y.t, frage: y.f, fach: y.a || "", gezeigt: y.g || "", anzahl: Number(y.n) || 1, erledigt: y.e || "" };
+    }) };
+  } finally { lock.releaseLock(); }
 }
