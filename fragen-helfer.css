@@ -1,0 +1,131 @@
+/* Lernportal 6b – Fragen-Helfer (Dezember 2026). Knopf und Fenster; Farben und Schriften vom Portal (index.html). */
+/* ---------- Startseite: Fragefeld auf der Zeile «Was möchtest du heute üben?» (René 29.12.2026: «prominenter»). Sieht aus wie ein Eingabefeld und öffnet das Fenster. */
+.fh-zeile{display:flex; align-items:center; gap:26px}
+.fh-zeile .frage{flex:none}
+.fh-knopf{-webkit-tap-highlight-color:transparent; font:inherit; cursor:pointer}
+.fh-knopf svg{flex:none}
+.fh-knopf:focus-visible{outline:3px solid var(--c, var(--mathe)); outline-offset:3px}
+.fh-leiste{flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:52px; margin-block:-6px; padding:0 5px 0 13px; border:3px solid var(--mathe); border-radius:18px; background:var(--surface); color:var(--ink);
+  text-align:left; line-height:1.1; white-space:nowrap; overflow:hidden; box-shadow:0 5px 16px #2f5bea2e; transition:transform .15s ease, box-shadow .15s ease}
+.fh-leiste > svg{width:27px; height:27px; color:var(--mathe)}
+.fh-leiste b{font-family:var(--display); font-weight:600; font-size:19px; color:var(--mathe)}
+.fh-leiste small{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:15.5px; color:var(--muted)}
+.fh-leiste i{flex:none; margin-left:auto; display:grid; place-items:center; width:46px; height:36px; border-radius:11px; background:var(--mathe); color:var(--surface)}
+.fh-leiste i svg{width:21px; height:21px}
+@media (hover:hover){ .fh-leiste:hover{transform:translateY(-2px); box-shadow:0 9px 22px #2f5bea40} }
+/* ---------- Fachseiten: Knopf im Kopf, gefüllt in der Fachfarbe, neben «Alle Fächer» */
+.fh-rund{display:inline-flex; align-items:center; align-self:flex-start; gap:8px; flex:none; min-height:40px; margin-left:auto; padding:0 15px 0 12px; border:0; border-radius:15px; background:var(--c); color:var(--surface); font-weight:700; font-size:15px; line-height:1}
+.fh-rund svg{width:22px; height:22px}
+@media (hover:hover){ .fh-rund:hover{filter:brightness(1.08)} }
+.fachkopf .fh-rund + .zurueck{margin-left:0}
+@media (max-width:820px){ .fh-leiste small{display:none} .fh-zeile{gap:18px} }
+@media (min-width:561px) and (max-width:680px){ .fh-leiste i{display:none} .fh-leiste{padding-right:12px} }
+@media (min-width:561px) and (max-height:720px){ .fh-zeile{margin-top:-11px} }
+@media (max-width:560px){
+  .fh-zeile{flex-direction:column; align-items:stretch; gap:13px}
+  .fh-leiste{flex:none; height:48px; margin:0; border-radius:16px}
+  .fh-leiste b{font-size:19px}
+  /* Fachseite: nur das Zeichen */
+  .fh-rund{align-self:center; justify-content:center; width:40px; height:40px; min-height:0; padding:0; border-radius:50%} .fh-rund .fh-wort{display:none} .fh-rund svg{width:24px; height:24px}
+  .im-fach .fachkopf{gap:7px}
+  .im-fach:not([data-fach="mi"]) .fachkopf .zurueck{white-space:nowrap}
+}
+/* Handy mit wenig Höhe: Das Fragefeld steht an der Stelle von «Was möchtest du heute üben?», damit nichts scrollt und die Schnee-Kinder Platz haben */
+@media (max-width:560px) and (max-height:719px){ .fh-zeile .frage{display:none} }
+/* Ganz niedrige Handys: kein Platz für das Feld – runder blauer Knopf unten in der Mitte neben dem Knopf «Jahreszeit» */
+@media (max-width:560px) and (max-height:600px){
+  .fh-zeile{display:contents}
+  .fh-leiste{position:fixed; z-index:30; left:calc(50% + 4px); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:46px; height:46px; padding:0; justify-content:center; border:0; border-radius:50%; background:var(--mathe)}
+  .fh-leiste > svg{width:27px; height:27px; color:var(--surface)}
+  .fh-leiste b, .fh-leiste i{display:none}
+  body:not(.fach-offen) .sz-box{left:calc(50% - 27px)}
+  body:not(.fach-offen) .sz-knopf{width:46px; height:46px}
+}
+@media (max-width:400px){ .im-fach[data-fach="mi"] .fachkopf h2{font-size:22px} }
+@media (max-width:372px){ .fh-rund{width:36px; height:36px} .fh-rund svg{width:22px; height:22px} }
+@media (max-width:345px){ .im-fach .fachkopf .ico{display:none} }
+
+/* ---------- Fenster: oben verankert (die Tastatur am Tablet verdeckt die Antwort nicht, nichts springt) */
+.fh-hg{position:fixed; inset:0; z-index:100; display:grid; justify-items:center; align-items:start; padding:clamp(10px, 7vh, 64px) 12px 12px; background:rgba(15,23,42,.45); animation:erkl-hg .15s ease}
+.fh-fenster{width:min(680px, 100%); max-height:calc(100vh - clamp(10px, 7vh, 64px) - 12px); max-height:calc(100dvh - clamp(10px, 7vh, 64px) - 12px); overflow:auto; overscroll-behavior:contain; outline:none;
+  background:var(--surface); color:var(--ink); border:3px solid var(--c); border-radius:22px; box-shadow:0 24px 60px rgba(0,0,0,.3); padding:14px 16px 12px; animation:erkl-auf .18s ease}
+.fh-kopf{display:flex; align-items:center; gap:10px; margin:0 0 12px}
+.fh-ico{width:40px; height:40px; border-radius:12px; background:var(--soft); color:var(--c); display:grid; place-items:center; flex:none}
+.fh-ico svg{width:25px; height:25px}
+.fh-kopf h3{margin:0; font-family:var(--display); font-weight:600; font-size:24px; line-height:1.1; color:var(--c)}
+.fh-kopf small{font-family:var(--body); font-size:14px; font-weight:700; color:var(--muted); margin-left:9px}
+.fh-zu{margin-left:auto; flex:none; width:40px; height:40px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--ink); font-size:24px; line-height:1; padding:0 0 2px; cursor:pointer}
+.fh-zu:hover{border-color:var(--c)}
+.fh-form{display:flex; gap:8px; margin:0 0 12px}
+.fh-form input{flex:1; min-width:0; height:48px; padding:0 15px; border:2px solid var(--line); border-radius:15px; background:var(--bg); color:var(--ink); font:inherit; font-size:18px}
+.fh-form input::placeholder{color:var(--muted)}
+.fh-form input:focus{outline:none; border-color:var(--c); background:var(--surface)}
+.fh-ab{display:inline-flex; align-items:center; gap:7px; flex:none; height:48px; padding:0 18px 0 14px; border:0; border-radius:15px; background:var(--c); color:var(--surface); font:inherit; font-weight:700; font-size:17px; cursor:pointer}
+.fh-ab svg{width:20px; height:20px}
+.fh-ab:focus-visible, .fh-zu:focus-visible, .fh-los:focus-visible, .fh-chip:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+.fh-klein{margin:0 0 7px; font-size:14px; font-weight:700; color:var(--muted)}
+.fh-chips{display:flex; flex-wrap:wrap; gap:8px}
+.fh-chip{font:inherit; font-size:15.5px; font-weight:700; line-height:1.2; text-align:left; color:var(--c); background:var(--soft); border:2px solid transparent; border-radius:14px; padding:9px 13px; cursor:pointer}
+.fh-chip:hover{border-color:var(--c)}
+.fh-karte .fh-chip{background:var(--surface)}
+.fh-sonst{margin:11px 2px 0}
+.fh-hinweis{margin:12px 0 0; font-size:13px; line-height:1.35; color:var(--muted)}
+/* Frage des Kindes als Sprechblase rechts, darunter die Antwort in der Fachfarbe */
+.fh-frage{display:flex; justify-content:flex-end; margin:0 0 9px}
+.fh-frage span{max-width:85%; padding:7px 13px; border-radius:16px 16px 4px 16px; background:var(--c); color:var(--surface); font-weight:700; font-size:16px; line-height:1.3; overflow-wrap:anywhere}
+.fh-vorsatz{margin:0 0 7px; font-weight:700; font-size:16px}
+.fh-karte{border-radius:4px 18px 18px 18px; background:var(--soft); padding:12px 14px 13px}
+.fh-tag{margin:0 0 3px; font-size:13px; font-weight:700; color:var(--muted)}
+.fh-karte h4{margin:0 0 6px; font-family:var(--display); font-weight:600; font-size:21px; line-height:1.15; color:var(--c)}
+.fh-text{font-size:16px; line-height:1.42}
+.fh-text p{margin:0 0 6px} .fh-text p:last-child{margin-bottom:0}
+.fh-inhalt.mit-bsp{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; align-items:start}
+.fh-inhalt.u-hilfe{margin:0; padding:0; background:none}
+.fh-bsp{grid-area:auto; padding:7px 11px; font-size:16px}
+.fh-karte[data-fach="deutsch"] .fh-bsp, .fh-karte[data-fach="englisch"] .fh-bsp{white-space:normal; max-width:250px}
+.fh-fuss{display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:8px 14px; margin-top:11px}
+.fh-quelle{margin:0; flex:1 1 200px; font-size:14px; font-weight:700; line-height:1.3; color:var(--muted)}
+.fh-los{display:inline-flex; align-items:center; gap:7px; margin-left:auto; min-height:40px; font-weight:700; font-size:15.5px; line-height:1.15; text-decoration:none; color:var(--surface); background:var(--c); border-radius:999px; padding:7px 16px}
+.fh-los svg{width:16px; height:16px; flex:none}
+.fh-mehr{margin-top:11px}
+.fh-mehr .fh-chip{font-size:14.5px; padding:7px 11px}
+.fh-vok p{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; margin:0 0 4px}
+.fh-vok b{font-family:var(--display); font-weight:600; font-size:25px; line-height:1.2}
+.fh-vok span{font-size:15px; color:var(--muted)}
+.fh-agenda{list-style:none; margin:0; padding:0; display:grid; gap:6px}
+.fh-agenda li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:0 12px; align-items:center; padding:8px 12px; border-radius:12px; background:var(--surface); border-left:5px solid var(--c)}
+.fh-agenda b{font-size:16px} .fh-agenda span{grid-column:1; font-size:15px; color:var(--muted)}
+.fh-agenda em{grid-column:2; grid-row:1 / span 2; font-style:normal; font-weight:700; font-size:14px; color:var(--c)}
+@media (max-width:560px){
+  .fh-hg{padding:8px}
+  .fh-fenster{max-height:calc(100vh - 16px); max-height:calc(100dvh - 16px); padding:10px 11px 9px; border-radius:20px}
+  .fh-kopf{margin-bottom:9px} .fh-hg[data-fach="mi"] .fh-kopf small{display:none} .fh-kopf h3{font-size:20px} .fh-ico{width:34px; height:34px; border-radius:10px} .fh-ico svg{width:22px; height:22px} .fh-zu{width:36px; height:36px; font-size:22px}
+  .fh-form{margin-bottom:10px} .fh-form input{height:44px; font-size:16px; padding:0 12px} .fh-ab{height:44px; padding:0 14px} .fh-ab span{display:none}
+  .fh-chip{font-size:15px; padding:8px 11px}
+  .fh-frage{margin-bottom:7px} .fh-frage span{font-size:15px; padding:6px 11px}
+  .fh-karte{padding:9px 11px 10px} .fh-karte h4{font-size:18.5px; margin-bottom:4px} .fh-tag{font-size:12px; margin-bottom:1px}
+  .fh-text{font-size:14.5px; line-height:1.36} .fh-bsp{font-size:14.5px; padding:5px 9px}
+  .fh-inhalt.mit-bsp{gap:6px 10px}
+  .fh-inhalt.mit-bsp:has(.kar){grid-template-columns:minmax(0,1fr)} .fh-bsp:has(.kar){justify-self:start}
+  .fh-karte[data-fach="deutsch"] .fh-inhalt.mit-bsp, .fh-karte[data-fach="englisch"] .fh-inhalt.mit-bsp{grid-template-columns:minmax(0,1fr)}
+  .fh-karte[data-fach="deutsch"] .fh-bsp, .fh-karte[data-fach="englisch"] .fh-bsp{max-width:none}
+  .fh-fuss{margin-top:8px; gap:6px 10px} .fh-quelle{font-size:12.5px; flex-basis:120px} .fh-los{min-height:36px; font-size:14px; padding:6px 13px}
+  .fh-mehr{margin-top:9px} .fh-klein{font-size:13px; margin-bottom:5px} .fh-mehr .fh-chip{font-size:13.5px; padding:6px 10px} .fh-chips{gap:6px}
+  .fh-hinweis{margin-top:9px; font-size:12px; line-height:1.3}
+  .mit-antwort .fh-hinweis{display:none}
+}
+/* Niedrige Fenster (kleiner Laptop, kleines Handy): enger, damit die Antwort ohne Scrollen Platz hat */
+@media (max-height:700px){
+  .fh-hg{padding-top:10px} .fh-fenster{max-height:calc(100vh - 20px); max-height:calc(100dvh - 20px)}
+  .mit-antwort .fh-hinweis{display:none}
+}
+@media (max-width:560px) and (max-height:600px){
+  .fh-hg{padding:6px} .fh-fenster{max-height:calc(100vh - 12px); max-height:calc(100dvh - 12px); padding:8px 10px}
+  .fh-kopf{margin-bottom:6px} .fh-form{margin-bottom:8px} .fh-form input, .fh-ab{height:40px}
+  .fh-tag, .fh-mehr .fh-klein, .fh-mehr .fh-chip:nth-child(n+3){display:none}
+  .fh-frage span{font-size:14px; line-height:1.2; padding:5px 10px} .fh-text, .fh-bsp{font-size:14px; line-height:1.3} .fh-bsp .kar{font-size:13px}
+  .fh-fuss{flex-wrap:nowrap; margin-top:6px} .fh-quelle{flex:1 1 0; font-size:12px} .fh-los{font-size:13px; padding:5px 11px}
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .fh-leiste{box-shadow:none} }
+:root[data-theme="dark"] .fh-leiste{box-shadow:none}
+@media (prefers-reduced-motion: reduce){ .fh-hg, .fh-fenster{animation:none} .fh-leiste{transition:none} .fh-leiste:hover{transform:none} }
