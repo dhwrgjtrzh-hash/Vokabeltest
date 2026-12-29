@@ -549,7 +549,6 @@ body.erkl-offen{overflow:hidden}
 .z-knopf .z-name{min-width:0}
 .z-knopf:hover{transform:translateY(-2px); border-color:var(--c)}
 .z-knopf:focus-visible{outline:3px solid var(--c); outline-offset:2px}
-.z-leer{margin:0; padding:10px 12px; border:2px dashed var(--line); border-radius:12px; color:var(--muted); font-size:14.5px; line-height:1.35}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .z-ico{background:#24304a; color:#9db8ff} }
 :root[data-theme="dark"] .z-ico{background:#24304a; color:#9db8ff}
 @media (prefers-reduced-motion: reduce){ .z-knopf{transition:none} .z-knopf:hover{transform:none} }
@@ -570,7 +569,6 @@ body.erkl-offen{overflow:hidden}
     font-size:13px; line-height:1.12; -webkit-hyphens:auto; hyphens:auto; overflow-wrap:anywhere}
   .z-knopf svg{width:17px; height:17px}
   .z-knopf .z-lang{display:none}
-  .z-leer{padding:6px 9px; font-size:13px; line-height:1.3}
   body.mit-zuletzt:not(.fach-offen) footer{display:none}
 }
 /* Schmale Handys: nur die letzten zwei, damit die Namen in zwei Zeilen passen */
@@ -830,12 +828,12 @@ const helferKnopf = fach => window.LPHelfer ? window.LPHelfer.knopf(fach) : '';
 const fachMotive = new Set(['mathe','deutsch','englisch','nmg','mi']);
 function startseite(){
   const zuletzt = zuletztGeuebt();
-  document.body.classList.add('mit-zuletzt');
+  document.body.classList.toggle('mit-zuletzt', !!zuletzt.length);
   app.innerHTML = `
     <section class="ansicht${filmwahlAktiv() ? ' mit-aktion' : ''}" aria-labelledby="frage">
       ${filmwahlAktiv() ? `<a class="aktion" href="filmwahl.html"><span class="a-bild" aria-hidden="true">🎬</span><span class="a-text"><b>Filmwahl</b><span>Welchen Film schauen wir? Gib deine 3&nbsp;Stimmen ab.</span></span><span class="pfeil">${ICONS.pfeil}</span></a>` : ''}
       ${helferKnopf('') ? `<div class="fh-zeile"><p class="frage" id="frage">Was möchtest du heute üben?</p>${helferKnopf('')}</div>` : '<p class="frage" id="frage">Was möchtest du heute üben?</p>'}
-      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''} mit-zuletzt">
+      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}${zuletzt.length ? ' mit-zuletzt' : ''}">
         ${FAECHER.filter(fachSichtbar).map(f => `
           <button class="fach${fachMotive.has(f.id) ? ' mit-motiv' : ''}" type="button" data-fach="${f.id}" id="fach-${f.id}">
             ${saisonDeko(f.id)}
@@ -844,7 +842,7 @@ function startseite(){
             <span class="name">${f.name}</span>
             <span class="anz">${f.trainer.filter(sichtbar).length} Trainer</span>
           </button>`).join('')}
-        ${zuletztBox(zuletzt)}
+        ${zuletzt.length ? zuletztBox(zuletzt) : ''}
       </div>
     </section>`;
   app.querySelectorAll('.fach').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.fach; }));
@@ -854,7 +852,7 @@ function startseite(){
    localStorage «lp.zuletzt»: Seite, Zeit, Glückszahl – nie ein Name). Hier die letzten drei, die im Portal sichtbar sind
    (keine versteckten, gesperrten oder Spiele wie das Wagenrennen), nicht älter als ZULETZT_TAGE.
    Ist auf dem Gerät eine Glückszahl gespeichert, nur die Einträge dieser Glückszahl (zwei Kinder am selben Tablet). */
-const ZULETZT_TAGE = 28;
+const ZULETZT_TAGE = 3;   // René 29.12.2026: soll «nach 2 oder 3 Tagen wieder verschwinden» (vorher 28)
 function seitenSchluessel(url){
   try {
     const u = new URL(url, location.href), d = u.pathname.split('/').pop();
@@ -877,8 +875,7 @@ function zuletztGeuebt(){
     .forEach(e => { const x = trainer.get(e.s); if (x && !gesehen.has(e.s)) { gesehen.add(e.s); raus.push(Object.assign({ doppelt: namen[x.t.name] > 1 }, x)); } });
   return raus.slice(0, 3);
 }
-/* Noch nichts geübt (neues Gerät, neue Glückszahl): Kachel mit kurzem Hinweis statt nichts (seit 18.12.2026, damit René und die
-   Kinder sehen, wofür sie da ist) */
+/* Ohne Einträge (seit ZULETZT_TAGE nichts geübt, neues Gerät) gibt es die Kachel nicht (René 29.12.2026; vorher stand dort ein Hinweis) */
 function zuletztBox(liste){
   /* Zusatz in .z-lang (am Handy ausgeblendet): Vokabeln mit «· Vokabeln», Namen aus zwei Fächern (z. B. Leseverstehen) mit dem Fach */
   const name = ({ f, t, doppelt }) => esc(t.name) + (t.gruppe === 'vokabeln' ? '<span class="z-lang"> · Vokabeln</span>' : doppelt ? `<span class="z-lang"> · ${esc(f.name)}</span>` : '');
@@ -886,9 +883,9 @@ function zuletztBox(liste){
   return `<section class="zuletzt" aria-labelledby="zuletzt-titel">
           ${saisonDeko('zuletzt')}
           <h2 class="z-kopf" id="zuletzt-titel"><span class="z-ico" aria-hidden="true">${ICONS.uhr}</span>Zuletzt geübt${gz ? `<span class="u-nr">Nr. ${esc(gz)}</span>` : ''}</h2>
-          ${liste.length ? `<div class="z-liste n${liste.length}">${liste.map(x => `
+          <div class="z-liste n${liste.length}">${liste.map(x => `
             <a class="z-knopf" data-fach="${x.f.id}" href="${esc(x.t.url)}" title="${esc(x.f.name + ' · ' + x.t.name)}">${ICONS[x.f.id] || ''}<span class="z-name">${name(x)}</span></a>`).join('')}
-          </div>` : `<p class="z-leer">Sobald du in einem Trainer übst, findest du ihn hier wieder – zum direkten Weitermachen.</p>`}
+          </div>
         </section>`;
 }
 
