@@ -782,7 +782,7 @@ function render(){const y=scrollY,a=document.activeElement,aid=a&&a.id;
   if(aid){const el=document.getElementById(aid);if(el&&el!==document.activeElement){try{el.focus({preventScroll:true})}catch(e){}}}
   scrollTo(0,y);afterRender()}
 function afterRender(){}
-function topbar(){return `<div class="topbar"><span class="brand">ZVV-Reise · Klasse ${esc(CONFIG.klasse)}<span class="lp-gemacht">Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude</span> und <span class="lp-chatgpt">ChatGPT</span></span></span><div class="row">${!canTeacher()?`<a class="btn ghost small" href="./#nmg">‹ Lernportal</a>`:""}${canTeacher()?(mode==="teacher"?`<button class="btn ghost small" data-act="mode" data-v="kids">Zur Schüleransicht</button>`:`<button class="btn ghost small" data-act="mode" data-v="teacher">Lehrerbereich</button>`):""}</div></div>`}
+function topbar(){return `<div class="topbar"><span class="brand">ZVV-Reise · Klasse ${esc(CONFIG.klasse)}<span class="lp-gemacht">Gestaltet von Herrn&nbsp;Amro, gebaut von <span class="lp-claude">Claude</span> und <span class="lp-chatgpt">ChatGPT</span></span></span><div class="row">${!canTeacher()?`<a class="btn ghost small" href="./">‹ Lernportal</a>`:""}${canTeacher()?(mode==="teacher"?`<button class="btn ghost small" data-act="mode" data-v="kids">Zur Schüleransicht</button>`:`<button class="btn ghost small" data-act="mode" data-v="teacher">Lehrerbereich</button>`):""}</div></div>`}
 
 function renderStart(){const ids=Object.keys(S.groups);
   app.innerHTML=`${topbar()}

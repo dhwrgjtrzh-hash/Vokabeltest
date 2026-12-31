@@ -9,7 +9,7 @@
    Er rechnet keine Aufgaben aus und verrät nichts über Lernzielkontrollen.
 
    Dateien: fragen-helfer.js (Suche und Fenster), fragen-helfer.css, fragen-helfer-inhalte.js (Antworten), agenda.js (Termine).
-   Einbau in index.html: LPHelfer.knopf(fach) liefert den Knopf (Startseite neben der Frage, Fachseite im Kopf).
+   Einbau in index.html: LPHelfer.knopf() liefert das Feld neben der Frage auf der Startseite (seit 31.12.2026 nur noch dort).
    Ganz entfernen: in index.html die vier Zeilen «Fragen-Helfer» im <head> löschen – die Knöpfe verschwinden dann von selbst.
    ===================================================================== */
 (function(){
@@ -233,9 +233,8 @@
     geladen = Promise.all(I.dateien.filter(d => !da(d)).map(src => new Promise(ok => { const s = document.createElement('script'); s.src = src; s.onload = s.onerror = ok; document.head.appendChild(s); }))).then(() => { index(); });
     return geladen;
   }
-  function knopf(fach){
-    if (!fach) return `<button class="fh-knopf fh-leiste" type="button" data-helfer="" aria-haspopup="dialog" aria-label="Hast du eine Frage? Fragen-Helfer öffnen">${BILD}<b>Hast du eine Frage?</b><small>Schreib sie hier …</small><i>${PFEIL}</i></button>`;
-    return `<button class="fh-knopf fh-rund" type="button" data-helfer="${e(fach)}" aria-haspopup="dialog" aria-label="Hast du eine Frage?">${BILD}<span class="fh-wort">Hast du eine Frage?</span></button>`;
+  function knopf(){
+    return `<button class="fh-knopf fh-leiste" type="button" data-helfer="" aria-haspopup="dialog" aria-label="Hast du eine Frage? Fragen-Helfer öffnen">${BILD}<b>Hast du eine Frage?</b><small>Schreib sie hier …</small><i>${PFEIL}</i></button>`;
   }
   const chips = (liste, art) => liste.map(t => `<button class="fh-chip" type="button" data-${art}="${e(t.id || t)}">${e(t.chip || t.titel || t)}</button>`).join('');
   function start(fach){

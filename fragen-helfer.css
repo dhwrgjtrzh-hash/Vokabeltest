@@ -1,23 +1,19 @@
 /* Lernportal 6b – Fragen-Helfer (Dezember 2026). Knopf und Fenster; Farben und Schriften vom Portal (index.html). */
-/* ---------- Startseite: Fragefeld auf der Zeile «Was möchtest du heute üben?» (René 29.12.2026: «prominenter»). Sieht aus wie ein Eingabefeld und öffnet das Fenster. */
+/* ---------- Startseite: Fragefeld auf der Zeile «Was möchtest du heute üben?» (René 29.12.2026: «prominenter», 31.12.2026: gelb umrandet, nur auf der Startseite). Sieht aus wie ein Eingabefeld und öffnet das Fenster. */
+:root{--fh-gelb:#ffc61a}
 .fh-zeile{display:flex; align-items:center; gap:26px}
 .fh-zeile .frage{flex:none}
 .fh-knopf{-webkit-tap-highlight-color:transparent; font:inherit; cursor:pointer}
 .fh-knopf svg{flex:none}
 .fh-knopf:focus-visible{outline:3px solid var(--c, var(--mathe)); outline-offset:3px}
-.fh-leiste{flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:52px; margin-block:-6px; padding:0 5px 0 13px; border:3px solid var(--mathe); border-radius:18px; background:var(--surface); color:var(--ink);
-  text-align:left; line-height:1.1; white-space:nowrap; overflow:hidden; box-shadow:0 5px 16px #2f5bea2e; transition:transform .15s ease, box-shadow .15s ease}
+.fh-leiste{flex:1; min-width:0; display:flex; align-items:center; gap:10px; height:52px; margin-block:-6px; padding:0 5px 0 13px; border:4px solid var(--fh-gelb); border-radius:18px; background:var(--surface); color:var(--ink);
+  text-align:left; line-height:1.1; white-space:nowrap; overflow:hidden; box-shadow:0 5px 16px #8a5b0033; transition:transform .15s ease, box-shadow .15s ease}
 .fh-leiste > svg{width:27px; height:27px; color:var(--mathe)}
 .fh-leiste b{font-family:var(--display); font-weight:600; font-size:19px; color:var(--mathe)}
 .fh-leiste small{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:15.5px; color:var(--muted)}
 .fh-leiste i{flex:none; margin-left:auto; display:grid; place-items:center; width:46px; height:36px; border-radius:11px; background:var(--mathe); color:var(--surface)}
 .fh-leiste i svg{width:21px; height:21px}
-@media (hover:hover){ .fh-leiste:hover{transform:translateY(-2px); box-shadow:0 9px 22px #2f5bea40} }
-/* ---------- Fachseiten: Knopf im Kopf, gefüllt in der Fachfarbe, neben «Alle Fächer» */
-.fh-rund{display:inline-flex; align-items:center; align-self:flex-start; gap:8px; flex:none; min-height:40px; margin-left:auto; padding:0 15px 0 12px; border:0; border-radius:15px; background:var(--c); color:var(--surface); font-weight:700; font-size:15px; line-height:1}
-.fh-rund svg{width:22px; height:22px}
-@media (hover:hover){ .fh-rund:hover{filter:brightness(1.08)} }
-.fachkopf .fh-rund + .zurueck{margin-left:0}
+@media (hover:hover){ .fh-leiste:hover{transform:translateY(-2px); box-shadow:0 9px 22px #8a5b0047} }
 @media (max-width:820px){ .fh-leiste small{display:none} .fh-zeile{gap:18px} }
 @media (min-width:561px) and (max-width:680px){ .fh-leiste i{display:none} .fh-leiste{padding-right:12px} }
 @media (min-width:561px) and (max-height:720px){ .fh-zeile{margin-top:-11px} }
@@ -25,24 +21,23 @@
   .fh-zeile{flex-direction:column; align-items:stretch; gap:13px}
   .fh-leiste{flex:none; height:48px; margin:0; border-radius:16px}
   .fh-leiste b{font-size:19px}
-  /* Fachseite: nur das Zeichen */
-  .fh-rund{align-self:center; justify-content:center; width:40px; height:40px; min-height:0; padding:0; border-radius:50%} .fh-rund .fh-wort{display:none} .fh-rund svg{width:24px; height:24px}
+  /* Fachseiten: Kopf auf schmalen Handys auf einer Zeile */
   .im-fach .fachkopf{gap:7px}
-  .im-fach:not([data-fach="mi"]) .fachkopf .zurueck{white-space:nowrap}
+  .im-fach .fachkopf .zurueck{white-space:nowrap}
 }
-/* Handy mit wenig Höhe: Das Fragefeld steht an der Stelle von «Was möchtest du heute üben?», damit nichts scrollt und die Schnee-Kinder Platz haben */
+/* Handy mit wenig Höhe: Das Fragefeld steht an der Stelle von «Was möchtest du heute üben?», damit nichts scrollt */
 @media (max-width:560px) and (max-height:719px){ .fh-zeile .frage{display:none} }
 /* Ganz niedrige Handys: kein Platz für das Feld – runder blauer Knopf unten in der Mitte neben dem Knopf «Jahreszeit» */
 @media (max-width:560px) and (max-height:600px){
   .fh-zeile{display:contents}
-  .fh-leiste{position:fixed; z-index:30; left:calc(50% + 4px); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:46px; height:46px; padding:0; justify-content:center; border:0; border-radius:50%; background:var(--mathe)}
+  .fh-leiste{position:fixed; z-index:30; left:calc(50% + 4px); bottom:calc(12px + env(safe-area-inset-bottom, 0px)); width:46px; height:46px; padding:0; justify-content:center; border-width:3px; border-radius:50%; background:var(--mathe)}
   .fh-leiste > svg{width:27px; height:27px; color:var(--surface)}
   .fh-leiste b, .fh-leiste i{display:none}
   body:not(.fach-offen) .sz-box{left:calc(50% - 27px)}
   body:not(.fach-offen) .sz-knopf{width:46px; height:46px}
 }
+
 @media (max-width:400px){ .im-fach[data-fach="mi"] .fachkopf h2{font-size:22px} }
-@media (max-width:372px){ .fh-rund{width:36px; height:36px} .fh-rund svg{width:22px; height:22px} }
 @media (max-width:345px){ .im-fach .fachkopf .ico{display:none} }
 
 /* ---------- Fenster: oben verankert (die Tastatur am Tablet verdeckt die Antwort nicht, nichts springt) */
