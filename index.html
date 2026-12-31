@@ -1177,12 +1177,14 @@ function zeigen(){
 /* Vorausladen (31.12.2026, René: «es dauert immer einen Moment, bis alles lädt»): Ist ein Fach offen, holt der Browser im Hintergrund
    schon die Seiten seiner Trainer samt Dateien (auf der Startseite die von «Zuletzt geübt»). Beim Antippen liegen sie bereit.
    GitHub erlaubt 10 Minuten Aufbewahren, darum nach 9 Minuten nochmals. Geholt wird nur, nichts gestartet: zählt nicht als Aufruf.
-   Nicht dabei: die ganz grossen Seiten, und nichts bei eingeschaltetem Datensparen. */
+   Nicht dabei: die ganz grossen Seiten.
+   NUR in Renés App «Lehrerpult», nicht bei den Kindern: Eine ganze Klasse im selben Schul-WLAN würde sonst auf einmal sehr viele Dateien
+   holen, und GitHub kann zu viele Anfragen vom gleichen Anschluss vorübergehend abweisen (Rate Limits von GitHub Pages). */
 let vorausUhr = 0;
 const VORAUS_GROSS = new Set(['roemer.html', 'rom-rundgang.html']);
 const vorausGeholt = new Map(), vorausTeile = new Map();   // Adresse → wann geholt; Seite → ihre Dateien
 async function vorausLaden(trainer, id){
-  if (navigator.connection && navigator.connection.saveData) return;
+  if (!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.lernportalApp)) return;
   const hier = () => (location.hash || '').slice(1) === id;
   const holen = async url => {
     if (Date.now() - (vorausGeholt.get(url) || 0) < 54e4) return '';
