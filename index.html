@@ -591,6 +591,78 @@ body.erkl-offen{overflow:hidden}
 /* Kleine Handys (wenig Höhe): die Frage über den Fächern fällt weg, solange «Zuletzt geübt» da ist – sonst müsste man scrollen */
 @media (max-width:560px) and (max-height:620px){ body.mit-zuletzt:not(.fach-offen) .frage{display:none}
   .zuletzt{padding-block:6px 7px; gap:5px} .z-knopf{padding-block:4px 5px} }
+
+/* «Das würde ich jetzt üben» (31.12.2026, Wunsch René): höchstens zwei Vorschläge, weil bald ein Test ist (agenda.js) oder weil etwas
+   beim Kind noch nicht sicher ist. Computer/Tablet: Streifen unter den Fächern. Wo der Platz dafür fehlt (Handy, schmale oder
+   niedrige Fenster) und wenn es «Zuletzt geübt» nicht gibt: als Kachel an der Stelle von «Zuletzt geübt». Nie scrollen.
+   Bewusst ohne Prozente und ohne Gelb/Grün/Rot – die Farben gehören in Mathe zum Lernstand, und andere Kinder sehen mit. */
+.jetzt{position:relative; display:flex; flex-direction:column; gap:9px; min-width:0; background:var(--surface); color:var(--ink);
+  border:2px solid var(--line); border-radius:20px; padding:15px 16px 13px; box-shadow:var(--shadow)}
+.j-kopf{display:flex; align-items:center; gap:12px; margin:0; font-family:var(--display); font-weight:600; font-size:clamp(20px,2.7vw,22px); line-height:1.06}
+.j-ico{width:46px; height:46px; border-radius:14px; background:#e7edf8; color:#3264c8; display:grid; place-items:center; flex:none}
+.j-ico svg{width:28px; height:28px}
+.j-titel{display:flex; flex-direction:column; gap:3px; min-width:0}
+.j-titel small{font-family:var(--body); font-weight:500; font-size:14px; line-height:1.1; color:var(--muted)}
+.j-liste{display:grid; grid-template-columns:minmax(0,1fr); gap:6px}
+.j-knopf{display:flex; align-items:center; gap:10px; min-width:0; min-height:46px; padding:4px 11px; border-radius:12px; border:2px solid transparent;
+  background:var(--soft); color:var(--c); text-decoration:none; line-height:1.12; transition:transform .15s ease, border-color .15s ease}
+.j-knopf > svg{width:21px; height:21px; flex:none}
+.j-text{display:flex; flex-direction:column; gap:3px; min-width:0}
+.j-text b{font-size:14.5px; -webkit-hyphens:auto; hyphens:auto}
+.j-grund{display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600; color:var(--ink)}
+.j-grund svg{width:14px; height:14px; flex:none; color:var(--c)}
+.j-knopf:hover{transform:translateY(-2px); border-color:var(--c)}
+.j-knopf:focus-visible{outline:3px solid var(--c); outline-offset:2px}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .j-ico{background:#24304a; color:#9db8ff} }
+:root[data-theme="dark"] .j-ico{background:#24304a; color:#9db8ff}
+@media (prefers-reduced-motion: reduce){ .j-knopf{transition:none} .j-knopf:hover{transform:none} }
+@media (max-width:759px), (max-height:679px){ .faecher.mit-jetzt .zuletzt{display:none} }
+@media (min-width:760px) and (min-height:680px){
+  .faecher.mit-jetzt.mit-zuletzt .jetzt{grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:22px; padding:13px 16px 12px}
+  .faecher.mit-zuletzt .j-kopf{font-size:23px}
+  .faecher.mit-zuletzt .j-liste.n2{grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px}
+  .faecher.mit-zuletzt .j-knopf{min-height:56px; padding-block:5px}
+  .faecher.mit-zuletzt .j-text b{font-size:15px}
+}
+/* Hochformat-Tablet: Titel etwas kleiner, damit der Grund auf einer Zeile bleibt */
+@media (min-width:760px) and (max-width:859px) and (min-height:680px){
+  .faecher.mit-jetzt.mit-zuletzt .jetzt{gap:14px; padding-inline:13px}
+  .faecher.mit-zuletzt .j-kopf{font-size:20px; gap:10px}
+  .faecher.mit-zuletzt .j-liste.n2{gap:8px}
+  .faecher.mit-zuletzt .j-knopf{gap:7px; padding-inline:8px}
+}
+/* Frühling: kleinerer Blütenzweig, damit er die Vorschläge nicht verdeckt */
+.jetzt .sd-zweig{width:104px}
+@media (max-width:560px){ .jetzt .sd-zweig{width:92px} }
+/* Niedrige Fenster: Der Tipp ganz unten macht Platz */
+@media (min-width:760px) and (max-height:679px){
+  body.mit-jetzt:not(.fach-offen) footer{display:none}
+  body.mit-jetzt:not(.fach-offen) .wrap{padding-bottom:6px}
+}
+@media (min-width:760px) and (min-height:680px) and (max-height:799px){
+  body.mit-jetzt.mit-zuletzt:not(.fach-offen) footer{display:none}
+  body.mit-jetzt.mit-zuletzt:not(.fach-offen) .wrap{padding-bottom:6px}
+}
+@media (max-width:560px){
+  .faecher .jetzt{grid-column:1 / -1}
+  .faecher.mit-jetzt .fach:nth-last-child(2):nth-child(odd), .faecher.mit-jetzt.mit-zuletzt .fach:nth-last-child(3):nth-child(odd){grid-column:1 / -1}
+  .jetzt{gap:6px; padding:8px clamp(6px,2vw,12px) 9px; border-radius:17px}
+  .j-kopf{font-size:clamp(16px,4.8vw,20px); gap:8px}
+  .j-ico{width:30px; height:30px; border-radius:9px}
+  .j-ico svg{width:19px; height:19px}
+  .j-titel{flex:1; flex-direction:row; align-items:center; justify-content:space-between; gap:6px}
+  .j-titel small{flex:none; font-size:12px; font-weight:700; border:1px solid var(--line); border-radius:99px; padding:2px 8px}
+  .j-titel small span{display:none}
+  .j-liste.n2{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .j-knopf{min-height:0; align-items:flex-start; gap:6px; padding:5px 6px 6px; border-radius:11px}
+  .j-knopf > svg{width:17px; height:17px}
+  .j-text b{font-size:13.5px}
+  .j-grund{font-size:11.5px; gap:4px}
+  .j-grund svg{width:12px; height:12px}
+  body.mit-jetzt:not(.fach-offen) footer{display:none}
+}
+@media (max-width:560px) and (max-height:620px){ body.mit-jetzt:not(.fach-offen) .frage{display:none}
+  .jetzt{padding-block:6px 7px; gap:4px} .j-knopf{padding-block:3px 4px} }
 </style>
 <!-- Jahreszeiten-Look: Winter (15.12.2026), Frühling, Sommer, Herbst und Knopf «Jahreszeit» (oben rechts, am Handy unten in der Mitte; 19.12.2026).
      Ganz entfernen: diese drei Zeilen löschen. -->
@@ -600,7 +672,7 @@ body.erkl-offen{overflow:hidden}
 <!-- Fragen-Helfer (Dezember 2026): Knopf «Hast du eine Frage?» und Fenster. Ganz entfernen: diese vier Zeilen löschen (der Knopf verschwindet von selbst). -->
 <link rel="stylesheet" href="fragen-helfer.css?v=3">
 <script src="fragen-helfer-inhalte.js?v=2"></script>
-<script src="agenda.js?v=1"></script>
+<script src="agenda.js?v=2"></script>
 <script src="fragen-helfer.js?v=4"></script>
 <style>
 html.winter .fach::before{display:none}
@@ -687,7 +759,10 @@ const ICONS = {
   schloss:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="12" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></svg>',
   pfeil:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M11 5l5 5-5 5"/></svg>',
   zurueck:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10H5M9 5l-5 5 5 5"/></svg>',
-  uhr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>'
+  uhr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>',
+  ziel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+  kalender:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10.5h17M8 2.8v4M16 2.8v4"/></svg>',
+  nochmal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 3.5v4.3h-4.3"/></svg>'
 };
 const BASIS = 'https://dhwrgjtrzh-hash.github.io/Vokabeltest/';
 /* Gezeichnete Trainer-Symbole (icons/symbol-….svg, 29.12.2026, Wunsch René: Symbole passend zum Thema, im Stil der Startseite).
@@ -818,6 +893,7 @@ const schneekanten={
    'M1 27 Q3 17 13 13 Q19 7 32 10 Q48 11 63 7 Q77 1 91 5 C109 2 119 9 138 9 Q146 10 154 8 Q165 7 178 9 Q189 8 206 9 Q220 5 236 9 Q258 12 259 27',
    'Q259 34 253 30 Q248 26 239 26 Q229 20 221 22 Q216 26 212 24 Q205 20 195 22 Q186 23 179 20 Q165 18 154 21 Q146 24 140 21 Q132 19 123 21 Q116 26 108 23 Q103 22 97 26 Q93 29 88 26 Q80 21 70 24 Q60 25 56 22 Q47 20 37 23 Q31 24 26 22 Q13 22 9 27 Q2 34 1 27Z']
 };
+schneekanten.jetzt = schneekanten.nmg;   // Streifen «Das würde ich jetzt üben»
 function schneepolster(id){
   if(!schneekanten[id]||!document.documentElement.classList.contains('winter'))return '';
   const [oben,unten]=schneekanten[id],form=oben+unten,seed=id.charCodeAt(0)*37+id.length;
@@ -845,13 +921,14 @@ const saisonDeko = id => schneepolster(id) || (window.LP_JAHRESZEIT ? window.LP_
 const helferKnopf = () => window.LPHelfer ? window.LPHelfer.knopf() : '';
 const fachMotive = new Set(['mathe','deutsch','englisch','nmg','mi']);
 function startseite(){
-  const zuletzt = zuletztGeuebt();
+  const zuletzt = zuletztGeuebt(), jetzt = jetztUeben();
   document.body.classList.toggle('mit-zuletzt', !!zuletzt.length);
+  document.body.classList.toggle('mit-jetzt', !!jetzt.length);
   app.innerHTML = `
     <section class="ansicht${filmwahlAktiv() ? ' mit-aktion' : ''}" aria-labelledby="frage">
       ${filmwahlAktiv() ? `<a class="aktion" href="filmwahl.html"><span class="a-bild" aria-hidden="true">🎬</span><span class="a-text"><b>Filmwahl</b><span>Welchen Film schauen wir? Gib deine 3&nbsp;Stimmen ab.</span></span><span class="pfeil">${ICONS.pfeil}</span></a>` : ''}
       ${helferKnopf() ? `<div class="fh-zeile"><p class="frage" id="frage">Was möchtest du heute üben?</p>${helferKnopf()}</div>` : '<p class="frage" id="frage">Was möchtest du heute üben?</p>'}
-      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}${zuletzt.length ? ' mit-zuletzt' : ''}">
+      <div class="faecher${FAECHER.filter(fachSichtbar).length >= 5 ? ' viele' : ''}${zuletzt.length ? ' mit-zuletzt' : ''}${jetzt.length ? ' mit-jetzt' : ''}">
         ${FAECHER.filter(fachSichtbar).map(f => `
           <button class="fach${fachMotive.has(f.id) ? ' mit-motiv' : ''}" type="button" data-fach="${f.id}" id="fach-${f.id}">
             ${saisonDeko(f.id)}
@@ -861,9 +938,11 @@ function startseite(){
             <span class="anz">${f.trainer.filter(sichtbar).length} Trainer</span>
           </button>`).join('')}
         ${zuletzt.length ? zuletztBox(zuletzt) : ''}
+        ${jetzt.length ? jetztBox(jetzt) : ''}
       </div>
     </section>`;
   app.querySelectorAll('.fach').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.fach; }));
+  app.querySelectorAll('.j-knopf').forEach(b => b.addEventListener('click', () => jetztGetippt(b.dataset.ref)));
 }
 
 /* «Zuletzt geübt» (18.12.2026): Die Trainer schreiben in lp-live.js auf, wann das Kind darin gearbeitet hat (nur auf dem Gerät,
@@ -903,6 +982,85 @@ function zuletztBox(liste){
           <h2 class="z-kopf" id="zuletzt-titel"><span class="z-ico" aria-hidden="true">${ICONS.uhr}</span>Zuletzt geübt${gz ? `<span class="u-nr">Nr. ${esc(gz)}</span>` : ''}</h2>
           <div class="z-liste n${liste.length}">${liste.map(x => `
             <a class="z-knopf" data-fach="${x.f.id}" href="${esc(x.t.url)}" title="${esc(x.f.name + ' · ' + x.t.name)}">${ICONS[x.f.id] || ''}<span class="z-name">${name(x)}</span></a>`).join('')}
+          </div>
+        </section>`;
+}
+
+/* «Das würde ich jetzt üben» (31.12.2026, Wunsch René): höchstens zwei Vorschläge pro Kind.
+   1. Bald ein Test: Einträge mit art:'pruefung' und ueben:[…] in agenda.js, ab JETZT_TAGE vorher bis am Tag davor. Stehen dort mehrere
+      Trainer, kommt zuerst, was beim Kind noch nicht sicher ist, dann was es noch nie geübt hat.
+   2. Noch nicht sicher: aus dem Lernstand der Trainer auf diesem Gerät (Mathepläne, Rechtschreibung, Grammatik), möglichst aus zwei
+      verschiedenen Fächern. Es gelten die Regeln der Trainer selbst; in Mathe nur Grundanforderungen, in Grammatik nur Stufe 1 und 2.
+   Gelesen wird nur vom Gerät (sofort da, keine Anfrage an Google); den Stand von anderen Geräten holen die Trainer beim Öffnen.
+   Bei «Pause bis morgen» gibt es keinen Vorschlag zu den Matheplänen. Die Englisch-Vokabeln speichern ihren Stand ohne Glückszahl,
+   dort sind nur Vorschläge wegen eines Tests möglich. Ohne Vorschläge fehlt der Bereich ganz. */
+const JETZT_TAGE = 14;
+const JETZT_GRAMMATIK = { nomen:'Nomen', verben:'Verben', zeitformen:'Zeitformen', adjektive:'Adjektive', pronomen:'Pronomen', partikeln:'Partikeln', kreisel:'Wortarten-Kreisel', morpheme:'Morpheme', saetze:'Sätze bauen' };   // Themen in grammatik-aufgaben.js
+const JETZT_GR_AB = { zeitformen:8 };   // geschafft ab so vielen Richtigen in einer Runde (sonst 6), wie im Trainer
+const JETZT_RECHT = { GK:'Gross oder klein', NG:'Nominalisierung', DK:'Doppelte Mitlaute', SS:'Wörter mit ss', CK:'ck und tz', IE:'ie oder i', DH:'Dehnungs-h', AV:'Wörter verlängern', AE:'ä oder e, äu oder eu', V:'Wörter mit v', DS:'das oder dass', SO:'Genau hinhören' };   // Bereiche in rs-regeln.js
+const jsonLesen = k => { try { return JSON.parse(lies(k) || 'null'); } catch(e) { return null; } };
+/* Fehleranteil eines Bereichs in der Rechtschreibung bzw. eines Grammatik-Themas – 0, wenn es sitzt oder noch zu wenig geübt ist */
+function rechtFehler(c, gz){
+  const p = gz ? jsonLesen('rs.p.' + gz) : null, x = p && +p.worte >= 30 && p.stat && p.stat[c];   // gleiche Grenzen wie foerderBereiche() in rechtschreibung.html
+  return x && +x.n >= 8 && x.f / x.n > 0.15 ? x.f / x.n : 0;
+}
+function grammatikFehler(id, gz){
+  const p = gz ? jsonLesen('grammatik.p.' + gz) : null, th = (p && p.th && p.th[id]) || {};
+  const s = [1, 2].map(n => th[n]).find(x => x && +x.tot > 0 && +x.best < (JETZT_GR_AB[id] || 6));
+  return s ? Math.max(0.01, 1 - s.ok / s.tot) : 0;
+}
+/* Eine Übung aus ihrer Adresse («ueberschlagen.html», «grammatik.html#verben», «rechtschreibung.html#regel=DS», «tierwoerter.html?unit=3»):
+   Trainer, Name, Link und wie nötig sie ist (rang: 0 noch nicht sicher, 1 noch nie geübt, 2 sonst, 3 geschafft). */
+function uebungZu(ref, gz){
+  const [seite, thema = ''] = String(ref).split('#'), k = seitenSchluessel(seite);
+  let x = null;
+  FAECHER.filter(fachSichtbar).forEach(f => f.trainer.forEach(t => { if (!x && sichtbar(t) && !gesperrt(t) && seitenSchluessel(t.url) === k) x = { ref, f, t, name:t.name, url:t.url + (thema ? '#' + thema : ''), rang:2, fehler:0 }; }));
+  if (!x) return null;
+  const plan = PLAENE().find(p => p.url === k), regel = (thema.match(/^regel=(\w+)$/) || [])[1];
+  if (plan) {
+    if (gz && pauseHeute(lokalerStand(PAUSE_U, gz))) return null;
+    const l = planLage(plan, gz ? lokalerStand(plan.plan, gz) : null), z = l.nochmal.concat(l.sicherer).find(z => !z.erw);
+    if (z) Object.assign(x, { rang:0, fehler:1 - z.q, url:x.url + '?ziel=' + encodeURIComponent(z.id), info:z.titel });
+    else if (!l.begonnen.length && !l.geschafft.length) x.rang = 1;
+    else if (l.z.every(z => z.done || z.erw)) x.rang = 3;
+  } else if (k === 'grammatik.html' && JETZT_GRAMMATIK[thema]) {
+    Object.assign(x, { name:JETZT_GRAMMATIK[thema], info:'Grammatik', fehler:grammatikFehler(thema, gz) });
+  } else if (k === 'rechtschreibung.html' && JETZT_RECHT[regel]) {
+    Object.assign(x, { name:JETZT_RECHT[regel], info:'Rechtschreibung', fehler:rechtFehler(regel, gz) });
+  } else if (x.t.gruppe === 'vokabeln') x.name = 'Vokabeln ' + x.t.name;
+  if (x.fehler && !plan) x.rang = 0;
+  return x;
+}
+/* Heute schon angetippte Vorschläge kommen bis morgen zuletzt, damit nicht immer dasselbe dasteht (nur auf dem Gerät: Adresse und Tag) */
+const jetztGetippt = ref => { try { const m = jsonLesen('lp.jetzt'), d = heuteTag(); localStorage.setItem('lp.jetzt', JSON.stringify({ d, r:(m && m.d === d && Array.isArray(m.r) ? m.r : []).filter(r => r !== ref).concat(ref).slice(-20) })); } catch(e) {} };
+function jetztUeben(){
+  const gz = meineZahl(), raus = [], heute = new Date(); heute.setHours(0, 0, 0, 0);
+  const tag = s => { const [j, m, t] = String(s).split('-').map(Number); return new Date(j, m - 1, t); };
+  const dazu = x => { if (raus.length < 2 && !raus.some(y => y.ref === x.ref)) raus.push(x); };
+  (window.LP_AGENDA || []).filter(t => t && t.art === 'pruefung' && t.datum && Array.isArray(t.ueben))
+    .map(t => ({ t, d:tag(t.datum), tage:Math.round((tag(t.datum) - heute) / 864e5) }))
+    .filter(x => x.tage >= 1 && x.tage <= JETZT_TAGE).sort((a, b) => a.tage - b.tage)
+    .forEach(({ t, d, tage }) => {
+      const x = t.ueben.map(ref => uebungZu(ref, gz)).filter(Boolean).sort((a, b) => a.rang - b.rang || b.fehler - a.fehler)[0];
+      if (x) dazu(Object.assign(x, { test:true, grund:tage === 1 ? 'Test morgen' : 'Test am ' + d.toLocaleDateString('de-CH', { day:'numeric', month:'long' }) }));
+    });
+  if (!gz || raus.length > 1) return raus;
+  /* In der Rechtschreibung zählt jede Stelle im Wort, da sind schon 15 % Fehler viel – darum dort doppelt gewichtet */
+  const m = jsonLesen('lp.jetzt'), getippt = m && m.d === heuteTag() && Array.isArray(m.r) ? m.r : [];
+  const schwach = PLAENE().map(p => p.url).concat(Object.keys(JETZT_RECHT).map(c => 'rechtschreibung.html#regel=' + c), Object.keys(JETZT_GRAMMATIK).map(id => 'grammatik.html#' + id))
+    .map(ref => uebungZu(ref, gz)).filter(x => x && x.rang === 0).map(x => Object.assign(x, { grund:'Noch nicht sicher', mass:x.fehler * (x.ref.startsWith('rechtschreibung') ? 2 : 1), alt:getippt.includes(x.ref) ? 1 : 0 }))
+    .sort((a, b) => a.alt - b.alt || b.mass - a.mass);
+  schwach.forEach(x => { if (!raus.some(y => y.f === x.f)) dazu(x); });   // zuerst aus einem anderen Fach
+  schwach.forEach(dazu);
+  return raus;
+}
+function jetztBox(liste){
+  const gz = meineZahl();
+  return `<section class="jetzt" aria-labelledby="jetzt-titel">
+          ${saisonDeko('jetzt')}
+          <h2 class="j-kopf" id="jetzt-titel"><span class="j-ico" aria-hidden="true">${ICONS.ziel}</span><span class="j-titel">Das würde ich jetzt üben${gz ? ` <small><span>für </span>Nr. ${esc(gz)}</small>` : ''}</span></h2>
+          <div class="j-liste n${liste.length}">${liste.map(x => `
+            <a class="j-knopf" data-fach="${x.f.id}" data-ref="${esc(x.ref)}" href="${esc(x.url)}" title="${esc(x.f.name + ' · ' + (x.info && x.info !== x.t.name ? x.t.name + ': ' + x.info : x.info ? x.info + ': ' + x.name : x.name))}">${ICONS[x.f.id] || ''}<span class="j-text"><b>${esc(x.name)}</b> <span class="j-grund">${x.test ? ICONS.kalender : ICONS.nochmal}${esc(x.grund)}</span></span></a>`).join('')}
           </div>
         </section>`;
 }
@@ -1170,7 +1328,7 @@ function zeigen(){
   const id = (location.hash || '').slice(1);
   const f = FAECHER.find(x => x.id === id && fachSichtbar(x));
   document.body.classList.toggle('fach-offen', !!f);
-  if (f) document.body.classList.remove('mit-zuletzt');
+  if (f) document.body.classList.remove('mit-zuletzt', 'mit-jetzt');
   if (f) fachseite(f); else startseite();
   window.scrollTo(0, 0);
   clearTimeout(vorausUhr);

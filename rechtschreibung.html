@@ -1340,6 +1340,11 @@ function ladeVomServer(){
   if(brauchtStand) STAND.holen("Rechtschreibung", gz, pkey(), n => { neu = n; fertig(); });
   if(brauchtLw) holeLernwoerter(gz, t => { lwText = t; fertig(); });
 }
+/* Direkt zu einer Regel im Regeltraining (31.12.2026): rechtschreibung.html#regel=DS, Link von «Das würde ich jetzt üben» im Lernportal.
+   Gilt nur beim Öffnen und nur, wenn die Standortbestimmung gemacht ist; sonst erscheint die normale Startseite. */
+let direktRegel = (location.hash.match(/^#regel=([A-Z]{1,2})$/)||[])[1] || "";
+const DIREKT_BIS = Date.now() + 60000;   // die Glückszahl einzugeben braucht etwas Zeit
+if(direktRegel) try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
 function home(){
   if(lwWartend && !S){ const x = lwWartend; lwWartend = null; if(x.g === gz) lernwoerterUebernehmen(x.text); }
   ladeVomServer();
@@ -1405,6 +1410,7 @@ function home(){
   on("gzneu", ()=>{ if(confirm("Möchtest du wirklich eine andere Glückszahl eingeben?")) zahlenfeld(); });
   if(hinweis){ app.querySelector(".who").insertAdjacentHTML("afterend", `<div class="warn">${esc(hinweis)}</div>`); }
   pruefeBefehle();
+  if(direktRegel && P.sb.length && !offen){ const c = direktRegel; direktRegel = ""; if(CATS[c] && Date.now() < DIREKT_BIS) regelIntro(c); }
 }
 /* ===== Aufträge der Lehrperson (z. B. Standortbestimmung zurücksetzen) ===== */
 let befehlGeprueft = 0, befehlHinweis = "";
