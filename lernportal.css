@@ -5,7 +5,7 @@
    - gleicher Hintergrund, gleiche Karten, gleiche Kopfzeile
    - jedes Fach hat seine Farbe (wie die Kacheln im Portal)
    ===================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap");
+/* Die Schriften kommen aus schriften.css: Jede Seite bindet sie selbst ein (nicht hier mit @import, das wartet doppelt). */
 
 /* ---------- Grundfarben ---------- */
 html[data-fach]{

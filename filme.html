@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Filmauswahl Kinomorgen</title>
 <link rel="icon" type="image/svg+xml" href="icons/icon-lernportal.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="schriften.css?v=1">
 <style>
 /* Abstimmung als Rangliste: Die Kinder ziehen die Filme in ihre Reihenfolge und schicken sie mit ihrer Glückszahl ab.
    Die Auswertung (Gesamtrangliste) sieht René in der Station unter «Ranglisten». */
@@ -94,7 +92,7 @@ button{font:inherit;color:inherit}
 }
 @media (prefers-reduced-motion: reduce){ .film.platz{transition:none} }
 </style>
-<link rel="stylesheet" href="lernportal.css">
+<link rel="stylesheet" href="lernportal.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -451,6 +449,6 @@ $("#sortieren").hidden = true;
 glueckszahlPruefen();
 setInterval(glueckszahlPruefen, 400);
 </script>
-<script src="lp-live.js?v=7" defer></script>
+<script src="lp-live.js?v=8" defer></script>
 </body>
 </html>

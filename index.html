@@ -9,9 +9,7 @@
 <link rel="apple-touch-icon" href="icons/icon-lernportal-180.png">
 <meta property="og:title" content="Lernportal 6b">
 <meta property="og:image" content="https://dhwrgjtrzh-hash.github.io/Vokabeltest/icons/icon-lernportal-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<link rel="stylesheet" href="schriften.css?v=1">
 <style>
 /* Layout: ruhige Kopfzeile, darunter 2×2 Fächerkacheln; ein Fach öffnet eine Liste grosser, tippbarer Trainer-Zeilen. */
 :root{
@@ -674,6 +672,7 @@ html[data-theme="dark"] header .gemacht .claude{color:#ff9878}
   <footer>Tipp: Speichere diese Seite als Lesezeichen – dann hast du alle Trainer an einem Ort.</footer>
 </div>
 
+<script src="symbole.js?v=1"></script>
 <script src="mathe-lernziele.js?v=4"></script>
 <script src="mathe-erklaerungen.js?v=5"></script>
 <script>
@@ -690,8 +689,11 @@ const ICONS = {
   uhr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 7.5V12l3 2"/></svg>'
 };
 const BASIS = 'https://dhwrgjtrzh-hash.github.io/Vokabeltest/';
-/* Gezeichnete Trainer-Symbole (icons/symbol-….svg, 29.12.2026, Wunsch René: Symbole passend zum Thema, im Stil der Startseite) */
-const SYMBOL = n => `<img class="t-bild" src="icons/symbol-${n}.svg?v=1" alt="" width="54" height="54">`;
+/* Gezeichnete Trainer-Symbole (icons/symbol-….svg, 29.12.2026, Wunsch René: Symbole passend zum Thema, im Stil der Startseite).
+   Seit 31.12.2026 kommen sie alle zusammen aus symbole.js (gemacht mit werkzeuge/symbole-buendeln.mjs): So sind sie beim Antippen
+   eines Fachs sofort da. Fehlt ein Symbol dort, gilt die einzelne Datei. */
+const symbolBild = n => { const svg = (window.LP_SYMBOLE || {})[n]; return svg ? 'data:image/svg+xml,' + encodeURIComponent(svg) : `icons/symbol-${n}.svg?v=1`; };
+const SYMBOL = n => `<img class="t-bild" src="${symbolBild(n)}" alt="" width="54" height="54" decoding="sync">`;
 const FAECHER = [
   { id:'mathe', name:'Mathe',
     tipp:'Tippe beim Start immer <b>deine Zahl</b> ein. Dann machst du genau dort weiter, wo du aufgehört hast.',
@@ -1168,6 +1170,36 @@ function zeigen(){
   if (f) document.body.classList.remove('mit-zuletzt');
   if (f) fachseite(f); else startseite();
   window.scrollTo(0, 0);
+  clearTimeout(vorausUhr);
+  vorausUhr = setTimeout(() => vorausLaden(f ? f.trainer : zuletztGeuebt().map(x => x.t), id), 400);
+}
+
+/* Vorausladen (31.12.2026, René: «es dauert immer einen Moment, bis alles lädt»): Ist ein Fach offen, holt der Browser im Hintergrund
+   schon die Seiten seiner Trainer samt Dateien (auf der Startseite die von «Zuletzt geübt»). Beim Antippen liegen sie bereit.
+   GitHub erlaubt 10 Minuten Aufbewahren, darum nach 9 Minuten nochmals. Geholt wird nur, nichts gestartet: zählt nicht als Aufruf.
+   Nicht dabei: die ganz grossen Seiten, und nichts bei eingeschaltetem Datensparen. */
+let vorausUhr = 0;
+const VORAUS_GROSS = new Set(['roemer.html', 'rom-rundgang.html']);
+const vorausGeholt = new Map(), vorausTeile = new Map();   // Adresse → wann geholt; Seite → ihre Dateien
+async function vorausLaden(trainer, id){
+  if (navigator.connection && navigator.connection.saveData) return;
+  const hier = () => (location.hash || '').slice(1) === id;
+  const holen = async url => {
+    if (Date.now() - (vorausGeholt.get(url) || 0) < 54e4) return '';
+    vorausGeholt.set(url, Date.now());
+    try { const r = await fetch(url, { priority:'low' }); if (!r.ok) throw 0; return await r.text(); }
+    catch(e) { vorausGeholt.delete(url); return ''; }
+  };
+  for (const t of trainer.filter(t => sichtbar(t) && !gesperrt(t))) {
+    const seite = new URL(t.url, location.href);
+    if (seite.origin !== location.origin || !seite.pathname.startsWith(new URL(BASIS).pathname) || VORAUS_GROSS.has(seite.pathname.split('/').pop())) continue;
+    if (!hier()) return;
+    const html = await holen(seite.href);
+    if (html) vorausTeile.set(seite.href, [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"|<link rel="stylesheet" href="([^"]+)"|<img src="(icons\/[^"]+)"/g)]
+      .map(m => new URL(m[1] || m[2] || m[3], seite)).filter(u => u.origin === location.origin).map(u => u.href));
+    const teile = vorausTeile.get(seite.href) || [];
+    for (let i = 0; i < teile.length; i += 3) { if (!hier()) return; await Promise.all(teile.slice(i, i + 3).map(holen)); }
+  }
 }
 window.addEventListener('hashchange', zeigen);
 /* Gesperrte Einträge zur Startzeit von selbst freischalten, falls die Seite schon offen ist */
@@ -1175,6 +1207,6 @@ FAECHER.forEach(f => f.trainer.forEach(t => { if (gesperrt(t)) { const ms = Date
 zeigen();
 </script>
 
-<script src="lp-live.js?v=7" defer></script>
+<script src="lp-live.js?v=8" defer></script>
 </body>
 </html>
