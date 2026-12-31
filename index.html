@@ -942,7 +942,7 @@ function startseite(){
       </div>
     </section>`;
   app.querySelectorAll('.fach').forEach(b => b.addEventListener('click', () => { location.hash = b.dataset.fach; }));
-  app.querySelectorAll('.j-knopf').forEach(b => b.addEventListener('click', () => jetztGetippt(b.dataset.ref)));
+  if (!JETZT_BEISPIEL) app.querySelectorAll('.j-knopf').forEach(b => b.addEventListener('click', () => jetztGetippt(b.dataset.ref)));
 }
 
 /* «Zuletzt geübt» (18.12.2026): Die Trainer schreiben in lp-live.js auf, wann das Kind darin gearbeitet hat (nur auf dem Gerät,
@@ -1033,7 +1033,16 @@ function uebungZu(ref, gz){
 }
 /* Heute schon angetippte Vorschläge kommen bis morgen zuletzt, damit nicht immer dasselbe dasteht (nur auf dem Gerät: Adresse und Tag) */
 const jetztGetippt = ref => { try { const m = jsonLesen('lp.jetzt'), d = heuteTag(); localStorage.setItem('lp.jetzt', JSON.stringify({ d, r:(m && m.d === d && Array.isArray(m.r) ? m.r : []).filter(r => r !== ref).concat(ref).slice(-20) })); } catch(e) {} };
+/* Beispielansicht für die Lehrperson: …/Vokabeltest/?vorschau=beispiel zeigt den Bereich mit erfundenen Angaben, auch wenn es gerade nichts
+   vorzuschlagen gibt. Liest und speichert nichts, zählt nicht als Aufruf (wie jedes ?vorschau). */
+const JETZT_BEISPIEL = /[?&]vorschau=beispiel\b/.test(location.search);
+function jetztBeispiel(){
+  const d = new Date(); d.setDate(d.getDate() + 10);
+  return [['ueberschlagen.html', { test:true, grund:'Test am ' + d.toLocaleDateString('de-CH', { day:'numeric', month:'long' }) }], ['rechtschreibung.html#regel=DS', { grund:'Noch nicht sicher' }]]
+    .map(([ref, mehr]) => { const x = uebungZu(ref, ''); return x && Object.assign(x, mehr, { url:x.url.replace(/(#.*)?$/, '?vorschau$1') }); }).filter(Boolean);
+}
 function jetztUeben(){
+  if (JETZT_BEISPIEL) return jetztBeispiel();
   const gz = meineZahl(), raus = [], heute = new Date(); heute.setHours(0, 0, 0, 0);
   const tag = s => { const [j, m, t] = String(s).split('-').map(Number); return new Date(j, m - 1, t); };
   const dazu = x => { if (raus.length < 2 && !raus.some(y => y.ref === x.ref)) raus.push(x); };
@@ -1058,7 +1067,7 @@ function jetztBox(liste){
   const gz = meineZahl();
   return `<section class="jetzt" aria-labelledby="jetzt-titel">
           ${saisonDeko('jetzt')}
-          <h2 class="j-kopf" id="jetzt-titel"><span class="j-ico" aria-hidden="true">${ICONS.ziel}</span><span class="j-titel">Das würde ich jetzt üben${gz ? ` <small><span>für </span>Nr. ${esc(gz)}</small>` : ''}</span></h2>
+          <h2 class="j-kopf" id="jetzt-titel"><span class="j-ico" aria-hidden="true">${ICONS.ziel}</span><span class="j-titel">Das würde ich jetzt üben${JETZT_BEISPIEL ? ' <small>Beispiel</small>' : gz ? ` <small><span>für </span>Nr. ${esc(gz)}</small>` : ''}</span></h2>
           <div class="j-liste n${liste.length}">${liste.map(x => `
             <a class="j-knopf" data-fach="${x.f.id}" data-ref="${esc(x.ref)}" href="${esc(x.url)}" title="${esc(x.f.name + ' · ' + (x.info && x.info !== x.t.name ? x.t.name + ': ' + x.info : x.info ? x.info + ': ' + x.name : x.name))}">${ICONS[x.f.id] || ''}<span class="j-text"><b>${esc(x.name)}</b> <span class="j-grund">${x.test ? ICONS.kalender : ICONS.nochmal}${esc(x.grund)}</span></span></a>`).join('')}
           </div>
