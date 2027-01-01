@@ -121,7 +121,7 @@ window.MATHE_PLAENE = [
     "titel": "Grösser oder kleiner?",
     "info": "Zwei Rechnungen überschlagen und vergleichen",
     "erw": false,
-    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche. Sind sie fast gleich, rundest du weniger stark.</p> <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <b>&lt;</b></p> <p>Die Spitze von &lt; und &gt; zeigt auf die <b>kleinere</b> Seite.</p>",
+    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche. Sind sie fast gleich, rundest du weniger stark.</p> <p><b>2810 + 595</b> <span style=\"display:inline-block;min-width:1.4em;line-height:1.25;text-align:center;border-radius:5px;background:rgba(240,140,50,.28);font-weight:700\">?</span> <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <span style=\"display:inline-block;min-width:1.4em;line-height:1.25;text-align:center;border-radius:5px;background:rgba(240,140,50,.28);font-weight:700\">&lt;</span></p> <p>Die Spitze von &lt; und &gt; zeigt auf die <b>kleinere</b> Seite.</p>",
     "buch": "Arbeitsheft S. 16"
    },
    {

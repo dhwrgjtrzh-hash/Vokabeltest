@@ -35,6 +35,8 @@
       return `<tr${r.ue ? ' class="mit-ue"' : ''}>` + z.map((c, i) => zelle(c, i, r)).join('') + '</tr>';
     }).join('') + '</table>';
   }
+  /* Kästchen für das Zeichen < oder > – orange wie im Arbeitsheft S. 16 */
+  const kasten = z => `<span style="display:inline-block;min-width:1.4em;line-height:1.25;text-align:center;border-radius:5px;background:rgba(240,140,50,.28);font-weight:700">${z}</span>`;
   const alle = [0, 1, 2, 3, 4, 5];
   const vorgehen = 'Schau zuerst die Zahlen an: <b>Im Kopf</b>, wenn du es sicher kannst. ' +
     '<b>Mit Notizen</b>, wenn es dir hilft. <b>Schriftlich</b>, wenn du keinen einfachen Weg siehst.';
@@ -96,7 +98,7 @@
         { titel: 'Kann das stimmen?', text: 'Runde beim Multiplizieren beide Zahlen ab, dann beide auf. Liegt das Resultat dazwischen, kann es stimmen. Sonst ist es falsch.',
           bsp: '27 · 63 = 17’010 ?<br>20 · 60 = 1200<br>30 · 70 = 2100<br>→ <b>sicher falsch!</b>' },
         { titel: 'Grösser oder kleiner?', text: 'Überschlage beide Seiten. Sind sie fast gleich, überschlage genauer. Die Spitze von < und > zeigt auf die kleinere Seite.',
-          bsp: '4.9 · 6 ○ 3.1 · 8<br>links ≈ 5 · 6 = 30<br>rechts ≈ 3 · 8 = 24<br>→ <b>&gt;</b>' }
+          bsp: `4.9 · 6 ${kasten('?')} 3.1 · 8<br>links ≈ 5 · 6 = 30<br>rechts ≈ 3 · 8 = 24<br>4.9 · 6 ${kasten('&gt;')} 3.1 · 8` }
       ]
     },
     'Flexibel rechnen': {
