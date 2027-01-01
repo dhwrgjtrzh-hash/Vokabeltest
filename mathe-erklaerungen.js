@@ -85,16 +85,17 @@
       ]
     },
     'Überschlagen': {
+      /* Themenbuch S. 56–58, Lehrerkommentar S. 143–148: «Überschlagsrechnungen werden nicht nach starren Regeln gebildet.» */
       buch: 'Buch S. 56–59',
-      vorgehen: '<b>Überschlagen</b> heisst: mit vereinfachten Zahlen rechnen. So weisst du, wie gross das Resultat ungefähr ist. ≈ heisst «ungefähr gleich».',
+      vorgehen: '<b>Überschlagen</b> heisst: mit vereinfachten Zahlen im Kopf rechnen. So weisst du, wie gross das Resultat ungefähr ist (≈). Schau die Zahlen an und wähle, was passt.',
       teile: [
-        { titel: 'Addieren und subtrahieren', text: 'Runde so, dass du gut im Kopf rechnen kannst. Ganz kleine Zahlen darfst du weglassen.',
-          bsp: '38.7 + 21.4 + 0.35<br>≈ 39 + 21 = <b>60</b>' },
-        { titel: 'Multiplizieren und dividieren', text: 'Runde eine Zahl auf und die andere ab. Beim Dividieren: Verändere die Zahlen so, dass es aufgeht.',
-          bsp: '29 · 71<br>≈ 30 · 70 = <b>2100</b><br>365 : 9<br>≈ 360 : 9 = <b>40</b>' },
-        { titel: 'Kann das stimmen?', text: 'Finde heraus, zwischen welchen Zahlen das Resultat liegt. Liegt es nicht dort, stimmt es nicht.',
-          bsp: '5 · 3.9 = 195 ?<br>grösser als 5 · 3 = 15<br>kleiner als 5 · 4 = 20<br>→ <b>stimmt nicht!</b>' },
-        { titel: 'Grösser oder kleiner?', text: 'Überschlage beide Seiten und vergleiche. Die Spitze von < und > zeigt auf die kleinere Seite.',
+        { titel: 'Addieren und subtrahieren', text: 'Rechne nur mit den vordersten Stellen. Ist eine Zahl viel kleiner als die anderen, lässt du sie weg.',
+          bsp: '6238 + 2791 + 34<br>≈ 6200 + 2800<br>= <b>9000</b>' },
+        { titel: 'Multiplizieren und dividieren', text: 'Multiplizieren: oft eine Zahl auf-, die andere abrunden. Dividieren: so verändern, dass es aufgeht, zum Beispiel beide Zahlen grösser.',
+          bsp: '64 · 33<br>≈ 70 · 30 = <b>2100</b><br>2683 : 38<br>≈ 2800 : 40 = <b>70</b>' },
+        { titel: 'Kann das stimmen?', text: 'Runde beim Multiplizieren beide Zahlen ab, dann beide auf. Liegt das Resultat dazwischen, kann es stimmen. Sonst ist es falsch.',
+          bsp: '27 · 63 = 17’010 ?<br>20 · 60 = 1200<br>30 · 70 = 2100<br>→ <b>sicher falsch!</b>' },
+        { titel: 'Grösser oder kleiner?', text: 'Überschlage beide Seiten. Sind sie fast gleich, überschlage genauer. Die Spitze von < und > zeigt auf die kleinere Seite.',
           bsp: '4.9 · 6 ○ 3.1 · 8<br>links ≈ 5 · 6 = 30<br>rechts ≈ 3 · 8 = 24<br>→ <b>&gt;</b>' }
       ]
     },

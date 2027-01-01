@@ -97,7 +97,7 @@ window.MATHE_PLAENE = [
     "titel": "Beim Addieren und Subtrahieren",
     "info": "Mit gerundeten Zahlen das ungefähre Resultat finden",
     "erw": false,
-    "hilfe": "<p>Beim Überschlagen rechnest du mit <b>gerundeten Zahlen</b>. So weisst du schnell, wie gross das Resultat ungefähr ist.</p> <p><b>4867 + 3120</b> ≈ 4900 + 3100 = <b>8000</b></p> <p><b>7.84 − 2.91</b> ≈ 7.8 − 2.9 = <b>4.9</b> → am nächsten liegt 5</p> <p>Runde so, dass du gut im Kopf rechnen kannst – aber nicht zu grob, sonst landest du bei der falschen Zahl.</p>",
+    "hilfe": "<p>Meistens reichen die <b>vordersten Stellen</b>. Viel kleinere Zahlen lässt du weg:<br><b>6238 + 2791 + 34</b> ≈ 6200 + 2800 = <b>9000</b></p> <p>Liegen die Antworten <b>nahe beieinander</b>, rundest du weniger stark:<br><b>6.47 + 3.29</b> ≈ ? (8 / 9 / 10)<br>grob: 6 + 3 = 9 · genauer: 6.5 + 3.3 = 9.8 → <b>10</b></p>",
     "buch": "Buch S. 56, 58 · Arbeitsheft S. 13"
    },
    {
@@ -105,7 +105,7 @@ window.MATHE_PLAENE = [
     "titel": "Beim Multiplizieren und Dividieren",
     "info": "Multiplikationen und Divisionen ungefähr ausrechnen",
     "erw": false,
-    "hilfe": "<p>Runde die Zahlen so, dass du gut im Kopf rechnen kannst.</p> <p><b>6 · 487</b> ≈ 6 · 500 = <b>3000</b></p> <p><b>38 · 52</b> ≈ 40 · 50 = <b>2000</b></p> <p>Beim <b>Dividieren</b> rundest du am besten so, dass die Division aufgeht:<br><b>2950 : 6</b> ≈ 3000 : 6 = <b>500</b><br><b>4.27 : 7</b> ≈ 4.2 : 7 = <b>0.6</b></p>",
+    "hilfe": "<p><b>Multiplizieren:</b> Hat eine Zahl nur eine Ziffer, rundest du nur die andere: <b>6 · 487</b> ≈ 6 · 500 = <b>3000</b><br>Sonst hilft oft: eine Zahl auf-, die andere abrunden. <b>64 · 33</b> ≈ 70 · 30 = <b>2100</b></p> <p><b>Dividieren:</b> Verändere so, dass es aufgeht: <b>4.27 : 7</b> ≈ 4.2 : 7 = <b>0.6</b><br>Veränderst du beide: beide grösser oder beide kleiner. <b>2683 : 38</b> ≈ 2800 : 40 = <b>70</b></p>",
     "buch": "Buch S. 57–58 · Arbeitsheft S. 14"
    },
    {
@@ -113,7 +113,7 @@ window.MATHE_PLAENE = [
     "titel": "Kann das stimmen?",
     "info": "Mit einem Überschlag prüfen, ob ein Resultat passen kann",
     "erw": false,
-    "hilfe": "<p>Überschlage die Rechnung. Ist das Resultat weit weg vom Überschlag, <b>kann es nicht stimmen</b>.</p> <p><b>19 · 312 = 5928</b> → Überschlag: 20 · 300 = 6000 → passt → <b>kann stimmen</b></p> <p><b>48.5 + 27.3 + 19.8 = 195.6</b> → Überschlag: 50 + 30 + 20 = 100 → viel zu gross → <b>kann nicht stimmen</b></p> <p>Achte auch auf den <b>Dezimalpunkt</b>: 4 · 3.15 = 126 kann nicht stimmen, denn 4 · 3 = 12.</p>",
+    "hilfe": "<p>Oft reicht ein Überschlag: <b>19 · 312 = 5928</b> → 20 · 300 = 6000, das liegt nahe → <b>kann stimmen</b></p> <p>Oder du suchst den <b>Bereich</b>. Beim Addieren und Multiplizieren: alle Zahlen abrunden, dann alle aufrunden. Das Resultat muss dazwischen liegen:<br><b>27 · 63 = 17’010</b> → 20 · 60 = 1200, 30 · 70 = 2100 → <b>kann nicht stimmen</b></p>",
     "buch": "Buch S. 57 · Arbeitsheft S. 12"
    },
    {
@@ -121,7 +121,7 @@ window.MATHE_PLAENE = [
     "titel": "Grösser oder kleiner?",
     "info": "Zwei Rechnungen überschlagen und vergleichen",
     "erw": false,
-    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche die Überschläge.</p> <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <b>&lt;</b></p> <p>Merke: Die Spitze von &lt; und &gt; zeigt immer auf die <b>kleinere</b> Seite.</p>",
+    "hilfe": "<p>Überschlage <b>beide Seiten</b> und vergleiche. Sind sie fast gleich, rundest du weniger stark.</p> <p><b>2810 + 595</b> ○ <b>1490 + 2430</b><br>links ≈ 2800 + 600 = 3400<br>rechts ≈ 1500 + 2400 = 3900<br>→ links ist kleiner: <b>&lt;</b></p> <p>Die Spitze von &lt; und &gt; zeigt auf die <b>kleinere</b> Seite.</p>",
     "buch": "Arbeitsheft S. 16"
    },
    {
@@ -129,7 +129,7 @@ window.MATHE_PLAENE = [
     "titel": "Mehrere Rechnungen",
     "info": "Rechnungen mit mehreren Schritten überschlagen – vier Antworten",
     "erw": true,
-    "hilfe": "<p>Runde <b>jede Zahl</b> und rechne Schritt für Schritt mit den gerundeten Zahlen.</p> <p><b>24.17 − 8.93 + 31.05 − 15.88</b> ≈ 24 − 9 + 31 − 16 = <b>30</b></p> <p><b>29 · 41 : 20</b> ≈ 30 · 40 : 20 = 1200 : 20 = <b>60</b></p>",
+    "hilfe": "<p>Runde alle Zahlen auf die <b>gleiche Stelle</b>:<br><b>24.17 − 8.93 + 31.05 − 15.88</b> ≈ 24 − 9 + 31 − 16 = <b>30</b></p> <p>Beim Multiplizieren und Dividieren rundest du so, dass es <b>aufgeht</b>:<br><b>34 · 23 : 20</b> ≈ 40 · 20 : 20 = 800 : 20 = <b>40</b></p>",
     "buch": "Buch S. 58 · Arbeitsheft S. 15"
    }
   ]
